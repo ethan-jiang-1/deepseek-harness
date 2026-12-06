@@ -19,7 +19,7 @@
 | [`dsh-global-launch.md`](./dsh-global-launch.md) | **怎么启动全局 DSH Web**：一条命令、URL/token 的来源、默认 host 与 port、provider 凭据在哪、启动失败对照表 | 长期维护的操作页；防止把全局版起成本仓库的源码版 |
 | [`dsh-global-upgrade/`](./dsh-global-upgrade/00-index.md) | DSH 全局安装升级执行包（快照记录 `0.2.1-rc.2` → `0.2.1-rc.3`；通用脚本升级 `0.2.2+` 需 `Node >=24.9.0`）：命令行升级与插件顺序、验收清单、回滚步骤、调研证据 | 供另一个 Agent 或人工照单执行；只走全局 npm 与 `dsh plugin`，不依赖本仓库 |
 | [`dimagent-oauth/`](./dimagent-oauth/00-index.md) | `@arcships/dsh-dim-oauth` 的长期使用经验：接入排查、UA 白名单机制、日常操作手册、模型清单、速查事实 | 长期维护的 vendor 参考；**操作手册部分是日常主入口** |
-| [`plugin-migration-0.2.1-to-0.2.2/`](./plugin-migration-0.2.1-to-0.2.2/00-index.md) | DSH 插件升级适配全景手册（`0.2.1` → `0.2.2`）：包含 Cordis/Session/Projection、Agent Team 毕业与 Subagent、条件工具与 PTC/LLM/FS、Client UI/菜单/多语言、各领域包的全部破坏性变化与自检命令 | 供外部 DSH 插件仓库对照适配 `0.2.1` → `0.2.2` 的现有接口、配置与行为变更 |
+| [`plugin-migration-0.2.1-to-0.2.2/`](./plugin-migration-0.2.1-to-0.2.2/00-index.md) | DSH 插件升级适配与体验全景手册（`0.2.1` → `0.2.2`）：既包含 Cordis/Session/Projection、Agent Team 毕业与 Subagent、条件工具与 PTC/LLM/FS、Client UI/菜单/多语言、各领域包的全部破坏性变化与自检命令，也包含面向终端用户的 UI / UX 改善与新增可选体验全景（`06`） | 供外部 DSH 插件仓库对照适配 `0.2.1` → `0.2.2` 的接口/配置变更，以及产品与终端用户评估升级后的 UI/UX 收益 |
 
 当前、经核验的 DSH 机制解读在 [`../_digested/00-index.md`](../_digested/00-index.md)；跨材料二次研究在 [`../_faq_on_digested/00-index.md`](../_faq_on_digested/00-index.md)。
 

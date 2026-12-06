@@ -8,7 +8,8 @@
 
 | 评估维度 | 结论与实证依据 |
 |---|---|
-| **架构收益（优点）** | ① `agent-team` 毕业并合流标准具名 `subagent` 树，消除双套名册/邮箱与互斥 profile；② 工具改为 `{ when }` 步骤准入 + `ResolvedToolSet`，兼顾安全边界与 KV Cache 稳定，只读工具新增 `isConcurrencySafe` 并发执行；③ `SessionProjectionRegistry.register()` 句柄化、`snapshot()` 按需计算、`session.list` 剥离压力统计，消除竞态与列表冗余；④ `fs-observation-policy` 默认关闭 + `apply_patch`、8 国语言内置、统一右键菜单、`tool-testkit` 补全插件测试基建 |
+| **架构收益（优点）** | ① `agent-team` 毕业并合流标准具名 `subagent` 树，消除双套名册/邮箱与互斥 profile；② 工具改为 `{ when }` 步骤准入 + `ResolvedToolSet`，兼顾安全边界与 KV Cache 稳定，只读工具新增 `isConcurrencySafe` 并发执行；③ `SessionProjectionRegistry.register()` 句柄化、`snapshot()` 按需计算、`session.list` 剥离压力统计，消除竞态与列表冗余；④ `fs-observation-policy` 默认关闭、`apply_patch` 工具与 UI 就绪（默认预设仍 `applyPatch: false` 按需开启）、8 国语言内置、统一右键菜单、`tool-testkit` 补全插件测试基建 |
+| **终端用户 UI / UX 收益** | 详见 [06 · 用户视角：UI 与 UX 升级全景](./06-user-experience-ui-and-ux.md)——**开箱即得**：划词引用与草稿恢复、全窗口免聚焦粘贴附件、原图平移/拖出、瞬时失败一键继续生成、文件树全局搜索（`Mod+P`）、侧栏/浮窗互通与防拖丢回弹、左栏吸顶与统一右键菜单（快捷键提示+秒开本机应用）、移动端抽屉与窄屏设置重排、普通会话一键开 Agent Team + 具名子代理、手动创建定时任务与一键清已结束任务、模型拖拽排序/重试策略/Gemini 协议/Search&Fetch 独立计费、Markdown 插件图文详情与 npm/Git 一键更新、Desktop 防启动白屏闪烁与 8 国语言；**按需开启**：PR 分层审阅与 Worktree 面板、DeepSeek 官网对话导入、公证版 macOS Computer Use、侧栏实时观看/接管 Agent 终端、「统计」耗时/缓存页签、个性化推荐卡片、Live Share |
 | **改造成本（缺点）** | 跨度涉及包名、Cordis/Session 生命周期、`system-prompt/assemble`、Team/Subagent 唤醒语义、Client UI 插槽与多语言、Node `>= 24.9.0`（彻底放弃 Node 22），且多项默认值静默反转（见下文 P1 与各章） |
 | **版本线现状** | `0.2.2` 线在仓库 tag 止步于 `dsh-v0.2.2-rc.5`（无 final `0.2.2` tag）；**持续迭代的新功能插件建议直接跨过这道坎**，短期求稳且不升宿主则可先停在 `0.2.1-rc.5` |
 | **存储单向兼容性（关键）** | `SESSION_FORMAT_VERSION` 仍为 `4`：新版本可读取 `0.2.1` 旧日志；但新写入的 `team/mode`（[确认记录](../../docs/persistence-changes/2026-10-19-session-team-mode.zh.md)）、`subagent/catalog` v3（[确认记录](../../docs/persistence-changes/2026-11-02-subagent-catalog-names.zh.md)）、带 `ownerName` 的 `team/task`（[确认记录](../../docs/persistence-changes/2026-11-02-team-task-owner-names.zh.md)）**会被 `0.2.1` 旧进程拒绝**。共享同一 Session 存储目录的所有进程必须同步升级，不可混跑降级 |
@@ -22,6 +23,7 @@
 | **工具 / PTC / LLM / 文件系统 / 审批** | [03 · 工具、PTC、LLM 与文件系统变更](./03-tools-ptc-llm-and-fs.md) | **`system-prompt/assemble` 不再携带 `tools`**（改用注册时 `{ when }`）；`dsh-tools` 拒绝 `mode`/`maxParallelSubCalls`（拆出 `tool-executor-native`/`ptc`）；`fs-observation-policy` 默认禁用；`new LlmError` 限制内置 code；`runtime-context` 文本加 `<system-reminder>`；`ApprovalService` 强依赖 `sessionProjections` |
 | **Web Client / UI / 菜单 / 多语言 / Desktop 浮层** | [04 · Client UI、插槽、右键菜单与国际化](./04-client-ui-and-slots.md) | 内置注册 `ja/es/fr/de/ru/pt` 会与第三方语言包冲突；`useAnchoredPosition` 与 `Menu.getAnchorRect` 删除（改 CSS 锚定）；`ctx.menus` → `ctx.contextMenus`、`MenuTarget` → `ContextMenuTarget`；`ui-deepseek-model-label-1017` 删除；macOS 浮层需声明 `window-drag-regions` |
 | **特定领域插件**（Web Search、Office、Schedule、Account、Forge、CUA、Terminal、SDK/Headless） | [05 · 特定领域包与 SDK/Headless 变更](./05-domain-plugins-and-sdks.md) | `web-search-exa/perplexity` 删除；`office-to-pdf` → `office-kit`；`schedule_update/delete` → `schedule_edit/view` + RRULE；`deepseek-account-platform` & `account-controller` 删除 → `deepseek-account`；`sdk-minimal` 强检查点 |
+| **终端用户 / 产品体验评估**（不看底层破坏接口，只关心升级后界面好不好用、多了哪些交互与新功能） | [06 · 用户视角：UI 与 UX 升级全景](./06-user-experience-ui-and-ux.md) | 划词引用/免聚焦贴图/一键续写、文件树搜索与浮窗互通、窄屏移动端适配、统一右键菜单、Agent Team 转正与具名子代理、手动定时任务、模型与插件管理升级、Desktop 防白屏、8 国语言，以及 PR 审阅/官网对话导入/CUA/统计视图等可选新体验 |
 
 ---
 
