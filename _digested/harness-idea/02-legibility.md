@@ -89,7 +89,7 @@ coding agent 的真实约束不只有「读不读得懂」，还有**上下文�
 - 根 [`AGENTS.md`](../../AGENTS.md) 只放 standing orders（词数受 [`scripts/doc-budgets.manifest.json`](../../scripts/doc-budgets.manifest.json) 门禁约束），细节链接到 home；
 - [`docs/architecture.md`](../../docs/architecture.md) 同样在字数预算内保持有序地图；
 - 生成的 catalog 提供穷举查询，不要求读者通读；
-- skills 提供可调用的程序化工作流，如 [`dsh-doc`](../../.agents/skills/dsh-doc/SKILL.md)、[`dsh-prose-standard`](../../.agents/skills/dsh-prose-standard/SKILL.md)。
+- skills 提供可调用的程序化工作流，如 [`dsh-doc-writing`](../../.agents/skills/dsh-doc-writing/SKILL.md)、[`dsh-prose-standard`](../../.agents/skills/dsh-prose-standard/SKILL.md)。
 - 双语文档由配对门禁管理：`docs/AGENTS.md` 要求“Pairs update together”，`verify-translation-pairing` 把英文/中文/记录三方钉在一起。
 
 > **Pairs update together**: Terminology-guided, single-pass active-agent work repositions first-use annotations, preserves untouched prose, and re-records; `dsh-translate-docs` remains user-invoked.

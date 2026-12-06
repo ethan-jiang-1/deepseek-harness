@@ -96,7 +96,7 @@
 | `packages/experimental/tool-agent-team/` | 九个成员级工具 + `team:policy` / `team:identity` prompt 段 |
 | `packages/experimental/agent-team-profile/` | Host/Web 统一 profile patch（disable 直接委派、insert 服务 + 工具 + UI 三行；OPTIONAL_BUNDLES 成员） |
 | `packages/experimental/client-ui-agent-team/` | Web 会话头部 Team 动作 UI（读 Lead Session 投影，无 RPC；`src/client/mount.ts` 明说 "this registration performs no Team RPC"） |
-| [`agent-team README`](../../packages/experimental/agent-team/README.md) | 用户面合同与实现细节的 owner |
+| [`agent-team README`](../../packages/team/agent-team/README.md) | 用户面合同与实现细节的 owner |
 | [`2026-08-05-agent-teams`](../../.agents/notes/implemented/feature/2026-08-05-agent-teams.md) | roster / mailbox / task / shared-checkout 决策 |
 
 session event log 与 projection 的底层机制见 [`../session-and-loop/00-map.md`](../session-and-loop/00-map.md)；continuable 子代理的 `send_message` / steer 语义见 [`../capability-seams/01-subagent-provider.md`](../capability-seams/subagent/01-subagent-provider.md)；驾驶座用法（启用代价组合互斥表、Lead 九工具工作流、POLICY 协作纪律）见 [`../delegation-and-orchestration/delegation-primitives/06-persistent-teams-with-a-shared-task-board.md`](../delegation-and-orchestration/delegation-primitives/06-persistent-teams-with-a-shared-task-board.md)。

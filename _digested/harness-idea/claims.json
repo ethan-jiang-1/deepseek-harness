@@ -137,13 +137,13 @@
       "id": "N1",
       "description": "baseline 下 .agents/notes 的 .md 文件总数",
       "metric": "notes-md-total",
-      "expected": 2546
+      "expected": 2724
     },
     {
       "id": "N2",
       "description": "baseline 下 .agents/notes/implemented 的 .md 文件数",
       "metric": "notes-implemented-md",
-      "expected": 594
+      "expected": 754
     },
     {
       "id": "N3",
@@ -155,43 +155,43 @@
       "id": "N4",
       "description": "baseline 下所有 packages 所有者包总数（packages/*/*/package.json，深度精确）",
       "metric": "package-total",
-      "expected": 343
+      "expected": 374
     },
     {
       "id": "N5",
       "description": "baseline 下 packages/*/*/package.json 的包组数（packages 下的一级目录）",
       "metric": "package-group-total",
-      "expected": 52
+      "expected": 53
     },
     {
       "id": "N6",
       "description": "baseline 下 packages/client/*/package.json 的 client 包数",
       "metric": "client-package-total",
-      "expected": 67
+      "expected": 71
     },
     {
       "id": "N7",
       "description": "baseline 下 packages/experimental/*/package.json 的实验包数",
       "metric": "experimental-package-total",
-      "expected": 47
+      "expected": 63
     },
     {
       "id": "N8",
       "description": "baseline 下 packages/api/remotes/src/client/index.ts 的 /remote 导入语句数",
       "metric": "remote-import-count",
-      "expected": 26
+      "expected": 30
     },
     {
       "id": "N9",
       "description": "baseline 下 API_REMOTE_FORWARDED_EVENTS 的条目数",
       "metric": "forwarded-event-count",
-      "expected": 28
+      "expected": 31
     },
     {
       "id": "N10",
       "description": "baseline 下 vendor/README.md 的 Local modifications 编号条目数",
       "metric": "vendor-local-modification-count",
-      "expected": 24
+      "expected": 20
     },
     {
       "id": "N11",
@@ -203,19 +203,19 @@
       "id": "N12",
       "description": "baseline 下 docs/capability-seams.md 的 ctx 服务表行数",
       "metric": "ctx-service-count",
-      "expected": 99
+      "expected": 110
     },
     {
       "id": "N13",
       "description": "baseline 下 docs/tool-catalog.md 的 Tool Package Map 数据行数",
       "metric": "tool-package-count",
-      "expected": 33
+      "expected": 37
     },
     {
       "id": "N14",
       "description": "baseline 下 .agents/notes/archived 的 .md 文件数",
       "metric": "notes-archived-md",
-      "expected": 1849
+      "expected": 1855
     }
   ]
 }

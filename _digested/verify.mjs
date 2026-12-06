@@ -788,7 +788,7 @@ function computeClaimMetric(metric) {
     const rest = source.slice(start + 1)
     const next = rest.indexOf('\n## ', 1)
     const section = next === -1 ? rest : rest.slice(0, next)
-    return section.split(/\r?\n/).filter(line => /^\d+\.\s/.test(line)).length
+    return section.split(/\r?\n/).filter(line => /^(?:\d+\.\s|- \*\*V\d+\b)/.test(line)).length
   }
   if (metric === 'testing-doc-lines') {
     const source = gitOutput(['show', `${baselineCommit}:docs/testing.md`])
@@ -1030,10 +1030,10 @@ function checkCatalog(files) {
   for (const path of files) {
     if (extname(path) !== '.md') continue
     const rel = relative(corpusRoot, path)
-    // Corpus-governance documents (index, charter, redesign plan) sit outside
-    // the topic catalog; round records live under _change_log/ (upstream syncs)
+    // Corpus-governance documents (index, charter, redesign plan, concept index) sit
+    // outside the topic catalog; round records live under _change_log/ (upstream syncs)
     // and _coverage/ (corpus-self maintenance ledger).
-    if (rel === '00-index.md' || rel === 'CORPUS-CHARTER.md' || rel === 'REDESIGN.md') continue
+    if (rel === '00-index.md' || rel === 'AGENTS.md' || rel === 'CONCEPT_INDEX.md' || rel === 'CORPUS-CHARTER.md' || rel === 'REDESIGN.md') continue
     if (rel.startsWith('_change_log/') || rel.startsWith('_coverage/')) continue
     expected.set(path, rel)
   }

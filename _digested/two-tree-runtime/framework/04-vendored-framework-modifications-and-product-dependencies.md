@@ -2,7 +2,7 @@
 
 > **为什么单独有这一页**：`vendor/` 目录下是固定版本的 Cordis 源码拷贝，但 DSH 对它打了多处本地补丁——如果同步上游 Cordis 版本时漏掉哪怕一两处（比如 `Fiber.effect()` 的登记时机、patch 解析钩子或 volatile 配置行为），上层的 `--dump-config` 保真、HMR 热重载或会话隔离就会突然失灵。本页整理了 DSH 组合模型直接踩在哪些 `vendor/` 补丁之上，帮助维护者看清「升级或修改 vendor 时不能丢的承重假定」。
 >
-> 源码核验入口：[`vendor/README.md`](../../../vendor/README.md)「Local modifications」（现 **24** 条编号条目）及其列出的 vendored 文件，以及拟升级计划 [`vendor/cordis-rc11-upgrade-plan.md`](../../../vendor/cordis-rc11-upgrade-plan.md)。上游同步必须逐条重放或退役；本篇只解释 dsh 组合模型直接依赖的修改。
+> 源码核验入口：[`vendor/README.md`](../../../vendor/README.md)「Local modifications」（以 `V1`–`V27` 编号登记的 20 条现行本地修改）及其列出的 vendored 文件。上游同步必须逐条重放或退役；本篇只解释 dsh 组合模型直接依赖的修改。
 
 ## 先登记 effect wrapper，再跑 setup
 
@@ -49,7 +49,7 @@ Include 的配置文件写串行化并跟踪：瞬时 `EACCES`/`EBUSY`/`EPERM` r
 
 ## vendor 版本与关键本地修改
 
-`vendor/cordis` 现为 **4.0.5**；各包发布版本（以 `vendor/*/package.json` 为准）：cordis 4.0.5、loader 1.0.6、include 1.0.10、group 1.0.5、timer 1.1.7、hmr 1.0.20、logger-console 1.0.5、schemastery 3.18.5、cosmokit 1.8.6；拟升级计划见 [`vendor/cordis-rc11-upgrade-plan.md`](../../../vendor/cordis-rc11-upgrade-plan.md)。
+`vendor/cordis` 现为 **4.1.0**（基于上游 `4.0.0-rc.11`；`vendor/cordis-rc11-upgrade-plan.md` 升级已完成并退役），各包发布版本以 [`vendor/README.md`](../../../vendor/README.md) 与各 `vendor/*/package.json` 为准。
 
 - **#16**：`cordis/package.json` 把 `src` 加进 `files`（cordis 声明 `"./src/*"` exports，tarball 缺 src 会发布指空文件的 export map；release 变更判定也读 `files`）。
 - **#20**：`loader/src/config/entry.ts` fiber identity——保存 registry 结果 context 里的原始 fiber 而不是 PromiseLike 包装，配置更新与服务通知因此改同一份生命周期状态，同时更新 provider 与 consumer 不会把 consumer 钉在 `PENDING`。
@@ -58,7 +58,7 @@ Include 的配置文件写串行化并跟踪：瞬时 `EACCES`/`EBUSY`/`EPERM` r
 - **#23**：`loader/src/config/entry.ts` 模块身份——保存每个 entry 的原始 import 结果（`moduleNamespace`），取在插件导出归一化**之前**；HMR 用它匹配 Node 已缓存的模块命名空间，并在成功重载后更新该字段（`loader/README.md` 记录这个字段）。
 - **#24**：`timer/locale/{en,zh}.json` 显示元数据——Settings 插件清单用的中英文标题与描述；`timer/package.json` 导出并发布这两份 locale 资源。
 
-**拟升级 cordis rc.11**：[`vendor/cordis-rc11-upgrade-plan.md`](../../../vendor/cordis-rc11-upgrade-plan.md)（状态 proposed）把升级拆成独立可评审的 PR：先升 Core 并做最小跨包兼容，再分别完成 Loader / Include / vendor HMR；每个 PR 记录它对本篇 24 条本地修改的处置（retire / partial / retain）。计划本身不含运行时改动，也不批准其中留下的开放决定。
+**Cordis rc.11 升级**：原 [`vendor/README.md`](../../../vendor/README.md) 中记载的 `cordis` `4.0.0-rc.11` 升级已落地（`vendor/cordis-rc11-upgrade-plan.md` 随升级完成移除）。
 
 版本核对规则：[`vendor/README.md`](../../../vendor/README.md) manifest 的版本列（`1.8.1` / `3.18.0` / `4.0.0-rc.7` / `1.0.0-rc.5` / `1.0.4` / `1.0.0` / `1.1.2` / `1.0.15` / `1.0.0`）与各 `vendor/*/package.json`（`1.8.6` / `3.18.5` / `4.0.5` / `1.0.6` / `1.0.10` / `1.0.5` / `1.1.7` / `1.0.20` / `1.0.5`）**按设计就不同**：manifest 那一列记录的是 pinned 上游快照版本，`package.json` 的 `version` 是本仓的发布版本（`docs/rescope.md:25`；`scripts/release/families.ts` 的 vendor family 只 bump `vendor/*/package.json`）。不要把两列不一致读成漏同步。
 

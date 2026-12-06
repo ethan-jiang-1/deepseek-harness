@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "baseline": {
-    "tag": "dsh-v0.2.1-rc.5",
-    "commit": "b830ec950faba0a46dda564be3e2d854afed94f1"
+    "tag": "dsh-v0.2.2-rc.5",
+    "commit": "9c2670d3bce5275e0d1610272958121af87787bb"
   },
   "topics": [
     {
@@ -17,7 +17,7 @@
           "title": "System · 整机介绍",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -25,7 +25,7 @@
           "title": "Architecture 扩展表的非显然落点",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -33,7 +33,7 @@
           "title": "对照「单一 loop + tools 数组」",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -41,7 +41,7 @@
           "title": "门禁聚合与性能基准树",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         }
       ]
@@ -58,7 +58,7 @@
           "title": "Two-tree runtime · 一套框架、两棵树、一条线",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         },
         {
@@ -66,7 +66,7 @@
           "title": "一条会话事件穿过两棵树",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -74,7 +74,7 @@
           "title": "桌面：同一个形状的第三个落脚点",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         }
       ]
@@ -91,7 +91,7 @@
           "title": "Framework · 两棵树共用的框架本体",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -99,7 +99,7 @@
           "title": "五条原语对照源码",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -107,7 +107,7 @@
           "title": "waterfall 与事件合同",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -115,7 +115,7 @@
           "title": "Loader、Include 与 `!!js` 插值",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -123,7 +123,7 @@
           "title": "vendor 本地修改：产品踩在哪些补丁上",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -131,7 +131,7 @@
           "title": "group 与 isolate realm",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         }
       ]
@@ -148,7 +148,7 @@
           "title": "Client · 浏览器里那棵树",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -156,7 +156,7 @@
           "title": "export 与包内目录",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -164,7 +164,7 @@
           "title": "依赖、构建期环境与三处注册面",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -172,7 +172,7 @@
           "title": "样式与本地化",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -180,7 +180,7 @@
           "title": "测试阶梯与三道 client gate",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -188,7 +188,7 @@
           "title": "谁拥有一份状态",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -196,7 +196,7 @@
           "title": "资源模型与 holder 生命周期",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -204,7 +204,7 @@
           "title": "会话窗口与 generation",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -212,7 +212,7 @@
           "title": "workspace 模型",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -220,7 +220,7 @@
           "title": "六层与单向依赖链",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -228,7 +228,7 @@
           "title": "模块身份：baseline、`external` 与激活顺序",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -236,7 +236,7 @@
           "title": "浏览器启动与首屏交接",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -244,7 +244,7 @@
           "title": "客户端热更新与模块缓存",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -252,7 +252,7 @@
           "title": "slot 与 props 纪律",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -260,7 +260,7 @@
           "title": "Conversation Node 纪律",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -268,7 +268,7 @@
           "title": "右栏与 document preview",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         }
       ]
@@ -285,7 +285,7 @@
           "title": "Remote · 两棵树之间的线",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -293,7 +293,7 @@
           "title": "载体、rpcId 与逻辑流",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -301,7 +301,7 @@
           "title": "认证与浏览器宿主",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -309,7 +309,7 @@
           "title": "Host 派发与访问控制",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -317,7 +317,7 @@
           "title": "客户端 mount 与装配",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -325,7 +325,7 @@
           "title": "一条 emit，两条出站链路",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -333,7 +333,7 @@
           "title": "三类帧与 wire 校验",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -341,7 +341,7 @@
           "title": "声明期：装饰器、namespace 与三个 core 服务",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -349,7 +349,7 @@
           "title": "build 期：类型图与两族产物",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         }
       ]
@@ -366,7 +366,7 @@
           "title": "Runtime Profiles · 运行时配置",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -374,7 +374,7 @@
           "title": "web — 浏览器 GUI",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -382,7 +382,7 @@
           "title": "headless — 一次性 CLI 任务",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -390,7 +390,7 @@
           "title": "sdk — JSON-RPC SDK 服务",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -398,7 +398,7 @@
           "title": "sdk-minimal — JSON-RPC 极简变体",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -406,7 +406,7 @@
           "title": "acp — Agent Client Protocol 自动化服务",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -414,7 +414,7 @@
           "title": "desktop — Electron 应用自有 profile",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         }
       ]
@@ -431,7 +431,7 @@
           "title": "Session and loop · 会话与驱动",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -439,7 +439,7 @@
           "title": "SessionEventMap、required-on-read 与版本",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -447,7 +447,7 @@
           "title": "Inbox、唤醒与 turn 时序",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -455,7 +455,7 @@
           "title": "`dsh-agent` 与 `dsh-agent-loop`：换 loop 的半径",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -463,7 +463,7 @@
           "title": "Session 格式世代与迁移",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         }
       ]
@@ -480,7 +480,7 @@
           "title": "Agent Loop · 推进、边界与 Goal 驱动",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -488,7 +488,7 @@
           "title": "Goal 生命周期：创建、状态机与三种路径",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -496,7 +496,7 @@
           "title": "Goal Round Driver — 自动续轮的 loop engineering",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -504,7 +504,7 @@
           "title": "四层结束边界 — step / turn / activity / goal",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -512,7 +512,7 @@
           "title": "Agent 运行时身份：显式属主与 initiator 权限判据",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         }
       ]
@@ -529,7 +529,7 @@
           "title": "Delegation and Orchestration · 委派与编排",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         },
         {
@@ -537,7 +537,7 @@
           "title": "One Task, Five Deliveries · 同一个任务，五种交付",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -545,7 +545,7 @@
           "title": "Terms and Planes · 本组的词与三个平面",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -553,7 +553,7 @@
           "title": "Questions Newcomers Ask · 新手十二问",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         }
       ]
@@ -570,7 +570,7 @@
           "title": "Delegation Primitives · 原语机制",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         },
         {
@@ -578,7 +578,7 @@
           "title": "脚本化 workflow 与沙箱扇出",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -586,7 +586,7 @@
           "title": "有界委派：fresh 与 fork",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -594,7 +594,7 @@
           "title": "ralph：fresh-agent 循环与轮间传递",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -602,7 +602,7 @@
           "title": "跨轮 goal 与 Round Driver",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -610,7 +610,7 @@
           "title": "后台作业与时钟平面",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -618,7 +618,7 @@
           "title": "持久团队与共享任务板",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -626,7 +626,7 @@
           "title": "shipped 组合里的默认开关",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         }
       ]
@@ -643,7 +643,7 @@
           "title": "Primitive Selection · 原语选择",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         },
         {
@@ -651,7 +651,7 @@
           "title": "逐原语边界句",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -659,7 +659,7 @@
           "title": "跨原语路由与官方升级阶梯",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -667,7 +667,7 @@
           "title": "用法政策里没说清的部分",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         }
       ]
@@ -684,7 +684,7 @@
           "title": "Preset Composition and Contract Placement · 组合与合同",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         },
         {
@@ -692,7 +692,7 @@
           "title": "通道能力差异与继承",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -700,7 +700,7 @@
           "title": "preset 作为静态自包含模型",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -708,7 +708,7 @@
           "title": "worker 组合与唯一的收窄杠杆",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -716,7 +716,7 @@
           "title": "合同归属：政策与引擎",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -724,7 +724,7 @@
           "title": "归属链、深度预算与通知通道",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -732,7 +732,7 @@
           "title": "深度、并发与容量边界",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         }
       ]
@@ -749,7 +749,7 @@
           "title": "Completion and Observation · 终态与观测",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         },
         {
@@ -757,7 +757,7 @@
           "title": "接受、可见、静止与处置",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -765,7 +765,7 @@
           "title": "终态与有界重试权威",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -773,7 +773,7 @@
           "title": "Session 谱系与 Agent 实例",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -781,7 +781,7 @@
           "title": "持久事实、派生投影与活体权限",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -789,7 +789,7 @@
           "title": "委派图：节点与边的只读投影",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -797,7 +797,7 @@
           "title": "workflow 可复现性、取消与缺失结果",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -805,7 +805,7 @@
           "title": "证据分层",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         }
       ]
@@ -822,7 +822,7 @@
           "title": "Design Perspectives · 设计判断",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         },
         {
@@ -830,7 +830,7 @@
           "title": "图计算的本质",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -838,7 +838,7 @@
           "title": "外部叙事与源码真相",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -846,7 +846,7 @@
           "title": "为什么是原语而不是中心调度器",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -854,7 +854,7 @@
           "title": "委派面的九个陷阱",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         }
       ]
@@ -871,7 +871,7 @@
           "title": "Capability seams · 可替换能力",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         },
         {
@@ -879,7 +879,7 @@
           "title": "三角色、分包装、换执行世界",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "carried",
           "source": "topic"
         },
         {
@@ -887,7 +887,7 @@
           "title": "一次 bash：从 tool 调用到 sandbox argv",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -895,7 +895,7 @@
           "title": "Subagent 受管 activation 与产品 provider opt-in",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -903,7 +903,7 @@
           "title": "不是 seam 的能力：Schedule、Webhook 与 API Remote",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         },
         {
@@ -911,7 +911,7 @@
           "title": "Subagent direct-child 目录与宿主消息交付",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -919,7 +919,7 @@
           "title": "外发代理策略：一条进程级策略，不是 seam",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -927,7 +927,7 @@
           "title": "原生 containment：受管范围与 native/system",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -935,7 +935,7 @@
           "title": "外部生态桥：MCP 与 hooks",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -943,7 +943,7 @@
           "title": "SSH 远程执行族：一条连接，三个既有 seam 的远程 provider",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -951,7 +951,7 @@
           "title": "新执行面与编排 seam：面地图",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         }
       ]
@@ -968,7 +968,7 @@
           "title": "插件系统 · 三个轴",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         }
       ]
@@ -985,7 +985,7 @@
           "title": "Composition · 启动组合",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -993,7 +993,7 @@
           "title": "`boot()` 时序",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -1001,7 +1001,7 @@
           "title": "dump 与 boot 保真",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "carried",
           "source": "topic"
         },
         {
@@ -1009,7 +1009,7 @@
           "title": "用户 patch 的 HMR",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1017,7 +1017,7 @@
           "title": "profile 创建与保留名",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -1025,7 +1025,7 @@
           "title": "启动窗口与首屏交接",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         }
       ]
@@ -1042,7 +1042,7 @@
           "title": "Plugin lifecycle · 插件生命周期",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1050,7 +1050,7 @@
           "title": "打包：bundle 与 profile 的二分",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1058,7 +1058,7 @@
           "title": "分发：包怎么到达机器",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1066,7 +1066,7 @@
           "title": "安装：写盘的那一步",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1074,7 +1074,7 @@
           "title": "启动：从层列表到 ACTIVE 审计",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1082,7 +1082,7 @@
           "title": "特殊初始化：只发生一次的事",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1090,7 +1090,7 @@
           "title": "更新与启停：变化怎么落到运行中的树",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1098,7 +1098,7 @@
           "title": "卸载与数据留存：删掉什么、留下什么",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1106,7 +1106,7 @@
           "title": "首启与产品初始化：没有钩子时该怎么自己造",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1114,7 +1114,7 @@
           "title": "配置与设置：从声明、运行读取到 profile 保存",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1122,7 +1122,7 @@
           "title": "诊断地图：七类症状，每条都有判定命令",
           "role": "playbook",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1130,7 +1130,7 @@
           "title": "信任与执行边界：四类执行者，四条不能混的边界",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1138,7 +1138,7 @@
           "title": "从零到一个能跑的插件：六条命令",
           "role": "playbook",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         }
       ]
@@ -1155,7 +1155,7 @@
           "title": "Plugin inventory · 现成插件货架",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1163,7 +1163,7 @@
           "title": "01 · 八类能力与场景：新人 20 分钟消化路径",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -1171,7 +1171,7 @@
           "title": "02 · 插件货架：343 包逐组图鉴",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -1179,7 +1179,7 @@
           "title": "03 · 五张横切清单：按「要什么」查",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -1187,7 +1187,7 @@
           "title": "04 · 复用四条出路与缺口清单",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -1195,7 +1195,7 @@
           "title": "05 · 插件分类与设计思考",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         }
       ]
@@ -1212,7 +1212,7 @@
           "title": "插件配置：运行时声明、解析与消费",
           "role": "map",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1220,7 +1220,7 @@
           "title": "Config 与同步 Standard Schema",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1228,7 +1228,7 @@
           "title": "精确解析：缺省、类型与未知字段",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1236,7 +1236,7 @@
           "title": "配置消费方：序列化、投影、目录与设置 UI",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1244,7 +1244,7 @@
           "title": "复合声明与纯转换",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         }
       ]
@@ -1261,7 +1261,7 @@
           "title": "Experimental · 实验能力收编地",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1269,7 +1269,7 @@
           "title": "ptc-runtime-python：CPython 子进程后端",
           "role": "experiment",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -1277,7 +1277,7 @@
           "title": "Agent Teams：多代理编组",
           "role": "experiment",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -1285,7 +1285,7 @@
           "title": "Inspector：CDP 调试面",
           "role": "experiment",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -1293,7 +1293,7 @@
           "title": "实验合同与隔离：命名、发布、执行",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         }
       ]
@@ -1310,7 +1310,7 @@
           "title": "Tools, prompt, LLM · 模型可见面",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         },
         {
@@ -1318,7 +1318,7 @@
           "title": "Prompt section 顺序与前缀稳定",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1326,7 +1326,7 @@
           "title": "工具管道、审批与 timeout",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1334,7 +1334,7 @@
           "title": "system prompt 作为 surface 节点",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1342,7 +1342,7 @@
           "title": "in-history 提示词替换",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1350,7 +1350,7 @@
           "title": "chunk 到 settlement",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1358,7 +1358,7 @@
           "title": "文件块与内容块投影",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1366,7 +1366,7 @@
           "title": "Skill 正文的发现、加载与会话保留",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         }
       ]
@@ -1383,7 +1383,7 @@
           "title": "Surfaces · 人对机器的入口",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1391,7 +1391,7 @@
           "title": "源码启动、built bin 与 launcher profile",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -1399,7 +1399,7 @@
           "title": "ACP 与 JSON-RPC 各自保证什么",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -1407,7 +1407,7 @@
           "title": "桌面入口：Electron 壳 + 私有 Host",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         }
       ]
@@ -1424,7 +1424,7 @@
           "title": "Test Strategy · 测试证据、执行范围与结果验收",
           "role": "map",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         },
         {
@@ -1432,7 +1432,7 @@
           "title": "01 · 测试思想：让通过结果对应明确的行为",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         },
         {
@@ -1440,7 +1440,7 @@
           "title": "02 — 测试分层全景：七层宪法层与广义测试面",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1448,7 +1448,7 @@
           "title": "03 — 资产账本：自动化测试资产的分布与成本",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1456,7 +1456,7 @@
           "title": "04 · 防漏检查：自动执行与评审责任",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         },
         {
@@ -1464,7 +1464,7 @@
           "title": "05 · 测试决策流：按改变的行为选择证据",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         },
         {
@@ -1472,7 +1472,7 @@
           "title": "06 · 规则所有权：政策、执行与证据各自归属",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         },
         {
@@ -1480,7 +1480,7 @@
           "title": "07 · CI 门禁：执行范围、跳过与结果聚合",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1488,7 +1488,7 @@
           "title": "08 — 测试可靠性纪律：共享世界上让偶发失败无处藏身",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "carried",
           "source": "topic"
         },
         {
@@ -1496,7 +1496,7 @@
           "title": "09 — 测试基建：test-support 七件套、横切 helper 与 Python 面",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "carried",
           "source": "topic"
         },
         {
@@ -1504,7 +1504,7 @@
           "title": "10 · 会话快照：固定模型决策，重跑当前实现",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         },
         {
@@ -1512,7 +1512,7 @@
           "title": "11 · 快照机制的对外面：发布包、夹具与接线",
           "role": "mechanism",
           "verifiedAt": "ac711fff2e39a31e2ad127126dc7e4d251dc208a",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         },
         {
@@ -1520,7 +1520,7 @@
           "title": "12 — probe：探针是一种取证动作，不是测试资产",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -1528,7 +1528,7 @@
           "title": "13 — 插件测试策略：政策对一个新插件的要求",
           "role": "playbook",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -1536,7 +1536,7 @@
           "title": "14 — 插件测试实战：五个真实插件的测试组合解剖",
           "role": "playbook",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "topic"
         },
         {
@@ -1544,7 +1544,7 @@
           "title": "15 — 插件项目测试契约：从 DSH 的五级台阶到你的仓",
           "role": "playbook",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         }
       ]
@@ -1561,7 +1561,7 @@
           "title": "Development Flow · DSH 的决策 SDLC",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1569,7 +1569,7 @@
           "title": "01 — 一条决定活在哪：两个设计轴、三种义务、固定三层的树",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1577,7 +1577,7 @@
           "title": "02 — 哪些规则真的会红：三个 leaf 门禁的逐条规则",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1585,7 +1585,7 @@
           "title": "03 — 状态之间怎么走：两套判据、一次最小化、一处门禁空白",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         },
         {
@@ -1593,7 +1593,7 @@
           "title": "04 — 忘记的纪律：四分法、校准样例与一次可复核的批量归档",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "carried",
           "source": "page"
         },
         {
@@ -1601,7 +1601,7 @@
           "title": "05 — 学到的东西怎么回到仓库：元环与它的强制力梯度",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1609,7 +1609,7 @@
           "title": "06 — 这套制度哪里没有闭环：六条可证伪的缺口",
           "role": "analysis",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1617,7 +1617,7 @@
           "title": "07 — 命名、引用与家务规则：把「为什么不这么写」也写下来的工程习惯",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1625,7 +1625,7 @@
           "title": "08 — 谁在强制：`doc-sync` 之外还有五类执法者",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1633,7 +1633,7 @@
           "title": "class：六个决策种类，一条分界线",
           "role": "mechanism",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         }
       ]
@@ -1650,7 +1650,7 @@
           "title": "Harness idea · dsh 作为 harness 的思想",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -1658,7 +1658,7 @@
           "title": "Harness 的职责与基底：插件图、事件流与五个运行时问题",
           "role": "analysis",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -1666,7 +1666,7 @@
           "title": "可读性（legibility）从哪来：为什么 coding agent 容易读懂 dsh",
           "role": "analysis",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -1674,7 +1674,7 @@
           "title": "为什么懂了就做对：正确路径（paved road）是阻力最小的路径",
           "role": "analysis",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -1682,7 +1682,7 @@
           "title": "参与阶梯（participation ladder）：从改配置到改 loop",
           "role": "analysis",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -1690,7 +1690,7 @@
           "title": "动态可读性（dynamic legibility）：dsh 可以回答，也可以试验",
           "role": "analysis",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -1698,7 +1698,7 @@
           "title": "技术选型与语言贴合：dsh 为什么容易被 coding agent 消化",
           "role": "analysis",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -1706,7 +1706,7 @@
           "title": "边界、成本与适用条件：原则与智能无关，形状与压力有关",
           "role": "analysis",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -1714,7 +1714,7 @@
           "title": "判断纪律：本专题自己的知识从哪来，凭什么可信",
           "role": "analysis",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         },
         {
@@ -1722,7 +1722,7 @@
           "title": "反馈如何闭环：harness 报告，模型裁决，仓库学习",
           "role": "analysis",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "matrix"
         }
       ]
@@ -1739,7 +1739,7 @@
           "title": "Canon · DSH 自己的词与规矩",
           "role": "map",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1747,7 +1747,7 @@
           "title": "GLOSSARY · DSH 的词",
           "role": "analysis",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1755,7 +1755,7 @@
           "title": "DSH 自己立下的七条判断",
           "role": "analysis",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1763,7 +1763,7 @@
           "title": "不再使用的写法",
           "role": "analysis",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1771,7 +1771,7 @@
           "title": "措辞与引用纪律",
           "role": "analysis",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1779,7 +1779,7 @@
           "title": "常规流程的名字与边界",
           "role": "analysis",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         },
         {
@@ -1787,7 +1787,7 @@
           "title": "外部说法的定级与写法",
           "role": "analysis",
           "verifiedAt": "b830ec950faba0a46dda564be3e2d854afed94f1",
-          "status": "reverified",
+          "status": "needs-recheck",
           "source": "page"
         }
       ]
