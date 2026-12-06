@@ -1,0 +1,70 @@
+# DSH 插件升级适配全景手册（`0.2.1` → `0.2.2`）
+
+本目录面向**在 DSH `0.2.1`（具体对齐 `0.2.1-rc.5`）上开发过外部插件、自定义 profile/bundle、Client UI 扩展或编排脚本的作者**，集中整理升级到 `0.2.2`（`0.2.2-rc.5`）时**所有“原来存在的东西变了/删了/换行为”的破坏性变更**。
+
+> **为什么需要这份手册**：`0.2.1` → `0.2.2` 不只是新增了包（`+41` 新包），还包含 **10 个包的删除/迁出**、**101 篇升级指南覆盖的 API/配置/生命周期/语义破坏性调整**，以及 **Node `>= 24.9.0`** 底座升级。新能力你不一定要用，但**旧插件依赖的原接口如果变了，就会直接编译报错、启动拒绝或运行时静默失效**。
+
+## 一、按插件类型快速分诊（先看你会撞到哪几章）
+
+| 你的插件属于哪一类 / 用到了什么 | 必读章节 | 最高频的“老接口踩坑点” |
+|---|---|---|
+| **所有插件 / 通用基座**（依赖 `cordis`、`session`、`agent`、`session-projection`、`app-boot`、模型选择、发布构建） | [01 · 运行基座、Cordis、Session 与组合清单](./01-runtime-cordis-session-and-bundles.md) | Node `>= 24.9.0`；`SessionProjectionRegistry.register()` 变异步句柄；`parentAgent`/`ownerAgent` 及树归属方法全删（迁入 `ctx.subagents`）；`session/created` 期间禁止写入且 `ctx.agents.get` 返回 `undefined`；`agent/request` 禁改模型/强度；`Session.append` 双重载；`app-boot` 列表迁至 `official-bundles` |
+| **多代理协同**（`agent-team`、`subagent`、`preset`、创造模式 skill） | [02 · Agent Team 毕业与 Subagent 重构](./02-agent-team-and-subagent.md) · 孙目录 [agent-team/](./agent-team/00-index.md) | `experimental-agent-team*` 改名转正、`agent-team-profile` 退役；`ctx.agentTeams` 删除发信/建人/等待方法；`wait_agent` 不再被任务变更唤醒；`agent_id`/`target` → `agent`；内置默认关 `interrupt_agent`；创造模式 4 skill 合一为 `dsh-doc` |
+| **工具 / PTC / LLM / 文件系统 / 审批** | [03 · 工具、PTC、LLM 与文件系统变更](./03-tools-ptc-llm-and-fs.md) | **`system-prompt/assemble` 不再携带 `tools`**（改用注册时 `{ when }`）；`dsh-tools` 拒绝 `mode`/`maxParallelSubCalls`（拆出 `tool-executor-native`/`ptc`）；`fs-observation-policy` 默认禁用；`new LlmError` 限制内置 code；`runtime-context` 文本加 `<system-reminder>`；`ApprovalService` 强依赖 `sessionProjections` |
+| **Web Client / UI / 菜单 / 多语言 / Desktop 浮层** | [04 · Client UI、插槽、右键菜单与国际化](./04-client-ui-and-slots.md) | 内置注册 `ja/es/fr/de/ru/pt` 会与第三方语言包冲突；`useAnchoredPosition` 与 `Menu.getAnchorRect` 删除（改 CSS 锚定）；`ctx.menus` → `ctx.contextMenus`、`MenuTarget` → `ContextMenuTarget`；`ui-deepseek-model-label-1017` 删除；macOS 浮层需声明 `window-drag-regions` |
+| **特定领域插件**（Web Search、Office、Schedule、Account、Forge、CUA、Terminal、SDK/Headless） | [05 · 特定领域包与 SDK/Headless 变更](./05-domain-plugins-and-sdks.md) | `web-search-exa/perplexity` 删除；`office-to-pdf` → `office-kit`；`schedule_update/delete` → `schedule_edit/view` + RRULE；`deepseek-account-platform` & `account-controller` 删除 → `deepseek-account`；`sdk-minimal` 强检查点 |
+
+---
+
+## 二、一分钟全仓自检扫描命令
+
+在**你自己的外部插件仓库根目录**下执行以下 grep/rg，把命中的位置直接对应到上面各章即可（命中为 0 的板块大概率无需改动）：
+
+```sh
+# 1. 已删除 / 已迁出 / 已退役的包名（01, 02, 05）
+rg -n "dsh-experimental-(agent-team|tool-agent-team|client-ui-agent-team|agent-team-profile)|dsh-api-account-controller|dsh-deepseek-account-platform|dsh-office-to-pdf|dsh-web-search-(exa|perplexity)|ui-deepseek-model-label-1017"
+
+# 2. Cordis / Agent / Session / Projection 高危接口变更（01）
+rg -n "parentAgent|ownerAgent|isOwnedBy|agentRegistry\.roots|agent/request|installModelSelection|ModelSelectionRef|sessionProjections\.register|stateOf\(|cachedSnapshot|EntryTree|applyEntryPatches|ClientTimerService|PROFILE_TEMPLATES|OPTIONAL_BUNDLES|updatable"
+
+# 3. Agent Team & Subagent 变更（02 & agent-team/）
+rg -n "spawnTeammate|waitForChange|tryMembership|listMembers|drainChildren|listChildren|modelSelectionSettings|spawn_teammate|noProgress|agent_id|maxMembers|maxMessageBytes|disposalTimeoutMs|freshProvider|forkProvider|editing-cordis-compositions|cordis-plugin-development"
+
+# 4. 工具 / Prompt / PTC / LLM / 文件系统变更（03）
+rg -n "system-prompt/assemble|assembly\.tools|DSH_TOOLS_MODE|maxParallelSubCalls|CodeRunFailedError|ToolExecutionPipeline|executeToolBatch|new LlmError|fs-observation-policy|exit_plan_mode"
+
+# 5. Client UI / 菜单 / 多语言变更（04）
+rg -n "useAnchoredPosition|AnchoredPositionOptions|getAnchorRect|ctx\.menus|MenuTarget|useMenuTarget|contextMenuTrigger|menuPoint|addLanguage\(|ProcessActivity|TeamActionProps"
+
+# 6. 特定领域包变更（05）
+rg -n "officeToPdf|OfficeToPdf|schedule_update|schedule_delete|scheduleView|PlatformAccount|SandboxUnsupportedPolicyError|optional-terminal-(bash|pwsh)|TerminalBackendCleanupError"
+```
+
+---
+
+## 三、按变更严重度分级（建议改造顺序）
+
+1. **P0 · 启动即崩 / 编译失败（必改）**
+   - 包名删除或改名（10 个删除/迁出包；`app-boot` 列表迁移；`office-to-pdf` / `deepseek-account-platform` 替换）。
+   - 被框架在初始化阶段显式 `throw` 拒绝的配置键（`dsh-tools` 的 `mode`/`maxParallelSubCalls`；`agent-team` 的 `maxMembers`/`maxMessageBytes`/`disposalTimeoutMs`；`tool-agent-team` 的 `interrupt`/`freshProvider`/`forkProvider`）。
+   - 启动重复注册冲突（第三方语言包注册 `ja/es/fr/de/ru/pt` 或内置字典）。
+   - TypeScript 编译阻断（`parentAgent`/`ownerAgent`/`isOwnedBy`/`roots` 移除、`SessionProjectionRegistry.register()` 返回值、`Session.append` 重载、`new LlmError` 仅接受内置 code、`MenuTarget` → `ContextMenuTarget`、`useAnchoredPosition`/`getAnchorRect` 移除、`BundleInfo.updatable` → `update` 等）。
+2. **P1 · 不报错但静默失效 / 逻辑错误（最危险，重点检查）**
+   - `system-prompt/assemble` 中修改 `tools` 不再生效，读取 `assembly.tools` 为 `undefined`。
+   - `session/created` 监听器内写入 Session 被拒绝、或读取 `ctx.agents.get(session.id)` 返回 `undefined`；`agent/request` 监听器尝试改模型/推理强度直接抛错。
+   - `session.follow` 省略 `activate` 时不再自动激活冷普通 Agent。
+   - `ctx.agentTeams` / `wait_agent` 语义变化：任务变更不再唤醒 `wait_agent`，也不再自动拉起空闲成员；`tool-subagent-control` 在 `dsh-base` 默认禁用 `interrupt_agent`。
+   - `ctx.sessionProjections.snapshot(session, keys)` 不再顺带计算未请求的单元；`session.list` 不再带 `contextBreakdown` / `contextPressure`。
+   - `fs-observation-policy` 默认禁用（`write`/`edit` 不再强制先读）；`web_search` 默认提供方与凭据字段变化。
+3. **P2 · 仅影响部分测试夹具 / 可选 UI / 特定领域包（按需处理）**
+   - 快照/回放夹具里的文本格式变化（`started subagent <name>`、`Agent <name> sent a message:`、`list_agents` 行格式、`<system-reminder>` 包裹、`exit_plan_mode` 默认隐藏）。
+   - Node 运行时环境与 `engines.node` 升至 `>= 24.9.0`。
+
+## 上游权威索引（给下游 Agent 的总入口）
+
+本指南所有结论均对照仓库内一手源码与升级文档整理：
+- 架构与规范总入口：[docs/architecture.zh.md](../../docs/architecture.zh.md) · [防御性模式总览](../../docs/defensive-patterns/README.zh.md) · [包接口契约规范](../../docs/defensive-patterns/package-surface.zh.md)
+- 升级指南目录：[docs/upgrade-guide/](../../docs/upgrade-guide/)（`v0.2.1-alpha.2` ~ `v0.2.2-rc.4` 跨度内全部 101 篇）
+- 自动生成的配置与工具字典：[配置字典 docs/config-catalog.zh.md](../../docs/config-catalog.zh.md) · [工具字典 docs/tool-catalog.zh.md](../../docs/tool-catalog.zh.md)
+- 官方组合清单与默认层叠：[packages/util/official-bundles/src/bundles.ts](../../packages/util/official-bundles/src/bundles.ts) · [base/cordis.patch.yml](../../packages/bundle/base/cordis.patch.yml) · [web-app/cordis.patch.yml](../../packages/bundle/web-app/cordis.patch.yml)
+- 持久化变更确认目录：[docs/persistence-changes/](../../docs/persistence-changes/)
