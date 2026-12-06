@@ -15,7 +15,7 @@
 | 职责分组 | 暴露给模型的工具名 | 关键运行机制说明 |
 |---|---|---|
 | **1. 终端执行（1）** | `bash`（Windows 下自动切换为 `pwsh`） | **单次独立子进程**（one-shot）：每次调用拉起新进程，目录与临时环境变量不跨调用残留 |
-| **2. 文件与搜索（7）** | `read` · `read_image` · `edit` · `write` · `working_directory` · `glob` · `grep` | 改文件受 `read-before-edit` 保护；`glob`/`grep` 直接调包内自带的 `@vscode/ripgrep`，不依赖用户机器是否装了 `rg` |
+| **2. 文件与搜索（7）** | `read` · `read_image` · `edit` · `write` · `working_directory` · `glob` · `grep` | 文件读写与局部补丁（可选开启 `fs-observation-policy` 护栏，默认关）；`glob`/`grep` 直接调包内自带的 `@vscode/ripgrep`，不依赖用户机器是否装了 `rg` |
 | **3. 后台任务（3）** | `job_list` · `job_output` · `job_kill` | 跟踪、读取或终止转入后台运行的长耗时命令与任务 |
 | **4. 定时调度（4）** | `schedule_list` · `schedule_create` · `schedule_edit` · `schedule_view` | 在当前会话内设置基于 RFC 5545 `rrule` 的延时提醒或周期性跟进检查 |
 | **5. 长任务推进（5）** | `create_goal` · `get_goal` · `update_goal` · `exit_plan_mode` · `todo_write` | 支撑 `/goal` 持久目标验收、`/plan` 方案审批卡片（`exit_plan_mode` 进计划态后渐进披露）与底栏实时进度条 |

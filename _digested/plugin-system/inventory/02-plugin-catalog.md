@@ -19,6 +19,7 @@
 *   **llm/**: 模型适配与重试机制。
 *   **shell / subprocess / ssh / terminal / ptc-runtime / sandbox**: 命令执行、SSH、终端、PTC 运行时与沙箱（分布在这些一级域目录中）。
 *   **subagent/**: 委派编排。
+*   **team/**: 团队协作与共享任务（`agent-team`、`tool-agent-team`）。
 *   **host/**: WebServer 与静态资源服务。
 *   **client/**: 浏览器端 UI 与插件。
 

@@ -65,11 +65,11 @@
 
 ## 缺口六：改过口径的规则，旧引文的门禁只覆盖 canon 标注引文
 
-**观察。** 判据本身会被收窄。`Every non-trivial change MUST add or update at least one Agent Note in the same PR` 曾是明文规则，直到 `730bcc7c85`（2026-09-17）把它改成 only-for。改完之后，这句旧文**仍然留在仓库与下游语料里被当作现行规则引用**——本专题核查三份语料时，在 `_faq_on_digested` 的四处（`06_change-landing-path/06-human-and-agent-roles.md`、`06_change-landing-path/research.md`、`11_native-development-loop/answer.md`、`11_native-development-loop/runtime-user-journey.md`）发现它被原样引用，没有一处标注它已失效。
+**观察。** 判据本身会被收窄。`Every non-trivial change MUST add or update at least one Agent Note in the same PR` 曾是明文规则，直到 `730bcc7c85`（2026-09-17）把它收窄为仅因持久决策取舍才写（only-for）。由于历史语料或外部转述往往按文件路径或行号引用规则文本，一旦上游改写而下游未同步，旧口径就可能继续留在文档里被当成现行要求；在 `_faq_on_digested`（`20_agent-note-quality-bar/{answer.md,01-when-to-write-and-how.md}`）中需显式加注警惕这一已废弃旧句。
 
 **为什么门禁抓不到。** 所有门禁验证的是「这句话引用的**文件与行号**存在」，没有一道验证「这句话还是那个文件里的话」。行号仍在、文件仍在、链接仍可解析，于是旧引文在机械意义上完全合法，在语义意义上已经错了。这不是某一份语料的问题，是「用行号锚定引文」这种引用方式的固有缺口：行号是位置，不是版本身份。
 
-**已存在的缓解。** 其一是手写的：`20_agent-note-quality-bar/01-should-i-write-one.md` 自己加了一条警告，说明看到这句时该以 `730bcc7c85` 为准。其二是机器的、但范围窄：`_digested/verify.mjs` 的 canon 引文校验（`checkCanonQuotes`）把 canon 里每条标「原文/译」的引文逐字比对它点名的 repo 文件当前内容，装饰漂移（粗体、链接、标点）当场红。它只覆盖 `_digested/canon/` 的标注引文，不覆盖其它语料、也不覆盖按行号锚定的非标注引文——缺口对其余范围仍然成立。
+**已存在的缓解。** 其一是人工警示：[`20_agent-note-quality-bar/01-when-to-write-and-how.md`](../../_faq_on_digested/20_agent-note-quality-bar/01-when-to-write-and-how.md) 显式提示该旧规已在 `730bcc7c85` 废弃。其二是机器的、但范围窄：`_digested/verify.mjs` 的 canon 引文校验（`checkCanonQuotes`）把 canon 里每条标「原文/译」的引文逐字比对它点名的 repo 文件当前内容，装饰漂移（粗体、链接、标点）当场红。它只覆盖 `_digested/canon/` 的标注引文，不覆盖其它语料、也不覆盖按行号锚定的非标注引文——缺口对其余范围仍然成立。
 
 **可证伪。** canon 标注引文这一角已被 `checkCanonQuotes` 覆盖（见上）；缺口的剩余范围是其它语料与非标注引文。若把同样的逐字比对扩到 `_faq_on_digested` 等语料的引文、或扩到按行号锚定的引用，这条缺口随之消失。反过来说，只要引文靠行号锚定且无逐字比对，这类陈旧就会持续产生。
 

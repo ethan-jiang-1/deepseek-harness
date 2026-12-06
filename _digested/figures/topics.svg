@@ -74,7 +74,7 @@
 
   <rect x="340" y="362" width="280" height="58" rx="8" fill="#fff7ed" stroke="#fdba74"/>
   <text x="480" y="386" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">L10 · experimental/</text>
-  <text x="480" y="406" text-anchor="middle" font-size="11" fill="#c2410c">实验合同与隔离 · Agent Teams 等</text>
+  <text x="480" y="406" text-anchor="middle" font-size="11" fill="#c2410c">实验合同与隔离 · 原型与可选评估面</text>
 
   <line x1="620" y1="391" x2="648" y2="391" stroke="#4b5563" marker-end="url(#tarr)"/>
 

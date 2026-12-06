@@ -32,7 +32,7 @@ dsh 的进程里运行的是一棵**插件树**：对话循环、读写文件、
 |------|------|--------|
 | `system-overview/` | 总体系统专题 | 按下回车之后，这些插件怎么拼成一次能跑的对话——先读这。 |
 | `two-tree-runtime/` | 两个运行时 | 同一套 Cordis 在 Node 与浏览器各长一棵插件树，中间是类型化的线：`framework/` 框架本体、`client/` 浏览器那棵树、`remote/` 两棵树之间。写插件、加 slot、加 `@Remote` 方法都从这里进。 |
-| `runtime-profiles/` | 运行时配置 | 五种官方启动方式（web / headless / sdk / sdk-minimal / acp）各自带哪些插件、差在哪。 |
+| `runtime-profiles/` | 运行时配置 | 五个 launcher profile（web / headless / sdk / sdk-minimal / acp）与 Electron 应用自有的 desktop profile 各自带哪些插件、差在哪。 |
 | `runtime-integrity/` | 插件配置 | 插件 Config 的 Schemastery 解析、Cordis 激活校验及 DSH 消费者的保证范围。 |
 | `session-and-loop/` | 会话与驱动 | 对话存在哪、怎么读回来：session log 的格式、世代与投影。 |
 | `agent-loop/` | 推进、边界与 Goal 驱动 | 一次对话怎么推进与收尾：turn/step 边界、goal 状态机、自动续轮。 |

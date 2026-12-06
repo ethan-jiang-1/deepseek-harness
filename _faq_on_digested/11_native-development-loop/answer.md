@@ -4,7 +4,7 @@
 
 觉得 DSH“轻松好用”，其实来自两套完全不同层面的设计——聊之前必须先把**“谁在觉得轻松”**拆开：
 
-1. **如果你是打开 Web 或 CLI 指挥 DSH 干活的用户**：你根本碰不到仓库里的门禁脚本或 Agent Note。你觉得省心，是因为 **DSH 的运行时产品姿态**——工作区内直接读写、只有越权提权才弹窗找你；能自己读代码查明白的事绝不反问你；改文件前强制先读防瞎改；进度有实时 Todo 面板和可选的 `/plan` 审批卡兜着；跑偏卡壳时先温和提醒而不是直接报错崩掉。
+1. **如果你是打开 Web 或 CLI 指挥 DSH 干活的用户**：你根本碰不到仓库里的门禁脚本或 Agent Note。你觉得省心，是因为 **DSH 的运行时产品姿态**——工作区内直接读写、只有越权提权才弹窗找你；能自己读代码查明白的事绝不反问你；改文件前可按需启用观察保护防瞎改；进度有实时 Todo 面板和可选的 `/plan` 审批卡兜着；跑偏卡壳时先温和提醒而不是直接报错崩掉。
 2. **如果你是在 DSH 仓库里开发（指挥 Coding Agent 改代码、写插件的维护者）**：你觉得顺手，是因为仓库把 **“窄证据切片闭环”** 做成了最省力的默认轨道——`核对现场 → 圈定窄 diff → 改源头并自动派生 → 只跑针对本次回归的最小检查 → 机械规则进门禁 / 持久取舍进 Note → 老实报告跑过的命令`。人在外圈只管切小任务、审关键证据；繁琐的合规体力活由内圈的 Agent 和门禁消化掉。
 
 下面把这两层分别摊开讲透，最后把它的真实代价和边界也摊在桌面上。想看从零写一个新工具走完闭环的实战推演，直接看 [`01-walkthrough-adding-a-tool.md`](./01-walkthrough-adding-a-tool.md)。
@@ -17,8 +17,8 @@
 
 1. **只在真正需要你拍板的地方打断你**
    默认权限是 `workspace-write` 配 `ask`：工作区内的正常读写直接干，只有触发沙箱提权时才会弹出审批面板（`Reject` / `Allow once`）。同时，系统提示词给 `ask_user_question` 立了死规矩：**凡是翻代码能自己查清的事实一律自己查，严禁问用户“代码在哪”**（`"Resolve discoverable facts by inspection... Do not ask the user where code lives"`），而且明确规定“用户在闲聊里的附和不算数，正式审批才算数”。
-2. **引擎级强制“先看再改”，防盲目覆盖**
-   不管开没开计划模式，底层 [`fs-observation-policy`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/fs/fs-observation-policy/src/index.ts) 都在生效：没先 `read` 过的文件调 `edit` 直接报 `FS_NOT_OBSERVED`，写文件也带版本校验防意外覆盖。
+2. **可选的“先看再改”护栏，以及普通写入的低摩擦默认**
+   DSH 在 [`dsh-base`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/base/cordis.patch.yml) 中打包了 [`fs-observation-policy`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/fs/fs-observation-policy/src/index.ts) 插件（启用时对未先 `read` 的 `edit` 报 `FS_NOT_OBSERVED` 并校验版本）；不过在默认配置里 `dsh-base` 显式将其设为 `disabled: true` 以减少常规编码回合的摩擦，需要强防盲目覆盖时在 profile overlay 里设为 `disabled: false` 即可开启。
 3. **进度看得见，大活可先审方案**
    多步任务有 [`todo_write`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/todo/tool-todo/src/index.ts) 实时刷新底栏进度条；遇到复杂改动，敲 `/plan` 进入计划模式后，模型交卷时在 Web 端渲染出专门的决策卡片（按钮是 `Approve` / `Keep planning`，聊透或批准再动手）。
 4. **知识按需加载，不用人提前喂说明书**
@@ -66,7 +66,7 @@
 
 | 层级 | 具体包含什么 | 谁在管 |
 |---|---|---|
-| **1. Harness 运行时默认** | `workspace-write + ask` 权限、`read-before-edit` 校验、技能按需加载、后台子智能体自动回交、`lefthook.yml` 本地钩子、CI 门禁矩阵 | **代码与配置硬性执行** |
+| **1. Harness 运行时默认** | `workspace-write + ask` 权限、可选 `fs-observation-policy`（默认关）与工具批调度、技能按需加载、后台子智能体自动回交、`lefthook.yml` 本地钩子、CI 门禁矩阵 | **代码与配置硬性执行** |
 | **2. 仓库贡献纪律** | “只跑最窄测试不跑全套”“只报实际跑过的命令”“涉及持久取舍写 Agent Note” | **`AGENTS.md` 与 `dsh-*` 技能引导**（你真在本地敲 `pnpm run test` 全量跑一遍，机器并不会拦你） |
 | **3. 团队历史惯例** | 代码+文档+测试同提交落地、出问题整 PR 回滚、分支演进中保留 checkpoint 或按需用 stacked PR / 普通独立 PR | **Git 历史里的协作习惯**（简单改动完全可以走普通单分支 PR，不必强套栈式 PR） |
 

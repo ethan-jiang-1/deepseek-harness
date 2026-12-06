@@ -1,6 +1,6 @@
 # 新执行面与编排 seam：面地图
 
-> 除了 shell / fs / subprocess 这些教科书 seam，DSH 还有一批较新的能力面：浏览器与桌面控制、语音、账号登录态、MCP resources、文档转换、交付物、插件编排、会话执行目录、翻译。它们的形状各不相同——有的是独占注册位，有的是 core 服务，有的直接是 Remote 服务。本篇按形状给每张面一个定位：Service 合同、provider 集、启用方式与消费者。SSH 远程执行族单独成页（[`09`](./03-ssh-execution.md)），这里不重复；某个面挣到自己的深潜页时再展开。
+> 除了 shell / fs / subprocess 这些教科书 seam，DSH 还有一批较新的能力面：浏览器与桌面控制、语音、账号登录态、MCP resources、文档转换、交付物、插件编排、会话执行目录、翻译。它们的形状各不相同——有的是独占注册位，有的是 core 服务，有的直接是 Remote 服务。本篇按形状给每张面一个定位：Service 合同、provider 集、启用方式与消费者。SSH 远程执行族单独成页（[`03-ssh-execution.md`](./03-ssh-execution.md)），这里不重复；某个面挣到自己的深潜页时再展开。
 
 源码核验入口：`packages/browser-use/`、`packages/computer-use/`、`packages/experimental/speech-to-text/`、`packages/experimental/api-speech-to-text/`、`packages/experimental/speech-to-text-sensevoice/`、`packages/experimental/voice-input-bundle/`、`packages/experimental/client-ui-voice-input/`、`packages/credentials/deepseek-account/`、`packages/mcp/mcp-resources/`、`packages/document/office-kit/`、`packages/deliverables/`、`packages/boot/plugin-manager/`、`packages/boot/config-editor/`、`packages/session/working-directory/`、`packages/experimental/worktree/`、`packages/api/remote-access/`、`packages/boot/plugin-market/`、`packages/experimental/translator/`、`packages/experimental/client-ui-cot-translation/`、`packages/experimental/claude-code-mods/`、`packages/bundle/web-app/`、`packages/web/web-deepseek-api/`。
 
@@ -22,7 +22,7 @@ Definition 是 `McpResourceRuntime`（`packages/mcp/mcp-resources/src/index.ts`�
 
 ## Remote 服务样本：officeKit
 
-Definition 即实现：`OfficeKit` 继承 `TypertRemoteService`（`packages/document/office-kit/src/index.ts:127,147`，`ctx.officeKit`；原 `office-to-pdf` 与 `apps/desktop-host/src/office*.ts` 已移除）——它仍是 [`04`](../core/02-new-seams-remote.md)「非三角色 seam：API Remote」形状的样本，不是三角色 seam。机制：按声明的原生目标引擎（否则回落 Node WASM）在 Host 上转换、重算与渲染 PDF/图像，`ConversionQueue` 按并发/队列/字节上限收纳转换任务，`OutputStore` 按 `session/disposed` 释放临时输出；无可用原生 kit 时仍正常注册，只在调用转换时返回 `OfficeKitError('unavailable')`。配合 `packages/document/tool-office/`（`office_convert`、`office_recalculate`、`office_render`）与 `packages/skill/skill-office/`；Client 侧 `ui-sidebar-documentpreview`（`packages/client/ui-sidebar-documentpreview/src/client/office/index.ts`）注入 `'remote.officeKit'` 调用，该 Remote 随 `packages/api/remotes/src/client/index.ts` 清单挂载。
+Definition 即实现：`OfficeKit` 继承 `TypertRemoteService`（`packages/document/office-kit/src/index.ts:127,147`，`ctx.officeKit`；原 `office-to-pdf` 与 `apps/desktop-host/src/office*.ts` 已移除）——它仍是 （[`02-new-seams-remote.md`](../core/02-new-seams-remote.md)「非三角色 seam：API Remote」形状的样本，不是三角色 seam）。机制：按声明的原生目标引擎（否则回落 Node WASM）在 Host 上转换、重算与渲染 PDF/图像，`ConversionQueue` 按并发/队列/字节上限收纳转换任务，`OutputStore` 按 `session/disposed` 释放临时输出；无可用原生 kit 时仍正常注册，只在调用转换时返回 `OfficeKitError('unavailable')`。配合 `packages/document/tool-office/`（`office_convert`、`office_recalculate`、`office_render`）与 `packages/skill/skill-office/`；Client 侧 `ui-sidebar-documentpreview`（`packages/client/ui-sidebar-documentpreview/src/client/office/index.ts`）注入 `'remote.officeKit'` 调用，该 Remote 随 `packages/api/remotes/src/client/index.ts` 清单挂载。
 
 ## 交付物：present 工具 + workspace/changes 事件族
 

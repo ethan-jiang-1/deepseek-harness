@@ -38,7 +38,7 @@ DSH 的 `app-boot` 和 `plugin-manager` 提供了稳固的微内核装载机制�
 | 归属领域 | DSH 原生提供什么 | 发行方必须自己决定与守住的边界 |
 |---|---|---|
 | **1. 可执行入口与运行时底座** | 统一的 `dsh` CLI 与内置桌面壳启动链 | 严守 **`Only dsh profiles launch supported Node apps`**：绝不手搓绕过 `dsh` 的第二套 Node 启动器。外层包装脚本、systemd 单元或容器 Entrypoint 只负责设好环境变量与参数，最终 `exec dsh --profile <name>`。 |
-| **2. Profile 与 Bundle 组装** | 出厂模板（`web` / `headless` / `sdk` / `acp`）、`--from-default-profile` 派生与四层 Patch 叠加 | 选定采用哪种交付形态（应用内直装单 Bundle、CLI 自动化派生自命名 Profile，还是完整容器镜像封装）。牢记**普通插件行的 `config` 是整块对象替换**，不能对别人的内层数组做局部追加（详见 [`02-profiles-and-ownership.md`](./02-profiles-and-ownership.md)）。 |
+| **2. Profile 与 Bundle 组装** | 出厂模板（`web` / `headless` / `sdk` / `sdk-minimal` / `acp`）、`--from-default-profile` 派生与四层 Patch 叠加 | 选定采用哪种交付形态（应用内直装单 Bundle、CLI 自动化派生自命名 Profile，还是完整容器镜像封装）。牢记**普通插件行的 `config` 是整块对象替换**，不能对别人的内层数组做局部追加（详见 [`02-profiles-and-ownership.md`](./02-profiles-and-ownership.md)）。 |
 | **3. 主目录与多端数据隔离** | 通过 `DSH_HOME` 与 `DSH_AGENTS_HOME` 环境变量重定向根路径 | **同一个 `$DSH_HOME` 下的不同 Profile 默认共享 `sessions/`、`workspaces`、`storages/` 和 `.credentials.yaml`**。若要与用户的日常 DSH 彻底隔开，必须指定独立的 `DSH_HOME` + 独立监听端口（桌面壳还须隔离 Electron `--user-data-dir`）。 |
 | **4. 设置与凭据分层** | `Config.volatile()` 自动映射设置页并写回当前 Profile 的 `cordis.patch.yml`；`ctx.credentials` 管理密钥 | 出厂默认值放第 1 层 Bundle Patch，把第 2 层 Profile Patch 留给用户设置页（别写进第 3 层 `$DSH_HOME/cordis.patch.yml` 压死用户修改）；严禁写死字面量覆盖掉 `!!js` 参数表达式导致 `--port` 失效；镜像里绝不预埋明文密钥。 |
 | **5. 首启引导与工作区绑定** | Web 一次性 `?token=` 换 Cookie、默认文档目录回退、`workspaceController` 与 `sessionController` | 分清**项目业务目录、`workspaceId` 侧栏分组、会话不可变 `header.cwd` 与当前工作目录**四件事；Host 侧预建了 Session **不会**自动把用户的浏览器切过去，必须配合前端插件显式调用 `openSession`（详见 [`03-first-run-install-and-upgrade.md`](./03-first-run-install-and-upgrade.md)）。 |

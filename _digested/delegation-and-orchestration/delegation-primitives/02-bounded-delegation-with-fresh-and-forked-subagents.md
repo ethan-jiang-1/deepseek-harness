@@ -1,6 +1,6 @@
 # Bounded Delegation with Fresh and Forked Subagents · 有界委派：fresh 与 fork
 
-> 本页回答：一次委派到底隔离了什么、fork 继承了什么、one-shot 与 continuable 差在哪、统一命名后的控制面（`send_message`/`list_agents`/`wait_agent`/`interrupt_agent`）的边界规则是什么？工具描述里的选择语义（什么时候用）见 [`selection/01`](../primitive-selection/01-per-primitive-usage-sentences-from-tool-descriptions.md)；seam 的 provider 结构、catalog 投影与 host Queue/Steer 交付见 [`../capability-seams/03-subagent后台与产品provider.md`](../../capability-seams/subagent/01-subagent-provider.md) 与 [`../capability-seams/05-subagent-catalog与host交付.md`](../../capability-seams/subagent/02-subagent-catalog.md)，本页不重复。
+> 本页回答：一次委派到底隔离了什么、fork 继承了什么、one-shot 与 continuable 差在哪、统一命名后的控制面（`send_message`/`list_agents`/`wait_agent`/`interrupt_agent`）的边界规则是什么？工具描述里的选择语义（什么时候用）见 [`selection/01`](../primitive-selection/01-per-primitive-usage-sentences-from-tool-descriptions.md)；seam 的 provider 结构、catalog 投影与 host Queue/Steer 交付见 [`subagent-provider`](../../capability-seams/subagent/01-subagent-provider.md) 与 [`subagent-catalog`](../../capability-seams/subagent/02-subagent-catalog.md)，本页不重复。
 
 > 源码核验入口：`docs/subsystems/subagent.md`、`packages/subagent/subagent/src/`（`types.ts`/`index.ts`/`manager.ts`/`activation.ts`/`child-agent.ts`/`depth.ts`）、`packages/subagent/tool-subagent/src/index.ts`、`packages/subagent/tool-subagent-control/src/`、`packages/subagent/subagent-fork-in-process/src/`、`packages/bundle/base/cordis.patch.yml`、`packages/bundle/web-app/presets/cordis.patch.yml`。
 

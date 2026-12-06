@@ -59,7 +59,7 @@
 diff -u packages/bundle/web-app/presets/standard.patch.yml packages/bundle/web-app/presets/ptc.patch.yml
 diff -u packages/bundle/web-app/presets/standard.patch.yml packages/bundle/web-app/presets/cordis.patch.yml
 
-# 2. 查看 Creator 追加的四个内置创作技能目录
+# 2. 查看 Creator 追加的内置创作技能目录（统一为 dsh-doc）
 ls -1 packages/preset/agent-preset/skills
 
 # 3. 无密钥回放验证 Minimal 预设的完整系统提示词、工具表与手动压缩快照

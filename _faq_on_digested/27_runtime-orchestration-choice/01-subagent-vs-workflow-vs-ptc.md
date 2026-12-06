@@ -17,9 +17,10 @@
 ```js
 // PTC 模式下在同一个 Agent 内循环调工具，中间大文本留在沙箱内存，只把过滤结果带回主对话
 const hits = []
-for (const path of await fsSearch.glob({ pattern: 'packages/**/package.json' })) {
-  const file = await fs.read({ path })
-  if (file.content.includes('"legacyField"')) hits.push(path)
+const { paths } = await tools.glob({ pattern: 'packages/**/package.json' })
+for (const filePath of paths) {
+  const file = await tools.read({ file_path: filePath })
+  if (file.lines.some((line) => line.text.includes('"legacyField"'))) hits.push(filePath)
 }
 return { count: hits.length, hits }
 ```

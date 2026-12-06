@@ -1,25 +1,6 @@
-# 13-dsh-plugin-testing-policy.md: 插件测试政策
-
-## 概念 (Concept)
-DSH 插件测试不仅是业务校验，更是**生产环境集成验证**。插件作者必须遵循五级台阶模型，将导出守卫、行为 spec、生命周期、REAL composition 和组装转录串联起来。
-
-![插件证据阶梯](./figures/plugin-evidence-ladder.svg)
-
-## 背后思考 (Insight)
-*   **发布即组装**：插件的生产环境行为（包括注入、装配）在非发布形态下往往是不可见的，必须通过 REAL composition 测试来显性化。
-*   **导出即约束**：导出的类型形态是 Cordis 框架加载的关键契约，必须通过“导出守卫”强制保护。
-
-## 工程实践推荐 (Practice)
-*   **五级台阶**：从 L0（单测）到 L4（发布冒烟），严格遵循每一层的契约。
-*   **严格遵循“五步走”**：导出形态守卫 → 行为 spec → 注册表生命周期 → REAL composition → 组装转录。
-
-## 参考 (Reference)
-*   [插件测试 playbook](./14-dsh-plugin-testing-playbook.md)
-*   [插件仓契约](./15-dsh-plugin-testing-contract.md)
-
 # 13 — 插件测试策略：政策对一个新插件的要求
 
-> 本篇面向**插件作者**：DSH 出厂自带的包、`ctx` 服务与工具包数量以 [`plugin-system/inventory/`](../../plugin-system/inventory/00-map.md) 和 [`claims.json`](../../harness-idea/claims.json) 的指标为准（工具包数取 `docs/tool-catalog.md` 的 Tool Package Map 行数）；本篇实测另统计两个与测试面相关的数：以 named export 形态导出 `inject` 的包（口径：`packages/*/*/src/index.ts` 含 `export const inject`）、client `ui-*` 包（`packages/client/ui-*`，不含 `extensions/ui-cordis`）——它们全部按同一套测试要求受审。数量随版本变化，复测命令见 [`02`](../philosophy/02-dsh-testing-tiers-and-selection.md) 与 [`09`](../execution/09-dsh-testing-infrastructure.md)。[`plugin-system/inventory/`](../../plugin-system/inventory/00-map.md) 讲"货架上有什么、九形态 × 四 role 怎么分"；本篇讲"你写一个新插件，测试面怎么摆"。政策教义见 [01](../philosophy/01-dsh-testing-philosophy-and-doctrine.md)，分层与车道见 [02](../philosophy/02-dsh-testing-tiers-and-selection.md)。
+> 本篇面向**插件作者**：DSH 出厂自带的包、`ctx` 服务与工具包数量以 [`plugin-system/inventory/`](../../plugin-system/inventory/00-map.md) 和 [`claims.json`](../../harness-idea/claims.json) 的指标为准（工具包数取 `docs/tool-catalog.md` 的 Tool Package Map 行数）；本篇另关联两类按同一套测试要求受审的包：以 named export 形态导出 `inject` 的包（口径：`packages/*/*/src/index.ts` 含 `export const inject`）与 client `ui-*` 包（`packages/client/ui-*`，不含 `extensions/ui-cordis`）。数量随版本变化，复测命令见 [`02`](../philosophy/02-dsh-testing-tiers-and-selection.md) 与 [`09`](../execution/09-dsh-testing-infrastructure.md)。[`plugin-system/inventory/`](../../plugin-system/inventory/00-map.md) 讲"货架上有什么、九形态 × 四 role 怎么分"；本篇讲"你写一个新插件，测试面怎么摆"。政策教义见 [01](../philosophy/01-dsh-testing-philosophy-and-doctrine.md)，分层与车道见 [02](../philosophy/02-dsh-testing-tiers-and-selection.md)，组合解剖见 [14](./14-dsh-plugin-testing-playbook.md)，独立仓契约见 [15](./15-dsh-plugin-testing-contract.md)。
 
 ## 先对齐五个名词（本篇自足，不依赖其他篇）
 
@@ -52,7 +33,7 @@ expect(unwrapped.name).toBe('tool-lsp')                // name / inject 穿过 u
 expect(unwrapped.inject).toEqual(['tools', 'lsp', 'systemPrompt', 'workingDirectory'])
 ```
 
-为什么这么严：postmortem 0001 的 bug #1——一个多余的 `export default` 让 Loader 的 `unwrapExports` 解析到裸函数、丢弃整个模块命名空间，Loader smoke 依然绿。全仓 45 个 spec 含此断言；`packages/AGENTS.md` 把它固化为包层常驻条令（[06](../execution/06-dsh-testing-rules-ownership.md)）。
+为什么这么严：postmortem 0001 的 bug #1——一个多余的 `export default` 让 Loader 的 `unwrapExports` 解析到裸函数、丢弃整个模块命名空间，Loader smoke 依然绿。全仓 44 个 spec 含此断言；`packages/AGENTS.md` 把它固化为包层常驻条令（[06](../execution/06-dsh-testing-rules-ownership.md)）。
 
 ## 台阶二：行为 spec（进程内，真依赖只 stand-in 最外层包装）
 
@@ -77,7 +58,7 @@ ctx.tools.execute({ signal, callId, name: 'todo_write', arguments: args, agent }
 
 ## 台阶三：注册表生命周期（HMR-safety 是强制模式）
 
-"Every registry gets an HMR-safety test (dispose the contributing fiber, assert cleanup)"——全仓测试文件实测 67 处 / 56 个 spec·e2e 文件（不含 `lib/` 共 70 处）含 `(HMR safety)`。插件作者要证明：dispose 掉自己的 fiber，贡献消失，服务自身 built-in 不受影响。样板：`packages/todo/tool-todo/tests/projection.spec.ts`。
+"Every registry gets an HMR-safety test (dispose the contributing fiber, assert cleanup)"——全仓测试文件实测 72 处 / 59 个文件含 `(HMR safety)`。插件作者要证明：dispose 掉自己的 fiber，贡献消失，服务自身 built-in 不受影响。样板：`packages/todo/tool-todo/tests/projection.spec.ts`。
 
 ## 台阶四：REAL composition（两级，分工不同）
 
@@ -109,7 +90,7 @@ await ctx.loader.await()
 ## 配套纪律（与台阶同交）
 
 - **mock 白名单**：插件测试里唯一常见 mock 是脚本化模型（`MockAdapter`，跨包经源码平面相对导入复用）；网络/时钟才可 mock。with-key e2e 用共享 harness 挂全真栈（`packages/fs/tool-fs/tests/harness.ts` 挂 AgentLoop + LlmDeepSeek + LocalFileSystem + FsPolicy + ToolFs），harness 放 include 之外（[02](../philosophy/02-dsh-testing-tiers-and-selection.md)）。
-- **face 命名**：`.host.spec`（全仓 135 个）与 `.client.spec.*`（945 个，含 `.ts` 与 `.tsx`）后缀决定该文件被哪个 tsc face program 类型检查（[02](../philosophy/02-dsh-testing-tiers-and-selection.md) "测试代码自身也过静态门"）；client 侧再加 `@vitest-environment jsdom` pragma。
+- **face 命名**：`.host.spec`（全仓 135 个）与 `.client.spec.*`（941 个，含 `.ts` 与 `.tsx`）后缀决定该文件被哪个 tsc face program 类型检查（[02](../philosophy/02-dsh-testing-tiers-and-selection.md) "测试代码自身也过静态门"）；client 侧再加 `@vitest-environment jsdom` pragma。
 - **无运行时 `./invariant` 入口**：插件不发布 `./invariant` companion 或注册表断言，运行时关系由静态类型、导出守卫与产品面测试守卫（背景见 [`docs/upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.md`](../../../docs/upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.md)）。
 - **README 限制清单**：`verify-package-readme-limitations` 门要求插件 README 带已知限制节——mock 证明不了什么，要写下来（[09](../execution/09-dsh-testing-infrastructure.md)）。
 
@@ -130,6 +111,6 @@ await ctx.loader.await()
 
 ## 最小例证
 
-1. **守卫可检索**：`grep -rn "expect('default' in" --include="*.spec.ts" .`——45 个文件。
+1. **守卫可检索**：`grep -rn "expect('default' in" --include="*.spec.ts" packages apps`——44 处断言。
 2. **Config 两脸跟随可复现**：读 `tool-todo/tests/loader-composition.spec.ts` 两个 it——同一个 flag，断言 description 包含/不包含两种措辞、并行写被拒/放行。
 3. **可选性可复现**：读 `subagent-codex/tests/loader-composition.e2e.ts` 的 `PATH: ''` 与断言 JSON。

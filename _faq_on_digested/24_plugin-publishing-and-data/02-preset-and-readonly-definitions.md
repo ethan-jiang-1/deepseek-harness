@@ -53,21 +53,22 @@
 
 ## 二、随包发布技能（`SKILL.md`）：为什么放在 `assets/` 里自动扫不到？
 
-很多作者把 `assets/skills/my-skill/SKILL.md` 打进 npm 包后，发现模型根本看不见这个技能。原因是 [`skill-filesystem`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md) 默认只按优先级扫描用户的**六个本地目录根**，绝不会去扫 `node_modules`：
+很多作者把 `assets/skills/my-skill/SKILL.md` 打进 npm 包后，发现模型根本看不见这个技能。原因是 [`skill-filesystem`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md) 默认只按优先级扫描本地目录根，绝不会去扫 `node_modules`：
 
-| 优先级（`rank` 越小越优先） | 扫描目录根 | 归属与用途 |
+| 优先级（`rank` 越小越优先） | 扫描目录根 / 来源 | 归属与用途 |
 |---|---|---|
 | `100` | `<projectRoot>/.dsh/skills/` | 当前项目专属的 DSH 技能（随代码库提交共享） |
 | `200` | `<projectRoot>/.agents/skills/` | 当前项目跨 Agent 工具共用的技能 |
-| `300` | `bundled`（通过 `BUNDLED_SKILL_RANK` 注册） | **随插件包发布的内置只读技能** |
+| `250` | 运行时内置（`RUNTIME_RANK`） | 宿主运行时内置的技能提供方 |
+| `300` | `customSkillDirs` 显式目录（`CUSTOM_RANK`） | 部署侧手动配置的本地附加目录 |
 | `400` | `$DSH_HOME/skills/` | 用户在当前 DSH 环境下的跨项目个人技能 |
 | `500` | `~/.agents/skills/`（或 `$DSH_AGENTS_HOME/skills/`） | 用户在本机多个 Agent 工具间共享的全局技能 |
-| 额外配置 | `skill-filesystem` 显式配置的附加目录 | 部署侧手动指定的本地目录 |
+| `600` | `bundled`（通过 `BUNDLED_SKILL_RANK` 注册） | **随插件包发布的内置只读技能**（最低优先级，不抢占用户/项目定制） |
 
 因此，要把技能稳妥地随 Bundle 一起分发，标准做法是在包里写一个几十行的 `SkillProvider` 子入口（例如 `@acme/dsh-review-pack/skill`），用 `new URL('../assets/skills/my-skill/SKILL.md', import.meta.url)` 解析包内只读文件并调用 `ctx.skills.registerProvider(...)` 注册（完整代码见 [`04-plugin-walkthrough-and-checklists.md`](./04-plugin-walkthrough-and-checklists.md)）。这样做有三个直接好处：
 
 - **路径完全自包含**：不管包被装在哪个 profile 的 `node_modules` 还是软链在开发目录，`import.meta.url` 都能准确定位 `SKILL.md` 及其同级 `references/` 目录；
-- **优先级恰当（`rank: 300`）**：用户随时可以在自己的项目 `.dsh/skills/`（`rank: 100`）放一份同名技能覆盖你的默认流程，而不需要去改你的安装包；
+- **优先级恰当（`BUNDLED_SKILL_RANK = 600`）**：用户随时可以在项目 `.dsh/skills/`（`100`）或个人 `$DSH_HOME/skills/`（`400`）放一份同名技能覆盖你的默认流程，而不需要去改你的安装包；
 - **升级干净**：发新版本直接替换随包技能，用户本地自建的技能毫发无损。
 
 ---

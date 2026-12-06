@@ -11,13 +11,13 @@ PTC 是 **Programmatic Tool Calling（程序化工具调用）** 的缩写。它
 - 切到 **PTC 模式**后，模型只发一次 `run_code` 工具调用，交出短短几行 TypeScript：
 
 ```ts
-const { matches } = await tools.glob({ pattern: 'configs/*.json' })
+const { paths } = await tools.glob({ pattern: 'configs/*.json' })
 const missing: string[] = []
-for (const file of matches) {
-  const text = await tools.read({ file_path: file })
-  if (!text.includes('"version"')) missing.push(file)
+for (const file of paths) {
+  const result = await tools.read({ file_path: file })
+  if (!result.lines.some((line) => line.text.includes('"version"'))) missing.push(file)
 }
-return { checked: matches.length, missing }
+return { checked: paths.length, missing }
 ```
 
 50 份配置文件的原文在临时 Node 进程内存里读完即弃，**最终回到模型上下文窗口的，只有 `{ checked, missing }` 这一小段干净汇总**。

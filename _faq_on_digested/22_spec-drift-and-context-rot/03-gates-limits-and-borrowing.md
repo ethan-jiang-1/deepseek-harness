@@ -19,7 +19,7 @@
 | 插件 `Config` 配置项目录 | `gen-config-catalog` | `verify-config-catalog` | 甚至会报错拦截“运行时 Schema 放行了该字段、但 TS 类型漏声明”的不一致（[`gen-config-catalog.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/gen-config-catalog.ts)） |
 | 持久化存储与会话格式目录 | `gen-persistence-catalog` / `gen-session-format-catalog` | `verify-persistence-catalog` / `verify-session-format-catalog` | 落盘结构变更未同步进格式参考表 |
 | 模块依赖图与工作区依赖表 | `gen-module-graph` / `gen-dependency-catalog` | `verify-module-graph` / `verify-dependency-catalog` | 包间依赖关系图与真实 `package.json` 脱节 |
-| 客户端目录、官方 Bundle 与其余目录（CLI 帮助、Cordis API、Provider/Notices、Graph 等） | `gen-client-catalog` / `gen-official-bundle-catalog` 等 18 个 `gen-*` | 各自 `verify-* --check`（共 18 对，另加 `verify-persistence-changes --check`） | 前端槽位、预设清单、帮助与扩展目录与源码脱节 |
+| 客户端目录、官方 Bundle 与其余目录（CLI 帮助、Cordis API、Provider/Notices、Graph 等） | `gen-client-catalog` / `gen-official-bundle-catalog` 等其余 12 个 `gen-*`（全仓共 19 个） | 各自 `verify-* --check`（共 18 对，另加 `verify-persistence-changes --check`） | 前端槽位、预设清单、帮助与扩展目录与源码脱节 |
 
 ### 2. `pnpm run doc-sync`：集中拦截断链、过期类型粘贴与容量超标
 

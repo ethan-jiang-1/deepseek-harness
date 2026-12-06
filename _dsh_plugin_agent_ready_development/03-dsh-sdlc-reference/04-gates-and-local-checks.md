@@ -78,7 +78,7 @@ agent 看见的请求、可回放会话和外部世界各自固定什么、例�
 
 PR 的远端检查由三条按 `pull_request` 触发、并在同一 ref 出现新 head 时自动取消旧 run 的工作流协同承担，各自输出独立的 branch-protection 聚合结论（以下归纳证据类别，不展开逐步明细）：
 
-- **`.github/workflows/ci.yml`（Linux 主矩阵 → `all checks passed`）**：聚合 6 项 blocking job——`node 24 / static`、`node 24 / coverage`（穷举 per-file 100%）、`node 24 / lint`、`node 24 / bench`、`node 24 / consumers`（build-backed snapshots、文档类型检查与发布构建消费端），以及 `node-compat` 兼容矩阵（Node `24.9` 支持下限与 Node `26`）；
+- **`.github/workflows/ci.yml`（Linux 主矩阵 → `all checks passed`）**：聚合 6 项 blocking job——`node 24 / static`、`node 24 / coverage`（穷举 per-file 100%）、`node 24 / lint`、`node 24 / benchmarks`、`node 24 / snapshots and artifacts`（build-backed snapshots、文档类型检查与发布构建消费端），以及 `node-compat` 兼容矩阵（Node `24.9` 支持下限与 Node `26`）；
 - **`.github/workflows/ci-python.yml`（Python 独立通道 → `python checks passed`）**：运行 `python-sdk` 与 release-shaped `python-runtime` 矩阵；
 - **`.github/workflows/ci-windows.yml`（Native Windows 通道 → `windows checks passed`）**：聚合 `windows-build`（内含非阻塞 observational gates 步骤）与 `windows-native-tests`，而 `windows-coverage` 保留在聚合之外作为非阻塞观测信号；Wine 化 Windows 校验与全平台 post-merge runner 留在 master-only 的 `ci-master.yml`。
 

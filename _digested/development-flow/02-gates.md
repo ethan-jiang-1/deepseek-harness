@@ -152,7 +152,7 @@ const BANNED_IMPLEMENTED = /^## (?:Proposal\b|Plan\b|Migration plan\b|Acceptance
 | 三件套、归档日期、sidecar 哈希、append-only 封印 | 有（archived） |
 | 「Keep paths, symbols, defaults and mechanisms current」（[implemented/AGENTS.md](../../.agents/notes/implemented/AGENTS.md)） | **无** |
 | 「归档判据按未来决策价值而非体量或年龄」（README） | **无** |
-| 「Add or update an Agent Note in the same PR」这条存在性要求 | **无**（见 [05](./05-writeback-loop.md)） |
+| 「仅因持久决策取舍才新增 Agent Note（`only for lasting decision rationale`）」这条边界判断（见 [05](./05-writeback-loop.md)） | **无** |
 | 「Adding a class requires updating this section」 | **无**（见上文） |
 
 这张表的右列不是缺陷清单，而是**设计选择**：能机械判的进红灯，判不了的明文交给人和一个校准过的 skill（[04](./04-forgetting.md)）。诚实的补充是：**没有红灯的那一栏，正是纪律最容易被稀释的地方**，见 [06](./06-honest-gaps.md)。

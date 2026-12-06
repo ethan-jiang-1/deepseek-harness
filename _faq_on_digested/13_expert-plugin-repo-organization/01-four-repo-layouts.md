@@ -63,6 +63,7 @@ my-domain-expert/
   "type": "module",
   "exports": {
     ".": "./lib/index.js",
+    "./tool": "./lib/tool.js",
     "./client": "./lib/client.js"
   },
   "files": ["lib", "cordis.patch.yml", "skills"],
@@ -104,7 +105,7 @@ my-domain-expert/
           - id: tool-fs
             name: '@deepseek-ai/dsh-tool-fs'
           - id: legal-clause-checker
-            name: '@acme/dsh-legal-expert'
+            name: '@acme/dsh-legal-expert/tool'
 ```
 
 ### 3. `vendor/dsh` 接入的两个实操细节

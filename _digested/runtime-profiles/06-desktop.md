@@ -97,7 +97,7 @@ Office 组合由 `dsh-web-app` bundle 统一声明：`office-kit`、`workspace-d
 
 ## 与出网代理
 
-desktop 与 CLI 同经 `runProfile`：第一个插件挂载前 `installProxyFromEnvironment`、shutdown 时还原（`apps/cli/src/profile-boot.ts`）；环境快照同样来自 `loadLayeredEnv('dsh')`，所以 `$DSH_HOME/.env` 里豁免的代理名对 desktop 与 CLI 生效路径一致。逐调用点证据见 [`../capability-seams/06-外发代理策略.md`](../capability-seams/integration/01-egress-proxy.md)。
+desktop 与 CLI 同经 `runProfile`：第一个插件挂载前 `installProxyFromEnvironment`、shutdown 时还原（`apps/cli/src/profile-boot.ts`）；环境快照同样来自 `loadLayeredEnv('dsh')`，所以 `$DSH_HOME/.env` 里豁免的代理名对 desktop 与 CLI 生效路径一致。逐调用点证据见 [`capability-seams/integration/01-egress-proxy.md`](../capability-seams/integration/01-egress-proxy.md)。
 
 ## 源码入口
 

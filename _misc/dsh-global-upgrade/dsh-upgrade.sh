@@ -366,11 +366,41 @@ resolve_target() {
 	fi
 	local tag="$DIST_TAG" resolved
 	if [ "$tag" = "newest" ]; then
-		# next 与 latest 取更大的那个；不碰 alpha 线，避免把测试版当默认目标。
+		# next 与 latest 按 SemVer 语义比较取更大的那个（避免 sort -V 误把 0.2.2-rc.5 排在 0.2.2 之后）；不碰 alpha 线。
 		resolved="$(npm_view @deepseek-ai/dsh dist-tags --json 2>/dev/null |
-			grep -oE '"(next|latest)"[[:space:]]*:[[:space:]]*"[^"]+"' |
-			sed -E 's/.*"([^"]+)"$/\1/' |
-			sort -V | tail -1 || true)"
+			node -e '
+				const raw = require("fs").readFileSync(0, "utf8");
+				let data = {};
+				try { data = JSON.parse(raw || "{}"); } catch {}
+				const cand = [data.next, data.latest].filter(v => typeof v === "string" && /^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/.test(v));
+				const parse = v => {
+					const [core, pre] = v.split("-");
+					return { core: core.split(".").map(Number), pre: pre ? pre.split(".") : null };
+				};
+				const cmp = (a, b) => {
+					const pa = parse(a), pb = parse(b);
+					for (let i = 0; i < 3; i++) if (pa.core[i] !== pb.core[i]) return pa.core[i] - pb.core[i];
+					if (!pa.pre && !pb.pre) return 0;
+					if (!pa.pre) return 1;
+					if (!pb.pre) return -1;
+					for (let i = 0; i < Math.max(pa.pre.length, pb.pre.length); i++) {
+						const x = pa.pre[i], y = pb.pre[i];
+						if (x === undefined) return -1;
+						if (y === undefined) return 1;
+						const nx = /^\d+$/.test(x) ? Number(x) : null;
+						const ny = /^\d+$/.test(y) ? Number(y) : null;
+						if (nx !== null && ny !== null) { if (nx !== ny) return nx - ny; continue; }
+						if (nx !== null) return -1;
+						if (ny !== null) return 1;
+						if (x !== y) return x < y ? -1 : 1;
+					}
+					return 0;
+				};
+				if (cand.length) {
+					cand.sort(cmp);
+					process.stdout.write(cand[cand.length - 1]);
+				}
+			' || true)"
 	else
 		resolved="$(npm_view @deepseek-ai/dsh "dist-tags.$tag" 2>/dev/null || true)"
 		resolved="$(printf %s "$resolved" | head -1 | tr -d '"[:space:]')"
@@ -655,6 +685,12 @@ else
 fi
 
 # ---------------------------------------------------------------- 阶段 1–2：宿主
+PROVIDER_COUNT="$(printf '%s\n' $PROVIDERS | wc -l | tr -d ' ')"
+if [ "$MODE" = "upgrade" ] && [ "$HOST_ALREADY" = "1" ] && [ -n "$MARKET_TARGET" ] && [ -n "$(dsh_web_pids)" ]; then
+	warn "宿主已处于 $TARGET_VERSION，但 dsh web 还在跑；对活宿主装插件可能触发 already-installed 拒绝"
+	say "建议先停掉再继续；确认不停就靠 remove → add 兜底。"
+	confirm "不停 web，直接继续？"
+fi
 if [ "$MODE" = "upgrade" ] && [ "$HOST_ALREADY" != "1" ]; then
 	step "阶段 1 停止 dsh web"
 	if [ -n "$(dsh_web_pids)" ]; then
@@ -688,7 +724,6 @@ if [ "$MODE" = "upgrade" ] && [ "$HOST_ALREADY" != "1" ]; then
 		fail "--dump-config 报解析错误" "见 $RUN_DIR/config.err；先回滚。"
 	fi
 	missing=""
-	PROVIDER_COUNT="$(printf '%s\n' $PROVIDERS | wc -l | tr -d ' ')"
 	for provider in $PROVIDERS; do
 		grep -q "$provider" "$RUN_DIR/config.yml" || missing="$missing $provider"
 	done

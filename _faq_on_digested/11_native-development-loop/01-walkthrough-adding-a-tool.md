@@ -59,12 +59,16 @@ export function apply(ctx: Context) {
     output: {
       schema: {
         type: 'object',
+        additionalProperties: false,
         properties: {
           key: { type: 'string', required: true },
           saved: { type: 'boolean', required: true },
         },
       },
       render: (_args, value) => [{ type: 'text', text: `Recorded decision "${value.key}".` }],
+      presentationMeta: (args, value) => ({
+        summary: `Decision "${value.key}": ${args.title}`,
+      }),
     },
     async execute(args, exec) {
       if (!/^[a-z][a-z0-9-]*$/.test(args.key)) throw new Error('key must be kebab-case')
@@ -77,10 +81,14 @@ export function apply(ctx: Context) {
       title: `log_decision: ${args.key}`,
       locations: args.sourceFile ? [{ path: args.sourceFile }] : undefined,
     }),
-    presentResult: (_args, result) => ({
-      card: 'generic',
-      content: result.meta?.summary ?? 'Decision logged.',
-    }),
+    presentResult: (_args, result) => {
+      const meta = result.meta && typeof result.meta === 'object' && !Array.isArray(result.meta) ? result.meta : undefined
+      const summary = typeof meta?.summary === 'string' ? meta.summary : undefined
+      return {
+        card: 'generic',
+        content: summary ? [{ type: 'text', text: summary }] : result.content,
+      }
+    },
   })))
 }
 ```
@@ -90,7 +98,7 @@ export function apply(ctx: Context) {
 - **框架自动替你派生的部分**：入参基础类型校验、把 JSON Schema 拼进系统提示词、跟着 `ctx.effect()` 自动在卸载时注销工具、连 PTC 代码模式下的 TypeScript SDK 类型声明都顺手生成好了。如果挂进了正式组装层，跑一次生成器就能自动刷新 `docs/tool-catalog.md`。
 - **必须由作者亲手守住的两条底线**：
   1. **Schema 表达不了的业务约束在 `execute` 里手检**：比如非空字符串、`kebab-case` 格式、跨字段互斥，以及异步操作对 `exec.signal` 中断信号的响应。
-  2. **UI Presenter 必须是绝对纯函数**：`presentCall` 和 `presentResult` 不仅在实时对话时跑，在**历史会话日志重放**时也会跑。里面严禁读磁盘文件、严禁查当前外部状态、严禁调 `Date.now()`；任何需要在结果卡片上展示的快照信息（比如当时的 diff 摘要），必须在 `execute` 阶段算好塞进 `presentationMeta` 随日志存下来。
+  2. **UI Presenter 必须是绝对纯函数**：`presentCall` 和 `presentResult` 不仅在实时对话时跑，在**历史会话日志重放**时也会跑。里面严禁读磁盘文件、严禁查当前外部状态、严禁调 `Date.now()`；任何需要在结果卡片上展示的快照信息（比如当时的 diff 摘要），必须在 `output.presentationMeta` 里由执行返回值投影好，经 `result.meta` 随日志存下来并在 `presentResult` 中收窄使用。
 
 ### 第 4 步：跑最小匹配证据——不到一分钟验完核心回归
 

@@ -60,7 +60,7 @@
 
 Preset 声明、系统提示词片段和随包附带的 `SKILL.md` 都属于只读定义（详见 [`02-preset-and-readonly-definitions.md`](./02-preset-and-readonly-definitions.md)）：
 
-- **包内技能不会自动被扫描**：DSH 默认只扫 `$DSH_HOME/skills`、`~/.agents/skills` 和项目下 `.dsh/skills`、`.agents/skills` 等六个本地目录根。随包发布的 `assets/skills/` 必须通过一行轻量 `SkillProvider` 插件（基于 `import.meta.url` 定位）显式注册为 `bundled` 技能（优先级 `rank: 300`，既能开箱即用，又允许用户在项目 `.dsh/skills/` 下覆盖）。
+- **包内技能不会自动被扫描**：DSH 默认只扫 `$DSH_HOME/skills`、`~/.agents/skills` 和项目下 `.dsh/skills`、`.agents/skills` 等本地目录根。随包发布的 `assets/skills/` 必须通过一行轻量 `SkillProvider` 插件（基于 `import.meta.url` 定位）显式注册为 `bundled` 技能（优先级 `BUNDLED_SKILL_RANK = 600`，既能开箱即用，又允许用户在项目 `.dsh/skills/` 或用户 `$DSH_HOME/skills/` 下覆盖）。
 - **热更新不冲掉活会话**：升级 Bundle 或修改 preset 后，已创建的智能体会继续钉在旧 revision 上跑完，新建智能体与进程重启后才切换到当前定义。切勿在运行期往 `node_modules` 包目录或 preset 配置里回写状态——下次升级或重装会直接覆盖它。
 
 ### 2. 运行期数据：三块真实落点速查表

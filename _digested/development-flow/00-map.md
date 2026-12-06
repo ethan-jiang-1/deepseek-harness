@@ -62,7 +62,7 @@ DSH 把「一个决定为什么是这样」做成了仓库里的一等语料：�
 | 归档四分法的判定程序与校准样例 | [`.agents/skills/dsh-archive-agent-notes/SKILL.md`](../../.agents/skills/dsh-archive-agent-notes/SKILL.md) |
 | 冻结层在什么时机被强制（`pre-commit` / `pre-merge-commit`） | [`lefthook.yml`](../../lefthook.yml) |
 | 「归档算不算源散文」这一判断 | [`scripts/repo-files.ts`](../../scripts/repo-files.ts) 的 `isArchivedAgentNotePath`，及三个各自写死前缀的门禁 |
-| 纪律的分片载体（六份 skill 各管一段） | `.agents/skills/dsh-{archive-agent-notes,code-review,find-simplifications,prose-standard,trim-cot-leakage,doc}/SKILL.md` |
+| 纪律的分片载体（六份 skill 各管一段） | `.agents/skills/dsh-{archive-agent-notes,code-review,find-simplifications,prose-standard,trim-cot-leakage,doc-writing}/SKILL.md` |
 | 双语文档契约（pair 三文件、sidecar、切换器） | [`docs/i18n/README.md`](../../docs/i18n/README.md) |
 
 跨文件只允许「摘要 + 链接」；本专题不复制 `docs/i18n/README.md` 的配对契约，也不复制 README 的完整判据表。

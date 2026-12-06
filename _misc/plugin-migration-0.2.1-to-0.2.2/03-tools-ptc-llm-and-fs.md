@@ -54,7 +54,7 @@
 
 - **变化**（见 [fs-observation-policy-default-off 升级指南](../../docs/upgrade-guide/v0.2.2-alpha.2/fs-observation-policy-default-off/guide.zh.md)）：
   - 在 `0.2.2` 中，`dsh-base` 默认将 `@deepseek-ai/dsh-fs-observation-policy` 设为 **`disabled: true`**。
-  - 因此 `write`、`edit` 以及新增的 `apply_patch`（`dsh-base` 与 Web `standard` preset 默认开启 `applyPatch: true`）**默认均无条件执行，不再拦截未读或外部改过的文件**（不再触发 `FS_NOT_OBSERVED` / `FS_STALE_VERSION`）。
+  - 因此 `write`、`edit` **默认均无条件执行，不再拦截未读或外部改过的文件**（不再触发 `FS_NOT_OBSERVED` / `FS_STALE_VERSION`）；同时 `tool-fs` 拆出结构化 `apply_patch`（`fs-patch`），但在 `dsh-base` 与 Web `standard` preset 中默认显式配置 **`applyPatch: false`**（按需改为 `true` 才会把 `apply_patch` 注入模型工具表）。
 - **迁移**：如果你的插件或安全策略强依赖“必须先 `read` 才能 `write`/`edit`”，请在 profile overlay 中显式重新启用它：
   ```yaml
   - id: fs-observation-policy

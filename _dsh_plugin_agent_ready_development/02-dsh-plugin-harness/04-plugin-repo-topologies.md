@@ -133,7 +133,7 @@ export default defineConfig({
 })
 ```
 
-若客户端组件还引入了 `.module.css` 或本地小图标，可在 `tsdown.config.ts` 的 `plugins` 中补充 `lightningcss` 样式注入插件（按 `packages/client/tsdown.client.ts` 的 `data-plugin` / `data-plugin-css` 标签约定在工厂执行期挂载 `<style>`，以便插件禁用时由 `dsh-client-modules` 自动回收样式）；`src/client/assets/` 下的静态图片须输出为带 12 位内容摘要前缀的 `lib/assets/*` 并在 `package.json` 导出 `"./assets/*": "./lib/assets/*"`，由构建将导入重写为 `require.asset("plugins/<pkg>/assets/<emitted>")`。插件仓 `package.json` 的构建脚本写成 `"build": "tsc -b && tsdown"` 即可先产出 Host 代码与双端 `.d.ts`，再叠加浏览器 `lib/client.js`。
+若客户端组件还引入了 `.module.css` 或本地小图标，可在 `tsdown.config.ts` 的 `plugins` 中补充 `lightningcss` 样式注入插件（按 `packages/client/tsdown.client.ts` 的 `data-plugin` / `data-plugin-css` 标签约定在工厂执行期挂载 `<style>`，以便插件禁用时由 `dsh-client-modules` 自动回收样式）；`src/client/assets/` 下的静态图片须输出为在扩展名前插入 12 位内容摘要后缀（`-<rev>`）的 `lib/assets/*`（如 `icons/whale@2x-<rev>.png`）并在 `package.json` 导出 `"./assets/*": "./lib/assets/*"`，由构建将导入重写为 `require.asset("plugins/<pkg>/assets/<emitted>")`。插件仓 `package.json` 的构建脚本写成 `"build": "tsc -b && tsdown"` 即可先产出 Host 代码与双端 `.d.ts`，再叠加浏览器 `lib/client.js`。
 
 ### 2.3 Web 前端怎么跟 Node 宿主插件通信？`TypertRemoteService` 五步标准闭环
 

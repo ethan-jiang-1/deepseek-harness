@@ -20,7 +20,7 @@ Web 界面下拉框里的 **Standard / PTC / Minimal / Creator** 并不是四套
 | 对比维度 | Standard（`standard`） | PTC（`ptc`） | Minimal（`minimal`） | Creator（`cordis`） |
 |---|---|---|---|---|
 | **日常选型一句话** | **90% 任务的默认起点**（改代码、查问题、写脚本批处理都能干） | **读几十上百份文件/日志后做筛选、去重、统计、对账** | **固定模型与工作区，测模型裸能力 vs Harness 加成** | **让 Agent 帮写 DSH 插件、加侧栏界面或定制新模式** |
-| **发给模型的工具表** | **40 个原生工具 Schema**（无 `profileContext` 时 `39`，缺省禁用 `plugin_manager`；`interrupt_agent` 默认关） | **仅 1 个 `run_code`**（其余工具转为提示词内的 `.d.ts` SDK） | **仅 3 个**：持久 `bash`/`pwsh` + `read_image` + `working_directory` | **39 个原生工具**（较 Standard 少 3 个 `office_*`、多 2 个 `cordis_inspect_*`，并条件开放 `plugin_market`） |
+| **发给模型的工具表** | **40 个原生工具 Schema**（无 `profileContext` 时 `39`，缺省禁用 `plugin_manager`；`interrupt_agent` 默认关） | **仅 1 个 `run_code`**（其余工具转为提示词内的 `.d.ts` SDK） | **仅 3 个**：持久 `bash`/`pwsh` + `read_image` + `working_directory` | **39 个原生工具**（较 Standard 少 3 个 `office_*`、多 2 个 `cordis_inspect_*`；`plugin_market` 另须安装可选 `plugin-market-bundle` 且在 `profileContext` 存在时才到 **40**） |
 | **系统提示词与指令** | `{{model}}` 身份前缀 + `AGENTS.md`（≤64KB）+ 时间与环境快照 | 同 Standard + 自动生成的工具 SDK 与并发规范 | **仅一句英文提示词**（`complete: true` 屏蔽其余一切段落，不读 `AGENTS.md`） | 同 Standard |
 | **终端执行形态** | 单次独立进程（`tool-bash` / `pwsh`） | 同 Standard（经 `tools.bash` 调用） | **跨步保持目录与环境变量的持久 PTY 终端**（`isolate: terminals`） | 同 Standard |
 | **长任务推进与压缩** | 目标 `/goal`、计划 `/plan`、待办 `todo_write`、定时调度、压缩与长输出裁剪全齐 | 同 Standard | **仅保留基础上下文压缩**（自动触发 + `/compact`），无目标/计划/待办/提问 | 同 Standard |

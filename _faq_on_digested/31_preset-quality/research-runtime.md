@@ -122,7 +122,7 @@ pnpm exec vitest run packages/preset/persona/tests/persona.spec.ts packages/pres
 
 | 主题 | 精确原生出处 | 本次确认的范围 |
 |---|---|---|
-| shipped Web 组合 | [bootWeb L108–231](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L108-L231)、[能力断言 L284–364](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L284-L364) | 实际 base/Web 配置经 Loader 加载；精确工具集、minimal prompt 与服务查找 |
+| shipped Web 组合 | [bootWeb L108–231](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L108-L231)、[能力断言 L284–508](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L284-L508) | 实际 base/Web 配置经 Loader 加载；精确工具集、minimal prompt 与服务查找 |
 | skill 分层与加载 | [Web 测试 L745–806](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L745-L806) | global 与 preset/cwd 层合并；provider 可见与具备模型 loader 是不同条件 |
 | skill 目录与正文 | [tool-skill L128–255](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/tool-skill/src/index.ts#L128-L255)、[测试 L720–740](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/tool-skill/tests/tool-skill.spec.ts#L720-L740) | 目录按摘要变化发布 durable context；只改正文不重发目录，下次读取新正文；用户显式调用有独立输入路径 |
 | complete 与必需上下文 | [system-prompt L652–686](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/system-prompt/src/index.ts#L652-L686)、[minimal 请求 L87–150](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/web/tests/minimal-preset.snapshot.ts#L87-L150) | 完整 system section 不删除 tools；runtime suppression 保留 required contexts |

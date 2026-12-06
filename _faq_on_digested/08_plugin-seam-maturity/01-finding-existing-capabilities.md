@@ -44,7 +44,7 @@ DSH 把全仓的服务、工具和配置都做成了门禁自动刷新的目录�
 1. **把 `packages/` 当成平铺的插件商店**
    仓库里三百多个包里包含大量纯工具库（`packages/util/`）和测试夹具（`packages/test-support/`），它们根本不是 Cordis 插件。先看 `package.json` 和组 README 分清角色，别盲目模仿。
 2. **只跑了一次默认对话就断定“DSH 没这功能”**
-   像 `tool-lsp`（代码语义导航）、`tool-terminal`（持久交互终端）、`tool-session-query`（历史会话搜索）、`web-search-exa`、`mcp-client`、`hooks-codex` 等，统统是仓库里写好的现货，只是默认没挂在基础层上。“默认看不见”不等于“得自己写”。
+   像 `tool-lsp`（代码语义导航）、`tool-terminal`（持久交互终端）、`tool-session-query`（历史会话搜索）、`web-search-deepseek`（以及 `mcp-client`、`hooks-codex`）等，统统是仓库里写好的现货，只是默认没挂在基础层上。“默认看不见”不等于“得自己写”。
 3. **以为接新模型就得自己写 LLM Adapter**
    `llm-pi-ai` 已经随基础层一起装好了，只是没有配置路由时保持休眠；只要在配置里加上 `llm-pi-ai` 路由段，就能直接接入各类第三方主流模型（详见 [`packages/llm/llm-pi-ai`](https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/llm/llm-pi-ai)）。如果只是想调整官方通道的模型列表，改 `llm-deepseek` 的 `models` 配置就够了。
 

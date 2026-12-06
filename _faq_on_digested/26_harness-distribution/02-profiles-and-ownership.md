@@ -10,7 +10,7 @@
 
 | Profile 类型 | 代表名称 | 谁负责创建与维护 | CLI 能否启动或装卸插件？ | 适用定位 |
 |---|---|---|---|---|
-| **官方出厂 CLI 模板** | `web`、`headless`、`sdk`、`acp`（及实验态 `tui`） | 首次运行对应 `dsh` 命令时由启动器按内置模板自动初始化 | **完全支持**（如 `dsh web`、`dsh plugin --profile web add`） | 用户日常默认环境；若直接往 `web` 装包，会与用户自己的日常 Web 环境共用同一个 Profile |
+| **官方出厂 CLI 模板** | `web`、`headless`、`sdk`、`sdk-minimal`、`acp` | 首次运行对应 `dsh` 命令时由启动器按内置模板自动初始化 | **完全支持**（如 `dsh web`、`dsh plugin --profile web add`） | 用户日常默认环境；若直接往 `web` 装包，会与用户自己的日常 Web 环境共用同一个 Profile |
 | **派生自命名 Profile** | 任意合规自定义名（如 `kanban`、`team-advisor`） | 发行方引导脚本或用户通过 `--from-default-profile <template>` 初始化 | **完全支持**（如 `dsh --profile kanban`、`dsh plugin --profile kanban add`） | **CLI / Web 定制工作台首选**；拥有独立的 `bundles` 列表与独立的 Profile 级 `cordis.patch.yml` |
 | **桌面应用独占 Profile** | `desktop` | 由 Electron 桌面应用自身创建并管理生命周期 | **CLI 明确拒绝**（`dsh --profile desktop` 与 `dsh plugin --profile desktop ...` 均直接报错拦截） | 仅由桌面壳内部进程和桌面端界面内的 **Plugins** 页操作，外部脚本不得接管 |
 
@@ -32,11 +32,10 @@ Cordis 的 `include` / Patch 叠层在处理已存在的同名插件行（按行
 
 ```yaml
 # ❌ 错误示范：整块替换掉了官方行里的 !!js 参数读取表达式，导致运行期传 --port 8080 完全失效！
-- update:
-    id: webserver
-    config:
-      host: 127.0.0.1
-      port: 3900
+- id: webserver
+  config:
+    host: 127.0.0.1
+    port: 3900
 ```
 
 **正确做法**：凡是不需要强改底层内置行配置的场景，优先通过外层薄启动脚本传递标准命令行参数（如 `dsh --profile kanban --port "${KANBAN_PORT:-3900}"`）；确需覆盖已有插件行时，先跑 `dsh --profile kanban --dump-default-config` 看清原行的完整 `config` 字段与 `!!js` 表达式，把需要保留的字段完整重述出来（注意 YAML 里只允许双感叹号 `!!js`，绝不能写单感叹号 `!js`）。

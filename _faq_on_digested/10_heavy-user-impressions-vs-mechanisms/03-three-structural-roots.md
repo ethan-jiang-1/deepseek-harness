@@ -57,7 +57,7 @@
 
 原因在于 DSH 把“产品默认体验”彻底做成了**声明式组装配置**，而不是硬编码进内核的死逻辑（详见 [`app-boot`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/app-boot/README.md) 与 [FAQ 03](../03_preset-modes-specialty/answer.md)）：
 
-1. **为什么“开箱就敢放手用”**：如果 `goal`、`plan`、`workflow`、观察后写入保护（`fs-observation-policy`）和超长结果修剪（`tool-result-pruner`）都是需要用户自己去插件市场翻找安装的选配件，绝大多数人在跨过“发现 → 评估 → 配参数”这三道门槛前就放弃了。DSH 通过 `dsh-base` 与 `web-app` 两层基础 Bundle，让每一个新建会话在出生那一刻就自带完整的预算护栏与并发工具箱——**好的默认组装本身就是核心产品体验。**
+1. **为什么“开箱就敢放手用”**：如果 `goal`、`plan`、`workflow`、危险命令审批和超长结果修剪（`tool-result-pruner`）都是需要用户自己去插件市场翻找安装的选配件，绝大多数人在跨过“发现 → 评估 → 配参数”这三道门槛前就放弃了。DSH 通过 `dsh-base` 与 `web-app` 两层基础 Bundle，让每一个新建会话在出生那一刻就自带完整的预算护栏与并发工具箱（同时把 `fs-observation-policy` 等高约束护栏也预打包进 `base` 供开关按需启用）——**好的默认组装本身就是核心产品体验。**
 2. **为什么“改起来毫无心理负担”**：因为底层加载顺序严格遵循 `内置 Bundle 层 → Profile 的 cordis.patch.yml → 全局 Home patch → 命令行 --patch 覆盖层`（按条目 `id` 精准寻址，后写覆盖先写）。你既可以在不动任何源码的情况下关掉不想要的行为、微调参数阈值，也可以切到 Creator 模式让 Agent 自己查清运行时槽位并调用 `plugin_manager` 装入新 Bundle。
 
 ---

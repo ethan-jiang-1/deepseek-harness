@@ -113,7 +113,6 @@ node _faq_on_digested/verify.mjs
 
 该脚本自动检查：
 - 严格 UTF-8 编码、LF 换行符与文件末尾**恰好一个**换行符；
-- 禁止出现 `README.md` 文件名；
-- 所有相对路径、图片引用与 Markdown `#anchor` 锚点可解析，且 Markdown 表格列数一致；
+- 所有相对路径、图片引用与 Markdown `#anchor` 锚点可解析；
 - 禁止链接 `_digested/`，并校验指向 `deepseek-ai/deepseek-harness` 的 URL 符合 `master` 或不可变事件规范；
 - 拦截 `.md` 与 `.svg` 图表中的已退役自造术语。

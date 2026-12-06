@@ -98,16 +98,16 @@ PASS  dsh-client-auto-continue@0.15.0                  [peers:1]
 ## 5. 本机现状快照（2026-10-25）
 
 - `dsh --version` = `0.2.1-rc.2`；`which dsh` = `/Users/bowhead/.nvm/versions/node/v22.23.1/bin/dsh`；`node -v` = `v22.23.1`；`pnpm -v` = `11.28.5`。
-
-## 6. 升级到 `0.2.2-rc.5` 的增量变化提示
-
-上文 §1–§5 保留 2026-10-25 `rc.2 → rc.3` 实测快照；若继续升级至 `0.2.2-rc.5`，须注意两项超出小步前提的变化：① `apps/cli/package.json` 已将 `engines.node` 提升至 `>=24.9.0`（不再兼容快照时期的 `v22.23.1`）；② `agent-team` 毕业重组、`dsh-office-to-pdf` 改换 `dsh-office-kit`、`ctx.tools` 拆出执行器、Client 上下文菜单Slot 变更等破坏性调整详见 [`../plugin-migration-0.2.1-to-0.2.2/00-index.md`](../plugin-migration-0.2.1-to-0.2.2/00-index.md)。
 - profile 目录 `~/.dsh/profiles/web`：`cordis.patch.yml` 13,641 B / `0584e3be…`，`package.json` 762 B / `f450fc26…`，`pnpm-lock.yaml` 51,332 B / `1a493801…`（`lockfileVersion: '9.0'`），`pnpm-workspace.yaml` 424 B / `3731ceb4…`。
 - `node_modules/.modules.yaml` 记录 `packageManager: pnpm@12.5.1`、`nodeLinker: hoisted`、store 在 `~/Library/pnpm/store/v11`；而 PATH 上的 pnpm 是 11.28.5。11.x 读得懂 lockfile 9.0，正常升级不触发差异；这就是执行手册里"不要手工改锁文件"的来源。
 - 正在运行的 `dsh web` 是 `node .../bin/dsh web --no-open`（同一时间端口上还混有 WebKit 辅助进程与别的 dsh 源码实例），**必须按 PID 精确停**。
 - `cordis.patch.yml` 相对 10-19 的备份只差一处：`agent-default-model` 从 `yovole / DeepSeek-V4-Flash` 改为 `dimagent-oauth / deepseek-v4.1-flash`。
 
-## 6. 未验证项（诚实清单）
+## 6. 升级到 `0.2.2-rc.5` 的增量变化提示
+
+上文 §1–§5 保留 2026-10-25 `rc.2 → rc.3` 实测快照；若继续升级至 `0.2.2-rc.5`，须注意两项超出小步前提的变化：① `apps/cli/package.json` 已将 `engines.node` 提升至 `>=24.9.0`（不再兼容快照时期的 `v22.23.1`）；② `agent-team` 毕业重组、`dsh-office-to-pdf` 改换 `dsh-office-kit`、`ctx.tools` 拆出执行器、Client 上下文菜单Slot 变更等破坏性调整详见 [`../plugin-migration-0.2.1-to-0.2.2/00-index.md`](../plugin-migration-0.2.1-to-0.2.2/00-index.md)。
+
+## 7. 未验证项（诚实清单）
 
 1. **better-sidebar 0.28.0 的客户端 UI 在 rc.3 上未实机验证**：只核了 manifest、`inject`、导入符号、slot 注册与三个新增 slot 的 owner props。因此验收清单把它列为阻断级。
 2. **`dshmarket@1.70.2` 的写操作未验证**：1.66.42→1.70.2 之间 12 个版本的逐条 changelog 未逐字读，只验了 peer 与发布时间。所以第一轮验收禁止点市场的更新/安装。
@@ -115,14 +115,14 @@ PASS  dsh-client-auto-continue@0.15.0                  [peers:1]
 4. **`whenDraftExists` 未在任何插件上实测**：只核了它是 `clearPreviousDraft` 的替代且旧字段保留，且没有插件传这两个字段。
 5. **pnpm 11.28.5 对现有 lockfile 9.0 的写入行为**未实测（上次升级是 10-19、同一个 pnpm，锁文件已被它写过一次，所以大概率无碍）。
 
-## 7. 调研来源
+## 8. 调研来源
 
 - npm registry：`dist-tags`、逐版本 `peerDependencies` / `engines` / 发布时间、`deprecated`、`dist.tarball`。
 - 本机只读检查：`~/.dsh/profiles/web`（四个元数据文件、`node_modules/.modules.yaml`、7 个插件的 `package.json` 与 `lib/`）、全局安装目录 `~/.nvm/versions/node/v22.23.1/lib/node_modules/@deepseek-ai/dsh`、`~/.dsh/backups/`。
 - 仓库源码（仅理解行为，不作为安装来源）：`git diff dsh-v0.2.1-rc.2 dsh-v0.2.1-rc.3` 全量；重点 `packages/boot/app-boot/src/compatibility-preflight.ts`、`packages/boot/plugin-manager/src/{index,types}.ts`、`packages/client/ui-primitives/src/{Tooltip,Menu}.tsx`、`packages/client/ui-{sidebar,sidebar-right,conversation,workspace}/src/client/contract/slots.ts`、`packages/client/ui-workspace/src/client/navigation.ts`、`packages/llm/llm-pi-ai/`。
 - 相邻语料：`../_digested/_change_log/0012-0.2.1-rc.2-to-0.2.1-rc.3.md`（rc.3 的完整变更清单）与该目录的 `00-index.md`（同步口径）。
 
-## 8. 为什么不用仓库这条路
+## 9. 为什么不用仓库这条路
 
 - 仓库是**源码树**，跑 `pnpm dsh` 走的是 tsx / 源码启动，和全局安装的产物不是同一套解析路径。
 - 用 `link:` 或 `--patch` 指向仓库，会让 profile 依赖一个可能随时改动的目录，升级后不可复现。

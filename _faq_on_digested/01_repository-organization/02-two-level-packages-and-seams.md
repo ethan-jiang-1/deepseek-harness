@@ -102,4 +102,4 @@ packages/<group>/<pkg>/
 - **`tsconfig.client.json`（Client 编译面）**：继承带 DOM 与 JSX 配置的 `tsconfig.base.client.json`，汇总 `packages/client/*`、`apps/web` 与前端测试。
 - **为什么绝不能合二为一？** 因为 Host 插件和 Client 插件都大量使用 TypeScript 的 `declare module '@deepseek-ai/cordis'` 往 `Context` 接口上挂载服务（甚至两边都有同名键，但一边是服务端控制器、另一边是浏览器代理对象）。一旦放进同一个 `ts.Program`，声明合并就会当场冲突报错。
 
-在这套规则下，普通包只登记进其中一个聚合面；而横跨前后端边界的 **6 个桥梁包**（`api/remotes`、`api/gateway`、`api/session-controller`、`api/workspace-controller`、`client/connection`、`session-query/session-log-export`）则把包根下的 `tsconfig.json` 做成纯引用空壳（solution-only），显式拆出 `tsconfig.host.json` 和 `tsconfig.client.json` 两份叶子配置，让两边各自只编译属于自己的那一面。构建时，总是先跑 Host 侧编译并用 Typert 生成前后端通信所需的 `/remote` 类型声明，随后 Client 侧包才能顺畅完成类型检查与打包。
+在这套规则下，普通包只登记进其中一个聚合面；而横跨前后端边界的 **31 个宿主/客户端双面桥接包**（如 `api/remotes`、`api/gateway`、`api/session-controller`、`api/workspace-controller`、`client/connection`、`session-query/session-log-export`、`deliverables/deliverable-file-references` 等）则把包根下的 `tsconfig.json` 做成纯引用空壳（solution-only），显式拆出 `tsconfig.host.json` 和 `tsconfig.client.json` 两份叶子配置，让两边各自只编译属于自己的那一面。构建时，总是先跑 Host 侧编译并用 Typert 生成前后端通信所需的 `/remote` 类型声明，随后 Client 侧包才能顺畅完成类型检查与打包。

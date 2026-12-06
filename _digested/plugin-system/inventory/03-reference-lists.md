@@ -31,7 +31,7 @@
 ## 3.4 Preset 模式与随包技能
 
 *   **四个 shipped preset**：`standard` / `ptc` / `minimal` / `cordis`（Creator mode），定义在 `packages/bundle/web-app/presets/*.patch.yml`（机制归 [`../../delegation-and-orchestration/preset-composition-and-contract-placement/`](../../delegation-and-orchestration/preset-composition-and-contract-placement/00-map.md)）。
-*   **随包创作技能**：`@deepseek-ai/dsh-agent-preset` 携带统一技能包 `skills/dsh-doc/`（另与仓内 `.agents/skills/` 中 23 个开发工作流技能分工）。
+*   **随包创作技能**：`@deepseek-ai/dsh-agent-preset` 携带统一技能包 `skills/dsh-doc/`（另与仓内 `.agents/skills/` 中 22 个开发工作流技能分工）。
 
 > [!NOTE]
 > 查看 `catalog.json` 获取最新的包数与覆盖状态。
