@@ -10,7 +10,10 @@
 
 set -euo pipefail
 
-DIR="$(cd "$(dirname "$0")" && pwd)"
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+DSH_HOME_DIR="${DSH_HOME:-$HOME/.dsh}"
+BACKUP_ROOT="$DSH_HOME_DIR/backups"
+
 TARGET_ARG=""
 MODE_ROLLBACK=0
 GIVEN_DIR=""
@@ -18,16 +21,37 @@ GIVEN_DIR=""
 args=("$@")
 i=0
 while [ "$i" -lt "${#args[@]}" ]; do
-	case "${args[$i]}" in
+	arg="${args[$i]}"
+	case "$arg" in
 	--to)
 		if [ $((i + 1)) -lt "${#args[@]}" ]; then
 			TARGET_ARG="${args[$((i + 1))]}"
+			i=$((i + 1))
+		fi
+		;;
+	--to=*)
+		TARGET_ARG="${arg#--to=}"
+		;;
+	--dist-tag | --profile | --market | --providers)
+		# 跳过这些带值选项的值，避免把取值误解析为 --rollback/--to
+		if [ $((i + 1)) -lt "${#args[@]}" ]; then
+			i=$((i + 1))
 		fi
 		;;
 	--rollback)
 		MODE_ROLLBACK=1
 		if [ $((i + 1)) -lt "${#args[@]}" ] && [ "${args[$((i + 1))]#-}" = "${args[$((i + 1))]}" ]; then
 			GIVEN_DIR="${args[$((i + 1))]}"
+			i=$((i + 1))
+		fi
+		;;
+	--rollback=*)
+		MODE_ROLLBACK=1
+		GIVEN_DIR="${arg#--rollback=}"
+		;;
+	--resume)
+		if [ $((i + 1)) -lt "${#args[@]}" ] && [ "${args[$((i + 1))]#-}" = "${args[$((i + 1))]}" ]; then
+			i=$((i + 1))
 		fi
 		;;
 	esac
@@ -36,20 +60,37 @@ done
 
 pick_script="dsh-upgrade-0.2.2.sh"
 
-if [ -n "$TARGET_ARG" ] && printf '%s' "$TARGET_ARG" | grep -qE '^0\.(1|2\.1)'; then
+# 严格锚定 0.1.x 与 0.2.1(-*)，避免把 0.2.10+ 误路由到 0.2.1
+if [ -n "$TARGET_ARG" ] && printf '%s' "$TARGET_ARG" | grep -qE '^0\.(1\.|2\.1($|-))'; then
 	pick_script="dsh-upgrade-0.2.1.sh"
 elif [ "$MODE_ROLLBACK" = "1" ]; then
 	backup_dir="$GIVEN_DIR"
-	if [ -z "$backup_dir" ]; then
-		backup_dir="$(find "$HOME/.dsh/backups" -maxdepth 1 -name 'pre-upgrade-*' -type d 2>/dev/null | sort -r | head -1 || true)"
+	if [ -z "$backup_dir" ] && [ -d "$BACKUP_ROOT" ]; then
+		while IFS= read -r cand; do
+			if [ -f "$cand/meta.txt" ]; then
+				backup_dir="$cand"
+				break
+			fi
+		done < <(find "$BACKUP_ROOT" -maxdepth 1 -name 'pre-upgrade-*' -type d 2>/dev/null | sort -r)
 	fi
 	if [ -n "$backup_dir" ] && [ -f "$backup_dir/meta.txt" ]; then
-		line="$(sed -n 's/^script_line=//p' "$backup_dir/meta.txt" | head -1)"
-		if [ -z "$line" ]; then
+		line="$(sed -n 's/^script_line=//p' "$backup_dir/meta.txt" | head -1 || true)"
+		if [ -z "$line" ] || [ "$line" = "0.2.1" ]; then
 			pick_script="dsh-upgrade-0.2.1.sh"
+		elif [ "$line" = "0.2.2" ]; then
+			pick_script="dsh-upgrade-0.2.2.sh"
+		else
+			printf '错误：备份目录 %s 的 meta.txt 记录了未知的 script_line=%s\n' "$backup_dir" "$line" >&2
+			exit 2
 		fi
 	fi
 fi
 
+target_path="$DIR/$pick_script"
+if [ ! -f "$target_path" ] || [ ! -x "$target_path" ]; then
+	printf '错误：目标版本脚本不存在或不可执行：%s\n' "$target_path" >&2
+	exit 2
+fi
+
 printf -- '-> 路由至版本脚本: %s\n' "$pick_script" >&2
-exec "$DIR/$pick_script" "$@"
+exec "$target_path" "$@"
