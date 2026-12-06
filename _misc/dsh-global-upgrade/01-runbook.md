@@ -30,6 +30,8 @@ npm ls -g --depth=0 @deepseek-ai/dsh
 | `pnpm -v` | `11.28.5`（PATH 上的；任意 10+ 均可） |
 | `npm ls -g --depth=0 @deepseek-ai/dsh` | `@deepseek-ai/dsh@0.2.1-rc.2` |
 
+> **升级到 `0.2.2+`（含 `0.2.2-rc.5`）前置前提**：DSH 现要求 **`Node >= 24.9.0`**（Node 22 已停止支持）。若用通用脚本升往 `0.2.2+`，先切换 nvm 至 `v24.9.0+` 并确认 `dsh` 所在全局前缀（同路径下 `dsh-upgrade.sh` 会自动拦截 `< 24.9.0`）；同时按 [0.2.1 → 0.2.2 迁移手册](../plugin-migration-0.2.1-to-0.2.2/00-index.md) 复核已装插件兼容性。
+
 再记录插件版本：
 
 ```sh

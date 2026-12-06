@@ -31,7 +31,7 @@ Host 在后文只表示加载这些组合的宿主及其共享服务；revision 
 
 内置 [minimal 配置](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/presets/minimal.patch.yml)同时做了几件事：persona 的 `complete: true` 让给定文字成为完整系统提示词，`includeRuntimeContext: false` 抑制可选运行上下文，必需的运行上下文仍保留；文件工具保留图像读取；持久 shell 和压缩服务放在各自隔离组中。平台条件还会改变实际激活的 shell 行。
 
-所以，“minimal 有一段简短 persona”不足以描述产品。原生 [Web preset 组合测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L347-L373)加载真实 Web 配置，再断言系统提示词只有预期段落，工具集恰为 `bash`、`read_image`、`working_directory`，且压缩命令和服务查找符合预期。**精确集合断言能发现静默漏装；只查某个工具存在则不能。** 本轮执行范围见[研究记录](./research-runtime.md#9-本轮补充核验与执行记录)。
+所以，“minimal 有一段简短 persona”不足以描述产品。原生 [Web preset 组合测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L284-L340)加载真实 Web 配置，再断言系统提示词只有预期段落，工具集恰为 `bash`、`read_image`、`working_directory`，且压缩命令和服务查找符合预期。**精确集合断言能发现静默漏装；只查某个工具存在则不能。** 本轮执行范围见[研究记录](./research-runtime.md#9-本轮补充核验与执行记录)。
 
 还有一个迭代陷阱：更新 preset 定义后，现存 Agent 可以继续使用旧 revision；磁盘 skill 的正文却在加载时重读。用旧聊天检查新配置，或把 preset ID 当作所有输入的版本锁，都可能得出错误结论。[对象与职责](./01-definition-and-lifecycle.md)先解释开发对象；更新和恢复时点另查[生命周期参考](./06-lifecycle-reference.md)。
 

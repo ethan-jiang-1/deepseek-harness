@@ -5,7 +5,7 @@
 别把 DSH 里的编排机制看成同一排平铺按钮。动手选之前，必须先切开**两层完全不同的决策主体**：
 
 1. **启动会话前（人配运行环境）**
-   你选的是 `Standard` 原生工具预设还是 `PTC` 代码预设（见 [FAQ 03](../03_preset-modes-specialty/answer.md)）？有没有挂载实验性的 [`agent-team-profile`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/experimental/agent-team-profile/cordis.patch.yml)（一旦挂上会直接关闭普通 `subagent` 系列工具）或 [`ralph-bundle`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/experimental/ralph-bundle/cordis.patch.yml)？**DSH 没有全局中心路由器**——每个工具把“什么时候用我”写在自己的描述和提示词段落里，没装上的工具连同它的策略规则对模型完全不可见。
+   你选的是 `Standard` 原生工具预设还是 `PTC` 代码预设（见 [FAQ 03](../03_preset-modes-specialty/answer.md)）？有没有挂载实验性的 [`ralph-bundle`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/experimental/ralph-bundle/cordis.patch.yml)？（注：`agent-team` 已从实验区转正并默认挂入 `packages/bundle/base/cordis.patch.yml`，不再需要单独切换 `agent-team-profile`；只需在根会话按需开关 **Use Agent Teams**，即可在复用标准 `subagent` 工具的同时开放共享任务板。）**DSH 没有全局中心路由器**——每个工具把“什么时候用我”写在自己的描述和提示词段落里，没装上的工具或未开启的会话模式规则对模型不可见。
 2. **会话运行中（模型在已有工具箱里选）**
    第一优先级永远是**用户显式点名**（`workflow` 与 `ralph` 都将用户点名列为首要触发条件）；没点名时，纯确定性的活（跑测试、批量改名、解析 JSON）直接走 `bash` 或 `PTC` `run_code`，根本不用派生新 Agent；需要模型判断的工作，遵循**“默认用最轻够用的一档把活干完”**，只在上下文体积、同构并发量、跨成员通信或跨轮持续推进出现明确信号时再升级。
 
@@ -20,10 +20,10 @@
 | 机制 / 工具 | 谁掌握控制流 | 上下文隔离 vs 共享 | 任务形态与默认容量 | 持久性与中途干预 |
 |---|---|---|---|---|
 | **直接调原生工具 / `bash`** | 当前 Agent 模型 | 全塞在当前会话 | 需边看边改的单线工作、确定性脚本命令 | 随当前会话日志持久化；随时下一步改主意 |
-| **`PTC` `run_code`**（[`agent-tool-presentation`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/agent-tool-presentation/README.md)，启动前选预设） | 当前模型写的单段代码循环 | **不开新 LLM 上下文**；工具中间输出留在沙箱内存，只把最终汇总带回主会话 | 同一会话内连续调十几次工具做过滤、拼接、统计（注：PTC 预设默认关闭 `workflow`） | 代码运行态在内存，返回结果写会话日志 |
+| **`PTC` `run_code`**（[`tool-executor-ptc`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/tool-executor-ptc/README.md)，启动前选预设） | 当前模型写的单段代码循环 | **不开新 LLM 上下文**；工具中间输出留在沙箱内存，只把最终汇总带回主会话 | 同一会话内连续调十几次工具做过滤、拼接、统计（注：PTC 预设默认关闭 `workflow`） | 代码运行态在内存，返回结果写会话日志 |
 | **`subagent` / `subagent_fork`**（[`tool-subagent`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/subagent/tool-subagent/README.md)） | 子 Agent 自己的循环 | `subagent` 从零空上下文起步；`fork` 复制父已完成轮次快照；两者都**只回传最终结果** | **1–2 个**自包含独立调研或改动；默认委派深度 `maxDepth = 1` | 调用立即返回 `childId`，后台跑完发通知；本地子代理支持 `interrupt_agent`、`send_message` 与冷恢复，外部 CLI 代理仅支持一次性中断销毁 |
 | **`workflow` JS 脚本**（[`tool-workflow`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/workflow/tool-workflow/README.md)） | 模型现写的 Worker 线程脚本 | 每个 `agent()` 子代理独立空上下文，**子代理间无消息通道**，经脚本变量单向汇总 | **5 个乃至几十上百个**同构批处理扇出；单次运行最多 `1000` 个 child，单次 `parallel`/`pipeline` 最多 `4096` 项，并发默认 `min(16, CPU-2)` | **内存运行、无断点日志（journal）**，进程重启或 `cancel` 后只能整批重跑（持久工作流缺口见 [FAQ 08](../08_plugin-seam-maturity/answer.md)） |
-| **`agent-team`**（实验包 [`agent-team`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/experimental/agent-team/README.md)，启动前挂 Bundle） | 隐式 Lead 与各具名队友各自的循环 | 每名队友有独立持久会话；**任意成员可互发消息**，共享一张带无环依赖与 CAS 校验的任务板 | 几个具名角色在同一工作区长期协同、互相等结果；包默认最多 `16` 成员（profile 钉为 `8`）、`256` 个任务 | 成员名册与任务板记入 Lead 会话日志，跨重启保留；消息跟目标成员会话存储；换掉普通 `subagent` 工具面，但**可与 `workflow` 共存** |
+| **`agent-team`**（[`agent-team`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/team/agent-team/README.md)，`base` 默认挂载、根会话开关） | 隐式 Lead 与各标准 `subagent` / `fork` 队友各自的循环 | 每名成员直接复用标准 `subagent` 持久会话；**任意可达成员可经 `send_message` 互发消息**，共享一张带无环依赖与 CAS 校验的任务板 | 几个具名子代理在同一工作区长期协同、互相等结果；默认最多 `256` 个未删任务（无成员数独立上限，复用标准子代理池） | 启用开关 `team/mode` 与任务板记入会话日志，跨重启保留；不再替换普通 `subagent` 工具面，且**可与 `workflow` 共存** |
 | **`goal` vs `ralph`**（[`tool-goal`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/goal/tool-goal/README.md) / 实验包 [`tool-ralph`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/experimental/tool-ralph/README.md)） | `goal`：Round Driver 空闲续轮；`ralph`：固定脚本前台循环 | `goal` 全程累积同一会话上下文（靠压缩回收）；`ralph` 每轮起全新空上下文 child，只传有界五字段报告 | 一轮干不完的长线目标；普通长跑归 `goal`，**仅当人类显式要求每轮清空上下文迭代**才用 `ralph`（bundle 钉死最多 `64` 轮） | `goal` 记录持久，支持 `pause` / `edit` / `resume`（会话恢复后需手动 `resume` 唤醒）；`ralph` 是一次性前台调用，只能取消 |
 | **后台 `jobs` / 定时 `schedule`**（[`tool-jobs`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/jobs/tool-jobs/README.md) / [`tool-schedule`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/schedule/tool-schedule/README.md)） | 不改变谁做决策，只改变**谁承担等待或何时唤醒** | 归属启动它的 Agent 或原会话 | `jobs`：把长耗时 `bash`/`pwsh`/`workflow` 挂后台并行干别的；`schedule`：按延迟、定点或 cron 往原会话投递一条跟进消息 | `jobs-local` 是进程内注册表，宿主退出即终止；`schedule` 到点只投消息提醒，工作仍在原会话里执行 |
 
@@ -42,7 +42,7 @@
    - 当同一套检查或迁移要铺开到 **5 个甚至几十个独立文件**，且需要分组、去重或分阶段推进时，写一段 `workflow` JS 脚本（多阶段优先用无跨阶段屏障的 `pipeline()`，确需全部等齐再用 `parallel()`）。
 3. **岔口 3：只是单向汇总，还是要多个角色边改边沟通？**
    - `workflow` 里的子代理是星形放射结构，彼此完全看不见对方；
-   - 只有当你需要 `reviewer`、`builder`、`tester` 等几个具名角色**互相发消息对表、共享任务板认领任务、且重启后协作状态不丢**时，才在启动会话前挂载 `agent-team-profile`。
+   - 只有当你需要 `reviewer`、`builder`、`tester` 等几个具名角色**互相发消息对表、共享任务板认领任务、且重启后协作状态不丢**时，才在根会话菜单开启 **Use Agent Teams**（或配 `defaultEnabled: true`）。
 4. **岔口 4：这一轮干得完吗，跨轮要不要保留记忆？**
    - 能一句话钉死长线目标、且希望空闲时自动接着上一轮上下文往下推 → 开 `goal`；
    - 如果上一轮的试错过程反而会污染下一轮判断，且**用户明确点名要每轮干净重来** → 用实验性的 `ralph`，靠工作区真实文件和结构化报告接力。
@@ -71,7 +71,7 @@
 2. **依赖解开不会自动拉起执行者**
    不管在 `workflow` 还是 `agent-team` 里，DSH 都没有后台自动派单的 DAG 调度器。任务板上的前置依赖完成后，任务只会变成可认领的 `ready` 状态，**绝不会自动唤醒负责人开工**；叫醒空闲队友必须靠显式 `send_message`（`wait_agent` 也只负责观察，不会唤醒任何人）。
 3. **叠用时的回退代价按最重的那一层算**
-   取消一次 `workflow` 只损失当前这批内存运行；但一旦挂上了 `agent-team-profile` 想退回普通 `subagent`，就必须改 Profile 重开会话。
+   取消一次 `workflow` 只损失当前这批内存运行；切错 Preset（例如从 `Standard` 错进 `PTC`）需要重开会话，而 `agent-team` 可直接在根会话随时关闭 **Use Agent Teams** 隐藏队伍工具与提示词（已创建的任务板与子代理仍保留在日志里）。
 
 ---
 

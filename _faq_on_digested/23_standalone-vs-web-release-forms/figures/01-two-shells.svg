@@ -26,7 +26,7 @@
 
   <rect x="596" y="144" width="414" height="84" rx="8" fill="#ffffff" stroke="#bbf7d0"/>
   <text x="616" y="168" font-size="11" font-weight="700" fill="#166534">轻量 npm 包（Python SDK wheel 内置同一启动器）</text>
-  <text x="616" y="188" font-size="11" fill="#334155">不打包 Node 二进制，直接运行本机 Node（^22.19 || &gt;=24）</text>
+  <text x="616" y="188" font-size="11" fill="#334155">不打包 Node 二进制，直接运行本机 Node（&gt;=24.9.0）</text>
   <text x="616" y="208" font-size="10.5" fill="#475569">全仓库唯一受支持的 Node 应用启动器入口</text>
 
   <!-- Row 2: 进程与网络 -->

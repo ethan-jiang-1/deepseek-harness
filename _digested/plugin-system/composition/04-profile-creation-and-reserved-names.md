@@ -26,7 +26,8 @@
 
 | 路径 | 角色 |
 |---|---|
-| `packages/boot/app-boot/src/profile.ts` | 模板定义与 `initProfile` 实现 |
+| `packages/util/official-bundles/src/bundles.ts` | `PROFILE_TEMPLATES` 模板定义 |
+| `packages/boot/app-boot/src/profile.ts` | `initProfile` 与 profile 装载实现 |
 | `apps/cli/src/profile-boot.ts` | `--from-default-profile` 替换逻辑 |
 | `apps/cli/src/args.ts` | 保留名拒绝 (`rejectElectronProfile`) |
 

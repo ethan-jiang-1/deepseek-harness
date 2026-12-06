@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 570" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
   <title>编排原语换挡地图：什么时候升级，每次换挡会丢掉什么</title>
-  <desc>上半为两条换挡路径。单轮拆分与协作链：多轮工具调（自己做）遇到纯代码批处理筛选可切 PTC (run_code)，遇到独立推理拆给 subagent，同构项扩至 5 个以上升为 workflow 脚本，需要多角色互发消息与持久任务板升为 agent-team（虚线可降级回 workflow，或工具面错配时重开会话切换 Profile）。跨轮推进链：人工逐轮对话 → goal（空闲自动续轮）→ ralph（每轮清空上下文）。下半说明每次换挡丢掉的已有状态与代价。</desc>
+  <desc>上半为两条换挡路径。单轮拆分与协作链：多轮工具调（自己做）遇到纯代码批处理筛选可切 PTC (run_code)，遇到独立推理拆给 subagent，同构项扩至 5 个以上升为 workflow 脚本，需要多成员互发消息与持久任务板则在根会话开启 agent-team（虚线可关闭回归普通 subagent 或转为 workflow 批处理，预设错配时重开会话切换）。跨轮推进链：人工逐轮对话 → goal（空闲自动续轮）→ ralph（每轮清空上下文）。下半说明每次换挡丢掉的已有状态与代价。</desc>
   <defs>
     <marker id="s1" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
       <path d="M0,0 L9,3.5 L0,7 Z" fill="#475569"/>
@@ -51,7 +51,7 @@
 
   <rect x="772" y="168" width="176" height="54" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.5"/>
   <text x="860" y="191" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">agent-team</text>
-  <text x="860" y="209" text-anchor="middle" font-size="10" fill="#64748b">具名角色互发 + 持久任务板</text>
+  <text x="860" y="209" text-anchor="middle" font-size="10" fill="#64748b">根会话开启 + 持久任务板</text>
 
   <!-- Downgrade & Reopen -->
   <path d="M860,224 C860,262 618,262 618,226" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#s2)"/>
@@ -93,9 +93,9 @@
   <rect x="40" y="376" width="1120" height="142" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
   <text x="64" y="402" font-size="12.5" font-weight="700" fill="#0f172a">每次换挡你会丢掉什么已有状态？</text>
   <text x="64" y="426" font-size="11" fill="#334155">▸ 多轮工具调 → PTC (run_code) / subagent：纯代码筛选切 PTC 在单轮内存消化中间大文本；需独立推理派 subagent 则看不见子代理中间试错过程。</text>
-  <text x="64" y="448" font-size="11" fill="#334155">▸ subagent → workflow → agent-team：升 workflow 需现写聚合脚本且无断点恢复；升 agent-team 必须切 Profile 挂载 Bundle，普通 subagent 工具面随之关闭。</text>
+  <text x="64" y="448" font-size="11" fill="#334155">▸ subagent → workflow → agent-team：升 workflow 需现写聚合脚本且无断点恢复；开 agent-team 只需根会话打开开关，subagent 工具面照常保留。</text>
   <text x="64" y="470" font-size="11" fill="#334155">▸ 人工逐轮对话 → goal → ralph：升 goal 后方向完全由 objective 锚定（恢复旧会话后需显式 resume）；切 ralph 则每轮彻底丢弃对话记忆，靠文件与报告接力。</text>
-  <text x="64" y="494" font-size="11" fill="#64748b">▸ 发现工具面错配（如挂了 agent-team-profile 却只想调普通 subagent，或需在 Standard 与 PTC 预设间切换）：放弃当前会话重开往往比原地硬绕便宜得多。</text>
+  <text x="64" y="494" font-size="11" fill="#64748b">▸ 发现 Preset 错配（如 Standard 与 PTC 预设间切换，或误开多余外围能力）：放弃当前会话在新会话换对 Preset 往往比在原地硬绕便宜得多。</text>
 
   <text x="600" y="546" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">不要为了“听起来更高级”升级编排原语——只有撞上当前原语的真实瓶颈时再切换</text>
 </svg>

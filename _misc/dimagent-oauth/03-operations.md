@@ -125,8 +125,8 @@ PID=$(lsof -nP -iTCP:3080 -sTCP:LISTEN -t)
 kill -TERM $PID
 # 等端口释放（通常 2 秒）
 LOG=/tmp/dsh-$(date +%H%M%S)
-nohup ~/.nvm/versions/node/v22.23.1/bin/node \
-      ~/.nvm/versions/node/v22.23.1/bin/dsh web --no-open \
+# DSH 0.2.2+（含 0.2.2-rc.5）要求 PATH 上的 node >= 24.9.0
+nohup "$(command -v dsh)" web --no-open \
       > "$LOG.out" 2> "$LOG.err" &
 echo "$LOG" > /tmp/current-dsh-log
 ```

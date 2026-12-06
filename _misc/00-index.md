@@ -15,9 +15,9 @@
 |--------|------|------|
 | [`_references/`](./_references/00-index.md) | 项目启动时收集的外部架构分析文章副本 | 冻结存档，仅按需查阅 |
 | [`_scratch/`](./_scratch/00-index.md) | 草稿本：在本项目内落盘的临时输出与草稿 | 可丢弃，git 不跟踪内容 |
-| [`_eval_harness/`](./_eval_harness/00-index.md) | 给任何仓库做体检的评估方法：开发 Harness（仓库对 agent 的可参与性）与运行时 Harness（agent 产品本身的运行时）；每套分**粗粒度**（先过一遍）与**细粒度**（按需深挖） | 自包含、可直接使用；评估依据与职责见其 README |
+| [`_eval_harness/`](./_eval_harness/00-index.md) | 给任何仓库做体检的评估方法：开发 Harness（仓库对 agent 的可参与性）与运行时 Harness（agent 产品本身的运行时）；每套分**粗粒度**（先过一遍）与**细粒度**（按需深挖） | 自包含、可直接使用；评估依据与职责见其 `00-index.md` |
 | [`dsh-global-launch.md`](./dsh-global-launch.md) | **怎么启动全局 DSH Web**：一条命令、URL/token 的来源、默认 host 与 port、provider 凭据在哪、启动失败对照表 | 长期维护的操作页；防止把全局版起成本仓库的源码版 |
-| [`dsh-global-upgrade/`](./dsh-global-upgrade/00-index.md) | DSH 全局安装升级执行包（`0.2.0-rc.2` → `0.2.1-rc.2`）：命令行升级与插件顺序、验收清单、回滚步骤、调研证据 | 供另一个 Agent 或人工照单执行；只走全局 npm 与 `dsh plugin`，不依赖本仓库 |
+| [`dsh-global-upgrade/`](./dsh-global-upgrade/00-index.md) | DSH 全局安装升级执行包（快照记录 `0.2.1-rc.2` → `0.2.1-rc.3`；通用脚本升级 `0.2.2+` 需 `Node >=24.9.0`）：命令行升级与插件顺序、验收清单、回滚步骤、调研证据 | 供另一个 Agent 或人工照单执行；只走全局 npm 与 `dsh plugin`，不依赖本仓库 |
 | [`dimagent-oauth/`](./dimagent-oauth/00-index.md) | `@arcships/dsh-dim-oauth` 的长期使用经验：接入排查、UA 白名单机制、日常操作手册、模型清单、速查事实 | 长期维护的 vendor 参考；**操作手册部分是日常主入口** |
 | [`plugin-migration-0.2.1-to-0.2.2/`](./plugin-migration-0.2.1-to-0.2.2/00-index.md) | DSH 插件升级适配全景手册（`0.2.1` → `0.2.2`）：包含 Cordis/Session/Projection、Agent Team 毕业与 Subagent、条件工具与 PTC/LLM/FS、Client UI/菜单/多语言、各领域包的全部破坏性变化与自检命令 | 供外部 DSH 插件仓库对照适配 `0.2.1` → `0.2.2` 的现有接口、配置与行为变更 |
 

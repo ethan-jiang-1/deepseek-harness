@@ -36,7 +36,7 @@ Agent 是活跃的执行对象，Session 是保存该次交互的日志。下文
 
 这里有两种 ID：`preset-standard` 用于配置修改时找到这一行，`standard` 是 Agent 选择并在会话中记录的身份。`plugins` 是完整子插件列表，`persona` 是其中的一行。`{{model}}` 在提示词渲染时替换，所以文件里的文字仍不是最终请求。
 
-外层声明先校验必填字段，实际子插件还要经过各自配置校验、模块加载和依赖激活。更新完整 `config` 时不会深合并原来的子列表；遗漏某个工具可能让组合正常加载，却静默失去能力。针对已有 preset 内部的定向 patch 另有原生语法，实际编辑应遵循[组合编辑指导](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/editing-cordis-compositions/SKILL.md)，不能把截断示例当作增量修改。
+外层声明先校验必填字段，实际子插件还要经过各自配置校验、模块加载和依赖激活。更新完整 `config` 时不会深合并原来的子列表；遗漏某个工具可能让组合正常加载，却静默失去能力。针对已有 preset 内部的定向 patch 另有原生语法，实际编辑应遵循[组合编辑指导](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/references/compositions.md)，不能把截断示例当作增量修改。
 
 ## 三、角色文字之外，哪些代码共同决定质量？
 
@@ -57,7 +57,7 @@ DSH 用“按 Agent 生效的注册”让不同 preset 的工具、提示词和�
 
 原生 [minimal 配置](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/presets/minimal.patch.yml)的 persona 设置 `complete: true`，把给定文字用作完整系统提示词；`includeRuntimeContext: false` 抑制可选运行上下文。工具 schema 和独立注入的上下文仍各有路径，标记为必需的当前工作目录也会保留。
 
-所以完整系统提示词并不等于模型只看到这一段话。原生测试分别检查系统段落、实际工具集和会话中的运行上下文；minimal 的工具集恰为 `bash`、`read_image`、`working_directory`。[组合断言](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L347-L373)、[必需上下文断言](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/web/tests/minimal-preset.snapshot.ts#L81-L92)。
+所以完整系统提示词并不等于模型只看到这一段话。原生测试分别检查系统段落、实际工具集和会话中的运行上下文；minimal 的工具集恰为 `bash`、`read_image`、`working_directory`。[组合断言](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L284-L340)、[必需上下文断言](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/web/tests/minimal-preset.snapshot.ts#L87-L150)。
 
 这也是为什么开发时应检查模型真正收到的请求。源文件、已注册插件、已组装段落与最终模型输入是不同观察位置。
 

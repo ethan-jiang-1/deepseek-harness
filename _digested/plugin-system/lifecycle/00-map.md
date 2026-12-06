@@ -56,10 +56,10 @@
 
 | 维度 | web 与 base-backed 自定义 profile | desktop | 一次性表面（headless / sdk / acp） |
 |------|-----------------------------------|---------|-------------------------------------|
-| profile 归属 | CLI 与 Plugins 页都能管 | Electron 独占，CLI 双向拒绝 | CLI 可管 |
+| profile 归属 | CLI 与 Plugins 页都能管 | Electron 独占写事务（常规 CLI 拒绝；Desktop 自带 CLI 在已初始化 `package.json` 后可 `dsh plugin --profile desktop` 管理） | CLI 可管 |
 | 首次创建 | shipped 名自动初始化；自定义名走 `--from-default-profile` 或 `dsh plugin` | 壳在 Host 启动前准备，不改已装包、不跑 pnpm | 同左列 |
 | 运行期变更 | base 的 `hmr` 行默认开配置重载，写盘即时生效 | 同左列，另有原生恢复 | `hmr` 行显式关断，改了要重启 |
-| 更新 | bundle 级更新 + HMR 或重启 | 应用整体替换：壳与 dsh 恒为同一精确版本 | 一律重启 |
+| 更新 | `updateBundle`（registry / git）与先卸后装（失败时 HMR 尝试回装精确旧版） | 应用整体替换：壳与 dsh 恒为同一精确版本 | 一律重启 |
 | 卸载 | Plugins 页 / `plugin_manager` / `dsh plugin remove <pkg>` | 应用卸载删 Electron 数据，**永不碰 Harness home** | `dsh plugin remove <pkg>`；无进程内管理面 |
 
 `sdk-minimal` 是第四种：它不叠 `dsh-base`，于是连 `hmr` 行都没有。
@@ -96,8 +96,8 @@
 | 路径 | 角色 |
 |------|------|
 | `packages/util/package-manifest/src/types.ts` | `DshBundleManifest` / `DshProfileManifest`：两个 manifest 的类型真源 |
-| `packages/boot/app-boot/src/profile.ts` | `bundlePatchFiles`、`initProfile`、`PROFILE_TEMPLATES`、`OPTIONAL_BUNDLES`、`loadProfile`、`loadProfileDirectory` |
-| `packages/boot/app-boot/src/official-bundle-packages.ts` | `ON_DEMAND_BUNDLES` 与官方按需目录 |
+| `packages/util/official-bundles/src/bundles.ts` | `PROFILE_TEMPLATES`、`OPTIONAL_BUNDLES`、`ON_DEMAND_BUNDLES` 与官方目录 |
+| `packages/boot/app-boot/src/profile.ts` | `bundlePatchFiles`、`initProfile`、`loadProfile`、`loadProfileDirectory` |
 | `packages/boot/app-boot/src/plugin-compatibility.ts` | `engines.dsh` / peer 准入判定，不导入插件代码 |
 | `packages/boot/app-boot/src/profile-compatibility.ts` | `compatibility.json` 的读取与豁免写入 |
 | `packages/boot/app-boot/src/compatibility-preflight.ts` | 组合期逐行准入，拒绝的行变成 detached `disabled: true` |
@@ -105,6 +105,7 @@
 | `packages/boot/plugin-manager/src/index.ts` | `listBundles` / `installBundle` / `removeBundle` / `setBundleEnabled` |
 | `apps/cli/src/plugin.ts` | `dsh plugin`：初始化 profile、跑 pnpm、按已安装状态对账 bundles |
 | `apps/desktop/src/project-manager.ts` | desktop profile 准备与原生恢复（`sanitizeProfile`） |
+| `apps/desktop-host/src/cli.ts` | Desktop 自带 CLI 包装（开启 `manageDesktopProfile`） |
 | [`packages/boot/app-boot/README.md`](../../../packages/boot/app-boot/README.md) | profile 机器合同与启动/重载失败表 |
 | [`packages/boot/plugin-manager/README.md`](../../../packages/boot/plugin-manager/README.md) | 安装、更新、移除的操作语义与失败表 |
 

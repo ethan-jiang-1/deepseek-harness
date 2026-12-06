@@ -28,19 +28,19 @@ DSH 里把子代理收窄的**唯一现役杠杆**是：让它是 spawn，并给
 
 | 事实 | 证据 |
 |---|---|
-| `agentPreset` 省略时，本地子代理**加入父当前的 preset 修订**（引用同一条目，不复制 YAML） | `packages/subagent/subagent/README.md:65`；`manager.ts:896`；`child-agent.ts:200`；`agent-preset-registry/src/index.ts:292`-`310` |
+| `agentPreset` 省略时，本地子代理**加入父当前的 preset 修订**（引用同一条目，不复制 YAML） | `packages/subagent/subagent/README.md:65`；`manager.ts:842`；`child-agent.ts:201`；`agent-preset-registry/src/index.ts:292`-`310` |
 | 显式给 id（哪怕等于父的 id）会挂载**当前可用修订**，不是父那一代 | `packages/subagent/subagent/README.md:65` |
-| 子会话把继承到的 preset id 写进 header | `child-agent.ts:142`-`145`；`manager.ts:445` |
-| 子代理的工具面 = 组合完成后注册进该 scope 的工具；与父共用同一修订意味着同一份工具行 | `child-agent.ts:186`-`202`；`applyChildOverrides` 只加 delegation context / persona / 历史 toolFilter |
+| 子会话把继承到的 preset id 写进 header | `child-agent.ts:142`-`145`；`manager.ts:392` |
+| 子代理的工具面 = 组合完成后注册进该 scope 的工具；与父共用同一修订意味着同一份工具行 | `child-agent.ts:187`-`203`；`applyChildOverrides` 只加 delegation context / persona / 历史 toolFilter |
 
 ## 为什么没有“工具白名单”
 
 | 你可能会找的开关 | 现状 |
 |---|---|
-| `tool-subagent` 的 `toolFilter` / `persona` 配置 | **已退役**：加载时抛 `no longer supported; configure persona and tool plugins in an Agent Preset and select it with agentPreset (spawn only)`（`tool-subagent/src/index.ts:147`-`150`） |
+| `tool-subagent` 的 `toolFilter` / `persona` 配置 | **已退役**：加载时抛 `no longer supported; configure persona and tool plugins in an Agent Preset and select it with agentPreset (spawn only)`（`tool-subagent/src/index.ts:150`-`154`） |
 | preset 定义里的工具过滤字段 | 不存在；定义字段只有 `id/name/description/order/plugins`（`agent-preset-registry/src/definition.ts:5`-`11`） |
 | per-agent 的 `allowedTools` / allowlist | `packages/preset`、`packages/core/agent` 中无此字段（搜索范围：`toolFilter`、`allowedTools`、`allowlist`） |
-| 低层 `ctx.tools.restrict({ allow, deny })` | 存在，但只能绑在**紧作用域**上调用。树内生产调用点有两个：子代理冷恢复重放历史 toolFilter（`child-agent.ts:160`-`163`、`:217`）与 browser-use 的 MCP 掩码（`packages/experimental/browser-use-runtime/src/mcp.ts:121`）；过滤结构见 `core/tools/src/index.ts:701`-`706`、`:1105`-`1108` |
+| 低层 `ctx.tools.restrict({ allow, deny })` | 存在，但只能绑在**紧作用域**上调用。树内生产调用点有两个：子代理冷恢复重放历史 toolFilter（`child-agent.ts:160`-`163`、`:218`）与 browser-use 的 MCP 掩码（`packages/experimental/browser-use-runtime/src/mcp.ts:121`）；过滤结构见 `core/tools/src/contracts.ts:395`、`core/tools/src/index.ts:162`-`189` |
 | 隐藏内部 preset | 没有 hidden 标志；`AgentPresetRow` 只有 `id/isDefault/name/description/broken`（`agent-preset-registry/src/types.ts:8`-`19`） |
 
 所以“worker”在 DSH 里不是一个内建类型，而是一种**组合技法**：把 leaf 需要的那几行单独做成一个 preset，然后让 spawn 行的 `agentPreset` 指向它。
@@ -49,10 +49,10 @@ DSH 里把子代理收窄的**唯一现役杠杆**是：让它是 spawn，并给
 
 `allowedAgentPresets` 是唯一“把选择权交给模型”的原生机制：
 
-- 非空数组才会把 `agent_preset` 参数暴露给模型；省略则完全禁用模型选择（`preset-selection.ts:10`-`11`、`:91`-`95`）。
-- 校验时机随挂载位置：Host 挂载的工具在加载时校验，preset 内的工具在每个 Agent 初始化时校验（`tool-subagent/README.md:70`）；重复 id、默认值不在集合内都直接失败（`:24`-`32`）；每个 id 都会被 `readDocument` 读一遍，但**不激活**候选（`:65`-`70`）。
-- provider 必须满足 `capabilities.agentPreset && !inheritsParentContext`，否则挂载或启动前拒绝（`:79`-`81`；`subagent/src/index.ts:632`-`636`）。
-- 模型可见的措辞随配置生成：配了默认时说 `Omit to use <preset>.`；没配默认时说 `Omit to inherit the parent agent's current preset.`（`:46`-`49`）。
+- 非空数组才会把 `agent_preset` 参数暴露给模型；省略则完全禁用模型选择（`preset-selection.ts:8`-`9`、`:63`-`71`）。
+- 校验时机随挂载位置：Host 挂载的工具在加载时校验，preset 内的工具在每个 Agent 初始化时校验（`tool-subagent/README.md:70`）；重复 id、默认值不在集合内都直接失败（`:21`-`28`）。
+- provider 必须满足 `capabilities.agentPreset && !inheritsParentContext`，否则挂载或启动前拒绝（`:52`-`56`；`subagent/src/index.ts:580`-`596`）。
+- 模型可见的措辞随配置生成：配了默认时说 `Omit to use <preset>.`；没配默认时说 `Omit to inherit the parent agent's current preset.`（`:41`-`46`）。
 
 **何时该放宽、放宽到哪一档，必须由随工具走的合同文本约束**（见 [`composition/04`](./04-contract-placement-between-policy-and-engine.md)）；引擎只保证“选中的 id 合法”，不保证“选得对”。
 
@@ -102,10 +102,10 @@ DSH 里把子代理收窄的**唯一现役杠杆**是：让它是 spawn，并给
 
 | 路径 | 一句话 |
 |------|--------|
-| `packages/subagent/tool-subagent/src/preset-selection.ts:8`-`95` | 默认/枚举/校验/provider 拒绝/模型措辞 |
-| `packages/subagent/tool-subagent/src/index.ts:96`-`98`、`:147`-`158` | Config schema、退役字段、maxDepth 校验（`provider-managed` 语义） |
-| `packages/subagent/subagent/src/child-agent.ts:135`-`163`、`:186`-`217` | 子会话 header、加入父修订、覆盖顺序 |
-| `packages/subagent/subagent/src/manager.ts:445`-`451`、`:883`-`896` | 组合选择与子会话 meta |
+| `packages/subagent/tool-subagent/src/preset-selection.ts:5`-`72` | 默认/枚举/校验/provider 拒绝/模型措辞 |
+| `packages/subagent/tool-subagent/src/index.ts:99`-`101`、`:150`-`161` | Config schema、退役字段、maxDepth 校验（`provider-managed` 语义） |
+| `packages/subagent/subagent/src/child-agent.ts:135`-`164`、`:187`-`219` | 子会话 header、加入父修订、覆盖顺序 |
+| `packages/subagent/subagent/src/manager.ts:392`、`:829`-`842` | 组合选择与子会话 meta |
 | `packages/preset/agent-preset-registry/src/index.ts:292`-`310` | 加入父保留的修订 |
 | `packages/preset/agent-preset-registry/src/definition.ts:5`-`11` | 没有工具过滤/继承字段 |
-| `packages/core/tools/src/index.ts:701`-`706`、`:1105`-`1108` | `ToolRestriction` 与 scoped `restrict()` |
+| `packages/core/tools/src/contracts.ts:395`、`packages/core/tools/src/index.ts:162`-`189` | `ToolRestriction` 与 scoped `restrict()` |

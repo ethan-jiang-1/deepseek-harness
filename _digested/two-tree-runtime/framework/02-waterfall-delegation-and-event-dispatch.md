@@ -13,8 +13,11 @@
 ```text
 cbs   = 过滤后的监听器（登记顺序；prepend 的在更前面）
 inner = 调用方传入的最后一个参数（内建行为）
-next  = () => (cbs.shift() ?? inner)(...args)
-把 next 推进 args，然后 next()
+dispatch = () => {
+  cb = cbs.shift(); if (!cb) return inner()
+  单次哨兵 next = () => dispatch()   // 同跳重复调 next() 抛 Error('next() called multiple times')
+  return Reflect.apply(cb, thisArg, [...args, next])
+}
 ```
 
 所以：
@@ -24,7 +27,7 @@ next  = () => (cbs.shift() ?? inner)(...args)
 3. **返回值是最外层监听器的返回值。** 想改结果：`return other`，或 `const r = next(); return wrap(r)`。调用 `next()` 却丢掉返回值，等于把下游的决定扔了。
 4. **waterfall 自己不 await。** primer 表里 Awaited = No 指框架。监听器可以 `async`，那时返回 Promise，由**调用方** await。`agent/pre-step` 的 loop 就是 `await this.dispatch.waterfall(...)`。
 
-`next` 每次 `shift` 一个 callback。同一轮 dispatch 里每个监听器至多出现一次；不要假设 `next()` 能重入同一监听器。
+`dispatch` 每一跳现地构造一个带单次哨兵的 `next` 并 `shift` 下一个 callback；同一监听器内重复调用 `next()` 会直接抛 `'next() called multiple times'`（`vendor/cordis/src/events.ts:246-261`），也不存在向后重入。
 
 ## 和 serial / emit 的差别
 
@@ -49,11 +52,11 @@ next  = () => (cbs.shift() ?? inner)(...args)
 
 loop 的 `preStep()`：
 
-1. `inbox.claim(...)`
-2. `systemPrompt.assemble(...)`
-3. `waterfall('agent/pre-step', { messages, turn, step, signal }, inner)`
+1. `inbox.claim(target, position.turn)` 与 `this.model.current()`、`this.loopCtx.tools.resolve({ agent: this, modelSelection: selection, signal })`（`packages/core/agent-loop/src/agent.ts:293-298`）
+2. `systemPrompt.assemble({ ...assembleContextFor(this, signal), modelSelection: selection, toolSet })`（`:300`）
+3. `waterfall('agent/pre-step', { messages: claimed, ...position, signal, modelSelection: selection }, inner)`（`:302-312`）
 
-`inner` 默认 `{ kind: 'enter', messages: claimed 加上投影出的 context }`。
+`inner` 默认通过 `this.runtimeContext.project(sections)` 投影 context，并返回 `{ kind: 'enter', messages: context === undefined ? claimed : [...claimed, context] }`（`:304-310`）。
 
 监听器两种合法做法：
 

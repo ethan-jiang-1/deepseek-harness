@@ -24,7 +24,7 @@
 
   <rect x="520" y="78" width="380" height="64" rx="9" fill="#fff7ed" stroke="#fdba74"/>
   <text x="538" y="103" font-size="12.5" font-weight="700" fill="#9a3412">⑤ 非 owner：ctx.remoteAccess.decide()</text>
-  <text x="538" y="124" font-size="10.5" fill="#c2410c">参数校验之后、任何 lookup 或 Context 解析之前；list 结果经 allows() 过滤</text>
+  <text x="532" y="124" font-size="10" fill="#c2410c">参数校验之后、lookup/Context 解析之前；list 经 allows() 过滤</text>
 
   <rect x="520" y="158" width="380" height="64" rx="9" fill="#dcfce7" stroke="#86efac"/>
   <text x="538" y="183" font-size="12.5" font-weight="700" fill="#166534">⑥ 解析 receiver Context</text>
@@ -36,7 +36,7 @@
 
   <rect x="520" y="318" width="380" height="64" rx="9" fill="#f3f4f6" stroke="#d1d5db"/>
   <text x="538" y="343" font-size="12.5" font-weight="700" fill="#374151">⑧ 追加信号并调用</text>
-  <text x="538" y="364" font-size="10.5" fill="#6b7280">声明 cancellation 就在业务参数后追加信号，调用 implementation ?? method</text>
+  <text x="532" y="364" font-size="10" fill="#6b7280">声明 cancellation 就在参数后追加信号，调用 implementation ?? method</text>
 
   <line x1="250" y1="142" x2="250" y2="156" stroke="#4b5563" marker-end="url(#arr)"/>
   <line x1="250" y1="222" x2="250" y2="236" stroke="#4b5563" marker-end="url(#arr)"/>
@@ -48,5 +48,5 @@
 
   <rect x="60" y="402" width="840" height="52" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
   <text x="78" y="424" font-size="10.5" fill="#374151">失败码都在 gateway/* 下：definition-unavailable（③）、signature-invalid（unary 与 stream 用错通道）、peer-disposed（调用方已卸）、uplink-overflow。</text>
-  <text x="78" y="444" font-size="10.5" fill="#6b7280">无法识别的异常折成 gateway/internal；结构上可识别的 RemoteError 连同 code 与 details 原样透传（docs/subsystems/typert.md:383、:410-431）。</text>
+  <text x="78" y="444" font-size="10.5" fill="#6b7280">无法识别的异常折成 gateway/internal；结构上可识别的 RemoteError 连同 code 与 details 原样透传（docs/subsystems/typert.md:386、:413-434）。</text>
 </svg>

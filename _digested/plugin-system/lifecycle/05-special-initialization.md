@@ -21,7 +21,7 @@
 
 ## profile 首次创建
 
-`initProfile`（`packages/boot/app-boot/src/profile.ts:262`）写三份文件：`package.json`（`dsh.profile.bundles` + 空依赖）、`cordis.patch.yml`（内容只有模板注释加 `[]`）、hoisted 的 `pnpm-workspace.yaml`。**已有文件一律不覆盖**——这条是这个函数唯一的安全保证，也是它能被反复调用的原因。
+`initProfile`（`packages/boot/app-boot/src/profile.ts:198`–`:217`）写三份文件：`package.json`（`dsh.profile.bundles` + 空依赖）、`cordis.patch.yml`（内容只有模板注释加 `[]`）、hoisted 的 `pnpm-workspace.yaml`。**已有文件一律不覆盖**——这条是这个函数唯一的安全保证，也是它能被反复调用的原因。
 
 凭据就是「文件在不在」。所以这个动作严格来说不是「只跑一次」，而是「只写一次」：重复调用安全，因为它什么都不写。
 
@@ -29,7 +29,7 @@
 
 ## 旧 `settings.yaml` 的一次性导入
 
-这是全仓最干净的一例「一次性」实现（`packages/settings/settings/src/index.ts:238`–`:257`）：
+这是全仓最干净的一例「一次性」实现（`packages/settings/settings/src/index.ts:241`–`:258`）：
 
 ```text
 Loader 结算完每个 entry
@@ -62,7 +62,7 @@ desktop 的一次性动作发生在 Host 起来之前：
 
 1. 外壳校验 `desktop-runtime.json`——它绑定壳版本、Electron 的 Node 版本、平台架构、共享包版本与最终文件清单（`apps/desktop/src/runtime-tree.ts:12`）。
 2. 准备 profile：创建缺失的清单、空用户 patch 与 pnpm workspace 文件，**不修改已装包、不跑 pnpm**。
-3. 首次启动创建 `desktop/settings.json`（`apps/desktop/src/settings.ts:26`），已存在就永不覆盖；未知字段保留。
+3. 首次启动创建 `desktop/settings.json`（`apps/desktop/src/settings-file.ts:73-75`、`:114-121`、`flag: 'wx'` 在 `:150`），已存在就永不覆盖；未知字段保留。
 
 第 2、3 条与 `initProfile` 是同一条纪律的三次实现：**只补缺失，不改内容**。它们的凭据都是「文件是否已存在」，而不是某个完成标记。
 
@@ -75,11 +75,11 @@ desktop 的一次性动作发生在 Host 起来之前：
 | Session 格式世代转换 | 读时流式转换，幂等，没有持久凭据，可重复执行 | 版本适应性读取，机制见 [`session-and-loop/04`](../../session-and-loop/04-session-format-generations-and-migrations.md) |
 | `appReady` 就绪信号 | 不写任何东西，只表示「现在可以开始」 | 闸门，见下 |
 
-Session 上那个 `formatStatus: 'migration-required'` 也不是「待执行的迁移任务」，而是「这条冷 Session 还没被打开过」的投影提示：分叉一条旧格式的 Session 之前必须先打开源 Session（`packages/api/session-controller/src/index.ts:446`），打开这个动作本身完成转换。它没有把任何东西标记成「已迁移」。
+Session 上那个 `formatStatus: 'migration-required'` 也不是「待执行的迁移任务」，而是「这条冷 Session 还没被打开过」的投影提示：分叉一条旧格式的 Session 之前必须先打开源 Session（`packages/api/session-controller/src/index.ts:449-457`），打开这个动作本身完成转换。它没有把任何东西标记成「已迁移」。
 
 ## `appReady`：闸门，不是初始化
 
-`appReady` 由 launcher 经 `provideCmdline({ ready })` 提供（`packages/boot/cmdline/src/index.ts:88`），`runProfile` 在根 fiber `ACTIVE` 且 loader 在场时提交一次。HMR 拿不到它就抛 `Profile HMR requires application readiness`，不挂 watcher（`packages/boot/hmr/src/index.ts:369`–`:370`）。
+`appReady` 由 launcher 经 `provideCmdline({ ready })` 提供（`packages/boot/cmdline/src/index.ts:88`），`runProfile` 在根 fiber `ACTIVE` 且 loader 在场时提交一次。HMR 拿不到它就抛 `Profile HMR requires application readiness`，不挂 watcher（`packages/boot/hmr/src/index.ts:370`）。
 
 它挡住的是「初始化还没完成就开始热更新」这一类竞态。desktop 与 webworker 宿主因此天然命中这条闸门。
 

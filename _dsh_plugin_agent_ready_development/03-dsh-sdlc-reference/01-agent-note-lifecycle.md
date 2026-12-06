@@ -119,7 +119,7 @@ DSH 自己的定义是：Agent Note 是 agent 写的 RFC，保存决定或提案
 | `dsh-find-simplifications` | 写新 Note 前必做**有范围的取代检查**，并声明「代码巡检不等于全仓 Note 审计」 |
 | `dsh-prose-standard` | 全仓排除 `vendor/` 与 `.agents/notes/archived/`；implemented Note 保留理由与证据，删计划清单 |
 | `dsh-trim-cot-leakage` | 推理转录泄漏在 Note 里的形态；`#1470` 这类引用留在 README，不得挪进 Note |
-| `dsh-doc` | 手册类文档与 Note 的分工；写出当前状态，理由交给 Note |
+| `dsh-doc-writing` | 手册类文档与 Note 的分工；写出当前状态，理由交给 Note |
 
 这一点与「Skill 不等于 gate」是同一条事实的两面：路径和骨架由门禁执行，语义判断留在 skill 里——而因为**没有哪份 skill 常驻上下文**，判据只能被反复指路、反复重述，而不是集中一次讲清。留下还是归档的语义判断留在 [§6](#6-写完之后留下归档还是合并后删除)。
 

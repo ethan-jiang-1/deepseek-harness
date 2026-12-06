@@ -34,7 +34,7 @@ policy 层把五种原生 Issue Type（`Idea|Feature|Bug|Research|Task`）都视
 
 ## 3. PR 模板把 Issue 引用、变更与证据放进同一页
 
-[`.github/pull_request_template.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/pull_request_template.md) 固定三节：Motivation（"以 Fixes #NN 或 Related #NN 引用同仓库 Issue"）；Changes（两个相邻占位——命令/配置/API/协议/持久化格式的高层变化，与用户/模型/系统可观察行为的变化，"没有则写 None"）；Testing（"每种测试方法添加一个条目。方法保持可见，将可复核证据放进对应的 Proof 区域"，每个条目内嵌 `<details><summary>Proof</summary>` 放输出、截图、录屏或日志）。
+[`.github/pull_request_template.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/pull_request_template.md) 按 [`dsh-pr-description`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-pr-description/SKILL.md) 固定四节：`Motivation`（以一句话陈述问题并用 `Fixes #NN` 或 `Refs #NN` 引用同仓库 Issue）；`Changes`（区分 **Interface changes** 与 **Behavior changes**，含条件披露项如 `doc-budgets` 上限抬升与 GUI PR 演示 GIF 说明）；`Testing`（**Test design** 矩阵与每条含 `<details><summary>Proof</summary>` 的检查记录）；以及 **`AI Usage`**（含 `AI-DECLARATION` 徽章、`v0.1.2` 宣言及 `breakdown / design / testing / implementation / review` 五阶段分级表，级别覆盖 `hint`、`assist`、`pair`、`copilot`、`auto`、`n/a`）。
 
 模板是写作入口，强制范围由 policy 代码决定：进入 review 的人类 PR 才被要求至少一个同仓库 Issue 引用（`Fixes/Closes/Resolves` 算 resolving，`Refs` 算 informational，只在建上下文时读取）。精确条件见 [Reference 02](./02-issue-pr-lifecycle.md) §2，本页不重复。
 

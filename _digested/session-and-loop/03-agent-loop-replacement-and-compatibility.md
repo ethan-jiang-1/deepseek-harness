@@ -12,8 +12,8 @@
 
 `ctx.agents` 是 `AgentRegistry`（`dsh-agent`）。它跟踪活着的 agent，提供 process-local initiator（`AsyncLocalStorage`），但不实现 turn。创建委托给 `AgentFactory`：
 
-- `createAgent(ownerCtx, options)` — 调用方提供 `sessionId`；setup 窗口 → commit → 登记 session 与 agent → `AgentRegistry.announce()` 发出串行 `agent/created { agent, source: SessionStartSource, signal? }`（`packages/core/agent/src/index.ts:539-561`；`SessionStartSource = 'startup' | 'resume' | 'clear' | 'compact'`，`packages/core/agent/src/runtime-types.ts:125`）。这条 session-start 边是第一个允许提交启动输入的扩展点，且逐 agent 只发一次（重复 announce 抛错）；真正的 turn 由 waking input 驱动。
-- `resume(ownerCtx, options)` — 先 `persistence.open(id, 'write')` 取得写所有权（`packages/core/agent-loop/src/index.ts:879`，注释写明 "Taking write ownership FIRST"），再读回日志，最后 `ctx.sessions.prepare(id, ...)` 构造 Session（`:893`）；seam 本身没有 `prepare`，它只有 `create` / `open` / `flush` / `stat` / `list`（`packages/session/session-persistence/src/index.ts:152,167,180,196,203`）。
+- `createAgent(ownerCtx, options)` — 调用方提供 `sessionId`；铸造 `agentCtx`、进入并公布 `session/created` → setup 窗口 → 同步 commit → `AgentRegistry.enter()` 与 `announce()` 发出串行 `agent/created { agent, source: SessionStartSource, signal? }`（`packages/core/agent-loop/src/index.ts:628-638`、`packages/core/agent/src/index.ts:551-573`；`SessionStartSource = 'startup' | 'resume' | 'clear' | 'compact'`，`packages/core/agent/src/runtime-types.ts:152`）。这条 session-start 边是第一个允许提交启动输入的扩展点，且逐 agent 只发一次（重复 announce 抛错）；真正的 turn 由 waking input 驱动。
+- `resume(ownerCtx, options)` — 先 `persistence.open(id, 'write')` 取得写所有权（`packages/core/agent-loop/src/index.ts:791`，注释 `:788-789` 写明 "Taking write ownership FIRST"），再读回日志，最后 `ctx.sessions.prepare(id, ...)` 构造 Session（`:805`）；seam 本身没有 `prepare`，它只有 `create` / `open` / `flush` / `stat` / `list`（`packages/session/session-persistence/src/index.ts:159,174,187,203,210`）。
 
 默认 loop 插件在构造时调用 `ctx.agents.setFactory(this)`。没有 factory 时，`create` / `resume` 抛出 `no agent factory registered (load an agent-loop plugin)`。ACP 等消费者对着 `ctx.agents` 编程，不需要导入 `ReactLoopAgent`。
 
@@ -21,7 +21,7 @@
 
 ## setup 窗口
 
-`CreateAgentOptions.setup` 在 agent 和 session 都未发布时运行。这里只组合 preset 的 isolate 服务行、scoped 工具等贡献，不驱动 agent。setup 或同步 publication commit 失败会撤销 scope，且不会发布任何 id；若后续创建通知或 `agent/created`（session-start 边）监听器失败，已经开始的 `session/created` / `agent/created` 通知会由配对的 disposed 通知收束。
+`CreateAgentOptions.setup` 在铸造 `agentCtx`、进入 `SessionStore` 并完成 `session/created` 之后运行——`Session` 在 setup 期间已发布并接受实时事件，而 `Agent` 保持在 `AgentRegistry` 之外直到 setup 完成（`packages/core/agent/src/index.ts:102-114`、`packages/core/agent-loop/src/index.ts:628-638`）。这里只组合 preset 的 isolate 服务行、scoped 工具等贡献，不驱动 agent。setup、同步 `commit()` 失败或 owner disposal 会回滚 scope 而**不**公布 `agent/created`，且已提交的 Session 事件仍保留在存储中（`resume` 保留 pending inbox 输入，`:135-142`）；若后续 `agent/created`（session-start 边）监听器失败，已开始的 `session/created` / `agent/created` 通知会分别由配对的 disposed 通知收束。
 
 `ownerCtx` 是 `create()` 调用方的 fiber，不是 factory 自己的注册 ctx。所有权跟调用方走。
 

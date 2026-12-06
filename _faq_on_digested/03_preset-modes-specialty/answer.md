@@ -4,10 +4,10 @@
 
 Web 界面下拉框里的 **Standard / PTC / Minimal / Creator** 并不是四套各自硬编码的 Agent 引擎，而是跑在同一套宿主底座（同一个 Agent 循环、同一条权限审批与工具执行管道、同一份会话日志）之上的 **四份声明式会话预设补丁**（[`packages/bundle/web-app/presets/`](https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/bundle/web-app/presets) 下的四份 `*.patch.yml`）：
 
-- **Standard（标准模式，日常主力）**：给齐 **31 个常规原生工具**、完整身份提示词与仓库 `AGENTS.md`，同时刻意收起无沙箱约束的高危自检工具和无人值守循环。日常编码、查资料、甚至写脚本批量处理文件，直接用它就够。
+- **Standard（标准模式，日常主力）**：在具完整 `profileContext` 与默认 `base` 底座的 Web 组装下给齐 **40 个原生工具 Schema**（含文件/终端/搜索、Goal/Plan/Todo、`subagent` + 队伍任务 `team_task_*` + `workflow`、`office_*`、`web_*`、技能/提问/交付及条件启用的 `plugin_manager`）、完整身份提示词、`dsh-doc` 内置指南与仓库 `AGENTS.md`，同时刻意收起 `cordis_inspect_*`、`mcp_*`、`plugin_market` 与 `ralph` 等高危或自治循环。日常编码、查资料、Office 转换甚至写脚本批量处理文件，直接用它就够。
 - **PTC（程序化工具调用，批量聚合利器）**：把一摞工具折叠进唯一的 **`run_code`** 代码沙盒，模型写一段 TypeScript 循环调工具并做筛选统计，**只有最终 `print` / `return` 的精炼汇总才回传上下文**；而脚本里的每次子调用依然逐个走完完整的权限审批与审计日志管道。
 - **Minimal（极简模式，模型裸测基线）**：用 `complete: true` 清空预设指令栈，只留一句系统提示词、**持久终端（`bash`/`pwsh`）+ `read_image` + `working_directory`** 以及基础上下文压缩（`/compact`），专门用来固定变量做“纯模型 + 终端”与完整 Harness 的 A/B 对照测试。
-- **Creator（创造模式，自扩展工坊）**：预设 ID 为 `cordis`，在 Standard 全套工具之上开放只读宿主探查（`cordis_inspect_*`）、按宿主环境条件启用的 `plugin_manager` / `plugin_market` 与 **四个创作技能**，让 Agent 通过对话直接给 DSH 写插件或拼出你的“第 5 种模式”。
+- **Creator（创造模式，自扩展工坊）**：预设 ID 为 `cordis`，在标准工具基础上追加宿主自定义身份句、只读宿主探查（`cordis_inspect_*`）、按宿主环境条件启用的 `plugin_manager` / `plugin_market` 与统一内置指南技能 **`dsh-doc`**（跳过 `tool-office`），让 Agent 通过对话直接给 DSH 写插件或拼出你的“第 5 种模式”。
 
 ![四个内置模式总览：共享同一套宿主底座，四份声明式补丁在不同维度组装单个会话](./figures/four-modes-overview.svg)
 
@@ -20,12 +20,12 @@ Web 界面下拉框里的 **Standard / PTC / Minimal / Creator** 并不是四套
 | 对比维度 | Standard（`standard`） | PTC（`ptc`） | Minimal（`minimal`） | Creator（`cordis`） |
 |---|---|---|---|---|
 | **日常选型一句话** | **90% 任务的默认起点**（改代码、查问题、写脚本批处理都能干） | **读几十上百份文件/日志后做筛选、去重、统计、对账** | **固定模型与工作区，测模型裸能力 vs Harness 加成** | **让 Agent 帮写 DSH 插件、加侧栏界面或定制新模式** |
-| **发给模型的工具表** | **31 个原生工具 Schema** | **仅 1 个 `run_code`**（其余工具转为提示词内的 `.d.ts` SDK） | **仅 3 个**：持久 `bash`/`pwsh` + `read_image` + `working_directory` | **31 个常规工具 + `cordis_inspect_*`×2 + 条件性 `plugin_manager` / `plugin_market`** |
+| **发给模型的工具表** | **40 个原生工具 Schema**（无 `profileContext` 时 `39`，缺省禁用 `plugin_manager`；`interrupt_agent` 默认关） | **仅 1 个 `run_code`**（其余工具转为提示词内的 `.d.ts` SDK） | **仅 3 个**：持久 `bash`/`pwsh` + `read_image` + `working_directory` | **39 个原生工具**（较 Standard 少 3 个 `office_*`、多 2 个 `cordis_inspect_*`，并条件开放 `plugin_market`） |
 | **系统提示词与指令** | `{{model}}` 身份前缀 + `AGENTS.md`（≤64KB）+ 时间与环境快照 | 同 Standard + 自动生成的工具 SDK 与并发规范 | **仅一句英文提示词**（`complete: true` 屏蔽其余一切段落，不读 `AGENTS.md`） | 同 Standard |
 | **终端执行形态** | 单次独立进程（`tool-bash` / `pwsh`） | 同 Standard（经 `tools.bash` 调用） | **跨步保持目录与环境变量的持久 PTY 终端**（`isolate: terminals`） | 同 Standard |
 | **长任务推进与压缩** | 目标 `/goal`、计划 `/plan`、待办 `todo_write`、定时调度、压缩与长输出裁剪全齐 | 同 Standard | **仅保留基础上下文压缩**（自动触发 + `/compact`），无目标/计划/待办/提问 | 同 Standard |
 | **委派与工作流编排** | `subagent`×2 + 控制工具 + `workflow` | `subagent`×2 保留，**显式禁用 `workflow`**（避免与 `run_code` 重叠） | 无 | 同 Standard（`workflow` 可用） |
-| **技能（Skills）** | 项目与个人目录按需加载 | 同 Standard | 无 | 保留原有目录，并**追加四个插件/预设创作技能** |
+| **技能（Skills）** | 项目与个人目录按需加载，并**追加内置指南技能 `dsh-doc`** | 项目与个人目录按需加载（不挂 `dsh-doc`） | 无 | 同 Standard（追加内置统一创作技能 **`dsh-doc`** + 16 篇 `references/`） |
 
 ---
 
@@ -81,10 +81,10 @@ Web 界面下拉框里的 **Standard / PTC / Minimal / Creator** 并不是四套
 
 | 你想细看哪个模式 | 去哪篇看 |
 |---|---|
-| Standard 的 31 个工具怎么分组？为什么 `cordis_*`、`mcp_*`、`ralph` 被刻意挡在门外，而 `web_fetch` 却能进？ | [`01-standard-mode.md`](./01-standard-mode.md) |
-| PTC 怎么靠 6 行代码把 50 次工具往返压成 1 次？躲在代码里的子调用怎么过审批和记日志？ | [`02-ptc-mode.md`](./02-ptc-mode.md) |
+| Standard 的 40 个工具 Schema 怎么分组？为什么 `cordis_*`、`mcp_*`、`ralph` 被刻意挡在门外，而 `web_fetch` 却能进？ | [`01-standard-mode.md`](./01-standard-mode.md) |
+| PTC 怎么靠 `tool-executor-ptc` 把几十次工具往返压成 1 次？躲在代码里的子调用怎么过审批和记日志？ | [`02-ptc-mode.md`](./02-ptc-mode.md) |
 | Minimal 的 `complete: true` 屏蔽了多彻底？持久终端怎么接管跨步状态？怎么做公平的 A/B 对照？ | [`03-minimal-mode.md`](./03-minimal-mode.md) |
-| Creator 多出来的 `cordis_inspect_*`、`!ctx.get('profileContext')` 条件开关与四个创作技能怎么跑通自扩展闭环？ | [`04-creator-mode.md`](./04-creator-mode.md) |
+| Creator 多出来的 `cordis_inspect_*`、`!ctx.get('profileContext')` 条件开关与统一指南技能 `dsh-doc` 怎么跑通自扩展闭环？ | [`04-creator-mode.md`](./04-creator-mode.md) |
 | 四份预设补丁、核心实现包、锁死契约的 e2e/快照测试路径与本地对比命令汇总 | [`reference.md`](./reference.md) |
 
 > 核验状态见 [核验基线登记](../00-baseline.md)。

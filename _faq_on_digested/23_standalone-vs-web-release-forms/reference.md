@@ -41,7 +41,7 @@
   - [DeepSeek 官方下载页](https://deepseek.com/en/download/)；固定安装包地址 `https://download.deepseek.com/desktop/dsh-latest-macos-arm64.dmg`、`dsh-latest-macos-x64.dmg`、`dsh-latest-windows-x64.exe`。
   - 当日探测 `dsh-desk/feeds/`：`mac-arm64/nightly-mac.yml` 与 `win-x64/nightly.yml` 均为 `0.2.1-rc.3`，`mac-x64/nightly-mac.yml` 为 `0.2.1-rc.1`，`latest-mac.yml` 返回 404（与尚未发布非 RC 正式版的规则一致）。
   - 当日 macOS 本机验证：使用最小测试 `.app` 验证 `open -g -n -a <app> --env ...` 未将自定义环境变量传入子进程，故隔离手册统一采用直接执行二进制或 `.command` 包装方案。
-- **全局 CLI 包元数据实测快照（`2026-09-30`）**：实测 `npm view @deepseek-ai/dsh engines.node` 返回为空，因此 [`upgrade-dsh-global.sh`](./upgrade-dsh-global.sh) 内置了根 `package.json` 的 `^22.19.0 || >=24.0.0` 范围兜底检查。
+- **全局 CLI 包元数据实测快照（`2026-09-30`）**：实测 `npm view @deepseek-ai/dsh engines.node` 返回为空，因此 [`upgrade-dsh-global.sh`](./upgrade-dsh-global.sh) 内置了现行根 `package.json` 的 `>=24.9.0` 范围兜底检查。
 - **社区讨论抽样快照（访问日期 `2026-10-25`）**：
   - [Hacker News: DeepSeek Harness Desktop for macOS and Windows](https://news.ycombinator.com/item?id=49929489)
   - [Hacker News: DeepSeek Harness developer preview](https://news.ycombinator.com/item?id=49285244)

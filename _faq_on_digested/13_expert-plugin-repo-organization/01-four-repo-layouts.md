@@ -67,15 +67,15 @@ my-domain-expert/
   },
   "files": ["lib", "cordis.patch.yml", "skills"],
   "engines": {
-    "node": "^22.19 || >=24",
+    "node": ">=24.9.0",
     "dsh": ">=0.2.0 <0.3.0"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.0.0",
+    "@deepseek-ai/cordis": "^4.1.0",
     "@deepseek-ai/dsh-tools": "^0.2.0"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "^4.0.0",
+    "@deepseek-ai/cordis": "^4.1.0",
     "@deepseek-ai/dsh-tools": "^0.2.0"
   },
   "dsh": {

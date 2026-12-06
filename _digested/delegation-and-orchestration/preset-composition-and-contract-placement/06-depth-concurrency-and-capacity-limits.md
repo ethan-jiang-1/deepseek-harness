@@ -2,7 +2,7 @@
 
 > 本页回答：一条链的纵向深度与横向容量分别由什么限制、哪一个先触发？DSH 的编排限制不是一个统一的“任务预算”。不同层分别限制递归深度、活体 Agent 数、workflow 并发、单次项目数、总子代理调用、owner 的后台 job 数量，以及 teams 的成员、任务和 mailbox 容量。一个组合请求的实际上限由这些边界中最先触发的一层决定。
 
-> 源码核验入口：`packages/subagent/subagent/src/{index,child-agent,depth}.ts`、`packages/workflow/workflow-ptc/src/{index,runtime}.ts`、`packages/jobs/jobs-local/src/index.ts`、`packages/experimental/agent-team/src/{index,roster,task-board}.ts`。
+> 源码核验入口：`packages/subagent/subagent/src/{index,child-agent,depth}.ts`、`packages/workflow/workflow-ptc/src/{index,runtime}.ts`、`packages/jobs/jobs-local/src/index.ts`、`packages/team/agent-team/src/{index,task-board}.ts`。
 
 ## 读完你能回答
 
@@ -30,9 +30,9 @@
 | workflow total | `maxTotalAgents` 默认 1000 | 限制一个 workflow 已开始的 `agent()` 调用总数 | `AGENT_CAP` fatal，整个脚本失败 |
 | workflow item | `maxItemsPerCall` 默认 4096 | 限制单次 `parallel` 或 `pipeline` 的项目数 | `ITEM_CAP` fatal，整个脚本失败 |
 | jobs owner capacity | jobs-local 默认每个 exact owner 10 个 `running` 或 `stopping` job | 防止一个 owner 占满后台 job registry | `jobs.start()` 拒绝；需等待、完成或 kill 现有 job |
-| Agent Teams | `maxMembers=16`、`maxTasks=256`、单消息 65,536 bytes | 限制一个 Team 的持久协作数据和成员规模 | 对应创建、发送或任务操作拒绝 |
+| Agent Teams | `maxTasks=256`、`defaultEnabled=false` | 限制单个 Team 任务板上的非删除任务数量（成员并发由 subagent ActivationPool 控制） | 超出任务上限时创建操作拒绝 |
 
-这些数值是部署和 provider 组合的一部分，不应概括为整个 DSH 的全局公平调度器。Teams profile 还可以把 `maxMembers` 覆盖为 8；workflow 的配置也可以改变默认并发和总量。
+这些数值是部署和 provider 组合的一部分，不应概括为整个 DSH 的全局公平调度器。Teams 的 `maxMembers`、`maxMessageBytes` 与 `disposalTimeoutMs` 配置已在统一入 subagent 树后移除；workflow 的配置也可以改变默认并发和总量。
 
 ## 深度是绝对量，不是每跳预算
 
@@ -41,10 +41,10 @@
 `resolveChildDepth(parent, maxDepth)` 恒为 `delegationDepthOf(parent) + 1`；`delegationDepthOf` 取 `max(session.header.delegationDepth, options.subagentDepth)`——持久 header 是单调 floor，恢复出来的 child 不会被当成顶层（`packages/subagent/subagent/src/child-agent.ts:49`-`58`、`depth.ts:20`-`35`）。这带来三个直接后果：
 
 1. **预算是“行上的上限”，不是“链上的分配”**：一条 `root → 命名 child → worker` 的链能到几层，取决于每一跳所在行的 `maxDepth` 与默认值；没有任何工件声明“这条链的总预算”。
-2. **workflow 的 `agent()` 不收 `maxDepth`，但分支 child 仍然算深度**：分支的 parent 是 run 的 parent（`workflow-ptc/src/host.ts:211`），分支 child 是 parent+1；分支里再 spawn 继续 +1，撞的是同一个绝对上限。“没有闸”不等于“不计数”。
-3. **team 成员从 Lead 数**：成员的 parent 是 Lead（`agent-team/src/roster.ts:271`），后续委派从 Lead 的深度继续。
+2. **workflow 的 `agent()` 不收 `maxDepth`，但分支 child 仍然算深度**：分支的 parent 是 run 的 parent（`workflow-ptc/src/host.ts:210`），分支 child 是 parent+1；分支里再 spawn 继续 +1，撞的是同一个绝对上限。“没有闸”不等于“不计数”。
+3. **team 成员直接走 subagent 创建链数**：开启 `team/mode` 后的成员就是标准 subagent 后代，深度从其创建者按绝对深度累加。
 
-`maxDepth` 的取用顺序也按行：工具行显式值优先（含 `'provider-managed'`），省略时由 `resolveMaxDepth` 回退到服务默认 1；数值上限要求 provider 的 `depthLimit` 能力位，否则挂载即失败（`subagent/src/index.ts:242`-`248`；`tool-subagent/src/index.ts:68`-`75`、`:166`-`170`）。
+`maxDepth` 的取用顺序也按行：工具行显式值优先（含 `'provider-managed'`），省略时由 `resolveMaxDepth` 回退到服务默认 1；数值上限要求 provider 的 `depthLimit` 能力位，否则挂载即失败（`subagent/src/index.ts:239`-`245`；`tool-subagent/src/index.ts:70`-`79`、`:169`-`174`）。
 
 ## 深度不是横向容量
 
@@ -62,9 +62,9 @@ jobs-local 按 exact live owner 计数，只统计 `running` 与 `stopping`；�
 
 jobs-local 的容量和记录是 process-local。进程重启不会恢复旧 registry、ring 或 cursor；不能把 capacity 统计误读成跨重启的持久配额。
 
-## Agent Teams：持久数据上限不是调度器
+## Agent Teams：任务板上限不是调度器
 
-Teams 对成员数、任务数与单条消息字节数设硬上限。任务 readiness 会作为 `claim` 和带 owner 的 `reassign` 准入，但 readiness 不会自动启动 owner。write-scope overlap 只是 warning，不是锁；任务 completed 也不释放一个通用调度队列，因为系统没有由 ready 队列自动派工的中心 executor。
+Teams 对非删除任务数量设硬上限（`maxTasks` 默认 256）。任务 readiness 会作为 `claim` 和带 owner 的 `reassign` 准入，但 readiness 不会自动启动 owner。write-scope overlap 只是 warning，不是锁；任务 completed 也不释放一个通用调度队列，因为系统没有由 ready 队列自动派工的中心 executor。成员并发与冷恢复容量直接受 `maxActiveSubagents` 等 subagent 运行时边界约束。
 
 ## 公平性边界
 
@@ -72,7 +72,7 @@ Teams 对成员数、任务数与单条消息字节数设硬上限。任务 read
 
 ## 驾驶座检查顺序
 
-遇到“为什么没有继续启动”时，按以下顺序检查：当前 delegation depth；continuable Activation 是否达到上限；workflow 是否在 FIFO slot 等待；workflow total/item cap 是否已触发；owner 的 running/stopping job 数；Team member/task/mailbox 上限；最后检查 provider capability 和服务组合。不要只提高一个总预算来解决另一个层的拒绝。
+遇到“为什么没有继续启动”时，按以下顺序检查：当前 delegation depth；continuable Activation 是否达到上限；workflow 是否在 FIFO slot 等待；workflow total/item cap 是否已触发；owner 的 running/stopping job 数；Team task 上限；最后检查 provider capability 和服务组合。不要只提高一个总预算来解决另一个层的拒绝。
 
 ## 常见误解
 
@@ -87,14 +87,14 @@ Teams 对成员数、任务数与单条消息字节数设硬上限。任务 read
 
 | 路径 | 关注点 |
 |------|--------|
-| `packages/subagent/subagent/src/index.ts:185`-`197` | `maxDepth` 与 continuable capacity 默认值 |
+| `packages/subagent/subagent/src/index.ts:186`-`192` | `maxDepth` 与 continuable capacity 默认值 |
 | `packages/subagent/subagent/src/child-agent.ts:49`-`58`、`src/depth.ts:20`-`35` | 绝对深度与单调 floor |
-| `packages/subagent/subagent/src/index.ts:242`-`248` | `resolveMaxDepth`：显式值 / provider-managed / 服务默认 |
-| `packages/subagent/tool-subagent/src/index.ts:68`-`75`、`:166`-`170` | `'provider-managed'` 语义与 `depthLimit` 挂载校验 |
-| `packages/workflow/workflow-ptc/src/host.ts:203`-`219` | 分支 child 的 parent（无 maxDepth 字段） |
+| `packages/subagent/subagent/src/index.ts:239`-`245` | `resolveMaxDepth`：显式值 / provider-managed / 服务默认 |
+| `packages/subagent/tool-subagent/src/index.ts:70`-`79`、`:169`-`174` | `'provider-managed'` 语义与 `depthLimit` 挂载校验 |
+| `packages/workflow/workflow-ptc/src/host.ts:203`-`218` | 分支 child 的 parent（无 maxDepth 字段） |
 | `packages/workflow/workflow-ptc/src/index.ts:106`-`112` | workflow Config 默认限制 |
-| `packages/workflow/workflow-ptc/src/runtime.ts:142`-`:180` | FIFO concurrency slot 与 total cap |
-| `packages/workflow/workflow-ptc/src/runtime.ts:342`-`:347` | per-call item cap |
+| `packages/workflow/workflow-ptc/src/runtime.ts:142`-`180` | FIFO concurrency slot 与 total cap |
+| `packages/workflow/workflow-ptc/src/runtime.ts:342`-`347` | per-call item cap |
 | `packages/jobs/jobs-local/src/index.ts:33`-`35`、`:220`-`225` | owner capacity 默认值与拒绝 |
-| `packages/experimental/agent-team/src/index.ts:55`-`:90` | Team 成员、任务、消息和字节限制 |
-| `packages/experimental/agent-team/src/task-board.ts:129`-`:186` | ready 的 claim/reassign 准入 |
+| `packages/team/agent-team/src/index.ts:32`, `:49`-`52` | Team `maxTasks` 与 `defaultEnabled` 限制 |
+| `packages/team/agent-team/src/task-board.ts:141`-`202` | ready 的 claim/reassign 准入 |

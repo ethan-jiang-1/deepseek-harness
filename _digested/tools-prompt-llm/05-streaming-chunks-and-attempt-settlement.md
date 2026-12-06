@@ -2,7 +2,7 @@
 
 > **为什么单独有这一页**：模型流式输出成千上万个 delta chunk 时，如果每收一个 chunk 就往事件日志 append 一行，session 文件会在长对话里膨胀百倍并拖垮冷加载与回放；但如果只落最终拼接好的文本，用户中断时的残句、流错误现场和逐 token 时序又无从查证。DSH 用一条反直觉但关键的设计解这个矛盾：**没有顶层 `assistant/chunk` 日志事件**，一次模型 attempt 只落一条包含内嵌 `stream` 数组的结算事件（`assistant/message` 或 log-only 的 `assistant/attempt`）。理解这一层拆分，才能读懂 UI 流式展示、重试记账和 `interrupted` 语义为什么各走各的路。
 >
-> 源码核验入口：`packages/core/session/src/types.ts` 的 assistant 事件、`packages/llm/llm/src/assistant-stream.ts`、`packages/core/agent-loop/src/{agent,assistant-stream}.ts`、`packages/llm/token-meter/src/index.ts`。
+> 源码核验入口：`packages/core/session/src/types.ts` 的 assistant 事件、`packages/llm/llm/src/assistant-stream.ts`、`packages/core/agent-loop/src/{agent,assistant-stream}.ts`、`packages/llm/token-meter/src/{index,measurement-projection}.ts`。
 
 ![流：llm.stream → 内存累积 chunk → 结算 assistant/message ｜ assistant/attempt](./figures/chunk-to-message.svg)
 
@@ -37,7 +37,7 @@ max-tokens 截断时，assembler 丢掉全部 `tool-call` block（无论完成�
 
 ## 实时展示与耐久回放分离
 
-`agent/assistant-stream`（声明 `packages/core/agent/src/runtime-types.ts:363`）发 process-local 的三种 frame：`start`、transient `chunk`、`end`（`packages/core/agent-loop/src/assistant-stream.ts:49`）。loop **先追加**完整的 `assistant/message` 或 `assistant/attempt`，committed end frame 再命名其类型与 seq；无法提交时发 `abandoned` end，没有 settlement。
+`agent/assistant-stream`（声明 `packages/core/agent/src/runtime-types.ts:400`）发 process-local 的三种 frame：`start`、transient `chunk`、`end`（`packages/core/agent-loop/src/assistant-stream.ts:49`）。loop **先追加**完整的 `assistant/message` 或 `assistant/attempt`，committed end frame 再命名其类型与 seq；无法提交时发 `abandoned` end，没有 settlement。
 
 Web 的 follow adapter 订阅这些 frame 做打字机效果，重建时用 `expandAssistantStream()` 展开 settlement 的 embedded stream（`packages/api/session-controller/src/client/sessions/assistant-stream.ts`）。chunk 仍不上线：Web 的实时 chunk 行是 Client-only 事件 `assistant/live-chunk`（`packages/api/session-controller/src/client/contract/events.ts:6`-`:17`），不写进 session log。
 
@@ -45,7 +45,7 @@ Web 的 follow adapter 订阅这些 frame 做打字机效果，重建时用 `exp
 
 ## consumer 合同
 
-`dsh-token-meter` 直接通过 `assembleAssistantStream(event.data.stream).blocks()` 从 settlement 的内嵌 `stream` 重组 blocks（`packages/llm/token-meter/src/index.ts:10`、`:337`）。
+`dsh-token-meter` 直接通过 `assembleAssistantStream(event.data.stream).blocks()` 从 settlement 的内嵌 `stream` 重组 blocks（`packages/llm/token-meter/src/measurement-projection.ts:3`、`:70`）。
 
 ## 与 session 格式迁移的边界
 

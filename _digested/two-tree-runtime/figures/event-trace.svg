@@ -14,7 +14,7 @@
 
   <rect x="270" y="76" width="200" height="80" rx="9" fill="#dbeafe" stroke="#93c5fd"/>
   <text x="288" y="102" font-size="12.5" font-weight="700" fill="#1e40af">② follow 订阅</text>
-  <text x="288" y="122" font-size="10.5" fill="#2563eb">session-controller/history.ts</text>
+  <text x="288" y="122" font-size="10.5" fill="#2563eb">web/controller + listener</text>
   <text x="288" y="140" font-size="10.5" fill="#2563eb">每 Session 一条流</text>
 
   <rect x="500" y="76" width="200" height="80" rx="9" fill="#dbeafe" stroke="#93c5fd"/>

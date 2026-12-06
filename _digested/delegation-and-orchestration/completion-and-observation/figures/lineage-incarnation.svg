@@ -36,6 +36,6 @@
   <text x="60" y="476" font-size="11.5" font-weight="bold" fill="#333">权限必须同时成立</text>
   <text x="60" y="496" font-size="10" font-weight="normal" fill="#595959">持久来源：委派时写入 child Session 的 delegation 事件（sandbox override、permission preset；approval 固定 never），冷恢复只重放它。</text>
   <text x="60" y="512" font-size="10" font-weight="normal" fill="#595959">活体来源：当前 exact live Agent / ancestry。旧 Agent 即使持有同一 Session id，也不能充当活体授权者。</text>
-  <text x="40" y="552" font-size="11" font-weight="normal" fill="#8c8c8c">授权半径：冷恢复看 durable parentSession；interrupt_agent 看 exact live ancestry；send_message 只走相邻一跳。</text>
+  <text x="40" y="552" font-size="11" font-weight="normal" fill="#8c8c8c">授权半径：冷恢复沿创建目录验证至活体 root；interrupt_agent 看 exact live ancestry；send_message 按名全树跨分支直达。</text>
   <text x="40" y="574" font-size="11" font-weight="normal" fill="#8c8c8c">三者都不等于「只要 Session 存在就能执行」——Session 可以没有 live Agent。</text>
 </svg>

@@ -5,30 +5,33 @@
 
 ## 清单索引
 
-| 需求侧面 | 索引表 |
+| 需求侧面 | 索引节 |
 |---|---|
-| 核心 `ctx` 服务 | 3.1节 (99条全集) |
-| 模型工具暴露面 | 3.2节 (按 profile) |
-| Bundle 清单 | 3.3节 (组装定义) |
-| Preset 模式 | 3.4节 (四种模式) |
-| 技能组件 | 3.5节 (开发工具) |
+| 核心 `ctx` 服务 | 3.1 节（110 条，权威清单见 `docs/capability-seams.md`） |
+| 模型工具暴露面 | 3.2 节（37 个工具包，权威清单见 `docs/tool-catalog.md`） |
+| Bundle 清单 | 3.3 节（`packages/util/official-bundles/src/bundles.ts`） |
+| Preset 模式与技能组件 | 3.4 节（四个预设 `standard` / `ptc` / `minimal` / `cordis` 与自带技能） |
 
 ## 3.1 ctx 服务清单 (Watchpoints)
 
-*   **[Watchpoint]**：若 P:C 比率异常或 P=0，检查是否缺少 Provider 注册或该服务仅用于占位。
+*   **[Watchpoint]**：全仓共 110 个核心/扩展 `ctx` 成员（核对见 `claims.json` 与 `docs/capability-seams.md`）；若 P:C 比率异常或 P=0，检查是否缺少 Provider 注册、走事件 waterfall，或该服务仅用于占位。
 
 ## 3.2 模型工具可见性
 
-不同 `profile` 暴露的工具集差异：
-*   **base**：默认全集。
-*   **web**：Host 端移除工具，按 Preset 重新编排。
-*   **minimal**：仅挂载最精简工具集。
+不同 `profile` 暴露的工具集差异（37 个工具包映射见 `docs/tool-catalog.md`）：
+*   **base / headless / sdk / acp**：在 host 平面默认挂载全套基础工具（`tool-bash`/`pwsh`、`tool-fs` 等；`sdk-app` 另开启 `tool-plugin-manager`、`tool-office`、`tool-schedule`、`tool-ask-user` 与 `present`）。
+*   **web / desktop**：在 host 平面关闭由 preset 接管的工具行，按会话选中的 Preset 重新编排。
+*   **sdk-minimal**：独立窄树，只暴露持久 shell + `read_image` + `working_directory`（不叠 `dsh-base`）。
 
 ## 3.3 交付单元 (Bundle)
 
-*   `dsh-base`：核心 patch 层。
-*   `dsh-web-app`：Web 交互层。
-*   `dsh-headless`：一次性任务。
+*   **shipped profile bundles**：`dsh-base`、`dsh-web-app`、`dsh-headless`、`dsh-sdk-app`、`dsh-acp-app`、`dsh-sdk-minimal`。
+*   **可选 / 按需 / 退役清单**：`OPTIONAL_BUNDLES`（16 条，随安装出货、默认关）、`ON_DEMAND_BUNDLES`（2 条：`claude-code`、`codex`）、`RETIRED_BUNDLES`（2 条），定义单点在 `packages/util/official-bundles/src/bundles.ts`。
+
+## 3.4 Preset 模式与随包技能
+
+*   **四个 shipped preset**：`standard` / `ptc` / `minimal` / `cordis`（Creator mode），定义在 `packages/bundle/web-app/presets/*.patch.yml`（机制归 [`../../delegation-and-orchestration/preset-composition-and-contract-placement/`](../../delegation-and-orchestration/preset-composition-and-contract-placement/00-map.md)）。
+*   **随包创作技能**：`@deepseek-ai/dsh-agent-preset` 携带统一技能包 `skills/dsh-doc/`（另与仓内 `.agents/skills/` 中 23 个开发工作流技能分工）。
 
 > [!NOTE]
 > 查看 `catalog.json` 获取最新的包数与覆盖状态。

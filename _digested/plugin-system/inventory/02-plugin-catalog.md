@@ -14,10 +14,10 @@
 
 ## 目录结构图鉴 (Watchpoints)
 
-*   **core/**: 核心基础设施 (Agents, Session, Typert)。
+*   **core/**: 核心基础设施（Agent、AgentLoop、Tools、SystemPrompt 等；`Session` 与 `Typert` 分别为独立顶级目录 `packages/session/`、`packages/typert/`）。
 *   **api/**: Web BFF 控制层。
 *   **llm/**: 模型适配与重试机制。
-*   **execution/**: Bash/SSH/Sandbox 核心执行力。
+*   **shell / subprocess / ssh / terminal / ptc-runtime / sandbox**: 命令执行、SSH、终端、PTC 运行时与沙箱（分布在这些一级域目录中）。
 *   **subagent/**: 委派编排。
 *   **host/**: WebServer 与静态资源服务。
 *   **client/**: 浏览器端 UI 与插件。

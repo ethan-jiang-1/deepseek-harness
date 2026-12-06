@@ -58,7 +58,7 @@ Agent Loop 内部（turn/step/inbox/claim）的详细时序已在 [`_digested/se
 |------|------|
 | `packages/core/agent-loop/src/agent.ts` | `ReactLoopAgent`：`turn()`、`step()`、tool 执行 |
 | `packages/core/agent-loop/src/index.ts` | loop 插件：`ctx.agents.setFactory(this)` |
-| `packages/core/agent/src/index.ts` | `AgentRegistry` / `AgentFactory`：`AgentSetup`、`parentAgent` 属主关系 |
+| `packages/core/agent/src/index.ts` | `AgentRegistry` / `AgentFactory`：`AgentSetup`、`enter()`、`announce()`、initiator 边界 API |
 | `packages/goal/goal/src/index.ts` | `GoalService`：create / pause / resume / complete / block / clear |
 | `packages/goal/tool-goal/src/index.ts` | `create_goal` / `get_goal` / `update_goal` 三个 model-facing tool |
 | `packages/goal/command-goal/src/index.ts` | `/goal` human command |

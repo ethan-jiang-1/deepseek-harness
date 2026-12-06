@@ -72,12 +72,12 @@
   <text x="560" y="410" font-size="12" font-weight="bold" fill="#1677ff" text-anchor="middle">② 推导（读时，纯函数）</text>
   <text x="560" y="432" font-size="10.5" fill="#333" text-anchor="middle">taskReady = blockedBy.every(completed)——「入度为零」</text>
   <text x="560" y="450" font-size="10.5" fill="#333" text-anchor="middle">条件的逐任务版本；只用于显示与过滤，不触发任何动作</text>
-  <text x="560" y="472" font-size="9.5" fill="#8c8c8c" text-anchor="middle">agent-team/src/task-view.ts:24-26</text>
+  <text x="560" y="472" font-size="9.5" fill="#8c8c8c" text-anchor="middle">agent-team/src/task-view.ts:22-24</text>
   <rect x="750" y="386" width="300" height="106" rx="8" fill="#f6ffed" stroke="#52c41a" stroke-width="1.5"/>
   <text x="900" y="410" font-size="12" font-weight="bold" fill="#52c41a" text-anchor="middle">③ 执行（对话，概率性）</text>
   <text x="900" y="432" font-size="10.5" fill="#333" text-anchor="middle">「Task readiness never starts an owner」——就绪不派发</text>
   <text x="900" y="450" font-size="10.5" fill="#333" text-anchor="middle">派发 = send_message，由 Lead/模型按上下文决定</text>
-  <text x="900" y="472" font-size="9.5" fill="#8c8c8c" text-anchor="middle">tool-agent-team teamPolicy:41</text>
+  <text x="900" y="472" font-size="9.5" fill="#8c8c8c" text-anchor="middle">tool-agent-team TEAM_POLICY:31</text>
 
   <rect x="40" y="544" width="1040" height="150" rx="10" fill="#fff1f0" stroke="#d4380d" stroke-width="1.5"/>
   <text x="60" y="572" font-size="13.5" font-weight="bold" fill="#d4380d">与 Kahn 的对照：为什么外部叙事会想象一个不存在的引擎</text>
@@ -87,5 +87,5 @@
   <text x="60" y="662" font-size="11" fill="#333">DSH 让模型成为默认而非例外：图是知识与过程（归模型与代码），树是权威与状态（归引擎）。</text>
   <text x="60" y="684" font-size="9.5" fill="#8c8c8c">形式化对比见本页「与 Kahn 的对照」，harness-idea 连接见文末延伸阅读</text>
 
-  <text x="40" y="726" font-size="10" fill="#8c8c8c">源码核验：packages/experimental/agent-team/src/task-graph.ts · task-view.ts · packages/workflow/tool-workflow/src/index.ts（脚本合同）· primitives/02 &amp; observation/03（归属树）</text>
+  <text x="40" y="726" font-size="10" fill="#8c8c8c">源码核验：packages/team/agent-team/src/task-graph.ts · task-view.ts · packages/workflow/tool-workflow/src/index.ts（脚本合同）· primitives/02 &amp; observation/03（归属树）</text>
 </svg>

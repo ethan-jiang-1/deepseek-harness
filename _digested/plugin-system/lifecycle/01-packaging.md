@@ -12,24 +12,24 @@
 
 | 清单 | 键 | 回答的问题 | 类型真源 |
 |------|----|------------|----------|
-| bundle | `dsh.bundle.patch` | 这个包贡献哪一层配置？ | `packages/util/package-manifest/src/types.ts:69` |
-| profile | `dsh.profile.bundles` | 这台机器上的这次启动由哪些 bundle 按什么顺序组成？ | `packages/util/package-manifest/src/types.ts:75` |
+| bundle | `dsh.bundle.patch` | 这个包贡献哪一层配置？ | `packages/util/package-manifest/src/types.ts:75` |
+| profile | `dsh.profile.bundles` | 这台机器上的这次启动由哪些 bundle 按什么顺序组成？ | `packages/util/package-manifest/src/types.ts:83` |
 
-`patch` 是 `string | string[]`：一个文件，或一份**有序**文件列表，逐个相对包根解析，作为一个层顺次应用（`types.ts:71`）。文档给的例子是两个文件合成一层（`base.patch.yml` 加 `web.patch.yml`）；层内顺序由声明给出，不靠目录遍历。
+`patch` 是 `string | string[]`：一个文件，或一份**有序**文件列表，逐个相对包根解析，作为一个层顺次应用（`types.ts:75`；同接口另有筛选宿主的 `platforms` `:73` 与决定默认展示的 `listedByDefault` `:77`）。文档给的例子是两个文件合成一层（`base.patch.yml` 加 `web.patch.yml`）；层内顺序由声明给出，不靠目录遍历。
 
-`bundles` 是**有序**名字列表，用安装后的包名（`types.ts:77`）。顺序即层顺序，后面改顺序会改配置优先级，见 [`06-更新与启停.md`](./06-update-and-stop.md)。
+`bundles` 是**有序**名字列表，用安装后的包名（`types.ts:83`）。顺序即层顺序，后面改顺序会改配置优先级，见 [`06-更新与启停.md`](./06-update-and-stop.md)。
 
-`dsh` 键下还有第三个角色 `dsh.client`（`types.ts:81`），声明客户端模块的平台、注入与构建信息。它不改变上面的二分：客户端包仍是包，仍然通过某个 bundle 的行进入组合。
+`dsh` 键下还有第三个角色 `dsh.client`（`types.ts:87-100`），声明客户端模块的平台、注入、`immediately` 与非基线 `external`（`:99`）。它不改变上面的二分：客户端包仍是包，仍然通过某个 bundle 的行进入组合。
 
 ## 准入声明写在哪
 
-每个包的 `engines` 里可以声明 `dsh` 范围（`packages/util/package-manifest/src/types.ts:57`）。安装与启动都用它做准入，判定在 `packages/boot/app-boot/src/plugin-compatibility.ts:87` 的 `evaluatePluginCompatibility`，**不导入插件代码**就能得出结果。
+每个包的 `engines` 里可以声明 `dsh` 范围（`packages/util/package-manifest/src/types.ts:61`）。安装与启动都用它做准入，判定在 `packages/boot/app-boot/src/plugin-compatibility.ts:87` 的 `evaluatePluginCompatibility`，**不导入插件代码**就能得出结果。
 
 规则只有三条，但都容易踩：
 
-1. **自带的 `engines.dsh` 独占判定**，此时完全不看 `peerDependencies`（`:56`）。
-2. 没有 `engines.dsh` 时，逐个检查名字为 `@deepseek-ai/dsh` 或 `@deepseek-ai/dsh-*` 的 peer 范围（`:63`–`:73`）。peer 上的 `workspace:^` / `workspace:~` / `workspace:*` 视为等于当前运行时版本。
-3. **空串与非法范围一律算不满足**；`engines.dsh` 里写 `workspace:` 也非法（`:50`–`:52`）。预发布版本参与匹配。
+1. **自带的 `engines.dsh` 独占判定**，此时完全不看 `peerDependencies`（`:57-61`）。
+2. 没有 `engines.dsh` 时，逐个检查名字为 `@deepseek-ai/dsh` 或 `@deepseek-ai/dsh-*` 的 peer 范围（`:62`–`:73`）。peer 上的 `workspace:^` / `workspace:~` / `workspace:*` 视为等于当前运行时版本。
+3. **空串与非法范围一律算不满足**；`engines.dsh` 里写 `workspace:` 也非法（`:51`–`:53`）。预发布版本参与匹配。
 
 `engines.dsh` 是唯一的范围声明，没有第二个放宽写法。运行期的精确豁免走 `compatibility.json`（[`03-安装.md`](./03-installation.md)），那是「拒绝之后的人工例外」，不是让插件自己声明更宽的适用范围。
 
@@ -54,7 +54,7 @@ git 这条路的两个前提是一对：
 
 ## 身份与命名
 
-产品的包名是 `@deepseek-ai/dsh-<name>`。实验身份的命名规则是机械的：默认前缀 `@deepseek-ai/dsh-experimental-`，加一份「保留旧 npm 名」的例外表（`scripts/experimental-package-policy.ts:4`–`:16` 的 11 条，判据函数 `:27`）。实验身份与「是否随装出货」相互独立，见 [`experimental/00-map.md`](../../experimental/00-map.md)。
+产品的包名是 `@deepseek-ai/dsh-<name>`。实验身份的命名规则是机械的：默认前缀 `@deepseek-ai/dsh-experimental-`，加一份「保留旧 npm 名」的例外表（`scripts/experimental-package-policy.ts:8`–`:30` 的 21 条 `EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS`，判据函数 `isExperimentalPackageName` `:87-89`）。实验身份与「是否随装出货」相互独立，见 [`experimental/00-map.md`](../../experimental/00-map.md)。
 
 官方插件的图标走 [`dsh-official-plugin-artwork`](../../../.agents/skills/dsh-official-plugin-artwork/SKILL.md)，属于打包面的一部分，但不在本页展开。
 

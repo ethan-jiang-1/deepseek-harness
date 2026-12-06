@@ -2,7 +2,7 @@
 
 > **为什么单独有这一页**：一个工具写好 `execute` 注册进 `ctx.tools` 只是起点；真正上线时，权限拦截、人机审批、强制超时、以及对话中途动态加载工具都要同时插到一次调用的生命周期里。如果这些政策各自去包一层工具函数，或者审批把权限硬编码进工具源码，整套工具面立刻无法组合。本页讲清 DSH 如何用**三条固定顺序的 waterfall 钩子**与独立的 `approval`/`timeout` 插件把调用治理统一起来，并说明运行中新增工具时如何安全通知模型。
 >
-> 源码核验入口：`packages/core/tools/src/index.ts` 事件、`packages/core/tools/src/ptc.ts`、`packages/guard/timeout-policy/`、`packages/interaction/user-approval/`、`packages/core/agent-loop/src/agent.ts` `step()`。
+> 源码核验入口：`packages/core/tools/src/events.ts` 事件、`packages/core/tool-executor-ptc/src/ptc.ts` 与 `packages/core/tool-executor-ptc/src/runtime-types.ts`、`packages/guard/timeout-policy/`、`packages/interaction/user-approval/`、`packages/core/agent-loop/src/agent.ts` `step()`。
 
 本篇分工：调用治理与中途工具面更新看本页；流式 chunk 如何沉淀为 settlement 归 [`05`](./05-streaming-chunks-and-attempt-settlement.md)，图像与文件如何进消息归 [`06`](./06-file-and-image-content-projection.md)。
 
@@ -52,7 +52,7 @@ DeepSeek wire 侧把保留的 developer 块序列化成 system-role 的 `tool_ad
 
 `tools/post-execute`：抛错的 tool 也作为 error 进入这条链。caller 取消在结算后只替换「已接受的成功结果」。
 
-还有 `tools/ptc-dispatch-log`（`packages/core/tools/src/index.ts`）：只改 `run_code` 子调度写入 log 的副本（spill 预览），程序已经拿到完整值，模型也看不见这段。事件名 `tool/ptc-dispatch-start` / `tool/ptc-dispatch`（`packages/core/tools/src/ptc.ts`），sub-call id 为 `<parent>:ptc:<n>`，子调度产生的图像通过 `deferContext` 转为 `{ kind: 'ptc-mode' }` 的 user message（细节归 [`06`](./06-file-and-image-content-projection.md)）。
+还有 `tools/ptc-dispatch-log`（`packages/core/tool-executor-ptc/src/runtime-types.ts:46`）：只改 `run_code` 子调度写入 log 的副本（spill 预览），程序已经拿到完整值，模型也看不见这段。事件名 `tool/ptc-dispatch-start` / `tool/ptc-dispatch`（`packages/core/tool-executor-ptc/src/ptc.ts:587`、`:560`），sub-call id 为 `<parent>:ptc:<n>`，子调度产生的图像通过 `deferContext` 转为 `{ kind: 'ptc-mode' }` 的 user message（`:612-617`，细节归 [`06`](./06-file-and-image-content-projection.md)）。
 
 **工具卡的 preparing 阶段**：`assistant/live-chunk` 的 `tool-call-delta` 帧在 `tool/call` 落 log 之前就把工具卡的 phase 置为 `preparing`（`packages/client/ui-chat/src/client/conversation-nodes/tool.ts`），Web 过程活动行同样显示准备态（同目录 `process-activity.ts`）；card 拿到的是「工具开始准备」的过程信号，不是执行结果。
 

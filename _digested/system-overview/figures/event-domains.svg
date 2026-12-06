@@ -21,7 +21,7 @@
   <text x="352" y="180" fill="#1e40af">请求配置、step 与停止的实时策略</text>
   <text x="352" y="210" font-weight="700" fill="#1e3a8a">代表事件</text>
   <text x="352" y="234" fill="#1e40af">agent/pre-step · waterfall</text>
-  <text x="352" y="256" fill="#1e40af">agent/request · waterfall</text>
+  <text x="352" y="256" fill="#1e40af">agent/request (deprecated) · wf</text>
   <text x="352" y="278" fill="#1e40af">agent/turn-stopping · serial</text>
   <text x="352" y="300" fill="#1e40af">agent/request-error · waterfall</text>
   <text x="352" y="338" font-weight="700" fill="#1e3a8a">派发规则</text>

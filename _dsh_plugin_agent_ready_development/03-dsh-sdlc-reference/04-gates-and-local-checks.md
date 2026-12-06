@@ -76,16 +76,13 @@ agent 看见的请求、可回放会话和外部世界各自固定什么、例�
 
 ## 4. PR CI 承担穷举与平台信号
 
-`ci.yml` 在每个 pull request 上运行，并在同一 ref 出现新 head 时取消旧 run。下面是本页需要说明的证据类别，不是逐 job inventory：
+PR 的远端检查由三条按 `pull_request` 触发、并在同一 ref 出现新 head 时自动取消旧 run 的工作流协同承担，各自输出独立的 branch-protection 聚合结论（以下归纳证据类别，不展开逐步明细）：
 
-- Node 24 static gates；
-- exhaustive per-file coverage；
-- build-backed snapshots、文档类型检查和 artifact consumers；
-- supported Node compatibility；
-- Python SDK 与 release-shaped runtime；
-- required native Windows build 与 native tests（observational gates 是 required Windows build job 内的 step，计入聚合），以及不进入该聚合的 Windows coverage job。
+- **`.github/workflows/ci.yml`（Linux 主矩阵 → `all checks passed`）**：聚合 6 项 blocking job——`node 24 / static`、`node 24 / coverage`（穷举 per-file 100%）、`node 24 / lint`、`node 24 / bench`、`node 24 / consumers`（build-backed snapshots、文档类型检查与发布构建消费端），以及 `node-compat` 兼容矩阵（Node `24.9` 支持下限与 Node `26`）；
+- **`.github/workflows/ci-python.yml`（Python 独立通道 → `python checks passed`）**：运行 `python-sdk` 与 release-shaped `python-runtime` 矩阵；
+- **`.github/workflows/ci-windows.yml`（Native Windows 通道 → `windows checks passed`）**：聚合 `windows-build`（内含非阻塞 observational gates 步骤）与 `windows-native-tests`，而 `windows-coverage` 保留在聚合之外作为非阻塞观测信号；Wine 化 Windows 校验与全平台 post-merge runner 留在 master-only 的 `ci-master.yml`。
 
-`all checks passed` 聚合 required job 结果；`.github/AGENTS.md` 明确 native Windows build 与 process 检查计入该 PR verdict，Wine 只在 master-only 的 `ci-master.yml` 里用 hosted Linux 运行 Windows Node。精确 job 和命令以 DSH 的 [`ci.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/ci.yml) 与 [`run-gates.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts) 为准，专题不复制完整 gate inventory。
+准确 job 与命令定义以 [`ci.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/ci.yml)、[`ci-python.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/ci-python.yml)、[`ci-windows.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/ci-windows.yml) 与 [`run-gates.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts) 为准，专题不复制完整 gate inventory。`.github/AGENTS.md` 说明工作流拆分的触发边界，branch rules 同时配合 `Policy` 检查工作流（`pr-check-*.yml`）做差集与审批校验。
 
 Secret-backed e2e 在独立 workflow 里运行；无 key 时的本地命令 self-skip，不应被描述为真实 provider 已验证。产品可见 GUI 变更还需要从 PR 的真实 server/model flow 录制 GIF，这份证据不由普通 unit test 或 mock fixture 替代。
 

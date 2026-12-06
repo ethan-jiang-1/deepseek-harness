@@ -2,7 +2,7 @@
 
 > 本页回答：编排里真实的图有哪几张、引擎对图做什么与拒绝做什么、这条分界为什么画在这里。编排的骨子里确实是**图计算问题**——但 DSH 对它的回答不是「造一个图引擎」，而是把图计算**拆成三件分置的事**：引擎只做能机械保证的前两件，第三件交给对话与模型。本页逐行核验这个分置在源码里的形态，并回答：编排里真实的图有哪些？引擎对图做了什么、拒绝做什么？为什么这个分界画在这里？
 
-> 源码核验入口：`packages/experimental/agent-team/src/task-graph.ts`（图校验）、`packages/experimental/agent-team/src/task-view.ts`（就绪推导）、`packages/experimental/agent-team/src/task-board.ts:242` 与 `projection.ts:280`（两个校验调用点）、`packages/experimental/tool-agent-team/src/index.ts`（POLICY 与 ready 过滤）、`packages/workflow/tool-workflow/src/index.ts`（脚本合同）。
+> 源码核验入口：`packages/team/agent-team/src/task-graph.ts`（图校验）、`packages/team/agent-team/src/task-view.ts`（就绪推导）、`packages/team/agent-team/src/task-board.ts:222` 与 `projection.ts:142`（两个校验调用点）、`packages/team/tool-agent-team/src/index.ts`（`TEAM_POLICY` 与 ready 过滤）、`packages/workflow/tool-workflow/src/index.ts`（脚本合同）。
 
 ## 读完你能回答
 
@@ -32,15 +32,15 @@
 
 ## 任务 DAG 的引擎侧：写时校验 + 读时推导
 
-**写时校验（不变量，确定性）**：每次任务创建或变更，`assertTaskGraphCandidate` 对**替换候选快照后的全图**做完整性校验（`packages/experimental/agent-team/src/task-graph.ts:26`-`69`），拒绝三类违规（`TeamTaskGraphViolation`，`:6`）：
+**写时校验（不变量，确定性）**：每次任务创建或变更，`assertTaskGraphCandidate` 对**替换候选快照后的全图**做完整性校验（`packages/team/agent-team/src/task-graph.ts:26`-`69`），拒绝三类违规（`TeamTaskGraphViolation`，`:8`）：
 
 - `missing`：blocker 不存在或已删除（"blocker task … is missing or deleted"，`:46`）；
 - `duplicate`：同一 blocker 重复列出（"repeats blocker"，`:41`）；
 - `cycle`：**自引用**（"cannot block itself"，`:38`）或**依赖环**——后者用经典 DFS 三色标记检测：`visiting`/`visited` 两个 Set，访问中再遇即环（`:54`-`:65`）。这不是 Kahn 算法（Kahn 是反复摘入度零节点来线性化），是环检测——校验的目的是**拒绝非法图**，不是排出执行序。
 
-校验有**两个调用点**：任务板命令事务内（`packages/experimental/agent-team/src/task-board.ts:242`，提交前）与事件折叠时（`projection.ts:280`）——**重放也重验**。折叠器捕获异常并将 terminal `failure` 保存在 projection（`projection.ts:225`-`:237`），不会把异常直接抛给事件订阅者；后续 `journal.state()` 看到该 failure 后拒绝权威操作（`journal.ts:29`-`:33`）。因此 durable 的保证是非法日志不能继续成为可操作的合法状态，而不是日志重放永远不会产生失败。
+校验有**两个调用点**：任务板命令事务内（`packages/team/agent-team/src/task-board.ts:222`，提交前）与事件折叠时（`projection.ts:142`）——**重放也重验**。折叠器捕获异常并将 terminal `failure` 保存在 projection（`projection.ts:107`-`124`、`190`-`195`），不会把异常直接抛给事件订阅者；后续 `journal.state()` 看到该 failure 后拒绝权威操作（`journal.ts:34`）。因此 durable 的保证是非法日志不能继续成为可操作的合法状态，而不是日志重放永远不会产生失败。
 
-**读时推导（纯函数）**：就绪不是一个存储的状态，是每次读取时推导的（`packages/experimental/agent-team/src/task-view.ts:24`-`26`）：
+**读时推导（纯函数）**：就绪不是一个存储的状态，是每次读取时推导的（`packages/team/agent-team/src/task-view.ts:22`-`24`）：
 
 ```ts
 export function taskReady(state: TeamState, task: TeamTaskSnapshot): boolean {
@@ -48,11 +48,11 @@ export function taskReady(state: TeamState, task: TeamTaskSnapshot): boolean {
 }
 ```
 
-这就是「入度为零」条件的**逐任务版本**——一个任务 ready 当且仅当它的全部 blocker 已 completed。推导结果进入任务视图的 `ready` 字段（且仅当 `status === 'pending'`，`:59`）、`team_task_list` 的 `ready` 过滤参数（`packages/experimental/tool-agent-team/src/index.ts:324`），以及任务状态转换的准入检查：`claim` 拒绝未 ready 的任务（`task-board.ts:129`-`:136`），`reassign` 给任务指定新 owner 时也拒绝未 ready 的任务（`:172`-`:186`）。因此 ready 不是存储状态，也不只是展示字段；它是一个被多个消费者复用的确定性派生条件。就绪推导的本体不住在这些调用点，而在 `taskReady`——一处 3 行的纯函数。同文件还推导 **advisory 写域重叠警告**（`scopesOverlap` 前缀包含关系，`:14`；`in_progress` 任务的写域与本任务重叠即告警，`:46`）——写域提示仍然不是锁。
+这就是「入度为零」条件的**逐任务版本**——一个任务 ready 当且仅当它的全部 blocker 已 completed。推导结果进入任务视图的 `ready` 字段（且仅当 `status === 'pending'`，`:53`）、`team_task_list` 的 `ready` 过滤参数（`packages/team/tool-agent-team/src/index.ts:144`-`162`），以及任务状态转换的准入检查：`claim` 拒绝未 ready 的任务（`task-board.ts:142`-`151`），`reassign` 给任务指定新 owner 时也拒绝未 ready 的任务（`:186`-`202`）。因此 ready 不是存储状态，也不只是展示字段；它是一个被多个消费者复用的确定性派生条件。就绪推导的本体不住在这些调用点，而在 `taskReady`——一处 3 行的纯函数。同文件还推导 **advisory 写域重叠警告**（`scopesOverlap` 前缀包含关系，`:12`-`18`；`in_progress` 任务的写域与本任务重叠即告警，`:39`）——写域提示仍然不是锁。
 
 ## 执行分置：引擎拒绝做拓扑调度
 
-关键句在 POLICY 里："**Task readiness never starts an owner.**"（`packages/experimental/tool-agent-team/src/index.ts:41`）——就绪不会自动启动 owner。派发仍由 Lead 或队友通过 `send_message` 按上下文决定「现在该叫谁」；任务板只在 `claim`/带 owner 的 `reassign` 等状态转换处把 ready 作为准入条件。引擎对图的职责因此分成三类：**校验它合法、推导它是否就绪、在受控状态转换中拒绝未就绪任务，但不替你调度 owner**。
+关键句在 POLICY 里："**Task readiness never starts an owner.**"（`packages/team/tool-agent-team/src/index.ts:31`）——就绪不会自动启动 owner。派发仍由 Lead 或队友通过 `send_message` 按上下文决定「现在该叫谁」；任务板只在 `claim`/带 owner 的 `reassign` 等状态转换处把 ready 作为准入条件。引擎对图的职责因此分成三类：**校验它合法、推导它是否就绪、在受控状态转换中拒绝未就绪任务，但不替你调度 owner**。
 
 对照 Kahn：Kahn 算法把 DAG 线性化为执行序，前提是存在一个中心 executor 按序取节点、派工、在节点完成时给后继减入度。外部叙事想象的正是一个这样的引擎（就绪队列、汇聚解冻、入度减一）。DSH 的分界线画在：**线性化与派发需要判断「接下来什么更值得做、失败了要不要重试、要不要改图」——那是概率判断，不是机械保证**。确定性归引擎（不变量 + 推导），概率性归模型（决策 + 重规划）。
 
@@ -155,15 +155,15 @@ dynamic-workflows note 的 Alternatives 节（`.agents/notes/archived/feature/20
 
 | 路径 | 一句话 |
 |------|--------|
-| `packages/experimental/agent-team/src/task-graph.ts:26`-`69` | 写时全图校验：missing/duplicate/cycle（DFS 环检测） |
-| `packages/experimental/agent-team/src/task-board.ts:242` | 命令事务内的校验调用点 |
-| `packages/experimental/agent-team/src/projection.ts:225`-`:237`、`:280` | 折叠时捕获 failure 并重验图；journal 随后拒绝权威操作 |
-| `packages/experimental/agent-team/src/task-view.ts:24`-`26`、`:59` | taskReady 纯函数推导 + ready 视图字段 |
-| `packages/experimental/agent-team/src/task-view.ts:14`、`:46` | scopesOverlap 与 advisory 写域警告 |
-| `packages/experimental/tool-agent-team/src/index.ts:41` | "Task readiness never starts an owner" |
-| `packages/experimental/tool-agent-team/src/index.ts:324` | team_task_list 的 ready 过滤 |
+| `packages/team/agent-team/src/task-graph.ts:26`-`69` | 写时全图校验：missing/duplicate/cycle（DFS 环检测） |
+| `packages/team/agent-team/src/task-board.ts:222` | 命令事务内的校验调用点 |
+| `packages/team/agent-team/src/projection.ts:107`-`124`、`:142`、`:190`-`195` | 折叠时捕获 failure 并重验图；journal 随后拒绝权威操作 |
+| `packages/team/agent-team/src/task-view.ts:22`-`24`、`:53` | taskReady 纯函数推导 + ready 视图字段 |
+| `packages/team/agent-team/src/task-view.ts:12`-`18`、`:39` | scopesOverlap 与 advisory 写域警告 |
+| `packages/team/tool-agent-team/src/index.ts:31` | "Task readiness never starts an owner" |
+| `packages/team/tool-agent-team/src/index.ts:144`-`162` | team_task_list 的 ready 过滤 |
 | `packages/workflow/tool-workflow/src/index.ts:158`-`166` | 脚本合同：图灵完备控制流的钩子签名 |
-| `packages/subagent/subagent/src/index.ts:185`-`:197`；`packages/subagent/subagent/src/activation.ts:39`-`111` | continuable 容量与归属树的三种表示：parentSession / ancestry WeakSet / ownedChildren |
+| `packages/subagent/subagent/src/index.ts:186`-`192`；`packages/subagent/subagent/src/activation.ts:39`-`111` | continuable 容量与归属树的三种表示：parentSession / ancestry WeakSet / ownedChildren |
 | `packages/session-query/session-query/src/tracing.ts:135`-`150` | lineage trace：按 header 递归向上（含环检测） |
 | `.agents/notes/archived/feature/2026-07-05-dynamic-workflows.md` | Alternatives 节：宿主载体/meta 位置/schema 处理/结构化输出的逐条取舍 |
 | `../harness-idea/01-role-and-substrate.md` | 确定性/概率性边界的职责论述（三件分置是其图上投影） |

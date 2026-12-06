@@ -1,18 +1,18 @@
-# 04 · Creator 模式：按宿主条件开放 plugin_manager 与四个创作技能，让 Agent 扩展 DSH 自身
+# 04 · Creator 模式：开放 `cordis_inspect_*`、`plugin_market` 与 `dsh-doc` 指南，让 Agent 扩展 DSH 自身
 
 Creator 模式在配置文件里的预设 ID 是 `cordis`，界面展示名为「创造模式 / Creator mode」。
 
-前三个模式不管怎么换工具呈现或删减提示词，Agent 的工作对象始终是**你项目仓库里的代码和文件**；而 Creator 模式在**原封不动保留 Standard 全部 31 个常规工具**的基础上，额外给 Agent 装上了三件自省与改造装备，把 **DSH 宿主自身** 变成了对话即可修改的工作对象。
+前三个模式不管怎么换工具呈现或删减提示词，Agent 的工作对象始终是**你项目仓库里的代码和文件**；而 Creator 模式（不含 `tool-office`）在身份提示词中追加 `"You help the user customize DeepSeek Harness itself."`，并把只读宿主探查、`plugin_market`、条件 `plugin_manager` 与统一指南技能 `dsh-doc` 组成自扩展闭环，把 **DSH 宿主自身** 变成了对话即可修改的工作对象。
 
 ![Creator 模式让 Agent 探查、编写、审批安装并验证 DSH 扩展的四步闭环](./figures/creator-loop.svg)
 
 ---
 
-## 一、比 Standard 多出来的三样装备各管什么？
+## 一、比 Standard 多出来的独占装备与差异是什么？
 
-打开 [`cordis.patch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/presets/cordis.patch.yml) 与 `standard.patch.yml` 逐行比对，多出来的恰好是支撑“看清宿主 → 写对代码 → 装进配置”闭环的三块拼图：
+打开 [`cordis.patch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/presets/cordis.patch.yml) 与 `standard.patch.yml` 逐行比对，核心差异恰好支撑“看清宿主 → 写对代码 → 装进配置”的自扩展闭环：
 
-### 1. 看清活体宿主的眼睛：`tool-cordis`（只读运行时探查）
+### 1. 看清活体宿主的独占眼睛：`tool-cordis`（只读运行时探查）
 
 挂载 `@deepseek-ai/dsh-tool-cordis` 后，模型多了两个只读探查工具（见 [`tool-cordis` README](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/extensions/tool-cordis/README.md)）：
 
@@ -23,7 +23,7 @@ Creator 模式在配置文件里的预设 ID 是 `cordis`，界面展示名为�
 
 ### 2. 随宿主环境自动伸缩的安装手：`plugin_manager` 与 `plugin_market`
 
-在 `cordis.patch.yml` 末尾，插件管理与插件市场两行工具没有像 Standard 那样写死 `disabled: true`，而是挂上了同一个 `!!js` 动态判断表达式：
+在 `cordis.patch.yml` 末尾，`plugin_manager` 与 `plugin_market` 均挂上动态判断表达式（`standard.patch.yml` 只对 `tool-plugin-manager` 启用同一条件并写死 `tool-plugin-market` 为 `disabled: true`；Creator 另省略了 `tool-office`）：
 
 ```yaml
 - id: tool-plugin-manager
@@ -36,27 +36,25 @@ Creator 模式在配置文件里的预设 ID 是 `cordis`，界面展示名为�
 
 这行表达式在检查**当前进程是否运行在正式的 `dsh` profile 上下文里**：
 
-- 通过 `dsh web` / `dsh desktop` 等标准 profile 启动时，`profileContext` 存在，`plugin_manager` 自动启用（负责列出/启停插件、安装或移除 bundle、管理版本豁免；若用户同时装了自定义市场扩展包，只读检索工具 `plugin_market` 也会自动就位）；
+- 通过 `dsh web` / `dsh desktop` 等标准 profile 启动时，`profileContext` 存在，`plugin_manager` 自动启用（负责列出/启停插件、安装或移除 bundle、管理版本豁免；Creator 模式下若同时装了市场扩展包，只读检索工具 `plugin_market` 也会自动就位）；
 - 在没有持久化 profile 上下文的测试或特殊嵌入环境里，这两行自动保持禁用，**绝不会因为找不到 `pluginManager` 服务而导致整个 Creator 预设挂载失败**。
 
-### 3. 按需加载、不烧常驻上下文的说明书：四个内置创作技能
+### 3. 按需加载、不烧常驻上下文的说明书：统一内置技能 `dsh-doc`
 
-Creator 在 `skill-filesystem` 上通过 `customSkillDirs` 把 `@deepseek-ai/dsh-agent-preset/skills` 目录**追加**到了技能搜索路径中（注意是追加而非覆盖，你项目里和个人目录下的日常技能照常可用）。里面住着四个专门教 Agent 怎么按 DSH 规矩写扩展的技能：
+Creator（与 Standard）在 `skill-filesystem` 上通过 `customSkillDirs` 把 `@deepseek-ai/dsh-agent-preset/skills` 目录**追加**到了技能搜索路径中（追加而非覆盖，项目与个人目录技能照常可用）。原有四个独立创作技能已合并为唯一的统一技能 **`dsh-doc`**，按“总览入口 → 16 篇按需参考页 → 脚手架模板”分层组织：
 
-1. **`cordis-plugin-development`**：从零编写、本地安装、热重载调试持久插件与 MCP 服务接入的完整流程；
-2. **`editing-cordis-compositions`**：如何新增或覆盖 Agent 预设——明确告诉模型“没有任何原地修改预设的特殊接口，改模式就是往当前 profile 装一份声明或覆盖它的 bundle patch，内置的 `minimal.patch.yml` 最短，最适合拿来当起手模板”；
-3. **`cordis-composition-reference`**：Cordis 补丁语法速查（`insert`、按 `id` 覆盖、`cordis:group`、`isolate`、`!!js` 合法位置）以及由 `doc-sync` 门禁自动保鲜的可安装官方包清单；
-4. **`agent-experience`**：面向模型设计工具名、参数描述、报错下一步提示（`nextStep`）与上下文渐进加载的体验规范。
+- **入口 [`dsh-doc/SKILL.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/SKILL.md)**：约 4.6KB（远低于工具结果裁剪线 8,192 字符），先要求按 `cordis_inspect_query` 确认现行配置，再指路到对应主题；
+- **16 篇参考页（`references/*.md`）与 `templates/`**：涵盖插件全流程（`plugin-development.md`、`host-plugin.md`、`ui-plugin.md`、`mcp-bundle.md`）、预设与补丁语法（`compositions.md`、`composition-reference.md`、`configuration.md`、`user-actions.md`）、工具体验与视觉规范（`tool-design.md`、`artwork.md`、`plugin-details.md`）以及文档检索、升级与验证（`locate-docs.md`、`packages.md`、`practices.md`、`upgrading.md`、`verification.md`）。
 
-为什么不把这些开发规范直接塞进 Creator 的系统提示词？[技能渐进披露记录](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-21-creator-skills-progressive-disclosure.md) 算过这笔账：塞进系统提示词等于每一轮对话都要重复计费；做成技能后，常驻上下文里只有几行简短目录，触发时首载的 `SKILL.md` 严格压在约 3.9KB（远低于工具结果裁剪器的 `8,192` 字符阈值），详细示例与可拷贝脚手架拆在 `references/` 和 `templates/` 里按需再读，并要求 Agent 按 **“先跑 `cordis_inspect_query` → 再读包 `README` → 最后查声明文件或源码”** 的顺序获取准确接口。
+为什么不把这些开发规范直接塞进系统提示词？[技能渐进披露记录](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-21-creator-skills-progressive-disclosure.md) 算过这笔账：塞进系统提示词等于每一轮对话都要重复计费；做成单技能渐进披露后，常驻上下文只挂一行简短目录，触发时只读约 4.6KB `SKILL.md` 并按需加读 `references/`，要求 Agent 按 **“先跑 `cordis_inspect_query` → 再读包 `README` → 最后查声明文件或源码”** 的顺序获取准确接口。
 
 ---
 
 ## 二、创作成果怎么生效？安全关谁来把守？
 
-### 1. 没有“模式专属后门”，图形界面与 Agent 走同一条落盘通道
+### 1. 没有“模式专属后门”，Settings 查看只读、改写走 Creator 安装通道
 
-无论是你在 Web 设置页点「让 Agent 帮我创建预设模式」、在插件页点「让 Agent 创建插件」拉起 Creator 会话调 `plugin_manager` 安装补丁，还是直接在 Web 预设编辑器里点保存，底层写的都是**当前激活 profile 的用户补丁层**（自带 `revision` 乐观锁比对与 profile 文件锁，防止并发写坏配置）。
+[`ui-agent-preset`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/ui-agent-preset/README.md) 明确了职责边界：Web 设置页提供预设 YAML 只读查看器，点击「让 Agent 帮我创建预设模式」或「让 Agent 创建插件」时会拉起 Creator（`cordis`）会话，底层调用 `plugin_manager` 写入**当前激活 profile 的用户补丁层**（自带 `revision` 乐观锁比对与 profile 文件锁，防止并发写坏配置）。没有任何在 Web 设置表单里直接保存或原地覆写内置预设的独立编辑器。
 
 给 Creator 提需求时，官方指南有一条非常实用的建议：**直接要求 Agent“完成安装并验证实际效果，而不是只生成源代码”**。安装完成后：
 

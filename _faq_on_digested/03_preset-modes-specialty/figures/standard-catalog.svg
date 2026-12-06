@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 660" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>Standard 模式：31 个常规工具分组、三个隔离组与安全收口边界</title>
-  <desc>左列列出 Standard 模式由 e2e 测试逐项锁死的 31 个常规原生工具（八组）；中列展示三个 isolate 隔离组与默认满配上下文输入；右列说明刻意挡在门外的三类高危能力及 web_fetch 的闭环放行判据。</desc>
+  <title>Standard 模式：40 个工具 Schema 分组、三个隔离组与安全收口边界</title>
+  <desc>左列列出 Standard 模式在完整组装下由 e2e 测试逐项锁死的 40 个工具 Schema（八组）；中列展示三个 isolate 隔离组与默认满配上下文输入；右列说明刻意挡在门外的能力及 web_fetch 的闭环放行判据。</desc>
 
   <rect width="1240" height="660" rx="8" fill="#f8fafc"/>
-  <text x="620" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Standard 模式：31 个常规工具全景、隔离组与安全收口判据</text>
-  <text x="620" y="56" text-anchor="middle" font-size="12.5" fill="#475569">工具清单由 apps/web/tests/shipped-composition.e2e.ts 逐项锁死；它是其余三个模式做折叠、剥离或扩权前的基准契约。</text>
+  <text x="620" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Standard 模式：40 个工具 Schema 全景、隔离组与安全收口判据</text>
+  <text x="620" y="56" text-anchor="middle" font-size="12.5" fill="#475569">工具清单由 shipped-composition.e2e.ts 与 web-agent-presets.e2e.ts 锁死（38 项 + glob/grep）；它是其余模式的基准契约。</text>
 
-  <!-- 左列：31 个工具（8 组） -->
+  <!-- 左列：40 个工具（8 组） -->
   <rect x="36" y="78" width="380" height="492" rx="12" fill="#eff6ff" stroke="#93c5fd"/>
-  <text x="226" y="106" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1e40af">暴露给模型的 31 个常规工具（八组）</text>
+  <text x="226" y="106" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1e40af">完整 Web 组装的 40 个工具（八组）</text>
 
   <rect x="56" y="122" width="340" height="72" rx="8" fill="#ffffff" stroke="#60a5fa"/>
   <text x="74" y="144" font-weight="700" fill="#1e3a8a">1. 终端（1）+ 2. 文件与搜索（7）</text>
@@ -18,7 +18,7 @@
   <rect x="56" y="204" width="340" height="72" rx="8" fill="#ffffff" stroke="#60a5fa"/>
   <text x="74" y="226" font-weight="700" fill="#1e3a8a">3. 后台任务（3）+ 4. 定时调度（4）</text>
   <text x="74" y="247" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#334155">job_list · job_output · job_kill</text>
-  <text x="74" y="265" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#475569">schedule_list · create · update · delete</text>
+  <text x="74" y="265" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#475569">schedule_list · create · edit · view</text>
 
   <rect x="56" y="286" width="340" height="72" rx="8" fill="#ffffff" stroke="#60a5fa"/>
   <text x="74" y="308" font-weight="700" fill="#1e3a8a">5. 长任务推进（5）</text>
@@ -26,15 +26,15 @@
   <text x="74" y="347" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#475569">exit_plan_mode · todo_write</text>
 
   <rect x="56" y="368" width="340" height="76" rx="8" fill="#f0fdf4" stroke="#4ade80"/>
-  <text x="74" y="390" font-weight="700" fill="#166534">6. 子智能体委派与工作流编排（6）</text>
-  <text x="74" y="411" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#14532d">subagent · subagent_fork · workflow</text>
-  <text x="74" y="430" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#15803d">list_agents · interrupt_agent · send_message</text>
+  <text x="74" y="390" font-weight="700" fill="#166534">6. 子智能体委派、队伍与编排（11）</text>
+  <text x="74" y="411" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#14532d">subagent · fork · list_agents · list_models</text>
+  <text x="74" y="430" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#15803d">wait_agent · send_msg · workflow · team_task×</text>
 
   <rect x="56" y="454" width="340" height="96" rx="8" fill="#ffffff" stroke="#60a5fa"/>
-  <text x="74" y="476" font-weight="700" fill="#1e3a8a">7. 联网检索（2）+ 8. 技能/交付/提问（3）</text>
-  <text x="74" y="497" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#334155">web_search · web_fetch</text>
-  <text x="74" y="516" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#334155">skill · present · ask_user_question</text>
-  <text x="74" y="536" font-size="11" fill="#64748b">按需读 SKILL.md · 登记交付物卡 · 结构化澄清分歧</text>
+  <text x="74" y="476" font-weight="700" fill="#1e3a8a">7. 联网（2）+ 8. 技能/办公/交付/管理（7）</text>
+  <text x="74" y="497" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#334155">web_search · web_fetch · office_*×3</text>
+  <text x="74" y="516" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#334155">skill · present · ask_user · plugin_mgr</text>
+  <text x="74" y="536" font-size="11" fill="#64748b">带 dsh-doc；plugin_manager 需 profileContext</text>
 
   <!-- 中列：三个 isolate 隔离组 + 满配上下文 -->
   <rect x="434" y="78" width="372" height="492" rx="12" fill="#fefce8" stroke="#fde047"/>
@@ -68,10 +68,10 @@
   <text x="1014" y="106" text-anchor="middle" font-size="14.5" font-weight="700" fill="#991b1b">刻意挡在默认门外的能力（安全判据）</text>
 
   <rect x="844" y="122" width="340" height="104" rx="8" fill="#ffffff" stroke="#fca5a5"/>
-  <text x="862" y="146" font-weight="700" fill="#991b1b">✕ cordis_inspect_* · plugin_manager</text>
-  <text x="862" y="168" fill="#7f1d1d">探查工具执行模型 JS 无沙箱约束；插件管理</text>
-  <text x="862" y="188" fill="#7f1d1d">写入宿主进程且跨会话持久生效，仅在配齐</text>
-  <text x="862" y="208" font-size="11" fill="#991b1b">danger 审批的 Creator 模式开放。</text>
+  <text x="862" y="146" font-weight="700" fill="#991b1b">✕ cordis_inspect_* · plugin_market</text>
+  <text x="862" y="168" fill="#7f1d1d">探查工具执行模型 JS 无沙箱约束；市场工具</text>
+  <text x="862" y="188" fill="#7f1d1d">默认写死 disabled: true，仅在 Creator 开放；</text>
+  <text x="862" y="208" font-size="11" fill="#991b1b">plugin_manager 经 danger 审批按条件开放。</text>
 
   <rect x="844" y="238" width="340" height="90" rx="8" fill="#ffffff" stroke="#fca5a5"/>
   <text x="862" y="262" font-weight="700" fill="#991b1b">✕ mcp_* 外部服务工具</text>

@@ -32,12 +32,11 @@ dsh --profile web --patch my.yml       # 叠加 patch
 |----|---------|
 | `system-prompt` | 设 persona prefix：`personaPrefix`（`You are a coding agent powered by the {{model}} model.`，`:17-20`）。shipped 组合不设 `personaSuffix`；执行目录由 `ctx.workingDirectory` 供给 |
 | `session-query-sqlite` | 设 `:memory:` + `openAt: never`（按需才开 SQLite） |
-| `tools` | 透传 `DSH_TOOLS_MODE` 环境变量 |
-| `tool-bash`, `tool-pwsh`, `tool-fs`, `tool-skill`, `tool-goal` 等 | **disable** 由会话级 preset 接管的 model-facing 工具行（由 bundle 携带的 preset patch 承担）；`working_directory` 是例外——base 的 `tool-working-directory` 行保留在 host 平面。base 分别挂出 `search` 与 `fetch` 后，`tool-web` 的 host 行整行 disable、由 preset 按档位组合两工具（base patch 注释与行，`packages/bundle/base/cordis.patch.yml:454-466,486-490`）；shipped 各 preset 的 `tool-web` 均 `fetch: true`，可作对照 |
+| `tool-bash`, `tool-pwsh`, `tool-fs`, `tool-skill`, `tool-goal` 等 | **disable** 由会话级 preset 接管的 model-facing 工具行（由 bundle 携带的 preset patch 承担）；`working_directory` 是例外——base 的 `tool-working-directory` 行保留在 host 平面。base 分别挂出 `search` 与 `fetch` 后，`tool-web` 的 host 行整行 disable、由 preset 按档位组合两工具（base patch 注释与行，`packages/bundle/base/cordis.patch.yml:464-508`，`tool-web` 在 `:504-508`）；shipped 各 preset 的 `tool-web` 均 `fetch: true`，可作对照 |
 
 `tool-str-replace-editor` 不在 `web-app` 的 disable 名单中（它与 `base` 均不挂载该插件）。
 
-`hmr` 不在上表：web-app 自身没有 `hmr` 行，模块热更新的 disable 来自 base 层（`packages/bundle/base/cordis.patch.yml:27-32`）；Web 的 client 侧热重载由独立的 `client-hmr` 行负责（`packages/bundle/web-app/cordis.patch.yml:218-219`）。
+`hmr` 不在上表：web-app 自身没有 `hmr` 行，模块热更新的 disable 来自 base 层（`packages/bundle/base/cordis.patch.yml:27-32`）；Web 的 client 侧热重载由独立的 `client-hmr` 行负责（`packages/bundle/web-app/cordis.patch.yml:222-223`）。
 
 ### `dsh-web-app` 的 insert 行
 
@@ -47,11 +46,12 @@ dsh --profile web --patch my.yml       # 叠加 patch
 
 - `desktop-product-telemetry` / `product-analytics`：desktop 专属，非 desktop profile 整行 disabled
 - `session-log-download`：`/export` 命令加共享下载对话框
-- `open-in-app` + `ui-open-in-app`：宿主侧应用解析与浏览器半边
+- `open-in-app` + `ui-open-in-app` + `ui-file-actions` + `ui-context-menu`：宿主侧 Session 菜单应用解析、文件右键/操作与浏览器半边
 - `session-controller` / `job-controller` / `terminal-controller` / `workspace-controller`：session、job、terminal、workspace 的 Remote 控制面（roster 搭 session 控制流）
 - `workspace-files`：会话工作区内的有界读取、目录列举与 agent 写入变更流
 - `schedule`：Schedule 服务主机行，随出厂组合直接挂载
-- `ui-settings-account`：Typert Remote 上的配置面读写，settings-domain provider 缺席时报可操作错误
+- `ui-settings-account` / `ui-account-notifications`：Typert Remote 上的账户配置读写与账户通知栏，settings-domain provider 缺席时报可操作错误
+- `mcp-manager`：共享 MCP server 舰队管理（`inject: [credentials]`），汇总 Settings 与插件注册的 server 并经 Remote 暴露状态与恢复
 - `cordis-inspect-providers`：Host inspect providers 进程全局注册一次，各 preset 的 `tool-cordis` 行读取
 
 **Layer 2 — 传输层**
@@ -68,11 +68,12 @@ dsh --profile web --patch my.yml       # 叠加 patch
 - `modules`：node 半边扫本树组装 `window.__DSH_BOOT__` 并 serve `/plugins/<id>/client.js`，同时是 host 行
 - `connection`：web 传输两端：node 半边把 gateway 挂到 webserver 的 `/api` 下，浏览器半边是 fetch/SSE client
 - `resources`：协议 provider 汇成 `useResource` 的统一资源模型
-- `ui-sidebar-right` + `ui-sidebar-documentpreview`：右栏停靠面与文档页（有界读 + Markdown/代码/HTML/PDF/Office 渲染）；`office-to-pdf` 与 `workspace-changes` 是罗盘里两条 host-only 行
+- `ui-sidebar-right` + `ui-sidebar-documentpreview`：右栏停靠面与文档页（有界读 + Markdown/代码/HTML/PDF/Office 渲染）；`office-kit`、`workspace-dependencies`（仅 desktop 且存在非空 `DSH_PRIMARY_RUNTIME` 时启用）、`skill-office` 与 `workspace-changes` 位于罗盘 insert 块中
 - `ui-sidebar-browser`：Web profile 需 opt in、Desktop 保留沙箱 HTTP(S) Browser 标签页，非 desktop 整行 disabled
 - `ui-sidebar-files`：右栏工作区文件树页
 - `ui-plugin-manager`：sidebar Plugins 页，经 `pluginManager` Remote 安装/启用/禁用/移除 profile bundles，无 profile 宿主时自报不可用；`ui-settings-plugin-inventory` 是 Settings 侧的只读补充
-- `ui-deliverables` + `workspace-changes`：turn 尾部的 changed-files 卡与交付卡、按 git working-tree 快照记录每 turn 变更
+- `ui-deliverables` + `deliverable-file-references` + `workspace-changes`：turn 尾部的 changed-files 卡与交付卡、工作区文件引用及按 git working-tree 快照记录每 turn 变更
+- `ui-file-drag` / `message-quotes` / `ui-agent-team`：文件拖拽资源桥、消息引用与 Agent Team 面板/开关（`agent-team` 底座行在 base）
 - `ui-secret-mask`：对已发送用户文本里识别出的凭据做显示掩码，交互消息内可逐值揭示
 - `ui-schedule`：Schedule 任务页，随出厂组合直接挂载
 - `ui-settings-web-search`：官方配置页 companion 行，按 host-plane namespace 各注册一页进 Plugins 页
@@ -106,7 +107,8 @@ dsh --profile web
 |------|------|
 | `packages/bundle/web-app/cordis.patch.yml` | Web 特有 patch 层 |
 | `packages/bundle/web-app/src/startup.ts` | 命令行 flag 解析 |
-| `packages/boot/app-boot/src/profile.ts` | `PROFILE_TEMPLATES.web`、launcher 组合 |
+| `packages/util/official-bundles/src/bundles.ts` | `PROFILE_TEMPLATES.web` 模板定义 |
+| `packages/boot/app-boot/src/profile.ts` | launcher profile 装载与组合 |
 | `apps/cli/src/bin.ts` | 产品 bin 分发 |
 | `packages/client/` | 浏览器半边 |
 | `packages/host/` | API gateway + HTTP |

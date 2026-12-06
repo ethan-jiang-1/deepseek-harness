@@ -55,9 +55,9 @@ DSH 对写入场景要求独立维护完整工作区期望，录制与刷新不�
 
 ## 方法怎样加载，也是一项行为质量要求
 
-DSH 的方法设计强调先给足够选择的摘要，再按任务加载细节；description 太模糊会导致漏选，正文一次塞太多又会增加无关上下文。质量目标应同时包含方法可发现、按需到达、正确执行与总体工作量，不能只看首轮 token 少了多少。[agent-experience 的设计原则](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/agent-experience/SKILL.md)。
+DSH 的方法设计强调先给足够选择的摘要，再按任务加载细节；description 太模糊会导致漏选，正文一次塞太多又会增加无关上下文。质量目标应同时包含方法可发现、按需到达、正确执行与总体工作量，不能只看首轮 token 少了多少。[工具与方法设计指南](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/references/tool-design.md)。
 
-原生 Office 方法提供了具体实例：简短 `office` 路由引向编辑、渲染、重算和导出方法；格式编辑不预载全部操作指引。方法 provider 只在加载相应操作正文时附加配置中的执行路径，实际操作复用普通 shell 的权限和进程管理。它由 SDK、Desktop 的专属组合提供，不能假定默认 Web 已启用。[路由正文](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-office/assets/office/SKILL.md)、[按需提供代码](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-office/src/index.ts#L69-L94)、[设计取舍](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-09-27-progressive-office-skills.md)。
+原生 Office 方法提供了具体实例：简短 `office` 路由引向编辑、渲染、重算和导出方法；格式编辑不预载全部操作指引。方法 provider 只在加载相应操作正文时附加配置中的执行路径，实际操作复用普通 shell 的权限和进程管理。当前它已默认挂入 `web-app` 的 Standard/PTC 预设及 `sdk-app`（Creator 预设不含 `tool-office`），而是否随目标组合启用仍取决于 preset 实际声明。[路由正文](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-office/assets/office/SKILL.md)、[按需提供代码](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-office/src/index.ts#L69-L94)、[设计取舍](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-09-27-progressive-office-skills.md)。
 
 开发测试检查每步真实请求的内容：最初有目录摘要，加载路由后尚无格式库细节，再加载 Word 方法后才出现 `python-docx`；渲染操作又不应带入无关编辑正文。另有上下文预算断言，以及恢复和 fork 后所需指引仍在的断言。这里的预算用字符长度估算，不是供应商精确 token 计费。[逐步请求测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-office/tests/progressive-loading.spec.ts)、[预算测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-office/tests/skill-office.spec.ts#L20-L36)。
 

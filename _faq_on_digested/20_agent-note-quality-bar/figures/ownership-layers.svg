@@ -72,7 +72,7 @@
   <text x="52" y="526" font-size="14" font-weight="700" fill="#166534">③ 跨载体协作层 · 一个事实一个家，现状文档、升级指南与 PR 各自归位</text>
 
   <rect x="52" y="540" width="352" height="82" rx="8" fill="#ffffff" stroke="#86efac"/>
-  <text x="68" y="562" font-size="12" font-weight="700" fill="#166534">docs/AGENTS.md + dsh-doc</text>
+  <text x="68" y="562" font-size="12" font-weight="700" fill="#166534">docs/AGENTS.md + dsh-doc-writing</text>
   <text x="68" y="582" font-size="11" fill="#334155">docs/ 与包 README 只写当前 HEAD 接口；</text>
   <text x="68" y="600" font-size="11" fill="#475569">「为什么不选方案 B」统一分流至 Agent Note</text>
 

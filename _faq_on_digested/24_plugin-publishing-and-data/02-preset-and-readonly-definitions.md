@@ -39,7 +39,7 @@
 
 1. **子插件列表是白名单，不会自动继承 `standard`**：`config.plugins` 里写了什么，选中这个 preset 的会话就拥有什么工具和上下文注入器。你没写 `tool-bash`，它就没有命令执行工具；你想要标准文件读写或技能工具，就显式把 `@deepseek-ai/dsh-tool-fs`、`@deepseek-ai/dsh-tool-skill` 列出来，并在自己 Bundle 的 `dependencies` / `peerDependencies` 中声明好对应依赖。
 2. **不要试图往别人的 `preset-standard.config.plugins` 里“局部追加一项”**：Loader 叠层时，普通插件行的 `config` 是**整块对象替换**，不是深层数组合并。想给现有 preset 增减工具，要么完整重述整份 `config`，要么新增一个独立的 `preset-<id>` 行。
-3. **Host 行与 Preset 行的职责切分**（见 [`editing-cordis-compositions` SKILL](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/editing-cordis-compositions/SKILL.md)）：
+3. **Host 行与 Preset 行的职责切分**（见 [`dsh-doc/references/compositions.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/references/compositions.md)）：
    - **放 Host 根行**：跨会话共享的底层服务（如 `ctx.skills` 注册表、数据库连接池、后台守护任务、前端 `dsh.client` 宿主包挂载）；
    - **放 Preset `plugins` 子树**：按智能体身份定制的人设（`persona`）、专属模型工具（如 `@acme/dsh-review-pack/tool`）、特定技能源或权限收口。如果某组插件需要通过 Cordis `isolate` 隔离内部服务实例，务必把服务提供方与消费方包在同一个 `cordis:group` 内。
    - **注意非 Web Profile 的重复挂载**：`dsh-web-app` 默认禁用了 `dsh-base` 挂在根上的通用工具行，改由各个 preset 按需挂载；如果你的 Bundle 还要装进纯 `headless` 等直接在根上启用了 base 工具行的 profile，要先用 `dsh --profile <name> --dump-config` 检查，避免同一个工具在根上和 preset 里重复注册两遍。

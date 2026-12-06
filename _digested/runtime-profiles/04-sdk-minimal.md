@@ -17,7 +17,7 @@ uv run --project python/sdk python scripts/smoke-python-runtime.py \
 dsh --profile sdk-minimal
 ```
 
-`sdk-minimal` 是 `PROFILE_TEMPLATES` 中的一个名字（只挂 `@deepseek-ai/dsh-sdk-minimal` 一个 bundle，`packages/boot/app-boot/src/profile.ts:192-194`）。它是唯一**不叠 `dsh-base`** 的 profile：`dsh-sdk-minimal` bundle 的 `cordis.patch.yml` 是一个 `insert`，自己持有完整（虽已收窄）的工具树。这棵树挂载受限文件面与目录上下文（`filesystem`、`attachment-local`、只开 `read_image` 的 `tool-fs`、`working-directory` / `tool-working-directory`、`token-meter`、`compaction-basic`、`image-offload`、`mcp-resources`）。
+`sdk-minimal` 是 `PROFILE_TEMPLATES` 中的一个名字（只挂 `@deepseek-ai/dsh-sdk-minimal` 一个 bundle，`packages/util/official-bundles/src/bundles.ts:23-25`）。它是唯一**不叠 `dsh-base`** 的 profile：`dsh-sdk-minimal` bundle 的 `cordis.patch.yml` 是一个 `insert`，自己持有完整（虽已收窄）的工具树。这棵树挂载受限文件面与目录上下文（`filesystem`、`attachment-local`、只开 `read_image` 的 `tool-fs`、`working-directory` / `tool-working-directory`、`token-meter`、`compaction-basic`、`image-offload`、`mcp-resources`、`tool-executor-native`、`session-checkpoint-policy`）。
 
 ## 组合构成
 
@@ -38,10 +38,10 @@ dsh --profile sdk-minimal
 | `subprocess` | `@deepseek-ai/dsh-subprocess-local` | `:76-77` | 子进程管理 |
 | `pty` | `@deepseek-ai/dsh-terminal` | `:79-80` | 持久 PTY |
 | `terminal-bash` / `terminal-pwsh` | `@deepseek-ai/dsh-terminal-bash` | `:82-86`、`:88-93` | win32 平台孪生行：`disabled: !!js process.platform === 'win32'` / `!== 'win32'`，各带 `timeoutMs: 300000`（pwsh 侧另有 `shellDialect: pwsh`） |
-| 内核块 | 见下 | `:95-138` | `timer`、`llm`、`session`、`session-title`、`system-prompt`、`tools`、`mcp-resources`、`agent`、`llm-retry`、`jobs`、`agent-loop` |
-| `persistent-bash` | `@deepseek-ai/dsh-tool-bash-persistent` | `:140-152` | 非 win32 的持久 bash shell（5 分钟 timeout，状态跨命令保持） |
-| `persistent-pwsh` | `@deepseek-ai/dsh-tool-pwsh-persistent` | `:154-166` | win32 的持久 PowerShell（5 分钟 timeout） |
-| `sessions` | `@deepseek-ai/dsh-session-persistence-jsonl` | `:168-172` | JSONL 持久化，`compression: none` |
+| 内核块 | 见下 | `:97-142` | `timer`、`llm`、`session`、`session-title`、`system-prompt`、`tools`、`tool-executor-native`（`:123-124`）、`mcp-resources`、`agent`、`llm-retry`、`jobs`、`agent-loop` |
+| `persistent-bash` | `@deepseek-ai/dsh-tool-bash-persistent` | `:144-156` | 非 win32 的持久 bash shell（5 分钟 timeout，状态跨命令保持） |
+| `persistent-pwsh` | `@deepseek-ai/dsh-tool-pwsh-persistent` | `:158-170` | win32 的持久 PowerShell（5 分钟 timeout） |
+| `sessions` / `session-checkpoint-policy` | `@deepseek-ai/dsh-session-persistence-jsonl` / `@deepseek-ai/dsh-session-checkpoint-policy` | `:172-179` | JSONL 持久化（`compression: none`）与回合前 durability 检查点（`:178-179`） |
 
 两行持久 shell 的 `description` 给出**不一致的网络说明**：bash 侧写「Network access depends on the task environment. Prefer configured mirrors/proxies when they are available.」，pwsh 侧写「You don't have access to the internet via this tool.」——同一组合里模型按平台读到相反的网络预期，这是当前组合的已知文案不一致。
 
@@ -61,7 +61,7 @@ dsh --profile sdk-minimal
 | `tool-todo` | 有 | **无** |
 | `compaction` | `compaction-basic` | 有 `compaction-basic` + `image-offload` |
 | `sandbox` 策略 | 有（sdk 继承 base：sandbox-policy 默认 `workspace-write`） | `danger-full-access`（同时挂 `fs-local` 作受限文件服务） |
-| `session-checkpoint` | 有 | **无** |
+| `session-checkpoint` | 有 | 有（`session-checkpoint-policy`） |
 | `token-meter` | 有 | 有 |
 | 系统提示词 | 只有 `personaPrefix`（shipped 组合不设 `personaSuffix`） | 只有 `personaPrefix`，`DSH_SYSTEM_PROMPT` 覆盖，缺省 `"You are a helpful software engineer assistant."`；不设 suffix |
 | `includeHarnessIdentity` | 默认 true | `false` |
@@ -74,16 +74,16 @@ dsh --profile sdk-minimal
 - **`danger-full-access`**：没有沙箱保护，仅用于 disposable checkout 或容器。`workspaceRoot: !!js process.cwd()` 仍成立——它只是 sandbox-policy 的根；`filesystem`（`fs-local`）在树里，但仍没有文件改写工具，也没有 `fs-sandbox` / `fs-observation-policy` 策略层。
 - **持久 PTY**：bash / pwsh 状态跨命令保持（`cd` 后 pwd 仍在新目录），5 分钟 timeout。
 - **`maxTokensAsSuccess: false`**：token 限制的 turn 报错而不软成功。
-- **内核行显式化**：不像 base-backed profile 那样靠 `dsh-base` 提供 `timer` / `llm` / `session` / `agent` / `agent-loop` 等服务行，这份组合逐行自持（`:95-138`），只省略它不用的可选 producer。
+- **内核行显式化**：不像 base-backed profile 那样靠 `dsh-base` 提供 `timer` / `llm` / `session` / `agent` / `agent-loop` 等服务行，这份组合逐行自持（`:97-142`），只省略它不用的可选 producer。
 
 ## 源码入口
 
 | 路径 | 角色 |
 |------|------|
 | `packages/bundle/sdk-minimal/cordis.patch.yml` | 极简组合定义 |
-| `packages/bundle/sdk-minimal/package.json` | 依赖清单：`filesystem` / `attachment-local` / `tool-fs` / `working-directory` / `tool-working-directory` / `token-meter` / `compaction-basic` / `image-offload` / `mcp-resources`；不含 `fs-sandbox` / `fs-observation-policy` / `tool-str-replace-editor` |
+| `packages/bundle/sdk-minimal/package.json` | 依赖清单：`filesystem` / `attachment-local` / `tool-fs` / `working-directory` / `tool-working-directory` / `token-meter` / `compaction-basic` / `image-offload` / `mcp-resources` / `tool-executor-native` / `session-checkpoint-policy`；不含 `fs-sandbox` / `fs-observation-policy` / `tool-str-replace-editor` |
 | `packages/bundle/sdk-app/src/index.ts` | `sdk-app-startup` 的 `profile` config 与 `--help` 命令语法 |
-| `packages/boot/app-boot/src/profile.ts` | `PROFILE_TEMPLATES['sdk-minimal']` |
+| `packages/util/official-bundles/src/bundles.ts` | `PROFILE_TEMPLATES['sdk-minimal']` |
 | `scripts/smoke-python-runtime.py` | smoke 测试（含 `minimal/model-visible.json` 快照） |
 | `scripts/snapshots/python-sdk-single-exe/minimal/` | model-visible 快照（每请求广告的工具清单；含 `win-x64/`） |
 | `python/development.md` | 开发说明 |

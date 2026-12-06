@@ -10,4 +10,4 @@
 
 - **`authenticatedUrl` 是一次性凭据。** 它带着启动 token；写进日志、贴进 issue 或转发给别人，等于把登录能力交出去。
 - **401 不是 bug。** 首个请求换到 `dsh-auth-` cookie 之前，未认证请求一律被 `requestRejection` 拒掉（`packages/client/connection/src/rpc-host.ts:123-136`）；排查客户端 401 时先看 cookie 是否换到。
-- **桌面不是例外。** 桌面宿主加载的是同一个 web 应用、同一条认证链（`apps/desktop-host/src/index.ts:103-104`）；为桌面单独写一套认证分支一定是错的。
+- **桌面不是例外。** 桌面宿主加载的是同一个 web 应用、同一条认证链（`apps/desktop-host/src/index.ts:135-136`）；为桌面单独写一套认证分支一定是错的。

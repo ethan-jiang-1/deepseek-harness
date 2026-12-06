@@ -19,7 +19,7 @@
 DIST_TAG="newest"
 
 # 固定目标版本。非空则直接用它，忽略 DIST_TAG。
-# 需要抱住某一版时写这里，例如 "0.2.1-rc.5"；平时留空。
+# 需要抱住某一版时写这里，例如 "0.2.2-rc.5"；平时留空。
 TARGET_VERSION=""
 
 # 顺带把 dshmarket 升到指定版本。'' = 不动 dshmarket（推荐：宿主升级和
@@ -71,7 +71,7 @@ usage() {
 DSH 全局安装升级（版本无关）
 
   直接跑：./dsh-upgrade.sh
-      升到文件头 DIST_TAG（默认 next）指向的最新版。日常只用这一条。
+      升到文件头 DIST_TAG（默认 newest，取 next 与 latest 中较大者）指向的最新版。日常只用这一条。
 
   ./dsh-upgrade.sh --dry-run                 只读预检，不改任何东西
   ./dsh-upgrade.sh --rollback [备份目录]      回滚（默认最近一次升级前）
@@ -79,7 +79,7 @@ DSH 全局安装升级（版本无关）
   ./dsh-upgrade.sh --yes                     不交互确认；预检全过才继续
 
   临时覆盖文件头的 CONFIG（不改文件）：
-    --to 0.2.1-rc.5            指定版本
+    --to 0.2.2-rc.5            指定版本
     --dist-tag latest          指定 dist-tag
     --market 1.73.7            顺带升级 dshmarket
     --providers "a b c"        覆盖 provider 核对清单
@@ -358,7 +358,7 @@ latest_backup() {
 resolve_target() {
 	if [ -n "$TARGET_VERSION" ] && ! printf '%s' "$TARGET_VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
 		fail "指定的版本号不合法：$TARGET_VERSION" \
-			"期望形如 0.2.1-rc.5。"
+			"期望形如 0.2.2-rc.5。"
 	fi
 	if [ -n "$TARGET_VERSION" ]; then
 		say "目标版本（显式指定）  ${TARGET_VERSION}"
@@ -387,6 +387,25 @@ resolve_target() {
 			"用 --to <版本> 显式指定。"
 	fi
 	say "目标版本（dist-tag ${tag}）  $TARGET_VERSION"
+}
+
+check_node_floor() {
+	local target="${1:-}"
+	node -e '
+const [target, cur] = process.argv.slice(1);
+const parse = v => { const [m, n, p] = v.replace(/^v/, "").split("-")[0].split(".").map(Number); return [m, n, p]; };
+const gte = (a, b) => a[0] !== b[0] ? a[0] > b[0] : a[1] !== b[1] ? a[1] > b[1] : a[2] >= b[2];
+if (gte(parse(target), [0, 2, 2]) && !gte(parse(cur), [24, 9, 0])) process.exit(10);
+' "$target" "$(node -v)" 2>/dev/null
+	local rc=$?
+	if [ "$rc" -eq 10 ]; then
+		if [ "$MODE" = "dry-run" ]; then
+			warn "目标 ${target}（0.2.2+）要求 Node >= 24.9.0，当前 $(node -v) 已不受支持"
+		else
+			fail "目标 ${target}（0.2.2+）要求 Node >= 24.9.0，当前为 $(node -v)" \
+				"先用 nvm 切换到 >=24.9.0，并在新前缀下安装/确认 @deepseek-ai/dsh 后再升级。"
+		fi
+	fi
 }
 
 # 写出本次运行的元信息；回滚靠它知道该退到哪一版
@@ -509,6 +528,7 @@ case "$MODE" in
 upgrade)
 	[ -n "$CURRENT_VERSION" ] || fail "读不到 dsh --version" "PATH 上的 dsh 不正常。"
 	resolve_target
+	check_node_floor "$TARGET_VERSION"
 	PREV_VERSION="$CURRENT_VERSION"
 	if [ "$CURRENT_VERSION" = "$TARGET_VERSION" ]; then
 		# 宿主已最新：不要直接退出。若用户还指定了 --market，插件阶段仍有事要做。
@@ -529,12 +549,14 @@ upgrade)
 	;;
 resume)
 	resolve_target
+	check_node_floor "$TARGET_VERSION"
 	[ "$CURRENT_VERSION" = "$TARGET_VERSION" ] || fail "--resume 要求当前已是 ${TARGET_VERSION}，实际 ${CURRENT_VERSION:-空}" \
 		"没升到目标版本就不能只补插件阶段。"
 	PREV_VERSION="$CURRENT_VERSION"
 	;;
 dry-run)
 	resolve_target
+	check_node_floor "$TARGET_VERSION"
 	PREV_VERSION="$CURRENT_VERSION"
 	;;
 esac
@@ -633,7 +655,6 @@ else
 fi
 
 # ---------------------------------------------------------------- 阶段 1–2：宿主
-HOST_ALREADY=0
 if [ "$MODE" = "upgrade" ] && [ "$HOST_ALREADY" != "1" ]; then
 	step "阶段 1 停止 dsh web"
 	if [ -n "$(dsh_web_pids)" ]; then

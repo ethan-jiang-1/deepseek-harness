@@ -19,7 +19,7 @@
 
 第三条 Desktop：Electron 壳 `apps/desktop`（`@deepseek-ai/dsh-desktop`）包住 Web UI，私有 `apps/desktop-host`（`@deepseek-ai/dsh-desktop-host`）是 Node 子进程 host，经 `runProfile` 起 `desktop` profile 的完整 web 应用（webserver 以 `--host 127.0.0.1 --port 0` 启动、端口由 OS 分配，认证 URL 交给窗口），CLI 仍拒绝 `dsh --profile desktop`（`rejectElectronProfile`，`apps/cli/src/args.ts:83`）。完整差异见 [`03-desktop-electron-shell-and-private-host.md`](./03-desktop-electron-shell-and-private-host.md)。
 
-不要混用：源码启动测到的「能 import 到 src」不代表发行物里裸插件名能解析。profile 的安装闭包解析现由 runtime-resolution 拦截层承担（runtime-resolution / LinkedRoot，`packages/boot/app-boot/src/profile.ts:449-482` 的 `createRuntimeResolution`），见 composition 专题。
+不要混用：源码启动测到的「能 import 到 src」不代表发行物里裸插件名能解析。profile 的安装闭包解析现由 runtime-resolution 拦截层承担（runtime-resolution / LinkedRoot，`packages/boot/app-boot/src/profile.ts:386-419` 的 `createRuntimeResolution`），见 composition 专题。
 
 `bin.ts` 分发：普通任务 `runProfile`、`plugin` `runPlugin`、dump 两族（`--dump-config`/`--dump-default-config` 走 `runDumpConfig`，`--dump-config-schema` 走 `runDumpConfigSchema`）。dump 与 boot 的层差（launcher 派生层、不求值 `!!js`）不是入口差异，见 [`../plugin-system/composition/02-dump-and-boot-fidelity.md`](../plugin-system/composition/02-dump-and-boot-fidelity.md)。
 
@@ -31,11 +31,11 @@ ACP：`dsh --profile acp`。launcher profile，stdout 留给协议帧。
 
 - **stdout**：默认只写最终 assistant 文本；`--json` 换成 newline-delimited run events（`session` … `final`；失败以 `error` 收尾、没有 `final`，`packages/bundle/headless/src/json-stream.ts`）。
 - **stderr**：诊断、`dsh: <code>: <message>` 错误行与非空 provider reasoning；reasoning 是 process-local 投影，不落日志。
-- **退出码**：`completed` 退 0；`max-tokens` / `error` / `aborted` 等非 completed 结局或无 turn 退 1（`packages/bundle/headless/src/index.ts:398`）。
+- **退出码**：`completed` 退 0；`max-tokens` / `error` / `aborted` 等非 completed 结局或无 turn 退 1（`packages/bundle/headless/src/index.ts:443`）。
 - **任务输入**：positional 多词按空格拼；缺省或 `-` 读 stdin，空白输入在开跑前拒绝。
 - **`--session-id <id>`**：采纳已存 Session，需要 `sessionPersistence` 与 `sessionQuery`；未知或空白 id 失败。
 - **凭据**：managed credential store / authorization / account 消费者被禁用；API key 走启动环境 → `<invocation cwd>/.env` → `$DSH_HOME/.env`（`packages/bundle/headless/README.md` 的 Credentials）。
-- **flag 面**：`--json` / `--session-id` / `[task...]` 在 `packages/bundle/headless/src/startup.ts:43-45`；`--help` 只打印帮助、不运行。
+- **flag 面**：`--json` / `--session-id` / `--permission-mode` / `--approval-policy` / `--add-dir` / `[task...]` 在 `packages/bundle/headless/src/startup.ts:53-65`；`--help` 只打印帮助、不运行。
 
 最终消息按 seq 从耐久日志读取、推理进度走 `agent/assistant-stream` 的实现见 [`../runtime-profiles/02-headless.md`](../runtime-profiles/02-headless.md)；本页只写入口契约。
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
   <rect width="960" height="560" fill="#fafafa" rx="6"/>
-  <text x="480" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">树固定为三层：20 个叶子目录，1270 篇正文全平摊在里面</text>
+  <text x="480" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">树固定为三层：20 个叶子目录，1359 篇正文全平摊在里面</text>
   <text x="480" y="54" text-anchor="middle" font-size="11" fill="#6b7280">walkAgentNoteTree 强制树深度等于 3，否则拒绝 —— expected {lifecycle}/{class}/file.md</text>
 
   <text x="40" y="84" font-weight="700" fill="#1f2937">实际形状（只数英文正文）</text>
@@ -34,7 +34,7 @@
   <text x="732" y="146" font-size="22" font-weight="700" fill="#0369a1">20 / 24</text>
   <text x="732" y="168" font-size="10" fill="#0369a1">上限 4×6，实际缺 4 个</text>
   <text x="732" y="182" font-size="10" fill="#0369a1">（全部在 rejected/ 下）</text>
-  <text x="732" y="198" font-size="10" fill="#0369a1">1270 篇正文</text>
+  <text x="732" y="198" font-size="10" fill="#0369a1">1359 篇正文</text>
   <text x="732" y="210" font-size="10" fill="#0369a1">全平摊在这里</text>
 
   <text x="40" y="252" font-weight="700" fill="#1f2937">负载集中在四个目录（每列长度正比于篇数）</text>
@@ -42,31 +42,31 @@
   <rect x="40" y="266" width="880" height="130" rx="8" fill="#fff" stroke="#d1d5db" stroke-width="1.2"/>
 
   <text x="60" y="290" font-size="11" fill="#374151">archived/feature</text>
-  <rect x="220" y="280" width="306" height="14" rx="3" fill="#dc2626"/>
-  <text x="536" y="291" font-size="11" font-weight="700" fill="#7f1d1d">306</text>
+  <rect x="220" y="280" width="307" height="14" rx="3" fill="#dc2626"/>
+  <text x="537" y="291" font-size="11" font-weight="700" fill="#7f1d1d">307</text>
 
-  <text x="60" y="314" font-size="11" fill="#374151">archived/architecture</text>
-  <rect x="220" y="304" width="185" height="14" rx="3" fill="#f97316"/>
-  <text x="415" y="315" font-size="11" font-weight="700" fill="#9a3412">185</text>
+  <text x="60" y="314" font-size="11" fill="#374151">implemented/architecture</text>
+  <rect x="220" y="304" width="223" height="14" rx="3" fill="#dc2626"/>
+  <text x="453" y="315" font-size="11" font-weight="700" fill="#7f1d1d">223</text>
 
-  <text x="60" y="338" font-size="11" fill="#374151">archived/bug-fix</text>
-  <rect x="220" y="328" width="182" height="14" rx="3" fill="#f97316"/>
-  <text x="412" y="339" font-size="11" font-weight="700" fill="#9a3412">182</text>
+  <text x="60" y="338" font-size="11" fill="#374151">archived/architecture</text>
+  <rect x="220" y="328" width="185" height="14" rx="3" fill="#f97316"/>
+  <text x="415" y="339" font-size="11" font-weight="700" fill="#9a3412">185</text>
 
-  <text x="60" y="362" font-size="11" fill="#374151">implemented/architecture</text>
-  <rect x="220" y="352" width="180" height="14" rx="3" fill="#dc2626"/>
-  <text x="410" y="363" font-size="11" font-weight="700" fill="#7f1d1d">180</text>
+  <text x="60" y="362" font-size="11" fill="#374151">archived/bug-fix</text>
+  <rect x="220" y="352" width="182" height="14" rx="3" fill="#f97316"/>
+  <text x="412" y="363" font-size="11" font-weight="700" fill="#9a3412">182</text>
 
   <text x="600" y="290" font-size="11" fill="#374151">archived/process</text>
-  <text x="780" y="290" font-size="11" font-weight="700" fill="#9a3412">120</text>
+  <text x="780" y="290" font-size="11" font-weight="700" fill="#9a3412">121</text>
   <text x="600" y="314" font-size="11" fill="#374151">implemented/feature</text>
-  <text x="780" y="314" font-size="11" font-weight="700" fill="#4b5563">40</text>
+  <text x="780" y="314" font-size="11" font-weight="700" fill="#4b5563">60</text>
   <text x="600" y="338" font-size="11" fill="#374151">implemented/process</text>
-  <text x="780" y="338" font-size="11" font-weight="700" fill="#4b5563">34</text>
+  <text x="780" y="338" font-size="11" font-weight="700" fill="#4b5563">38</text>
   <text x="600" y="362" font-size="10" fill="#374151">rejected/simplification</text>
   <text x="780" y="362" font-size="11" font-weight="700" fill="#4b5563">7</text>
 
-  <text x="60" y="384" font-size="10" fill="#6b7280">前四项占全树 853/1270 ≈ 67%，其余 16 个目录合计 417 篇；最小的两个目录各只有 1 篇。</text>
+  <text x="60" y="384" font-size="10" fill="#6b7280">前四项占全树 897/1359 ≈ 66%，其余 16 个目录合计 462 篇；最小的两个目录各只有 1 篇。</text>
 
   <rect x="40" y="410" width="430" height="112" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
   <text x="56" y="434" font-weight="700" fill="#92400e">为什么能这么平摊：两条红利</text>
@@ -77,8 +77,8 @@
 
   <rect x="490" y="410" width="430" height="112" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
   <text x="506" y="434" font-weight="700" fill="#7f1d1d">代价：到某个量级，两条红利同时失效</text>
-  <text x="506" y="456" font-size="11" fill="#991b1b">· implemented/architecture 按月 8 / 26 / 28 / 88 / 30</text>
-  <text x="506" y="476" font-size="11" fill="#991b1b">· 去日期前缀后 architecture 含 session 8 / desktop 7 / client 7 篇</text>
+  <text x="506" y="456" font-size="11" fill="#991b1b">· implemented/architecture 按月 8 / 26 / 28 / 91 / 63 / 7</text>
+  <text x="506" y="476" font-size="11" fill="#991b1b">· 去日期前缀后含 session 13 / cua 9 / client 8 / desktop 7 篇</text>
   <text x="506" y="494" font-size="11" fill="#991b1b">  同一主题被日期打散到目录各处</text>
   <text x="506" y="512" font-size="11" fill="#991b1b">· 而 INDEX.md 被明文禁止（有专用报错）</text>
 

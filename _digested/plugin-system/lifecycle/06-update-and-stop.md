@@ -6,7 +6,7 @@
 
 ## 行级启停：只改一个字段
 
-`setPluginEnabled`（`packages/boot/plugin-manager/src/index.ts:492`）改的是单个 entry 行，规则三条：
+`setPluginEnabled`（`packages/boot/plugin-manager/src/index.ts:929`）改的是单个 entry 行，规则三条：
 
 1. 在 profile 的 `cordis.patch.yml` 里定位**最后一条匹配**的 override。匹配用 entry id，加上任何模块名断言。
 2. 只改 `disabled` 这一个字段。
@@ -18,7 +18,7 @@
 
 ## bundle 级启停：改的是顺序
 
-bundle 开关（`setBundleEnabled`，`packages/boot/plugin-manager/src/index.ts:510`）改的是 `package.json` 里 `dsh.profile.bundles` 的**有序**列表：
+bundle 开关（`setBundleEnabled`，`packages/boot/plugin-manager/src/index.ts:947`）改的是 `package.json` 里 `dsh.profile.bundles` 的**有序**列表：
 
 - **关掉只取消选择，不删依赖。** 包还在，随时可以再打开。
 - **打开是追加到末尾。** 于是它会排在已有 bundle 之后，**可能改变配置优先级**——同一个 entry id 被两层都配置时，后者的整份替换生效。
@@ -26,20 +26,20 @@ bundle 开关（`setBundleEnabled`，`packages/boot/plugin-manager/src/index.ts:
 
 这条「追加即降级」是 bundle 开关唯一的非直觉后果。它不出现在任何 UI 的显式提示里，只在行为上成立。
 
-## 更新：先移除，再安装
+## 更新：先移除，再安装（含失败回装）
 
-没有「就地升级」。显式更新等于「按当前选择移除已装的包，再装目标版本」：
+没有「就地热升级」。显式更新入口 `updateBundle(name, version, options)`（`packages/boot/plugin-manager/src/index.ts:738-800`；是否允许更新由 `BundleInfo.update?: 'registry' | 'git'` 标出）把一次更新拆成**两段独立 profile 操作**（先按当前选择移除旧包，再安装带 `expected: { name, version }` 校验的目标包；包名或版本不符会在加载前以 `unexpected-package` 拒绝）：
 
 | 情形 | 结果 |
 |------|------|
-| 有 HMR，包在运行中 | 先移除已装包（插件先停），再装新的；选择保留 |
-| 无 HMR，包已跑过 | 移除不允许，于是**覆盖安装**，并报告 `restart-required` |
-| 移除后安装失败或取消 | 包处于未安装状态；不会自动恢复旧版本 |
-| 重装成功 | 该 bundle 落到选择列表的**末尾** |
+| 有 HMR，包在运行中 | 先 `removeBundle`（插件先停），再 `installBundle`（校验 `expected`，选择保留）；成功后落到 `dsh.profile.bundles` **末尾** |
+| 无 HMR，包已跑过 | 跳过移除直接覆盖安装（`:768-771`），报告 `restart-required` |
+| 移除后新版本安装/校验/激活失败或取消 | 若新包已进 `enable` 阶段则先移除它（`:793`），再按精确版本或原 Git spec **无取消重装旧版本**（`:795-798`）并随 `{ result, restore }` 返回 |
+| 旧版本重装本身失败（如离线、需新 build 审批） | 包停留在未安装或待修状态 |
 
-没有「回滚到上一版本」这个动作：移除后安装失败，包停在未安装，旧版本不会自动回来。要回到旧版本，就是再一次「移除加安装」。
+对手动「移除后重装」而言，仍没有事务回滚；只有在显式调用 `updateBundle` 且启用 HMR 时，才会在新版本失败后尽力按精确旧版重装（`:790-799`）。而在安装新包前，若是 Git 更新则会先做只读连通性检查，不可达则根本不动已装版本（`:773-782`）。
 
-`installBundle` 里那条 HMR 特判就是这个顺序的来源：装了 `hmr` 时，同名包已存在会直接判 `already-installed`（`packages/boot/plugin-manager/src/index.ts:541` 的注释「With HMR, an installed package is removed before another version is installed, so its plugins stop first」）；没有 HMR 就没有这条限制，代价是需要重启。
+`installBundle` 里那条 HMR 特判就是必须先移除的原因：装了 `hmr` 时，同名包已存在会直接判 `already-installed`（`packages/boot/plugin-manager/src/index.ts:981-985` 的注释「With HMR, an installed package is removed before another version is installed, so its plugins stop first」）；没有 HMR 就没有这条限制，代价是需要重启。
 
 ![运行期三层同步](./figures/06-three-sync.svg)
 
@@ -47,7 +47,7 @@ bundle 开关（`setBundleEnabled`，`packages/boot/plugin-manager/src/index.ts:
 
 运行期的写入不并发。模块热替换与 profile 配置重载共用同一条串行队列 `runExclusive`（`packages/boot/hmr/src/index.ts:268`），文件监视统一走 `watchConfig`（`:289`，同一队列，重复路径抛错，watcher 失败只记日志不致命）。
 
-插件管理器的写路径从这条队列过（`packages/boot/plugin-manager/src/index.ts:852`），配置编辑器也一样（`packages/boot/config-editor/src/index.ts:153`）。**包操作在队列之外**——pnpm 是长任务，把它塞进配置队列会让热更新停摆。
+插件管理器的写路径从这条队列过（`packages/boot/plugin-manager/src/index.ts:1315`），配置编辑器也一样（`packages/boot/config-editor/src/index.ts:152`）。**包操作在队列之外**——pnpm 是长任务，把它塞进配置队列会让热更新停摆。
 
 于是运行期有三层同步，其中配置写入同时受 profile 写锁与 HMR 队列约束：
 

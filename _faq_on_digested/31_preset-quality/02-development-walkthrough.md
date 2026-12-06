@@ -31,7 +31,7 @@
 | 这次请求究竟看到了什么？ | loop 把组装与注入输入记录到 Session，再派生模型历史 | 检查实际日志，不只检查源文件 |
 | 真正的执行限制在哪里？ | 工具与其执行策略处理调用，服务实现执行操作 | 执行器和策略；persona 只负责指引 |
 
-原生出处：[方法读取](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/src/index.ts#L209-L224)、[目录与正文加载](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/tool-skill/src/index.ts#L128-L253)、[组装规则](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/system-prompt/src/index.ts#L630-L686)、[工具执行流程](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/tool-execution-pipeline.md)。
+原生出处：[方法读取](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/src/index.ts#L209-L224)、[目录与正文加载](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/tool-skill/src/index.ts#L128-L255)、[组装规则](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/system-prompt/src/index.ts#L630-L686)、[工具执行流程](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/tool-execution-pipeline.md)。
 
 对报价例子，先确认正文是否进入日志。没有发现方法就修根和摘要；正文规则不清就修正文；正确规则已到达模型却仍误用，就要测试模型决策。若承诺原件不可写，应把禁止落实到拥有执行权的实现中，并直接测试拒绝。不会因为“都是 preset 的问题”就一律修改 persona。
 
@@ -41,15 +41,15 @@ DSH 对模型指引也划分责任：角色职责属于 persona，单工具的�
 
 对应到开发动作：shell 限制变化，修改工具定义和执行实现，并验收最终说明；角色是否应提交审查报告变化，再改 persona 或方法。不要让角色文字承担所有底层工具的同步义务。
 
-配合服务还要看谁在使用它。原生 token meter 统计每个会话的上下文，但结果注册在全进程共享的投影表中，所以服务放在宿主，preset 选择自己的压缩能力。否则，一个角色的上下文显示可能依赖另一个 preset 是否已挂载。原生测试在创建任何 Agent 前读取宿主服务，再检查 minimal 也有计量结果。[服务归属的取舍](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-08-10-host-plane-ownership-after-presets.md)、[真实组合断言](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L253-L277)。这是组合代码质量问题，增加角色指引无法修复。
+配合服务还要看谁在使用它。原生 token meter 统计每个会话的上下文，但结果注册在全进程共享的投影表中，所以服务放在宿主，preset 选择自己的压缩能力。否则，一个角色的上下文显示可能依赖另一个 preset 是否已挂载。原生测试在创建任何 Agent 前读取宿主服务，再检查 minimal 也有计量结果。[服务归属的取舍](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-08-10-host-plane-ownership-after-presets.md)、[真实组合断言](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L257-L282)。这是组合代码质量问题，增加角色指引无法修复。
 
 ## 第三步：先固定可确定的输入与能力
 
 有两类原生测试可以借鉴，但它们回答不同问题。
 
-[真实 Web 组合测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L591-L650)创建临时项目方法，通过实际 Web 配置加载的 `standard` 检查 global 与项目方法共同可见，再通过当前 Agent 的 `skill` 工具读取正文；`minimal` 即使能在服务层读到 global 方法，也没有模型 loader。这个反差能发现“注册表查得到，却没有给模型入口”的错误。
+[真实 Web 组合测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L745-L806)创建临时项目方法，通过实际 Web 配置加载的 `standard` 检查 global 与项目方法共同可见，再通过当前 Agent 的 `skill` 工具读取正文；`minimal` 即使能在服务层读到 global 方法，也没有模型 loader。这个反差能发现“注册表查得到，却没有给模型入口”的错误。
 
-[正文更新测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/tool-skill/tests/tool-skill.spec.ts#L660-L684)则先写 `First body.`，再保持 description 不变、把正文改为 `Second body.`。后续步骤不重复发布目录，但调用 `skill` 必须得到新正文。测试断言目录消息仍只有一份，并确认工具结果包含新正文、不含旧正文。
+[正文更新测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/tool-skill/tests/tool-skill.spec.ts#L720-L740)则先写 `First body.`，再保持 description 不变、把正文改为 `Second body.`。后续步骤不重复发布目录，但调用 `skill` 必须得到新正文。测试断言目录消息仍只有一份，并确认工具结果包含新正文、不含旧正文。
 
 这揭示了一个对质量迭代很关键的事实：**目录没有变化，不代表模型加载的内容没有变化。** 如果只固定工具 schema 和目录摘要，会漏掉正文变化；需要同时检查实际加载结果。旧会话里已载入的旧正文也不会自动被新文件抹去。
 

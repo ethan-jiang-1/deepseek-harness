@@ -30,7 +30,7 @@
 
 DSH 仓内的 Vitest 把包名解析到 `src`，便于快速测试当前源码，避免陈旧 `lib` 混入。这条路径不能验证构建后的 exports、普通 Node 导入、worker 入口或随包资源。[源码测试政策](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/testing.md#test-resolution-source-plane-only)。
 
-因此主仓的双模式启动器分别支持源码路径和构建产物路径；产物模式通过普通 Node 消费真实 built exports。CI 在构建后运行相关会话回放、其他期望输出测试、包检查与 built smokes，补上“源码能跑，装出来不能用”的缺口。[双模式实现](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/test-support/loader-smoke/src/index.ts#L98-L130)、[consumer 检查编排](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts#L518-L555)。
+因此主仓的双模式启动器分别支持源码路径和构建产物路径；产物模式通过普通 Node 消费真实 built exports。CI 在构建后运行相关会话回放、其他期望输出测试、包检查与 built smokes，补上“源码能跑，装出来不能用”的缺口。[双模式实现](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/test-support/loader-smoke/src/index.ts#L98-L130)、[consumer 检查编排](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts#L511-L575)。
 
 `build:artifacts` 生成包和 Web 产物；`build:check` 消费这些产物，检查测试、脚本等聚合项目，并不重建。TypeScript 改动完成时应在最新 artifacts 后运行 check，或使用完整 build。方法与文档改动则选择它们真正影响的检查，不能把整仓构建当作领域行为验收。[构建实现](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/build.ts)。
 

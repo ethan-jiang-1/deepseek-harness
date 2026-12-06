@@ -20,14 +20,14 @@
 
 | 口径 | 实现 | 值 |
 | --- | --- | --- |
-| 古早指标 `notes-md-total` / `notes-implemented-md` / `notes-archived-md` | `git ls-tree -r --name-only <commit> .agents/notes` 后筛 `.md`，**含 `.zh.md`** | 2546 / 594 / 1849 |
-| 本专题 [09](./09-agent-note-decision-classification.md) 的分类矩阵 | 只数英文正文 `.md`（排除 `.zh.md` 与 `AGENTS.md`） | 各 class 的 42 / 296 / 8 / 924 |
+| 古早指标 `notes-md-total` / `notes-implemented-md` / `notes-archived-md` | `git ls-tree -r --name-only <commit> .agents/notes` 后筛 `.md`，**含 `.zh.md`** | 2724 / 754 / 1855 |
+| 本专题 [09](./09-agent-note-decision-classification.md) 的分类矩阵 | 只数英文正文 `.md`（排除 `.zh.md` 与 `AGENTS.md`） | 各 class 的 48 / 376 / 8 / 927 |
 
-两组的差值正好是中文对照文件的数量，所以**它们都不是错的**，但混用会得出荒谬结论（例如把「296 篇活跃」和「594 篇活跃」同时当真）。
+两组的差值正好是中文对照文件的数量，所以**它们都不是错的**，但混用会得出荒谬结论（例如把「376 篇活跃」和「754 篇活跃」同时当真）。
 
 **可证伪。** 若 `claims.json` 新增或改名为 `notes-*-english-md` 一类显式口径的指标，并且语料里不再有地方用旧口径做叙述，这条缺口消失。
 
-**严重度判断：中。** 这是本专题写作过程中真实踩到的坑：`harness-idea/08` 的旧叙述（「1288 → 584」）与本页矩阵（「296」）在同一个基线上相差一倍，原因是前者含 `.zh.md`。已在本专题全程只用一种口径。
+**严重度判断：中。** 这是本专题写作过程中真实踩到的坑（历史初版时 `harness-idea/08` 含 `.zh.md` 的叙述与只数英文正文的矩阵在同一基线上相差一倍）。已在本专题全程只用一种口径。
 
 ## 缺口三：改写纪律没有内容检查
 

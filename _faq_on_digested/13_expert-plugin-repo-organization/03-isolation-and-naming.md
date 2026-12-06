@@ -70,7 +70,7 @@ dsh --profile dev web --port 3081   # 错开日常 Web 端口（默认 3080）�
 
 ### 1. 五块绝对别踩的官方保留区
 
-- **包作用域与核心服务**：`@deepseek-ai/*` 归官方工作区包所有；`ctx.agents` 等核心服务名与十三种基础会话事件名（`turn/start` 等）归宿主内核所有。
+- **包作用域与核心服务**：`@deepseek-ai/*` 归官方工作区包所有；`ctx.agents` 等核心服务名与十四种基础会话事件名（`turn/start` 等）归宿主内核所有。
 - **内置 Profile 名**：`web`、`headless`、`sdk`、`sdk-minimal`、`acp` 以及桌面端专用的 `desktop` 为官方保留模板名；你自己的开发测试 Profile 可以自由起名（如 `dev`、`legal-dev`）。
 - **内置四大 Preset ID**：`standard`、`ptc`、`cordis`、`minimal`。若非刻意编写覆盖补丁，新建专家预设必须避开这四个 ID，否则会在挂载期因重复声明直接失败。
 - **`package.json` 的 `bin` 字段**：严禁插件包声明可执行 `bin`——所有运行形态统一由 `dsh` Profile 启动。

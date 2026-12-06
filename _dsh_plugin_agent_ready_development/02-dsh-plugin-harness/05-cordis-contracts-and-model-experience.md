@@ -4,7 +4,7 @@
 
 让一个没有受过专门约束的 coding agent 去写 DSH 插件，它写出的代码往往能轻松通过 `tsc` 编译和简单 happy-path 单测，却在一进真实多会话宿主或触发热重载（HMR）时当场炸穿：两个并发用户会话共享了同一个顶层 `Map` 导致上下文串台、拦截器忘了返回 `next()` 把后续所有官方插件全废掉、插件卸载时底层数据库连接先于正在收尾的工具调用提前掐断，或者一段啰嗦且每轮变动的动态工具描述直接把整个长会话的 Prompt Cache 命中率归零。
 
-本章将 DSH 主仓内部的生命周期审查规范（[`cordis-styling-nitpicking`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/cordis-styling-nitpicking/SKILL.md)）、错误处理准则（[`dsh-error-handling`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-error-handling/SKILL.md)）与模型体验准则（[`agent-experience`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/agent-experience/SKILL.md)）浓缩为**六条可直接塞进插件仓代码审查与静态门禁的硬契约**。
+本章将 DSH 主仓内部的生命周期审查规范（[`cordis-styling-nitpicking`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/cordis-styling-nitpicking/SKILL.md)）、错误处理准则（[`dsh-error-handling`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-error-handling/SKILL.md)）与模型体验准则（[`agent-experience`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/agent-experience/SKILL.md)，指向 [`tool-design.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/references/tool-design.md)）浓缩为**六条可直接塞进插件仓代码审查与静态门禁的硬契约**。
 
 ![Cordis 插件防坑生命周期与 Model Experience 契约](./figures/cordis-defensive-contracts.svg)
 
@@ -118,7 +118,7 @@ export function apply(ctx: Context, config: Config) {
 
 ## 契约五：`Model Experience` 预算意识——工具描述即模型策略，严禁击穿前缀缓存
 
-插件一旦调用 `ctx.tools.register(defineTool(...))` 或注入系统提示词片段，它的每一个字符都会在每轮模型请求中真金白银地消耗上下文窗口，并直接左右 KV Cache 命中率。按照 DSH [`agent-experience`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/agent-experience/SKILL.md) 与包 README 契约，插件作者必须守住四条模型侧纪律：
+插件一旦调用 `ctx.tools.register(defineTool(...))` 或注入系统提示词片段，它的每一个字符都会在每轮模型请求中真金白银地消耗上下文窗口，并直接左右 KV Cache 命中率。按照 DSH [`agent-experience`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/agent-experience/SKILL.md) 所指向的工具设计规范（[`tool-design.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/references/tool-design.md)）与包 README 契约，插件作者必须守住四条模型侧纪律：
 
 1. **工具 `description` 与参数 Schema 极简五律**：① 删掉执行报错自然会告诉模型的废话（如“若 URL 非法会报错”）；② 只写模型做调用决策所需的外部行为与返回语义，不暴露内部类名或缓存机制；③ 参数格式、枚举、互斥或配对规则直接写在对应字段的 `parameters.<key>.description` 上；④ 同一条规则绝不在系统提示词和工具 `description` 里复读两遍；⑤ 控制单个工具返回体积（大输出提供分页、过滤或落盘摘要路径，避免单次返回几万词把历史上下文直接挤进压缩区）。
 2. **死守前缀稳定性（KV Cache Stability）**：切忌在系统提示词片段或工具 `description` 字符串里拼接当前时间戳、随机数、每轮跳动的内存计数器或无序集合（如未排序的 `Object.keys`）——前缀哪怕变动一个字符，整条长会话的 KV Cache 复用就会在那一轮彻底失效！固定指令放静态前缀，随轮次变化的动态提示走会话消息或显式受控节点。
@@ -142,5 +142,5 @@ export function apply(ctx: Context, config: Config) {
 
 - DSH [`packages/AGENTS.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/AGENTS.md) 与 [`docs/postmortem/0001-acp-default-export-drops-inject.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/postmortem/0001-acp-default-export-drops-inject.md)：导出互斥、可选依赖 `ctx.get()`、共享状态归属与提交点状态发布规则。
 - DSH [`.agents/skills/cordis-styling-nitpicking/SKILL.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/cordis-styling-nitpicking/SKILL.md) 与 [`docs/cordis-primer.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cordis-primer.md)：禁模块级单例、Waterfall `next()` 委派与 `ctx.effect(function* ...)` 异步排空卸载模式。
-- DSH [`.agents/skills/agent-experience/SKILL.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/agent-experience/SKILL.md) 与 [`docs/cookbook/adding-a-package.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-package.md#4-write-the-package-readme)：工具描述极简五律与 `## Model Experience` 记账规范。
+- DSH [`.agents/skills/agent-experience/SKILL.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/agent-experience/SKILL.md)、[`tool-design.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/references/tool-design.md) 与 [`docs/cookbook/adding-a-package.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-package.md#4-write-the-package-readme)：工具描述极简五律与 `## Model Experience` 记账规范。
 - DSH [`.agents/skills/dsh-error-handling/SKILL.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-error-handling/SKILL.md)：结构化判别错误、禁止解析错误消息文本与未知结果诚实披露原则。

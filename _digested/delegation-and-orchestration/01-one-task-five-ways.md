@@ -20,7 +20,7 @@
 | `subagent` | 子代理 | child 自己的会话 | 结算时一条通知 | child 的最终回答 |
 | `workflow` | 模型写的脚本 | 脚本变量 + 各 child 会话 | 脚本返回时（后台则通知） | 脚本返回值；run 级 `stopReason` 在引擎结果与 run-end 上 |
 | `goal` | Goal Round Driver | 同一个会话，跨轮 | 每轮结束 | `complete`（模型自报）；`blocked` 是另一终态，不是完成 |
-| `agent-teams` | Lead 与各成员 | 各自会话 + 任务板 | 持续 | 任务状态 + Lead 把关 |
+| `agent-teams` | Lead 与各具名成员 | 各自会话 + 任务板 | 持续 | 任务状态 + Lead 把关 |
 
 ![五种交付：横向是「谁持循环」，纵向是三件你迟早要问的事——记忆放哪、结果怎么回来、凭什么算完成](./figures/five-ways.svg)
 
@@ -38,10 +38,10 @@
 
 ## 二 · 交给一个 subagent
 
-- **你怎么说**：`subagent({ description: "审计 legacy-client 调用点", prompt: "……自包含说明……" })`。
+- **你怎么说**：`subagent({ name: "audit-legacy", description: "审计 legacy-client 调用点", prompt: "……自包含说明……" })`。
 - **谁持循环**：子代理。它有自己的 step 循环，自己决定先读哪个文件。
 - **它活在哪**：child 自己的会话（durable），与父会话分开；父对话只留结果。
-- **你什么时候看到**：调用**立刻**返回 `started subagent <id>`，不等结果；结算时父会话收到一条通知，带 child 的收尾消息。
+- **你什么时候看到**：调用**立刻**返回 `started subagent <name>`（`name` 省略时默认 `agent-1`、`agent-2`…），不等结果；结算时父会话收到一条通知，带 child 的收尾消息（若 child 结束前刚给父发过 `send_message`，通知会省略重复的收尾文本）。
 - **怎么算完成**：child 交回最终回答；`completed` 只说明它停了，不说明清单是对的。
 - **典型失败**：prompt 不自包含——它看不到你刚才读过的三个文件，只能重新找；或者你以为它是同步的，接着往下写才发现结果还没回来。
 - **深读**：[`primitives/02`](./delegation-primitives/02-bounded-delegation-with-fresh-and-forked-subagents.md)；它的 `fork` 变体继承你已完成的轮次，适合「接着这段对话往下做」。
@@ -78,15 +78,15 @@
 
 约束再变：两个同事要各改一半，改到一半要互相看对方的 diff，谁改哪块要留记录，而且这件事会跨天。
 
-- **你怎么说**：这套能力由团队组合提供；Lead 用 `spawn_teammate` 拉人，用任务板登记分工。
-- **谁持循环**：Lead 和每个成员各自的循环。Lead 用对话派活，不是引擎派工。
-- **它活在哪**：每个成员一个持久会话；任务板与消息也是持久事实。
-- **你什么时候看到**：持续——消息、任务状态、成员状态随时可查，不用等一次「跑完」。
+- **你怎么说**：在开启 `team/mode` 的会话里，Lead 用标准的具名 `subagent` / `subagent_fork` 拉人（不需特殊组合），用 `team_task_*` 任务板登记分工。
+- **谁持循环**：Lead 和每个成员各自的循环。Lead 用对话派活（`send_message`），不是引擎派工。
+- **它活在哪**：每个成员一个持久会话；`team/mode` 与 `team/task` 持久事实活在 Lead Session 的事件日志里。
+- **你什么时候看到**：持续——消息（`send_message`）、任务状态（`team_task_*`）、成员状态（`list_agents`）随时可查，不用等一次「跑完」。
 - **怎么算完成**：任务 `completed` 只是状态；Lead 必须在给出最终答案前等齐必需的队友，最终验收仍在人这边。
-- **典型失败**：装上 Team 才发现 `subagent` 系列工具被替换掉了，原来的委派方式没了；以为任务就绪就会自动开工——**就绪不等于派发**。
-- **深读**：[`primitives/06`](./delegation-primitives/06-persistent-teams-with-a-shared-task-board.md)；组合代价见 [`composition/01`](./preset-composition-and-contract-placement/01-channel-capability-differences-and-inheritance.md)。
+- **典型失败**：以为开启 Team 会替你配角色、或以为任务 `ready` 就会自动开工——**就绪不等于派发**，且任务板变化不会打断 `wait_agent`。
+- **深读**：[`primitives/06`](./delegation-primitives/06-persistent-teams-with-a-shared-task-board.md)；能力面与组合约束见 [`composition/01`](./preset-composition-and-contract-placement/01-channel-capability-differences-and-inheritance.md)。
 
-一句话：**把「一次交付」换成「一个一直在的协作面」**，代价是组合被换掉。
+一句话：**把「一次交付」换成「可复用的具名协作面」**，标准委派与控制工具全数保留。
 
 ## 你什么时候看到结果
 
@@ -101,7 +101,7 @@
 | 自己做 → `subagent` | 中间过程 | 结论与上下文空间 |
 | `subagent` → `workflow` | 父对话里的过程、单点纠偏 | 规模与并发 |
 | `workflow` → `goal` | 脚本的结构、可复现性 | 跨轮连续性与目标 |
-| 任意 → `team` | 原来的委派工具面 | 持续协作与共享状态 |
+| 任意 → `team` | 各自孤立协作的前提 | 会话级开启共享任务板，保留原委派与控制工具 |
 
 每次迁移只该有一个理由，而且你要能说出丢了什么。诊断表见 [`selection/03`](./primitive-selection/03-unspecified-gaps-and-contradictions-in-usage-policy.md) 与 [`perspectives/04`](./design-perspectives/04-nine-traps-in-delegation-surfaces.md)。
 
@@ -109,11 +109,11 @@
 
 | 事实 | 出处 |
 |---|---|
-| `subagent` 立即返回 id、完成时通知，`send_message` 可中途追加 | `packages/subagent/tool-subagent/src/index.ts:215`-`218`、`:273` |
-| 结算通知的内容与「closing message」措辞 | `packages/subagent/subagent/src/continuation-messages.ts:138`-`160` |
+| `subagent` 立即返回 `name`、完成时通知，`send_message` 可中途追加 | `packages/subagent/tool-subagent/src/index.ts:210`-`214`、`:334` |
+| 结算通知的内容与「closing message」措辞 | `packages/subagent/subagent/src/continuation-messages.ts:141`-`175` |
 | workflow 前台 / 后台两种返回物 | `packages/workflow/tool-workflow/src/index.ts:315`、`:463` |
 | workflow 只把最终值还给父、子代理失败变 `null` | `packages/workflow/tool-workflow/README.md:38`、`packages/workflow/tool-workflow/src/index.ts:158`-`170` |
 | goal 的创建语义、resume/fork 后 disarm | `packages/goal/tool-goal/src/index.ts:51`-`54`、`:117` |
 | `blocked` 的轮次门槛默认 3，且只在 goal-round 授权下检查 | `packages/goal/tool-goal/src/index.ts:39`、`:305`-`312`、`packages/goal/tool-goal/src/authority.ts:105`-`116` |
-| Team 的默认成员 / 任务上限与 profile 钉值 | `packages/experimental/agent-team/src/index.ts:42`-`45`、`packages/experimental/agent-team-profile/cordis.patch.yml:16`-`22` |
-| Team 就绪不派发、Lead 必须等齐 | `packages/experimental/tool-agent-team/src/index.ts:41` |
+| Team 的任务上限与默认开关 | `packages/team/agent-team/src/index.ts:49`-`52`、`packages/bundle/base/cordis.patch.yml:366`-`373` |
+| Team 就绪不派发、任务变更不唤醒 `wait_agent`、Lead 必须等齐 | `packages/team/tool-agent-team/src/index.ts:31`-`33` |

@@ -81,7 +81,7 @@ Cordis 先建立运行时基座；产品能力由插件树组合。
 三个域的关键区别：
 
 1. `turn/*`、`step/*`、`user/message`、`assistant/*`、`tool/*` 是**持久会话事件**。其余大多是三个域里的实时扩展点。
-2. `agent/pre-step`、`agent/request`、`llm/stream` 与四条 `tools/*` waterfall（`pre-execute` / `execute` / `post-execute` 在调用管道上，`ptc-dispatch-log` 观察 PTC 子调度；`tools/result` 是同步通知，不是 waterfall）是 **waterfall**：`next()` 把决定委托给下游；不调用就是由当前监听器短路并拥有结果。
+2. `agent/pre-step`、`agent/request-error`（以及保留兼容但已 `@deprecated` 禁止新增监听者的 `agent/request`）、`llm/stream` 与四条 `tools/*` waterfall（`pre-execute` / `execute` / `post-execute` 在 `dsh-tools` 调用管道上，`ptc-dispatch-log` 在 `dsh-tool-executor-ptc` 观察 PTC 子调度；`tools/result` 是同步通知，不是 waterfall）是 **waterfall**：`next()` 把决定委托给下游；不调用就是由当前监听器短路并拥有结果。
 3. `agent/turn-stopping` 是 **serial**，没有 `next()`；监听器可用 `agent.steer()` 增加下一步工作，驱动随后重读 inbox。
 
 ## 每层回答什么，细节去哪读

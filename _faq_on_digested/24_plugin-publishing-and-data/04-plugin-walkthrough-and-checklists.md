@@ -74,10 +74,10 @@ acme-dsh-expert-pack/
   },
   "engines": {
     "dsh": ">=0.2.0 <0.3.0",
-    "node": ">=22.19"
+    "node": ">=24.9.0"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^0.2.0",
+    "@deepseek-ai/cordis": "^4.1.0",
     "@deepseek-ai/dsh-agent-preset": "^0.2.0",
     "@deepseek-ai/dsh-persona": "^0.2.0",
     "@deepseek-ai/dsh-skill": "^0.2.0",
@@ -87,7 +87,7 @@ acme-dsh-expert-pack/
     "@deepseek-ai/dsh-tools": "^0.2.0"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "^0.2.0",
+    "@deepseek-ai/cordis": "^4.1.0",
     "@deepseek-ai/dsh-agent-preset": "^0.2.0",
     "@deepseek-ai/dsh-persona": "^0.2.0",
     "@deepseek-ai/dsh-skill": "^0.2.0",

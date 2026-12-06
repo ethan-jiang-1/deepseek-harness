@@ -24,11 +24,11 @@
 - **声明式 Preset 插件**：[`packages/preset/agent-preset/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/README.md)（`preset-<id>` 行结构与五个核心配置字段）
 - **Preset 注册表与 Revision 生命周期**：[`packages/preset/agent-preset-registry/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset-registry/README.md)（已有会话钉住 revision、新会话与重启切换最新定义、只读查询与选择接口）
 - **出厂标准 Preset 样例**：[`packages/bundle/web-app/presets/standard.patch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/presets/standard.patch.yml)
-- **Cordis 组合与插件编写指南**：
-  - [`packages/preset/agent-preset/skills/editing-cordis-compositions/SKILL.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/editing-cordis-compositions/SKILL.md)
-  - [`packages/preset/agent-preset/skills/cordis-plugin-development/references/host-plugin.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/cordis-plugin-development/references/host-plugin.md)
-  - [`packages/preset/agent-preset/skills/cordis-plugin-development/references/ui-plugin.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/cordis-plugin-development/references/ui-plugin.md)
-  - [`packages/preset/agent-preset/skills/cordis-plugin-development/references/mcp-bundle.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/cordis-plugin-development/references/mcp-bundle.md)
+- **Cordis 组合与插件编写指南（统一内置技能 `dsh-doc`）**：
+  - [`packages/preset/agent-preset/skills/dsh-doc/references/compositions.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/references/compositions.md)
+  - [`packages/preset/agent-preset/skills/dsh-doc/references/host-plugin.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/references/host-plugin.md)
+  - [`packages/preset/agent-preset/skills/dsh-doc/references/ui-plugin.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/references/ui-plugin.md)
+  - [`packages/preset/agent-preset/skills/dsh-doc/references/mcp-bundle.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/references/mcp-bundle.md)
 - **技能注册表与六个本地扫描根**：[`packages/skill/skill-filesystem/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md)（`rank` 优先级与目录发现规则）
 - **`AGENTS.md` 指令链加载**：[`packages/context/agent-instructions/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/context/agent-instructions/README.md)（全局根到会话目录的叠加顺序与字节预算）
 

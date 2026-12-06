@@ -27,7 +27,7 @@
 | [`03`](./03-fresh-agent-iteration-loop-and-round-handoff.md) | `ralph` | 不可变目标的 fresh-agent 前台循环；轮间只传有界五字段报告，完成是 worker 自报 |
 | [`04`](./04-cross-round-goals-and-the-round-driver.md) | `goal` | 跨轮次长目标 + idle 自动续跑；objective 写法、轮预算与终结纪律 |
 | [`05`](./05-background-jobs-and-wall-clock-schedules.md) | `jobs` / `schedule` | 后台作业平台（id/owner/first-wins/通知）与 wall-clock 提醒（到期进原会话，不是推送） |
-| [`06`](./06-persistent-teams-with-a-shared-task-board.md) | `agent-teams` | Lead + 具名队友 + 任务板 + 邮箱；启用代价是全局 subagent 控制面被 shadow |
+| [`06`](./06-persistent-teams-with-a-shared-task-board.md) | `agent-teams` | Lead + 具名 subagent + 共享任务板；在 base 默认挂载、`team/mode` 条件激活 `team_task_*` 工具 |
 | [`07`](./07-shipped-mount-state.md) | shipped 组合 | 每一级原语在 base / optional / on-demand 里的默认开关与出处 |
 
 ## 入口问题
@@ -39,7 +39,7 @@
 | ralph 每轮传什么、为什么长任务分成 goal 与 ralph 两种策略 | [`03`](./03-fresh-agent-iteration-loop-and-round-handoff.md) |
 | goal 的 objective 怎么写、轮预算怎么定、什么时候算 blocked | [`04`](./04-cross-round-goals-and-the-round-driver.md) |
 | 后台 job 的 id/owner/通知语义、schedule 到期后发生什么 | [`05`](./05-background-jobs-and-wall-clock-schedules.md) |
-| Agent Teams 怎么进入/退出、为什么 `subagent` 工具会消失 | [`06`](./06-persistent-teams-with-a-shared-task-board.md) |
+| Agent Teams 怎么启用、为什么复用标准 `subagent` 工具而不再替换控制面 | [`06`](./06-persistent-teams-with-a-shared-task-board.md) |
 
 ## 与其他组的关系
 

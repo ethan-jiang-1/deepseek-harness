@@ -2,7 +2,7 @@
 
 > **为什么单独有这一页**：读配置补丁或看 `mountPreset` 时，`group` 和 `isolate` 经常成对出现，结果很多人把它们混为一谈——以为放进一个 `group` 里服务就天然隔离了，或者不知道什么时候必须加 `isolate` 才能让两个并发 session 各用各的 preset 工具。实际上两件事正交：**`group` 管一串条目的生命周期成批装卸，`isolate` 管同名 `ctx` 服务向哪里解析而不污染兄弟/根节点**。分清这两个正交原语，配置多层隔离组合时才不会误漏。
 >
-> 核验入口：[`vendor/group/README.md`](../../../vendor/group/README.md)、[`vendor/group/src/index.ts`](../../../vendor/group/src/index.ts)、[`vendor/cordis/src/context.ts`](../../../vendor/cordis/src/context.ts)（`isolate`，`:115-121`）、[`docs/cordis-tutorial/06-composition-and-hmr.md`](../../../docs/cordis-tutorial/06-composition-and-hmr.md)（`:21`）。
+> 核验入口：[`vendor/group/README.md`](../../../vendor/group/README.md)、[`vendor/group/src/index.ts`](../../../vendor/group/src/index.ts)、[`vendor/cordis/src/context.ts`](../../../vendor/cordis/src/context.ts)（`isolate`，`:121-125`）、[`docs/cordis-tutorial/06-composition-and-hmr.md`](../../../docs/cordis-tutorial/06-composition-and-hmr.md)（`:21`）。
 
 ![group 与 isolate](./figures/isolate-realm.svg)
 
@@ -25,7 +25,7 @@
 
 ## isolate：同一个服务名，换一个实例
 
-`ctx.isolate(name, label?)` 造一个子 ctx：名为 `name` 的服务在这棵子树里按 `label` 解析。**同一个 label 的两次 `isolate()` 共享作用域**，不同的 label 各自解析（`vendor/cordis/src/context.ts:115-121`）；和 `extend`、`intercept` 一样，它只造子 ctx，不改父（[`01-cordis-primitives-and-source-ownership.md`](./01-cordis-primitives-and-source-ownership.md) 的 Context 一节）。
+`ctx.isolate(name, label?)` 造一个子 ctx：名为 `name` 的服务在这棵子树里按 `label` 解析。**同一个 label 的两次 `isolate()` 共享作用域**，不同的 label 各自解析（`vendor/cordis/src/context.ts:121-125`）；和 `extend`、`intercept` 一样，它只造子 ctx，不改父（[`01-cordis-primitives-and-source-ownership.md`](./01-cordis-primitives-and-source-ownership.md) 的 Context 一节）。
 
 教程里的口径最直观：两个 group 可以各自看到一个配置不同的 `shell` provider，互不影响（`docs/cordis-tutorial/06-composition-and-hmr.md:21`）。
 

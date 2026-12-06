@@ -62,7 +62,7 @@
 | `goal`（`create_goal`/`update_goal`/`get_goal`） | `packages/goal/tool-goal/` | 跨轮次长目标 + idle 自动续跑（Goal Round Driver） | 同会话跨轮 | 跨自动续轮 |
 | `jobs`（后台化 + `job_output`/`job_kill`/`job_list`） | `packages/jobs/tool-jobs/` | 任意工作后台化，随时收结果、可取消 | 后台 job | 异步 |
 | schedule | `packages/schedule/schedule/` + `packages/schedule/tool-schedule/` | 定时跟进（直接进 Web 组合） | — | 定时触发 |
-| agent-teams * | `packages/experimental/agent-team/` 服务；`packages/experimental/tool-agent-team/` 工具；`packages/experimental/agent-team-profile/` 组合；`packages/experimental/client-ui-agent-team/` UI | Lead + 具名队友 + 持久消息 + 共享任务板 | 独立持久会话 | 持续协作 |
+| agent-teams * | `packages/team/agent-team/` 服务；`packages/team/tool-agent-team/` 工具；`packages/client/ui-agent-team/` UI | Lead + 具名 subagent + `team/mode` + `team_task_*` 共享任务板 | 独立持久会话 | 持续协作 |
 
 \* experimental：无稳定合同承诺，随时可能改名或消失。`todo_write` 与 plan mode 没有独立机制页：它们的边界句在 [`selection/01`](./primitive-selection/01-per-primitive-usage-sentences-from-tool-descriptions.md)，组合位置见本表与 [`primitives/07`](./delegation-primitives/07-shipped-mount-state.md)。
 
@@ -88,7 +88,7 @@
 | 子代理失败，犹豫要不要重试 | [`observation/02`](./completion-and-observation/02-terminal-states-and-bounded-retry-authority.md) |
 | 挂载绿了但行为不对 / 想证明模型会选 | [`observation/07`](./completion-and-observation/07-evidence-layers-declaration-mount-mechanism-behaviour.md) |
 | 某个节点状态是空的，不知道算不算失败 | [`observation/05`](./completion-and-observation/05-delegation-graph-node-and-edge-projection.md) 的三个缺口词 |
-| team 会话里全局 subagent 控制面被替换 / 根会话的控制名让位 | [`primitives/06`](./delegation-primitives/06-persistent-teams-with-a-shared-task-board.md) |
+| team 会话开启 `team/mode` 后工具面叠加 4 个 `team_task_*` 工具 / 控制面仍基于具名 subagent | [`primitives/06`](./delegation-primitives/06-persistent-teams-with-a-shared-task-board.md) |
 | workflow 分支返回 `null` | [`observation/06`](./completion-and-observation/06-workflow-reproducibility-cancellation-and-missing-results.md)、[`observation/02`](./completion-and-observation/02-terminal-states-and-bounded-retry-authority.md) |
 | 派出去之后不知道它跑没跑 / 关掉窗口还会不会继续 | [`03 十二问`](./03-newcomer-questions.md) 第 2、5 问 |
 
@@ -118,7 +118,7 @@
 
 - goal 的状态机与 Round Driver 深挖在 [`../agent-loop/00-map.md`](../agent-loop/00-map.md)。
 - subagent 的 seam 与多后端在 [`../capability-seams/03-subagent后台与产品provider.md`](../capability-seams/subagent/01-subagent-provider.md)。
-- Teams 的服务、任务图与 mailbox 机制在 [`../experimental/02-agent-teams.md`](../experimental/02-agent-teams.md)。
+- Teams 的服务、任务图与条件激活机制在 [`../experimental/02-agent-teams.md`](../experimental/02-agent-teams.md)。
 - 客户端 / 两棵树的 UI 机制在 [`../two-tree-runtime/client/00-map.md`](../two-tree-runtime/client/00-map.md)。
 - 插件组合与生命周期在 [`../plugin-system/00-map.md`](../plugin-system/00-map.md)。
 - 跨语料导航：决策/场景视角见 `_faq_on_digested/27_runtime-orchestration-choice`（另一份语料自包含，不作本组结论依据）。

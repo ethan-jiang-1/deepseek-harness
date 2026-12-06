@@ -2,7 +2,7 @@
 
 > 除了 shell / fs / subprocess 这些教科书 seam，DSH 还有一批较新的能力面：浏览器与桌面控制、语音、账号登录态、MCP resources、文档转换、交付物、插件编排、会话执行目录、翻译。它们的形状各不相同——有的是独占注册位，有的是 core 服务，有的直接是 Remote 服务。本篇按形状给每张面一个定位：Service 合同、provider 集、启用方式与消费者。SSH 远程执行族单独成页（[`09`](./03-ssh-execution.md)），这里不重复；某个面挣到自己的深潜页时再展开。
 
-源码核验入口：`packages/browser-use/`、`packages/computer-use/`、`packages/experimental/speech-to-text/`、`packages/experimental/api-speech-to-text/`、`packages/experimental/speech-to-text-sensevoice/`、`packages/experimental/voice-input-bundle/`、`packages/experimental/client-ui-voice-input/`、`packages/credentials/deepseek-account/`、`packages/mcp/mcp-resources/`、`packages/document/office-to-pdf/`、`packages/deliverables/`、`packages/boot/plugin-manager/`、`packages/boot/config-editor/`、`packages/session/working-directory/`、`packages/experimental/worktree/`、`packages/api/remote-access/`、`packages/boot/plugin-market/`、`packages/experimental/translator/`、`packages/experimental/client-ui-cot-translation/`、`packages/experimental/claude-code-mods/`、`packages/bundle/web-app/`、`packages/web/web-deepseek-api/`。
+源码核验入口：`packages/browser-use/`、`packages/computer-use/`、`packages/experimental/speech-to-text/`、`packages/experimental/api-speech-to-text/`、`packages/experimental/speech-to-text-sensevoice/`、`packages/experimental/voice-input-bundle/`、`packages/experimental/client-ui-voice-input/`、`packages/credentials/deepseek-account/`、`packages/mcp/mcp-resources/`、`packages/document/office-kit/`、`packages/deliverables/`、`packages/boot/plugin-manager/`、`packages/boot/config-editor/`、`packages/session/working-directory/`、`packages/experimental/worktree/`、`packages/api/remote-access/`、`packages/boot/plugin-market/`、`packages/experimental/translator/`、`packages/experimental/client-ui-cot-translation/`、`packages/experimental/claude-code-mods/`、`packages/bundle/web-app/`、`packages/web/web-deepseek-api/`。
 
 ## 独占注册位：browserUse 与 computerUse
 
@@ -10,31 +10,23 @@ Definition 是 `BrowserUseRegistry`（`packages/browser-use/browser-use/src/inde
 
 provider 全部住在 `packages/experimental/`（npm 前缀 `dsh-experimental-*`，见 [`../experimental/00-map.md`](../../experimental/00-map.md)）：`browser-use-stagehand-native`（`inject = ['browserUse', 'agents', 'tools', 'systemPrompt']`）、`browser-use-chrome-devtools-mcp` 与 `browser-use-playwright-mcp`（inject 五项、含 `workingDirectory`）。后两者经共享库 `browser-use-runtime` 的 `mountSessionMcp` 在 `agent/created` 时启动 per-Session MCP client 并在首个模型请求前完成 tool 发现（注册统一发生在 `packages/experimental/browser-use-runtime/src/mcp.ts`）。启用：核验全仓无 shipped bundle/app 挂载任何一个——纯 opt-in，仅 `snapshots/session/browser-use-*` 等快照场景显式挂 `browser-use` 注册服务 + 恰好一个 driver。
 
-`ComputerUseRegistry`（`packages/computer-use/computer-use/src/index.ts`）与 browserUse 逐行同构：独占名槽、重复注册即败、不自带工具。driver 三个，同为 experimental：`cua-driver-mcp`（`inject = ['computerUse', 'tools']`）、`cua-driver-native`（`inject = ['computerUse', 'tools', 'systemPrompt']`）与 `cua-macos`（`inject = ['computerUse', 'tools', 'systemPrompt', 'subprocess', 'agents']`，复用共享库 `packages/experimental/cua/` 的 application / window 对象与已授权平台操作）。核验同样无 bundle/app 挂载行——opt-in。桌面 driver 没有像浏览器 driver 那样的共享 runtime 库；并发语义由包 README 明说不协调（不协调并发 Session）。
-
-## 注册表 + provider + Remote 出口：speechToText
-
-Definition 是 `SpeechToText` 注册表（`packages/experimental/speech-to-text/src/index.ts`）：具名 provider、重复 id 拒绝、`volatile` 配置 `defaultProvider` / `language`；`configure()` 经 `ctx.settings` 把选择写回 profile 条目并要求所选 provider 接受该语言，`follow()` / `snapshot()` 给 UI 完整就绪快照，`resolve()` + `transcribe()` 是显式两步——解析钉住 provider，无 fallback 把音频发给别处。
-
-provider 一个：`speech-to-text-sensevoice`（`inject = ['speechToText', 'subprocess']`），在宿主 CPU 上跑 SenseVoiceSmall ONNX + Silero VAD，平台 sherpa-onnx 包自带 ONNX Runtime，无需 Python 或编译。出口是一个 Remote 面：`api-speech-to-text` 的 `SpeechController`（`TypertRemoteService`，`inject = ['speechToText', 'typert']`）暴露 `ctx.speechController`，请求前先做 WAV/时长限额校验；Client 侧 `client-ui-voice-input` 导入生成的 Remote stub 挂浏览器麦克风 UI。启用走 `voice-input-bundle` 的 `cordis.patch.yml` 四行 insert（speech-to-text、sensevoice、api-speech-to-text、ui-voice-input），shipped profile 保持禁用。整条链都在 `experimental/`。
+`ComputerUseRegistry`（`packages/computer-use/computer-use/src/index.ts`）与 browserUse 逐行同构：独占名槽、重复注册即败、不自带工具。driver 为 experimental 包：`computer-use-cua-driver-mcp`、`computer-use-cua-driver-native`（`packages/experimental/computer-use-cua-driver-native/src/index.ts:20`，`inject = ['computerUse', 'tools', 'systemPrompt']`）与 `cua-macos`；其中 `packages/experimental/cua/`（`ctx.cuaAccess`）作为共享运行时与同意/取消控制面服务 CUA（`docs/capability-seams.md:676-677`）。随可选 bundle `cua-bundle` 出货（`packages/util/official-bundles/src/bundles.ts:58`；`cua-bundle/cordis.patch.yml:1-10` 挂载 `dsh-computer-use`、`dsh-experimental-cua-macos` 与 `dsh-cua`）。
 
 ## 账号登录态：deepseekAccount
 
-Definition 是抽象类 `DeepSeekAccount`（`packages/credentials/deepseek-account/src/index.ts`）：`getState` / `getProfile` / `getBalance` / `startSignIn`（系统浏览器授权 + loopback 回调 origin）/ `cancelSignIn` / `signOut` / `watch`，加两个受限取值——`resolveToken(url)` 只对 provider 配置的推理 origin 返回存储 token，`getPlatformSession()` 是 Host-only 的内嵌 Platform 会话快照。实现是 `deepseek-account-platform`：系统浏览器登录、凭据进既有本地 credential store、取消防迟到回调。
-
-与裸 API key 的关系是**并存而非替换**：两个 adapter 各走各的行——`llm-deepseek-account` 每次请求经 `account()?.resolveToken(connection.baseURL)` 取 token，取不到直接抛 `ACCOUNT_SIGN_IN_REQUIRED`、不落回 key；裸 key 走 `llm-deepseek-api-key` 的独立 adapter 行。listing 请求、缓存与 listed-catalog 解析在共享 transport（`packages/llm/llm-deepseek/src/listing.ts`、`listing-cache.ts`、`listed-catalog.ts`）：账户 route 保留 token 解析与 `ACCOUNT_QUOTA` 改写，api-key route 在官方 endpoint 上复用同一套件跟随 `/models`。消费者：`api/account-controller` Remote（`inject = ['deepseekAccount', 'agents']`）把状态/登录/登出暴露给 Web 与桌面 UI；`apps/desktop-host/src/platform-session.ts` 消费 `getPlatformSession`。登录 UI 与 API 面的启用属 shipped 组合；推理 origin 的账号 token 属 provider 配置决策。
+Definition 与实现收拢于具体服务 `DeepSeekAccount extends TypertRemoteService`（`packages/credentials/deepseek-account/src/index.ts:106`；原抽象分离包 `deepseek-account-platform` 与 `api/account-controller` 已撤除）：登录授权、`getPlatformSession`、账号态直接经 `@deepseek-ai/dsh-deepseek-account/remote` 暴露给 Web 与桌面 UI；推理解析侧 `llm-deepseek-account` 每次请求调共享解析器 `resolveDeepSeekAccountToken(ctx, connection.baseURL)`（`packages/llm/llm-deepseek-account/src/index.ts:35,53`），取不到即抛 `ACCOUNT_SIGN_IN_REQUIRED`、不落回 key；裸 key 仍走 `llm-deepseek-api-key` 独立行。listing 请求、缓存与 listed-catalog 解析仍在共享传输（`packages/llm/llm-deepseek/src/listing.ts`、`listing-cache.ts`、`listed-catalog.ts`）。`apps/desktop-host/src/platform-session.ts` 消费 `getPlatformSession`。
 
 ## MCP resources 的独立面：mcpResources
 
 Definition 是 `McpResourceRuntime`（`packages/mcp/mcp-resources/src/index.ts`，`inject = ['tools']`）。每个配置过的 MCP server 经 `register(server, provider)` 进 scope 层；provider 合同只有一个方法 `request()`，server 自己的连接插件拥有它。共享 tools 三个：`list_mcp_resources` / `list_mcp_resource_templates` / `read_mcp_resource`（`src/tools.ts`），由 scope 独立持有、不随单个 server 的挂载行消失（首个 provider 注册时创建，最后一个注销时拆除）；system prompt 侧加一段 `mcp-resource-servers` 点名可用 server。挂接方是 `mcp-client`：每个连上的 server 作为 provider 注册（`packages/mcp/mcp-client/src/server-context.ts`）。对照 [`02-external-ecosystem.md`](../integration/02-external-ecosystem.md)：桥面是 tools only，这个独立包把 resources 补成可按需 list/read 的面；prompts 仍然没有。
 
-## Remote 服务样本：officeToPdf
+## Remote 服务样本：officeKit
 
-Definition 即实现：`OfficeToPdf` 继承 `TypertRemoteService`（`packages/document/office-to-pdf/src/index.ts`，`ctx.officeToPdf`）——它是 [`04`](../core/02-new-seams-remote.md)「非三角色 seam：API Remote」形状的一个样本，不是三角色 seam。机制：经独立发布的 `@deepseek-ai/libreoffice-kit` 起宿主转换器，`ConversionQueue` 按并发/队列/字节上限收纳转换任务（Config 接口 + zod 默认），源文件经授权的 workspace-file 通道读、PDF 内容寻址缓存。桌面宿主另有自己的 office 引擎装配：`apps/desktop-host/src/office.ts` 解析捆绑的 `libreoffice-kit`、挂 `dsh-skill-office` 插件并指向捆绑资源目录，运行时产物由 `office-engine.ts` 定位——桌面侧的 office 能力（含 skill 面）与 `ctx.officeToPdf` 转换服务是同一 kit 的两条装配。消费者：Client 侧 `ui-sidebar-documentpreview`（`packages/client/ui-sidebar-documentpreview/src/client/office/index.ts`）经生成的 Remote stub 调用；该 Remote 与 account/pluginManager 等同批进 `packages/api/remotes/src/client/index.ts` 的 mount 清单。
+Definition 即实现：`OfficeKit` 继承 `TypertRemoteService`（`packages/document/office-kit/src/index.ts:127,147`，`ctx.officeKit`；原 `office-to-pdf` 与 `apps/desktop-host/src/office*.ts` 已移除）——它仍是 [`04`](../core/02-new-seams-remote.md)「非三角色 seam：API Remote」形状的样本，不是三角色 seam。机制：按声明的原生目标引擎（否则回落 Node WASM）在 Host 上转换、重算与渲染 PDF/图像，`ConversionQueue` 按并发/队列/字节上限收纳转换任务，`OutputStore` 按 `session/disposed` 释放临时输出；无可用原生 kit 时仍正常注册，只在调用转换时返回 `OfficeKitError('unavailable')`。配合 `packages/document/tool-office/`（`office_convert`、`office_recalculate`、`office_render`）与 `packages/skill/skill-office/`；Client 侧 `ui-sidebar-documentpreview`（`packages/client/ui-sidebar-documentpreview/src/client/office/index.ts`）注入 `'remote.officeKit'` 调用，该 Remote 随 `packages/api/remotes/src/client/index.ts` 清单挂载。
 
 ## 交付物：present 工具 + workspace/changes 事件族
 
-两个包，两个 durable 事件，都只给 Client 读。`tool-present` 注册 `present` 工具（`inject = ['tools', 'fs', 'sessionProjections', 'workingDirectory']`，`packages/deliverables/tool-present/src/index.ts`）：模型用一次调用声明已存在的源文件为最终交付物，引用进 tool result 持久化（描述引导通常 1–2 个、单次至多 4 个；硬上限是 Config `maxFiles` 默认 8）。
+三个包、两个 durable 事件。`tool-present` 注册 `present` 工具（`inject = ['tools', 'fs', 'agents', 'workingDirectory']`，`packages/deliverables/tool-present/src/index.ts:26`）：模型用一次调用声明已存在的源文件为最终交付物，引用进 tool result 持久化（硬上限 Config `maxFiles` 默认 8）。同组另有 `deliverable-file-references` 提供可复用文件引用提取。
 
 `workspace-changes`（`inject = ['subprocess', 'fs']`，`packages/deliverables/workspace-changes/src/index.ts`）提供 `ctx.workspaceChanges`（`ctx.provide`）。机制：turn 开始/结束各做一次 git working-tree 快照，围绕每次文件工具编辑再做 whole-file capture 覆盖 git 看不到的路径（工作区外临时根里的 scratch 文件与 gitlink 内容被排除，`src/recorder.ts`）；结算时 append `workspace/changes` 会话事件，**事件只带 turn 号**（事件类型声明 `src/types.ts`），行数摘要与逐文件对比留在 Host 侧，由 `workspaceChanges.summary()` / `diff()` 按事件 seq 在 Session 存续期内供读。不在 git 仓库里时退化为只列文件工具编辑；subagent 会话不记录（`eligible()`）。消费者是 Client 的 `ui-deliverables`（`packages/client/ui-deliverables/src/client/turn-deliverables.ts`、`changes-summary.ts`、`present-open.ts`）。机制归属 session-and-loop 专题的会话事件面，见 [`../session-and-loop/00-map.md`](../../session-and-loop/00-map.md)。
 
@@ -48,7 +40,7 @@ Definition 即实现：`OfficeToPdf` 继承 `TypertRemoteService`（`packages/do
 
 `ctx.workingDirectory` 的 Definition 是 `WorkingDirectoryService`（`packages/session/working-directory/src/index.ts`，`inject = ['fs', 'sessionProjections', 'systemPrompt']`）。一个 Session projection 拥有生效的执行目录：文件系统校验变更，user context 报告变更，原始 metadata 与写授权保持固定。Provider 只有它自己；消费者是 `tool-working-directory`、`tool-fs`、`tool-bash`、`tool-pwsh`、`subagent`、`sdk-jsonrpc-server`（生成表的 direct consumers 列）。迁移口径见升级指引 [`working-directory`](../../../docs/upgrade-guide/v0.2.1-alpha.1/working-directory/guide.md)；配套 persistence ack `2026-09-13-working-directory` 与 `2026-10-05-working-directory-attribution`。
 
-`ctx.worktrees` 的 Definition 与唯一 Provider 都是 `WorktreeService`（`packages/experimental/worktree/src/index.ts`，`inject = ['workingDirectory', 'fs', 'subprocess', 'sandbox', 'sandboxPolicy']`）。模型面是 `experimental/tool-worktree` 的 `create_worktree` 工具（`inject = ['tools', 'worktrees']`，实现调 `ctx.worktrees.create(...)`），创建后把当前 Session 目录切到新 worktree；默认落在 `.agents/worktrees/`。作为可选 bundle `tool-worktree` 出货（`packages/boot/app-boot/src/profile.ts` 的 `OPTIONAL_BUNDLES`），纯 opt-in。
+`ctx.worktrees` 的 Definition 与唯一 Provider 都是 `WorktreeService`（`packages/experimental/worktree/src/index.ts`，`inject = ['workingDirectory', 'fs', 'subprocess', 'sandbox', 'sandboxPolicy']`）。模型面是 `experimental/tool-worktree` 的 `create_worktree` 工具（`inject = ['tools', 'worktrees']`，实现调 `ctx.worktrees.create(...)`），创建后把当前 Session 目录切到新 worktree；默认落在 `.agents/worktrees/`。作为可选 bundle `tool-worktree` 出货（`packages/util/official-bundles/src/bundles.ts` 的 `OPTIONAL_BUNDLES`），纯 opt-in。
 
 ## core 服务：remoteAccess、pluginMarket、webApp、claudeCodeMods
 
@@ -62,11 +54,11 @@ Definition 即实现：`OfficeToPdf` 继承 `TypertRemoteService`（`packages/do
 
 ## 翻译面：translator 与 cotTranslation
 
-`ctx.translator` 的 Definition 是 `Translator extends Service`（`packages/experimental/translator/src/index.ts`），解析 Google 或 Bing 请求，并把共享实验结果经当前 Session writer 保留。`ctx.cotTranslation` 的 Definition 是 `CotTranslationController`（`packages/experimental/client-ui-cot-translation/src/index.ts`），服务已保存的 reasoning 翻译、复用缓存结果，并对未缓存的非活动 Session 加入普通 Session activation。两条 role 都是 `service`（生成表），随可选 bundle `cot-translation-bundle` 出货（`packages/experimental/cot-translation-bundle/cordis.patch.yml` 插入 `translator` 与 `cot-translation` 两行，后者 `provider: bing`）。
+`ctx.translator` 的 Definition 是 `Translator extends Service`（`packages/experimental/translator/src/index.ts`），解析 Google 或 Bing 请求，并把共享实验结果经当前 Session writer 保留。`ctx.cotTranslation` 的 Definition 是 `CotTranslationController`（`packages/experimental/client-ui-cot-translation/src/index.ts`），服务已保存的 reasoning 翻译、复用缓存结果，并对未缓存的非活动 Session 加入普通 Session activation。两条 role 都是 `service`（生成表），随可选 bundle `cot-translation-bundle` 出货（`packages/experimental/cot-translation-bundle/cordis.patch.yml` 插入 `translator` 与 `cot-translation` 两行，后者设置 `provider: bing` 与 `targetLanguage: auto`）。
 
 ## ctx.web 的 DeepSeek provider
 
-`web-deepseek-api` 把 DeepSeek 的 Search 与 Fetch API 注册进同一个 `ctx.web` seam（`inject = ['web']`，`packages/web/web-deepseek-api/src/index.ts` 的 `registerSearchProvider` / `registerFetchProvider`）。`ctx.web` 的 provider 集是 `web-search-exa`、`web-search-perplexity`、`web-search-deepseek`、`web-deepseek-api`、`web-fetch-http`（生成表），Consumer 仍只有一个 `tool-web`。它自带外发证据（`packages/web/web-deepseek-api/tests/egress.spec.ts`，见 [`01-egress-proxy.md`](../integration/01-egress-proxy.md)）。持久化 ack `2026-10-13-deepseek-search-thinking`。
+`web-deepseek-api` 把 DeepSeek 的 Search 与 Fetch API 注册进同一个 `ctx.web` seam（`inject = ['web']`，`packages/web/web-deepseek-api/src/index.ts` 的 `registerSearchProvider` / `registerFetchProvider`），配置以 `*Billing`（`auto|account|api-key`）、`*BaseURL`、`*ApiKeyEnv` 区分（`Config` 在 `:64-97`；旧 `baseURL`/`apiKeyEnv`/`apiKey` 已退场）。`ctx.web` 当前的三家 provider 为 **`web-search-deepseek`、`web-deepseek-api`、`web-fetch-http`**（`docs/capability-seams.md:755`；旧 `web-search-exa` 与 `web-search-perplexity` 已移除；DeepSeek 模型路由外默认检索优先级选中 `deepseek-search-api`，`packages/web/web/src/index.ts:67`），Consumer 仍只有一个 `tool-web`。它自带外发证据（`packages/web/web-deepseek-api/tests/egress.spec.ts`，见 [`01-egress-proxy.md`](../integration/01-egress-proxy.md)）。持久化 ack `2026-10-13-deepseek-search-thinking`。
 
 ## 源码入口
 
@@ -77,9 +69,9 @@ Definition 即实现：`OfficeToPdf` 继承 `TypertRemoteService`（`packages/do
 | `packages/experimental/browser-use-runtime/src/mcp.ts` | 两个 MCP 浏览器 driver 共享的 per-Session 挂载 |
 | `packages/experimental/speech-to-text/src/index.ts` | `ctx.speechToText` 注册表：具名 provider、写回 profile 的选择 |
 | `packages/experimental/api-speech-to-text/src/index.ts` | `ctx.speechController` Remote 出口 |
-| `packages/credentials/deepseek-account/src/index.ts` | `ctx.deepseekAccount` 抽象 Definition 与 origin 受限的 `resolveToken` |
+| `packages/credentials/deepseek-account/src/index.ts` | `ctx.deepseekAccount` 具体 `TypertRemoteService`（直接暴露账号 Remote） |
 | `packages/mcp/mcp-resources/src/index.ts` | `ctx.mcpResources` scope 注册 + 三个共享 tools |
-| `packages/document/office-to-pdf/src/index.ts` | `ctx.officeToPdf` Remote 服务与限额配置 |
+| `packages/document/office-kit/src/index.ts` | `ctx.officeKit` Remote 服务、转换队列与输出缓存 |
 | `packages/deliverables/workspace-changes/src/recorder.ts` | `workspace/changes` 事件的发射点 |
 | `packages/boot/plugin-manager/src/failure.ts` | `ManagementFailure` 类型化拒绝 |
 | `packages/boot/config-editor/src/index.ts` | profile patch 的 validate-then-write |

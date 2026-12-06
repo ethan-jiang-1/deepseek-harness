@@ -11,21 +11,21 @@
 | 步 | 谁做 | 事实 |
 |----|------|------|
 | ① 注入 | Host webserver | 写 `window.__DSH_BOOT__`（组合出的 `WebBootGraph`）、装 `__ModuleLoader__` facade，并在 body 末尾放一条把 `__DSH_BOOT_READY__` resolve 掉的脚本（`packages/host/webserver/src/injections.ts:86`、`:104`）；注入发生在 parser-preloaded script 执行之前（`docs/subsystems/web-client.md:24`） |
-| ② 等就绪 | `AppWebEntry.run` | `await __DSH_BOOT_READY__?.promise`；没有 facade 直接抛 `web boot: window.__ModuleLoader__ bootstrap facade is missing`（`packages/client/web/src/boot.ts:57`、`:59-61`） |
-| ③ 建模块系统 | boot kernel | `moduleLoader.create({ boot: win.__DSH_BOOT__, staticModules: getStaticModules(), loadBundle? })`；静态表恰好覆盖 `PLATFORM_MODULES` 的 11 个词（`boot.ts:71-78`、`packages/client/web/src/seed.ts:24-42`；`create` 还合并 `__DSH_TRANSPORT__.loadBundle`，worker 预览页走这条分支） |
-| ④ 预取 | boot kernel | 只预取 `immediately` 行；预取失败被吞掉，因为「预取只是提前启动 transport，Loader 的导入会重试并报这个 bundle 的错」（`boot.ts:79`、`:116-122`） |
-| ⑤ 挂 Loader、建 entry | `bootClient` | `ctx.plugin(Loader)` → `loader.internal = modules` → 每行 `entries.start` → `loader.await()` → `assertEntriesActive`（`packages/client/web/src/boot-client.ts:36-56`） |
-| ⑥ 交接 | `mountClient` | 在 `ctx.inject(['uiRenderer'], ...)` 里调 `uiRenderer.mount(container)`；`uiRenderer` 被替换会重新挂载（`packages/client/web/src/mount.ts:19-24`） |
+| ② 等就绪 | `AppWebEntry.run` | `await __DSH_BOOT_READY__?.promise`；没有 facade 直接抛 `web boot: window.__ModuleLoader__ bootstrap facade is missing`（`packages/client/web/src/boot.ts:59`、`:62-64`） |
+| ③ 建模块系统 | boot kernel | `moduleLoader.create({ boot: win.__DSH_BOOT__, staticModules: getStaticModules(), loadBundle?, resolveAsset? })`；静态表恰好覆盖 `PLATFORM_MODULES` 的 11 个词（`boot.ts:73-79`、`packages/client/web/src/seed.ts:24-42`；`create` 还合并 `__DSH_TRANSPORT__.loadBundle` 与 `resolveAsset`，worker 预览页走这条分支） |
+| ④ 预取 | boot kernel | 只预取 `immediately` 行；预取失败被吞掉，因为「预取只是提前启动 transport，Loader 的导入会重试并报这个 bundle 的错」（`boot.ts:82`、`:120-126`） |
+| ⑤ 挂 Loader、建 entry | `bootClient` | `ctx.plugin(Loader)` → `loader.internal = modules` → 每行 `entries.start` → `loader.await()` → `assertEntriesActive`（`packages/client/web/src/boot-client.ts:57-78`） |
+| ⑥ 交接 | `mountClient` | 在挂载根容器前先安装 `installWindowDragRecall`（`boot.ts:100`），再在 `ctx.inject(['uiRenderer'], ...)` 里调 `uiRenderer.mount(container)`；`uiRenderer` 被替换会重新挂载（`packages/client/web/src/mount.ts:19-24`） |
 
 ## 失败面：画面为什么停在 boot page
 
-`assertEntriesActive` 把每个没 active 的 entry 分成三类，一次报全部（`boot-client.ts:66-89`）：
+`assertEntriesActive`（`boot-client.ts:96-134`，必需列表 `requiredClientEntryNames` 在 `:25-33`）把每个没 active 的 entry 分成三类，一次报全部：
 
 - `import failed: <reason>`：模块系统记下的导入错误；
 - `pending (waiting for services: a, b)`：它 inject 的服务当前无人提供；
 - 其它状态直接打状态名（`loading` / `failed` / …）。
 
-启动失败由 `AppWebEntry.run` 的 catch 收口：`console.error` 原始错误，然后交给 `onFailure`（桌面、worker 这类 carrier 自己的致命呈现）或 boot page 的 `fail()` 留屏（`boot.ts:49`、`:101-107`）。
+启动失败由 `AppWebEntry.run` 的 catch 收口：`console.error` 原始错误，然后交给 `onFailure`（桌面、worker 这类 carrier 自己的致命呈现）或 boot page 的 `fail()` 留屏（`boot.ts:48`、`:51`、`:102-106`）。
 
 ## 两个不变量
 

@@ -55,7 +55,7 @@
   <text x="991" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">命中条件才写（局部改动免写）</text>
   <text x="884" y="176" font-size="12" fill="#334155">· implemented/：仅持久取舍才写</text>
   <text x="884" y="204" font-size="12" fill="#334155">· Upgrade Guide：破坏外部契约必补</text>
-  <text x="884" y="232" font-size="12" fill="#334155">· CI + Review：9 项必过检查与评审</text>
+  <text x="884" y="232" font-size="12" fill="#334155">· CI + Review：跨平台门禁与评审</text>
   <text x="884" y="294" font-size="11.5" fill="#475569">过时决策后续再冻结进 archived/</text>
 
   <!-- Connector down to real commit -->

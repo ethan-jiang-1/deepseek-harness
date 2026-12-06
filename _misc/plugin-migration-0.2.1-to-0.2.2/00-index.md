@@ -2,7 +2,16 @@
 
 本目录面向**在 DSH `0.2.1`（具体对齐 `0.2.1-rc.5`）上开发过外部插件、自定义 profile/bundle、Client UI 扩展或编排脚本的作者**，集中整理升级到 `0.2.2`（`0.2.2-rc.5`）时**所有“原来存在的东西变了/删了/换行为”的破坏性变更**。
 
-> **为什么需要这份手册**：`0.2.1` → `0.2.2` 不只是新增了包（`+41` 新包），还包含 **10 个包的删除/迁出**、**101 篇升级指南覆盖的 API/配置/生命周期/语义破坏性调整**，以及 **Node `>= 24.9.0`** 底座升级。新能力你不一定要用，但**旧插件依赖的原接口如果变了，就会直接编译报错、启动拒绝或运行时静默失效**。
+> **为什么需要这份手册**：`0.2.1` → `0.2.2`（`dsh-v0.2.1-rc.5` → `dsh-v0.2.2-rc.5`，跨度 4210 commits）不是常规补丁，而是一次“把实验期架构债务集中清掉、把扩展面正式定型”的跨代整理——包含 `343 → 374` 包重组（10 个包删除/迁出）、`99 → 110` `ctx` 服务扩展、101 篇升级指南覆盖的破坏性调整，以及 Node `>= 24.9.0` 底座升级。
+
+## 零、值不值得升：架构收益、改造成本与存储单向性
+
+| 评估维度 | 结论与实证依据 |
+|---|---|
+| **架构收益（优点）** | ① `agent-team` 毕业并合流标准具名 `subagent` 树，消除双套名册/邮箱与互斥 profile；② 工具改为 `{ when }` 步骤准入 + `ResolvedToolSet`，兼顾安全边界与 KV Cache 稳定，只读工具新增 `isConcurrencySafe` 并发执行；③ `SessionProjectionRegistry.register()` 句柄化、`snapshot()` 按需计算、`session.list` 剥离压力统计，消除竞态与列表冗余；④ `fs-observation-policy` 默认关闭 + `apply_patch`、8 国语言内置、统一右键菜单、`tool-testkit` 补全插件测试基建 |
+| **改造成本（缺点）** | 跨度涉及包名、Cordis/Session 生命周期、`system-prompt/assemble`、Team/Subagent 唤醒语义、Client UI 插槽与多语言、Node `>= 24.9.0`（彻底放弃 Node 22），且多项默认值静默反转（见下文 P1 与各章） |
+| **版本线现状** | `0.2.2` 线在仓库 tag 止步于 `dsh-v0.2.2-rc.5`（无 final `0.2.2` tag）；**持续迭代的新功能插件建议直接跨过这道坎**，短期求稳且不升宿主则可先停在 `0.2.1-rc.5` |
+| **存储单向兼容性（关键）** | `SESSION_FORMAT_VERSION` 仍为 `4`：新版本可读取 `0.2.1` 旧日志；但新写入的 `team/mode`（[确认记录](../../docs/persistence-changes/2026-10-19-session-team-mode.zh.md)）、`subagent/catalog` v3（[确认记录](../../docs/persistence-changes/2026-11-02-subagent-catalog-names.zh.md)）、带 `ownerName` 的 `team/task`（[确认记录](../../docs/persistence-changes/2026-11-02-team-task-owner-names.zh.md)）**会被 `0.2.1` 旧进程拒绝**。共享同一 Session 存储目录的所有进程必须同步升级，不可混跑降级 |
 
 ## 一、按插件类型快速分诊（先看你会撞到哪几章）
 

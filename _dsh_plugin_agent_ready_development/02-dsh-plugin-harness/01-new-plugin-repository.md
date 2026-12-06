@@ -77,22 +77,23 @@ dsh-greet-bundle/
   },
   "dependencies": {
     "@deepseek-ai/dsh-brand": "^0.2.0",
-    "@deepseek-ai/schemastery": "^4.3.0"
+    "@deepseek-ai/schemastery": "^3.19.0"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.0.0",
+    "@deepseek-ai/cordis": "^4.1.0",
     "@deepseek-ai/dsh-llm": "^0.2.0",
     "@deepseek-ai/dsh-tools": "^0.2.0"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "^4.0.0",
-    "@deepseek-ai/cordis-plugin-include": "^4.0.0",
-    "@deepseek-ai/cordis-plugin-loader": "^4.0.0",
+    "@deepseek-ai/cordis": "^4.1.0",
+    "@deepseek-ai/cordis-plugin-include": "^1.1.0",
+    "@deepseek-ai/cordis-plugin-loader": "^1.1.0",
     "@deepseek-ai/dsh-llm": "^0.2.0",
     "@deepseek-ai/dsh-system-prompt": "^0.2.0",
+    "@deepseek-ai/dsh-tool-executor-native": "^0.2.0",
     "@deepseek-ai/dsh-tools": "^0.2.0",
-    "typescript": "^5.8.0",
-    "vitest": "^3.0.0"
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.11"
   }
 }
 ```
@@ -180,7 +181,7 @@ export default class GreetingAuditService extends Service {
 
 ## 4. 写下第一条真实 `Loader` 组合与 HMR 清理测试
 
-仅靠公开的 `@deepseek-ai/cordis`、`@deepseek-ai/cordis-plugin-loader`、`@deepseek-ai/cordis-plugin-include` 与宿主服务包，就能在 `tests/loader-composition.spec.ts` 里一次性锁住**禁默认导出、真实 YAML 配置加载、`FiberState.ACTIVE` 激活确认、工具管线执行与卸载回卷**（注意 `@deepseek-ai/dsh-tools` 自身依赖 `systemPrompt` 服务，组合配置中必须一并挂载，否则 `tools` 会停在 `PENDING`，见 [Cordis 教程第 7 讲](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cordis-tutorial/07-into-the-harness.md#compose-and-run)）：
+仅靠公开的 `@deepseek-ai/cordis`、`@deepseek-ai/cordis-plugin-loader`、`@deepseek-ai/cordis-plugin-include` 与宿主服务包，就能在 `tests/loader-composition.spec.ts` 里一次性锁住**禁默认导出、真实 YAML 配置加载、`FiberState.ACTIVE` 激活确认、工具管线执行与卸载回卷**（注意 `@deepseek-ai/dsh-tools` 自身依赖 `systemPrompt` 服务，且执行调用必须同域挂载执行器如 `@deepseek-ai/dsh-tool-executor-native`——否则 `tools` 会停在 `PENDING` 或执行抛出 `TOOL_EXECUTOR_UNAVAILABLE`，见 [Cordis 教程第 7 讲](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cordis-tutorial/07-into-the-harness.md#compose-and-run)）：
 
 ```ts
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
@@ -218,6 +219,7 @@ describe('greet-tool real Loader composition', () => {
     await writeFile(configPath, [
       "- name: '@deepseek-ai/dsh-system-prompt'",
       "- name: '@deepseek-ai/dsh-tools'",
+      "- name: '@deepseek-ai/dsh-tool-executor-native'",
       `- id: greet-under-test`,
       `  name: ${JSON.stringify(pluginEntryPath)}`,
       `  config:`,
@@ -244,12 +246,15 @@ describe('greet-tool real Loader composition', () => {
       observed.push(`${exec.name}:${JSON.stringify(result.content)}`)
     })
     const outcome = await context.tools.execute({
-      callId: brandString<ToolCallId>('call-1'),
-      name: 'greet',
-      arguments: { person: 'Ada' },
+      calls: [{
+        type: 'tool-call',
+        id: brandString<ToolCallId>('call-1'),
+        name: 'greet',
+        arguments: JSON.stringify({ person: 'Ada' }),
+      }],
       signal: new AbortController().signal,
     })
-    expect(outcome.content).toEqual([{ type: 'text', text: 'Welcome, Ada!' }])
+    expect(outcome.results[0]?.result.content).toEqual([{ type: 'text', text: 'Welcome, Ada!' }])
     expect(observed).toHaveLength(1)
 
     // 3. HMR 卸载清理验证：销毁插件 Fiber 后，工具注册表不残留旧 schema

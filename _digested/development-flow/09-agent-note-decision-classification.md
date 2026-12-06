@@ -53,13 +53,13 @@
 
 | class | proposed | implemented | rejected | archived |
 | --- | ---: | ---: | ---: | ---: |
-| feature | 9 | 40 | 0 | 306 |
-| bug-fix | 1 | 11 | 0 | 182 |
-| simplification | 9 | 13 | **7** | 92 |
-| architecture | 15 | **180** | 1 | 185 |
-| process | 6 | 34 | 0 | 120 |
+| feature | 12 | 60 | 0 | 307 |
+| bug-fix | 1 | 21 | 0 | 182 |
+| simplification | 12 | 16 | **7** | 93 |
+| architecture | 15 | **223** | 1 | 185 |
+| process | 6 | 38 | 0 | 121 |
 | testing | 2 | 18 | 0 | 39 |
-| **合计** | **42** | **296** | **8** | **924** |
+| **合计** | **48** | **376** | **8** | **927** |
 
 复现命令（在仓库根执行，对当前 checkout 计数；数字随归档与迁移漂移，以命令输出为准）：
 
@@ -71,11 +71,11 @@ git ls-tree -r --name-only HEAD .agents/notes \
 
 三个非均匀现象值得读出来：
 
-1. **`simplification` 的拒绝率 7/20，其它 class 近乎为零。**「删掉 X」是最容易被否掉的诱惑；把它单独归类，等于建了一个「曾经想删但被否掉」的清单，防止反复重提。
-2. **`implemented/` 里 `architecture` 占 180/296。** 架构决策大多落地并长期留任；`process`（34）与 `testing`（18）更多是「讲清一次即可归档」。
-3. **`implemented/architecture` 的时间切片在目录结构里不可见**：按月是 2026-06 起的 8 / 26 / 28 / **88** / 30——2026-09 那一波彼此强相关的架构决策（其中去日期前缀后 `session-` 8 篇、`desktop-` 7 篇、`client-` 7 篇）被日期前缀均匀摊开。这是 [01](./01-lifecycle.md#什么时候这两条会失效)「平摊红利何时失效」的证据。
+1. **`simplification` 的拒绝率 7/23，其它 class 近乎为零。**「删掉 X」是最容易被否掉的诱惑；把它单独归类，等于建了一个「曾经想删但被否掉」的清单，防止反复重提。
+2. **`implemented/` 里 `architecture` 占 223/376。** 架构决策大多落地并长期留任；`process`（38）与 `testing`（18）更多是「讲清一次即可归档」。
+3. **`implemented/architecture` 的时间切片在目录结构里不可见**：按月是 2026-06 起的 8 / 26 / 28 / **91** / **63** / 7——2026-09 与 2026-10 两波彼此强相关的架构决策（其中去日期前缀后 `session-` 13 篇、`cua-` 9 篇、`client-` 8 篇、`desktop-` 7 篇）被日期前缀均匀摊开。这是 [01](./01-lifecycle.md#什么时候这两条会失效)「平摊红利何时失效」的证据。
 
-**处置频率的诚实读法**：把 `implemented/` 与 `archived/` 合并看，六类规模是 architecture 365、feature 346、bug-fix 193、process 154、simplification 105、testing 57，活跃:冻结约 1:3。这**描述已观测到的分布，不构成规则**——README 的归档判据没有一处按 class 区分（判据逐篇：rationale、alternatives、负向保证、durable/wire 语义、所有权边界、安全规则、重新引入条件）。想从矩阵推出「architecture 的 note 该留久一点」，在门禁里找不到依据。
+**处置频率的诚实读法**：把 `implemented/` 与 `archived/` 合并看，六类规模是 architecture 408、feature 367、bug-fix 203、process 159、simplification 109、testing 57，活跃:冻结约 1:2.5。这**描述已观测到的分布，不构成规则**——README 的归档判据没有一处按 class 区分（判据逐篇：rationale、alternatives、负向保证、durable/wire 语义、所有权边界、安全规则、重新引入条件）。想从矩阵推出「architecture 的 note 该留久一点」，在门禁里找不到依据。
 
 ## 源码入口
 

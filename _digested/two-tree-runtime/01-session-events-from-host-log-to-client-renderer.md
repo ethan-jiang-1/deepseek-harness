@@ -2,7 +2,7 @@
 
 > **为什么单独有这一页**：双树架构把所有职责拆进了几十个独立页面（Host、wire 帧、transport、Session、Definition、slot）。如果分开读每个模块，脑子里很难串起「服务端追加一条日志，到底靠哪几跳才真的变成屏幕上一行字、中途哪一跳掉了会静默没画面」。本页充当整组双树章节的**端到端走线索引**：拿着一条具体的 `assistant/message` 从头走到尾，先让你看见 7 个必经节点和 6 个最容易悄无声息丢消息的断层，后面再去对应子页深挖机械细节。
 >
-> 核验入口：[`packages/api/session-controller/src/history.ts`](../../packages/api/session-controller/src/history.ts)（follow 订阅）、[`packages/api/session-controller/src/types.ts`](../../packages/api/session-controller/src/types.ts)（`SessionFollowFrame`）、[`packages/api/session-controller/src/client/session-wire-event.ts`](../../packages/api/session-controller/src/client/session-wire-event.ts)（wire 白名单）、[`packages/client/ui-conversation/`](../../packages/client/ui-conversation/README.md)（Definition 装配）。
+> 核验入口：[`packages/api/session-controller/src/web/controller.ts`](../../packages/api/session-controller/src/web/controller.ts) 与 [`history/listener.ts`](../../packages/api/session-controller/src/history/listener.ts)（follow 订阅与历史缓冲）、[`packages/api/session-controller/src/types.ts`](../../packages/api/session-controller/src/types.ts)（`SessionFollowFrame`）、[`packages/api/session-controller/src/client/session-wire-event.ts`](../../packages/api/session-controller/src/client/session-wire-event.ts)（wire 白名单）、[`packages/client/ui-conversation/`](../../packages/client/ui-conversation/README.md)（Definition 装配）。
 
 ![一条会话事件的七跳](./figures/event-trace.svg)
 
@@ -11,10 +11,10 @@
 | 跳 | 位置 | 事实 |
 |----|------|------|
 | 1 append | Host `Session.append` | 之后 `emit('session/event', session, event)`——log 事件经这次 emit 到达监听器（[`remote/streams/01`](./remote/streams/01-session-follow-and-host-event-forwarding.md)） |
-| 2 follow 订阅 | `packages/api/session-controller/src/history.ts:146` | 开窗快照 + 按序事件帧；同包 `index.ts:210` 的同名订阅只做 selection 记账与 activity 派生，**不转发事件体** |
-| 3 帧 | `SessionFollowFrame`（`types.ts:570`） | 开窗快照 / durable event / `assistant-stream` 三类；帧形状见 [`remote/streams/02`](./remote/streams/02-follow-frame-types-and-session-wire-validation.md) |
-| 4 wire 白名单 | `assertSessionWireEvent`（`session-wire-event.ts:14`） | 只保留 `type/seq/time/data/ignorable/surfaceOp/sourceEventSeqs`，不改写字段；三个调用点在 `client/transport.ts:185`、`:217`、`:233` |
-| 5 窗口 | `Session`（`packages/api/session-controller/src/client/sessions/session.ts:96`） | 一个 generation 整段 replace，live 事件按 seq append（[`client/state/03`](./client/state/03-session-event-windows-and-reconnect-generations.md)） |
+| 2 follow 订阅 | `packages/api/session-controller/src/web/controller.ts:32-77` 与 `history/listener.ts:17-98` | 开窗快照 + 按序事件帧；同包 `index.ts:243-246` 的同名订阅只做 selection 记账与 activity 派生，**不转发事件体** |
+| 3 帧 | `SessionFollowFrame`（`types.ts:559-570`） | 开窗快照 / durable event / `assistant-stream` 三类；帧形状见 [`remote/streams/02`](./remote/streams/02-follow-frame-types-and-session-wire-validation.md) |
+| 4 wire 白名单 | `assertSessionWireEvent`（`session-wire-event.ts:14`） | 只保留 `type/seq/time/data/ignorable/surfaceOp/sourceEventSeqs`，不改写字段；三个调用点在 `client/transport.ts:186`、`:218`、`:234` |
+| 5 窗口 | `Session`（`packages/api/session-controller/src/client/sessions/session.ts:104`） | 一个 generation 整段 replace，live 事件按 seq append（[`client/state/03`](./client/state/03-session-event-windows-and-reconnect-generations.md)） |
 | 6 Definition | `ConversationNodeDefinition.match` / `update` | 每个已注册 Definition 全量施加，匹配到才进 State；`update` 必须能按逻辑 seq 确定性重放（[`client/view/02`](./client/view/02-conversation-node-definitions-and-incremental-rendering.md)） |
 | 7 渲染 | keyed `conversation.chat.node` renderer | 注册者拿到自己 kind 的每个节点；没有 renderer 就没有画面（[`client/view/01`](./client/view/01-slot-registration-and-derived-component-props.md)） |
 

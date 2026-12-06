@@ -21,7 +21,7 @@
 |---|---|---|
 | **会话记录 (Persistence)** | 仅追加事件流，JSONL 格式，世代迁移 | `packages/session/` |
 | **驱动器 (Driver)** | `Agent` 运行时，turn/step 逻辑 | `packages/core/agent-loop/` |
-| **投影 (Projection)** | 日志折叠、状态快照、视图更新 | `packages/core/session/projection/` |
+| **投影 (Projection)** | 日志折叠、状态快照、视图更新 | `packages/session/session-projection/` |
 
 ## 阅读路径
 

@@ -109,14 +109,14 @@ await ctx.loader.await()
 ## 配套纪律（与台阶同交）
 
 - **mock 白名单**：插件测试里唯一常见 mock 是脚本化模型（`MockAdapter`，跨包经源码平面相对导入复用）；网络/时钟才可 mock。with-key e2e 用共享 harness 挂全真栈（`packages/fs/tool-fs/tests/harness.ts` 挂 AgentLoop + LlmDeepSeek + LocalFileSystem + FsPolicy + ToolFs），harness 放 include 之外（[02](../philosophy/02-dsh-testing-tiers-and-selection.md)）。
-- **face 命名**：`.host.spec`（全仓 98 个）与 `.client.spec.*`（734 个，含 `.ts` 与 `.tsx`）后缀决定该文件被哪个 tsc face program 类型检查（[02](../philosophy/02-dsh-testing-tiers-and-selection.md) "测试代码自身也过静态门"）；client 侧再加 `@vitest-environment jsdom` pragma。
+- **face 命名**：`.host.spec`（全仓 135 个）与 `.client.spec.*`（945 个，含 `.ts` 与 `.tsx`）后缀决定该文件被哪个 tsc face program 类型检查（[02](../philosophy/02-dsh-testing-tiers-and-selection.md) "测试代码自身也过静态门"）；client 侧再加 `@vitest-environment jsdom` pragma。
 - **无运行时 `./invariant` 入口**：插件不发布 `./invariant` companion 或注册表断言，运行时关系由静态类型、导出守卫与产品面测试守卫（背景见 [`docs/upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.md`](../../../docs/upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.md)）。
 - **README 限制清单**：`verify-package-readme-limitations` 门要求插件 README 带已知限制节——mock 证明不了什么，要写下来（[09](../execution/09-dsh-testing-infrastructure.md)）。
 
 ## 为什么这么定（解释）
 
 1. **台阶是按"事故成本"排的**。导出形态最便宜（一行断言）却挡住过最贵的事故（0001 生产炸裂）；REAL composition 最贵（boot 成本），所以放在行为 spec 之后只测"组装语义"（Config 与实例拓扑），不重复测行为。
-2. **两级 REAL composition 分工 = 组装语义与发布形态分离**。进程内 boot 快、可断言上下文内部状态；子进程 smoke 慢、只断言可观测 stdout——它顺带成为 built-bin-smoke 门（16 文件清单，[07](../execution/07-dsh-ci-gates-and-reliability.md)）的一部分，在 CI 上用 built 产物再跑一遍。
+2. **两级 REAL composition 分工 = 组装语义与发布形态分离**。进程内 boot 快、可断言上下文内部状态；子进程 smoke 慢、只断言可观测 stdout——它顺带成为 built-bin-smoke 门（17 文件清单，[07](../execution/07-dsh-ci-gates-and-reliability.md)）的一部分，在 CI 上用 built 产物再跑一遍。
 3. **Config 的"两脸跟随"断言是插件特有的**。库的配置测试只验行为分支；插件的配置还会流到**模型可见面**（description、prompt），所以可配置性证据必须同时覆盖两脸。
 
 ## 源码锚点

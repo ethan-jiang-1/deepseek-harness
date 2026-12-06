@@ -17,17 +17,17 @@
 | 5 挂树 | Loader + fiber | `ctx` 服务、监听器、子插件 | **能**：`apply` 从这里开始运行 |
 | 6 结算与就绪 | `auditStartupEntries` → `appReady` | 失败诊断、就绪信号 | **能**：在 `appReady` 之后做首屏/会话/workspace |
 
-两个入口函数：`runProfile`（`apps/cli/src/profile-boot.ts:271`）与 `boot`（`packages/boot/app-boot/src/index.ts:1200`）。前者管第 1–3 段与进程生命周期，后者管第 4–6 段。
+两个入口函数：`runProfile`（`apps/cli/src/profile-boot.ts:282`）与 `boot`（`packages/boot/app-boot/src/index.ts:1220`）。前者管第 1–3 段与进程生命周期，后者管第 4–6 段。
 
 ## 叠层的三个硬事实
 
-1. **根配置文件每次启动都被重写成空列表。** `profile-boot.ts:81` 的 `PROFILE_ROOT_CONFIG` 在 `:198` 与 `:231` 两次写盘——因为 Loader 会把组合好的行写回这个文件，不清空就会在下次启动时重复 insert。
+1. **根配置文件每次启动都被重写成空列表。** `profile-boot.ts:81` 的 `PROFILE_ROOT_CONFIG` 在 `:198` 与 `:231` 两次写盘——确保根层永远从空列表叠起，避免历史版本残余或外部改动导致下次启动重复挂载（现行 Include 通过 `commit(change)` 将变更写入 parent Include/journal，根 Include 的父树是内存 Loader，不再把整棵展开树回写 `cordis.yml`）。
 2. **层序固定，且只展平一次**：bundle patches（按 `dsh.profile.bundles` 顺序）→ profile patch → home patch → `--patch`。后层压前层。
 3. **`insert` 加行，裸 `id` 是 override target**。打不中目标的 patch 只 warn，bundle 仍在 roster 里——「装了但没生效」最常见的成因。
 
 ## 两道准入与挂树失败
 
-这两段的机制正文在 [`04-启动.md`](../lifecycle/04-startup.md)，这里只记对「窗口」的影响：
+这两段的机制正文在 [`04-startup.md`](../lifecycle/04-startup.md)，这里只记对「窗口」的影响：
 
 - **bundle 级失败 = 整包跳过**，选择不变，记入 `skippedBundles`。作者看不到自己的行，也不会有运行时错误。
 - **行级只有兼容冲突才被拒**（denial 在 `packages/boot/app-boot/src/compatibility-preflight.ts:100-101`），其它失败留给 Loader 诊断；`:180` 是 `prepareProfilePatches` 应用插入 patch 的阶段。
@@ -37,7 +37,7 @@
 
 `appReady` 由 launcher 经 `provideCmdline({ ready })` 提供（`packages/boot/cmdline/src/index.ts:88`），`runProfile` 在根 fiber `ACTIVE` 且 loader 在场时提交。它是两件事的门槛：
 
-- HMR 拿不到它就抛 `Profile HMR requires application readiness`，不挂 watcher（`packages/boot/hmr/src/index.ts:369`）。
+- HMR 拿不到它就抛 `Profile HMR requires application readiness`，不挂 watcher（`packages/boot/hmr/src/index.ts:370`）。
 - app 面（如首屏、欢迎页）把它当作「树已经稳定」的信号。
 
 **它不保证任何具体 optional 行已激活**——只保证结算已经做完。
@@ -50,9 +50,9 @@
 |---|---|---|---|
 | 1 打印入口 | web app | `authenticatedUrl` 把 launch token 拼进 URL（`packages/bundle/web-app/src/index.ts:228`） | 没有 token 的请求下面一步就 401 |
 | 2 token 换 cookie | `connection` 的 `authorizeIndex` | 单 token、GET、路径 `/`、authority 合法 → **303 + `set-cookie: dsh-auth-<authority>`**（`packages/client/connection/src/browser-auth.ts:263`–`:288`） | token 错/多值 → 401（`:299-303`） |
-| 3 发 HTML | `frontend-static` + `webserver` | index 响应**先过 `connection` 认证**，再走 `renderIndex`：先渲染结构化注入行，再跑原始 tap（`packages/host/webserver/src/index.ts:584`） | 缺路径 404、越界 403、非 GET/HEAD 405 |
-| 4 注入启动图 | `client-modules` | 一个 `global` 注入行把 entry 图写成 `globalThis.__DSH_BOOT__`（`packages/client/modules/src/index.ts:592`；行种类见 `packages/host/webserver/src/injections.ts:17`） | client 侧直接报 `window.__DSH_BOOT__ is missing or not an object` |
-| 5 client 两段式启动 | `dsh-client-web` | 模块段 → 插件段 → **每个 entry 激活后**才把 DOM 交给 UI 渲染器（`packages/client/web/src/boot.ts:49`、`packages/client/web/README.md:38`、`:73`）；浏览器侧的六步与失败面见 [`../../two-tree-runtime/client/tree/03-browser-boot-and-first-render-handoff.md`](../../two-tree-runtime/client/tree/03-browser-boot-and-first-render-handoff.md) | 任一 entry 导入失败或停在非活跃态 → 聚合错误，**整页停在 boot page** |
+| 3 发 HTML | `frontend-static` + `webserver` | HTTP 回退路由先过 `connection` 认证（`packages/host/frontend-static/src/index.ts:139-165`），再经 `renderIndex`：先渲染结构化注入行，再跑原始 tap（`packages/host/webserver/src/index.ts:738`） | 缺路径 404、越界 403、非 GET/HEAD 405 |
+| 4 注入启动图 | `client-modules` | `bootInjections`（`packages/client/modules/src/index.ts:602`）把 entry 图写成 `global` 注入行 `globalThis.__DSH_BOOT__`（`:635`；行种类见 `packages/host/webserver/src/injections.ts:17`） | client 侧直接报 `window.__DSH_BOOT__ is missing or not an object` |
+| 5 client 两段式启动 | `dsh-client-web` | `run()`（`packages/client/web/src/boot.ts:51`、`moduleLoader.create` 在 `:73`）：模块段 → 插件段 → **每个 entry 激活后**才把 DOM 交给 UI 渲染器（`packages/client/web/README.md:38`、`:73`）；浏览器侧的六步与失败面见 [`../../two-tree-runtime/client/tree/03-browser-boot-and-first-render-handoff.md`](../../two-tree-runtime/client/tree/03-browser-boot-and-first-render-handoff.md) | 任一 entry 导入失败或停在非活跃态 → 聚合错误，**整页停在 boot page** |
 
 这条链的设计判断值得记住：**认证在 HTML 之前**，所以未认证请求拿不到任何页面骨架；**注入在渲染之中**，所以插件贡献的是结构化行而不是字符串拼接；**挂 UI 在全部 entry 激活之后**，所以「半个界面」不会出现——失败是全页可见的，不是静默缺失。
 
@@ -98,7 +98,7 @@
 |---|---|---|
 | patch 里只写 `- id: my-row`，期待新增一行 | `--dump-config` 报 `patch: entry "my-row" not found`；bundle 仍在 roster，启动后行不存在、插件不跑 | 源码语义（`applyEntryPatches`） |
 | 替换 `web-startup` 只解析自己关心的 flag | **不报错**：`--public-url` 被静默忽略，boot 仍打印 `http://127.0.0.1:…`；缺的是 TLS 与对外广告，不是"少个功能" | 实测验证 |
-| 在 `apply` 里做长初始化后再准备首屏 | readiness 被推迟；HMR 侧拿不到 `appReady` 会抛 `Profile HMR requires application readiness` | 源码守卫（`hmr/src/index.ts:369`） |
+| 在 `apply` 里做长初始化后再准备首屏 | readiness 被推迟；HMR 侧拿不到 `appReady` 会抛 `Profile HMR requires application readiness` | 源码守卫（`hmr/src/index.ts:370`） |
 | 未带 token 直接访问首页 | **401**，不是页面 | 实测验证 |
 
 ## 自证配方
@@ -122,4 +122,4 @@ curl -s -b '<cookie>' http://127.0.0.1:<port>/ | grep -o '__DSH_BOOT__' | head -
 
 ## 本页的边界
 
-层序与 patch 语义归 [`00-map.md`](./00-map.md)，patch 算法实现归 [`../../two-tree-runtime/framework/03-loader-include-and-javascript-expression-timing.md`](../../two-tree-runtime/framework/03-loader-include-and-javascript-expression-timing.md)，运行时重载归 [`03-user-patch-hmr.md`](./03-user-patch-hmr.md)；准入与失败矩阵归 [`../lifecycle/04-启动.md`](../lifecycle/04-startup.md)；首启与产品初始化归 [`../lifecycle/08-首启与产品初始化.md`](../lifecycle/08-first-run-initialization.md)。本页只回答「什么时候能做什么」。
+层序与 patch 语义归 [`00-map.md`](./00-map.md)，patch 算法实现归 [`../../two-tree-runtime/framework/03-loader-include-and-javascript-expression-timing.md`](../../two-tree-runtime/framework/03-loader-include-and-javascript-expression-timing.md)，运行时重载归 [`03-user-patch-hmr.md`](./03-user-patch-hmr.md)；准入与失败矩阵归 [`../lifecycle/04-startup.md`](../lifecycle/04-startup.md)；首启与产品初始化归 [`../lifecycle/08-first-run-initialization.md`](../lifecycle/08-first-run-initialization.md)。本页只回答「什么时候能做什么」。

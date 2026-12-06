@@ -16,12 +16,12 @@ SDK 的请求面是 `initialize` / `session/prompt` / `session/resume` / `sessio
 
 **保证：**
 
-- `session/new`：新鲜 agent，绝对 `cwd`。非空 `additionalDirectories` 拒绝（`packages/acp/acp/src/index.ts:520-527`）；`mcpServers` 非空则**接受并验证**（`:210` 传入 `AcpSession.create`），配置错抛 `AcpMcpConfigError` → invalidParams（`:220`），`initialize` 广告 `mcpCapabilities: { http: true }`（`:188`，capabilities 块 `:184-193`）。
-- `session/list` / `session/resume` / `session/close` / `session/set_config_option`：均已实现并注册（`packages/acp/acp/src/index.ts:389-392`）。`initialize` 的 `sessionCapabilities` 只广告 `close` / `list` / `resume`（`:190`）；`set_config_option` 由 `session/new` / `session/resume` 返回的 configOptions 与 `:392` 的注册体现，不是独立能力位。list 是确定性 newest-first 分页（`sessionListPageSize` 可配），按物理目录身份过滤 `cwd`，只列持久化的 root 会话（排除活跃、subagent origin、带 parent 的条目，`:310-314`）；resume 校验同目录后才恢复持久 log，排除 origin / parentSession（`:253`）；set_config_option 序列化更新广告的 `model` / `reasoning_effort`。
+- `session/new`：新鲜 agent，绝对 `cwd`。非空 `additionalDirectories` 拒绝（`packages/acp/acp/src/index.ts:509-518`）；`mcpServers` 非空则**接受并验证**（`:209` 传入 `AcpSession.create`），配置错抛 `AcpMcpConfigError` → invalidParams（`:218`），`initialize` 广告 `mcpCapabilities: { http: true }`（`:187`，capabilities 块 `:183-192`）。
+- `session/list` / `session/resume` / `session/close` / `session/set_config_option`：均已实现并注册（`packages/acp/acp/src/index.ts:384-388`）。`initialize` 的 `sessionCapabilities` 只广告 `close` / `list` / `resume`（`:189`）；`set_config_option` 由 `session/new` / `session/resume` 返回的 configOptions 与 `:388` 的注册体现，不是独立能力位。list 是确定性 newest-first 分页（`sessionListPageSize` 可配），按物理目录身份过滤 `cwd`，排除活跃与 `origin === 'subagent'`（允许带 `parentSession` 的 fork 会话，`:307-313`）；resume 校验同目录后才恢复持久 log，同样只排除 `origin === 'subagent'`（`:251`）；set_config_option 序列化更新广告的 `model` / `reasoning_effort`。
 - `initialize`：仅当挂了 durable attachment store、且配置的精确 provider/model 声明了 image input 时，才广告图像 prompt；音频和 embedded context 恒为 false。
 - `session/prompt`：按线序保留文本与受支持的 inline 图像；resource link 变成 `[resource_link name=… uri=…]`。整批图像先校验、再按最新精确 route 复核，然后在 user 事件之前全部 commit。inline base64 准入后丢弃，日志里只留 attachment 引用。每会话一个 in-flight。等到准入、整个 agent idle、以及有序输出投递。正常静默 → `end_turn`，token-limit → `max_tokens`；ACP 取消 / dispose / 未被准入的 turnless slot → `cancelled`。
-- `session/cancel`：先中止尚未进 inbox 的 admission，不取消无关 agent 工作；prompt 一旦进 inbox，才取消该 agent 并等到所拥有区间静默。没有 in-flight prompt 时取消自主工作。请求级取消走 ACP 的 `$/cancel_request`：`@agentclientprotocol/sdk` 把 prompt 请求的 signal abort，落到同一个 `cancelPrompt`（`packages/acp/acp/src/session.ts:273-274`，README 的 `session/cancel` / `$/cancel_request` 行）。
-- `session/update`：只投递 committed 事实的语义更新，保序、每会话串行化——已提交 `assistant/message` 里每个非空文本或图像块一个 `agent_message_chunk`、每个非空 reasoning 块一个 `agent_thought_chunk`、已提交 `tool/call` / `tool/result` 一对 `tool_call` / `tool_call_update`、可用时一条 `usage_update`（`packages/acp/acp/src/updates.ts:36`、`:54`、`:80`、`:98`），以及 model / reasoning_effort 的 `config_option_update`（`packages/acp/acp/src/session.ts:224`，由 `llm/adapters-updated` 触发，`index.ts:152-154`）。**assistant** 图像投递前再读并校验完整性；缺失或损坏会使这次 prompt 失败，而不是发占位符。tool/result 里的图像转换失败只记 warn 并丢弃该条 `tool_call_update` 的附加内容，不影响所选 turn 的结算（`session.ts:377-388`）。
+- `session/cancel`：先中止尚未进 inbox 的 admission，不取消无关 agent 工作；prompt 一旦进 inbox，才取消该 agent 并等到所拥有区间静默。没有 in-flight prompt 时取消自主工作。请求级取消走 ACP 的 `$/cancel_request`：`@agentclientprotocol/sdk` 把 prompt 请求的 signal abort，落到同一个 `cancelPrompt`（`packages/acp/acp/src/session.ts:246-249`，README 的 `session/cancel` / `$/cancel_request` 行）。
+- `session/update`：只投递 committed 事实的语义更新，保序、每会话串行化——已提交 `assistant/message` 里每个非空文本或图像块一个 `agent_message_chunk`、每个非空 reasoning 块一个 `agent_thought_chunk`、已提交 `tool/call` / `tool/result` 一对 `tool_call` / `tool_call_update`、可用时一条 `usage_update`（`packages/acp/acp/src/updates.ts:36`、`:54`、`:80`、`:98`），以及 model / reasoning_effort 的 `config_option_update`（`packages/acp/acp/src/session.ts:197`，由 `llm/adapters-updated` 触发，`index.ts:151-153`）。**assistant** 图像投递前再读并校验完整性；缺失或损坏会使这次 prompt 失败，而不是发占位符。tool/result 里的图像转换失败只记 warn 并丢弃该条 `tool_call_update` 的附加内容，不影响所选 turn 的结算（`session.ts:349-359`）。
 - `session/request_permission`：带 tool call id 的、桥拥有的审批，一次性 allow/reject。客户端可自动答。
 - 拆连接与 Cordis dispose 共用一份 teardown：先拒新 session/prompt，取消并排空 admission / agent 活动 / 有序输出，只排空本连接拥有的可续后代，flush persistence，再并行 dispose。别的前端共用 Context 时，它们的森林还在。
 
@@ -41,10 +41,10 @@ SDK 的请求面是 `initialize` / `session/prompt` / `session/resume` / `sessio
 
 **保证：**
 
-- `session/prompt` **立刻**返回 `{ messageId }`（inbox 准入 id），不等 idle；`initialize` 之前的 prompt 被拒（`packages/sdk/server/src/server.ts:197`）。
+- `session/prompt` **立刻**返回 `{ messageId }`（inbox 准入 id），不等 idle；`initialize` 之前的 prompt 被拒（`packages/sdk/server/src/server.ts:263`）。`session/query`（`packages/sdk/protocol/src/types.ts:99-114,213`、实现 `server.ts:289-332`）统一分派文本：匹配 slash command 时执行命令并返回 `{ kind: 'command', execution }`，并在其带动的模型/goal 活动收束时发送 `session.query.completed`（`types.ts:199-204`）；普通文本则委托 `prompt()` 返回 `{ kind: 'prompt', messageId }`。
 - `initialize` 是就绪边界：处理前先 `ctx.get('loader')?.await()` 等整棵当前树结算，避免异步 sibling Loader 条目（如 MCP 工具发现）未完成时宣称 ready。
-- `session/resume` 恢复一个持久 Session 并修复被打断的最后一轮，不重放旧事件；`session/wait` 等该 agent 与其受管后代都静默；`session/working-directory/get|set` 读写该 Session 的工作目录（`packages/sdk/protocol/src/types.ts:148-151`，实现 `server.ts:222`、`:349-355`、`:361-366`）。
-- 同一 Context 内每条 `session/event` 都转成 `session.event`，每条 `agent/status` 都转成 `session.status`；`session/created` 的子 Session 发 `subagent.started`，`subagent/end` 只在 `local` 为 true 时发 `subagent.finished`（`packages/sdk/server/src/server.ts:120-147`）。订阅不按「是否由 SDK 创建」过滤。
+- `session/resume` 恢复一个持久 Session 并修复被打断的最后一轮，不重放旧事件；`session/wait` 等该 agent 与其受管后代都静默；`session/working-directory/get|set` 读写该 Session 的工作目录（`packages/sdk/protocol/src/types.ts:214-217`，实现 `server.ts:341-357`、`:366-383`、`:419-432`）。
+- 同一 Context 内每条 `session/event` 都转成 `session.event`，每条 `agent/status` 都转成 `session.status`；`session/created` 的子 Session 发 `subagent.started`，`subagent/end` 只在 `local` 为 true 时发 `subagent.finished`（`packages/sdk/server/src/server.ts:164-207`）。订阅不按「是否由 SDK 创建」过滤。
 - `initialize.maxTokens` 可变成该 SDK 创建的 agent 及其进程内后代的输出上限。
 - `shutdown`：刷新响应，dispose 根 ctx，exit 0。
 
@@ -53,7 +53,7 @@ SDK 的请求面是 `initialize` / `session/prompt` / `session/resume` / `sessio
 - 把某条 prompt 对应到某条 `assistant/message` 或 `turn/end`。独立请求可以在同一 session 上继续排队。自动化区间由客户端自己定义和观察。
 - 线上的 per-session close 或 prompt-cancel。SDK 创建的 agent 活到进程关机。
 - 检查兄弟插件有没有 stdout logger——配错就会污染通道。
-- 任意提供方的自动 mount：已登记的 adapter 能复用；唯一 fallback 是 `dsh-llm-deepseek-api-key`（`packages/sdk/server/src/server.ts:19`、`:170-173`），不是无 `apply` 的传输库 `dsh-llm-deepseek`。
+- 任意提供方的自动 mount：已登记的 adapter 能复用；唯一 fallback 是 `dsh-llm-deepseek-api-key`（`packages/sdk/server/src/server.ts:25`、`:233-236`），不是无 `apply` 的传输库 `dsh-llm-deepseek`。
 
 子 agent 完成通知只在生命周期快照的 `local` 为 true 时转发。提供方名字、child id、耐久 lineage **不**构成 locality。
 

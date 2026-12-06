@@ -59,7 +59,7 @@ Inbox → Backlog → Ready → In progress → In review → Done 与 No action
 
 ## 5. PR CI 消费仓库拥有的检查
 
-`.github/workflows/ci.yml` 只监听 `pull_request`，新 head 会取消同一 ref 的旧 run。Workflow 负责 runner、权限、并发、缓存和 job 聚合；实际检查集合由 `package.json` 与 `scripts/run-gates.ts` 的顶层命令拥有。
+`.github/workflows/ci.yml` 与同级 `ci-python.yml`、`ci-windows.yml` 只监听 `pull_request`，新 head 会取消同一 ref 的旧 run（分支合并门禁还配合 [`pr-check-on-head-branch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/pr-check-on-head-branch.yml)、[`pr-check-after-approve.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/pr-check-after-approve.yml) 与 [`pr-check-on-base-branch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/pr-check-on-base-branch.yml) 三条 `Policy` 工作流）。Workflow 负责 runner、权限、并发、缓存和 job 聚合；实际检查集合由 `package.json` 与 `scripts/run-gates.ts` 的顶层命令拥有。
 
 具体 job 分层、required 聚合、本地证据与 Windows 信号的关系由 [Evidence routing](./04-gates-and-local-checks.md) 统一说明；本页只保留 PR 事件怎样进入 CI，以及 workflow 与仓库检查逻辑怎样分工。
 
@@ -77,5 +77,5 @@ Dependabot 按 npm、Python `uv` 和 GitHub Actions 三个 ecosystem 创建依�
 - DSH [Issue management policy](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/issue-management/policy.mjs)：PR metadata 适用条件、Issue 校验和 Project 状态转换函数（实现在 rules.mjs，policy.mjs 为分发入口）。
 - DSH [Issue policy workflow](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/issue-policy.yml)：哪些 PR 事件触发 policy，以及为什么检出默认分支的可信实现。
 - DSH [Issue lifecycle workflow](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/issue-lifecycle.yml)：哪些 Issue、PR 和 review 事件可以写 Project 状态。
-- DSH [PR CI workflow](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/ci.yml)：PR runner、权限、并发、job 依赖与 required 聚合。
+- DSH [PR CI workflows](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/ci.yml)（同属 [`ci-python.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/ci-python.yml)、[`ci-windows.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/ci-windows.yml) 与 `Policy` 三件套 `pr-check-*.yml`）：PR runner、权限、并发、job 依赖与 required 聚合。
 - DSH [Dependabot configuration](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/dependabot.yml)：自动依赖 PR 的 ecosystem 与预置 labels。

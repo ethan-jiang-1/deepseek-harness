@@ -41,6 +41,13 @@
 2. **调用方取消错误码改变**（[ptc-caller-cancellation](../../docs/upgrade-guide/v0.2.1-rc.3/ptc-caller-cancellation/guide.zh.md)）：调用方取消 `run_code` 时错误码从 `CODE_RUN_FAILED` 改为 **`ABORTED`**。
 3. **保留状态 PTC 超时恢复**（[retained-ptc-timeout](../../docs/upgrade-guide/v0.2.2-alpha.2/retained-ptc-timeout/guide.zh.md)）：超时或取消先协作式停止，确认失败时才强杀进程兜底。
 
+### 2.3 工具并发声明：`isConcurrencySafe`（默认排他）
+
+- **变化**（见 [contracts.ts](../../packages/core/tools/src/contracts.ts)、[schema.ts](../../packages/core/tools/src/schema.ts) 与 [pipeline.ts](../../packages/core/tools/src/pipeline.ts)）：
+  - `defineTool()` 与 `Tool` 新增可选方法 **`isConcurrencySafe?(args): boolean`**（不会暴露到发给模型的 `schemas()`）。
+  - 未声明 `isConcurrencySafe` 的工具在 `ToolExecutionPipeline` 中默认按 `exclusive` 排他顺序执行；内置只读工具（如 `read`、`read_image`、`glob`、`grep`、`web_search`、`web_fetch`、`team_task_list`、`team_task_get`）在 `0.2.2` 已显式返回 `true` 以并发执行。
+- **对外部插件的影响**：你自己写的只读工具不加这个字段依然能正确跑（只是串行）；若要享受批量并发加速且确认无副作用，可补充 `isConcurrencySafe: () => true`。
+
 ---
 
 ## 3. 文件系统工具默认行为反转：`write`/`edit` 不再要求先读

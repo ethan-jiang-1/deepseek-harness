@@ -74,7 +74,7 @@ it('model calls todo_write: a tool/call, a non-error tool/result, and a todo/wri
 - **可选性**：`PATH: ''` 启动——"Loading the optional package must not probe or start a Codex binary"（可选依赖缺席时不探测、不启动）；
 - **拓扑**：Bundle default + 两个命名实例（`codex-primary`/`codex-secondary`）+ 各自的 capabilities JSON（`agentOptions`/`agentPreset`/`outputSchema`/`depthLimit` 逐项断言——本例三实例全 false）+ `inheritsParentContext`；
 - **结构来自产品面**：直接传入同目录 `fixtures/loader/codex.patch.yml` 给 `driver.ts` 装配验证（不另外读 `package.json` 的 `dsh.bundle.patch`）；
-- **CI 挂载**：此文件在 built-bin-smoke 门的 16 文件清单里（[07](../execution/07-dsh-ci-gates-and-reliability.md)），CI 用 built `lib/` 以 `DSH_EXAMPLE_MODE=lib` 再跑一遍。
+- **CI 挂载**：此文件在 built-bin-smoke 门的 17 文件清单里（[07](../execution/07-dsh-ci-gates-and-reliability.md)），CI 用 built `lib/` 以 `DSH_EXAMPLE_MODE=lib` 再跑一遍。
 
 可抄骨架：
 
@@ -146,7 +146,7 @@ class RecordingAdapter extends LlmAdapter {
 2. 场景 `config:` 覆盖被测插件的参数（`agent-instructions.maxBytes: 65536`、`projectRootMarkers`）；
 3. 基础设施插件经 `!!js` 表达式落位（`session-persistence-jsonl.root: !!js dshHomePath('sessions')`——cordis.yml 允许 `!!js` 于 plugin `config`，[01](../philosophy/01-dsh-testing-philosophy-and-doctrine.md)）。
 
-结果：**真实插件 + 场景配置 + 回放模型流**进 250 个录制场景——插件的 model-visible 面在每个 PR 被无 key 复验。
+结果：**真实插件 + 场景配置 + 回放模型流**进 307 个录制场景——插件的 model-visible 面在每个 PR 被无 key 复验。
 
 ## 为什么这么定（解释）
 

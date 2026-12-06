@@ -13,7 +13,7 @@
 *   **管理 RPC**：走 OpenSSH master 的 exec 流（`start()`）。
 *   **程序流**：每条程序流（stdin/stdout/stderr/fd 7 控制流/终端）经 `connectStream()` 转发一条独立 Unix socket，建独立 SSH channel。
 *   **安全性**：每流 256-bit TLS-PSK 双向认证，伪造不了管理应答。
-*   **[Watchpoint] 如果连接不稳定**：检查 `SSH_PROTOCOL_VERSION = 2` 及 ControlPersist 设置。所有 channel 共享带宽，传输失败会导致 pending operation 全部置废。
+*   **[Watchpoint] 如果连接不稳定**：检查 `SSH_PROTOCOL_VERSION = 3`（`packages/ssh/ssh/src/protocol.ts:10`）及 ControlPersist 设置。所有 channel 共享带宽，传输失败会导致 pending operation 全部置废。
 
 ## 三个执行面 (Seams)
 

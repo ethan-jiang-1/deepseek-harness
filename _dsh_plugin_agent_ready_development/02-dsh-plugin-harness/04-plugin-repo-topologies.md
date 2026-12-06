@@ -133,7 +133,7 @@ export default defineConfig({
 })
 ```
 
-若客户端组件还引入了 `.module.css` 或本地小图标，可在 `tsdown.config.ts` 的 `plugins` 中补充 `lightningcss` 样式注入插件（按 `packages/client/tsdown.client.ts` 的 `data-plugin` / `data-plugin-css` 标签约定在工厂执行期挂载 `<style>`，以便插件禁用时由 `dsh-client-modules` 自动回收样式）。插件仓 `package.json` 的构建脚本写成 `"build": "tsc -b && tsdown"` 即可先产出 Host 代码与双端 `.d.ts`，再叠加浏览器 `lib/client.js`。
+若客户端组件还引入了 `.module.css` 或本地小图标，可在 `tsdown.config.ts` 的 `plugins` 中补充 `lightningcss` 样式注入插件（按 `packages/client/tsdown.client.ts` 的 `data-plugin` / `data-plugin-css` 标签约定在工厂执行期挂载 `<style>`，以便插件禁用时由 `dsh-client-modules` 自动回收样式）；`src/client/assets/` 下的静态图片须输出为带 12 位内容摘要前缀的 `lib/assets/*` 并在 `package.json` 导出 `"./assets/*": "./lib/assets/*"`，由构建将导入重写为 `require.asset("plugins/<pkg>/assets/<emitted>")`。插件仓 `package.json` 的构建脚本写成 `"build": "tsc -b && tsdown"` 即可先产出 Host 代码与双端 `.d.ts`，再叠加浏览器 `lib/client.js`。
 
 ### 2.3 Web 前端怎么跟 Node 宿主插件通信？`TypertRemoteService` 五步标准闭环
 
@@ -278,17 +278,17 @@ export function apply(ctx: Context, config: Config): void {
 
 使用 `Volatile<T>` 时守住三条契约（依据 [`docs/cookbook/adding-a-settings-card.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-settings-card.md)）：① 在每次业务操作启动瞬间调用 `config.retries.get()` 抓取一次快照（不要在 `apply` 顶层解构缓存旧值，也不要在单次请求中途反复 `.get()` 导致前后不一致）；② 跨字段联合校验用 `.check()` 挂载（在宿主落盘前执行，不会污染序列化的表单 Schema）；③ 敏感字段加 `.role('secret')` 阻止回显，或优先接入 `@deepseek-ai/dsh-credentials` 凭据引用。
 
-### 规则三：插件详情页扩展槽位 vs 官方内置特性预览图的真实边界
+### 规则三：插件详情页扩展槽位与 `meta.detail` 图文预览规范
 
 如果你的全栈插件想在“设置 → 插件”详情页上增强展示（例如显示远端连接状态徽标、版本更新提示或自定义操作区），可以在客户端注册 `plugins.detail.actions`（页头操作控件）、`plugins.detail.badge`（标题旁标签）或 `plugins.detail.section`（正文下方扩展区块），根据传入的 `subject`（`{ kind: 'bundle', pkg }`、`{ kind: 'row', pkg, row }` 或 `{ kind: 'item', id }`）精确匹配目标插件，无关对象直接返回 `null`。
 
-但务必注意一条常被外部作者误解的边界：**DSH 官方内置 Bundle 详情页里的 640×300 大尺寸特性插画（`BUNDLE_PREVIEWS`）不对第三方插件开放清单声明接口**：
+与此同时，DSH 已将内置与第三方 Bundle 的详情页特性预览统一收口到 **`package.json` / `locale/*.json` 的 `meta.detail` 字段**（指向随 `files: ["docs"]` 一起打包的 `docs/DETAIL.md` / `docs/DETAIL.zh.md`，以及同目录的 `640×300` `preview.svg` / `preview.zh.svg`）：
 
-> Plugin Manager owns optional feature illustrations for built-in bundles. Follow this guide when editing its internal `BUNDLE_PREVIEWS` map. Packages cannot declare illustrations through their manifest or exports; third-party plugins have no preview interface.
+> A feature preview is an optional illustration in a bundle's detail document, the document that its page in **Plugins** shows below the description. Follow this guide when drawing one for an official bundle. The detail document itself is declared through `meta.detail`.
 >
 > — DSH [`docs/cookbook/adding-a-plugin-preview.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-plugin-preview.md)
 
-独立第三方插件仓应专注于提供准确的 `locale/en.json`、`locale/zh.json` 描述文案、`Volatile<T>` 设置表单以及按需挂载的 `plugins.detail.section` 交互区，不要在 `package.json` 里臆造不存在的预览图字段。
+独立第三方插件仓若想配特征预览图，须严格遵守自包含约束（单张固定 `width="640" height="300" viewBox="0 0 640 300"`、`docs/DETAIL.md` 仅放单行图片引用、所有文字转成路径轮廓而不保留 `<text>`、`foreignObject`、外部资源或脚本、单文件不超过宿主默认的 5 MiB 上限并兼顾明暗主题），并将 `files` 清单加上 `"docs"`；不需要插画的插件只需省略 `meta.detail`，详情页会自动回退渲染 `README.md`。
 
 ### 规则四：`cordis.yml` 动态表达式只能写双感叹号 `!!js`，且仅限 `config` 与 `disabled`
 

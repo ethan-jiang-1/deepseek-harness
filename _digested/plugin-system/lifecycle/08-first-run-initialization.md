@@ -14,8 +14,8 @@ DSH **没有**插件级的 first-run 或 migration 钩子。所以「首次运�
 
 | 实例 | 凭据 | 幂等靠什么 | 失败处置 |
 |---|---|---|---|
-| profile 首建 | 文件是否存在（`packages/boot/app-boot/src/profile.ts:262`） | 已有文件一律不写 | 保留旧文件 |
-| `settings.yaml` 导入 | 文件是否已被改名（`packages/settings/settings/src/index.ts:238`） | **先改名再写**，中途崩溃也不会重来 | 被拒段落留在改名后的文件里 |
+| profile 首建 | 文件是否存在（`packages/boot/app-boot/src/profile.ts:198`） | 已有文件一律不写 | 保留旧文件 |
+| `settings.yaml` 导入 | 文件是否已被改名（`packages/settings/settings/src/index.ts:241`） | **先改名再写**，中途崩溃也不会重来 | 被拒段落留在改名后的文件里 |
 | 存储版本戳 | `PRAGMA user_version`（`packages/storage/storage-sqlite/src/schema.ts:20`）、域版本（`packages/storage/storage-domain/src/spec.ts:39`、`:56`） | `user_version` 必须等于；域版本按接受集 | 集外记录丢弃；不迁移 |
 | desktop 运行树 | `desktop-runtime.json` 校验（`apps/desktop/src/runtime-tree.ts:12`） | 校验通过才用这份运行时 | 进原生恢复 |
 
@@ -38,7 +38,7 @@ find "$H" -type f | sort > /tmp/tree2
 diff /tmp/tree1 /tmp/tree2        # 零差异
 ```
 
-结果：首次初始化产出 4 个文件（`package.json`、`cordis.patch.yml`、`cordis.yml`、`pnpm-workspace.yaml`），第二次运行**文件树与输出都零差异**；`cordis.yml` 的内容始终是注释加 `[]`。
+结果：首次 `initProfile` 写入 3 份文件（`package.json`、`cordis.patch.yml`、`pnpm-workspace.yaml`），随后 `prepareProfile` 写入根 `cordis.yml` 共产出 4 个文件；第二次运行**文件树与输出都零差异**，`cordis.yml` 的内容始终是注释加 `[]`。
 
 这条实测说明的是**判据**，不是实现细节：宿主的「一次性」由「文件在不在」担保，而不是由「有没有跑过」的记录担保——所以它天然可重入。
 
@@ -89,7 +89,7 @@ DSH **没有 per-plugin 的数据根**：路径是你自己的 `Config` 字段�
 | **boot-scoped** | 启动时读 config 的 root，一次定盘 | 单项目部署、桌面产品 | 换项目要重启 |
 | **follow** | 按会话 cwd / 每个 workspace 懒初始化 | 多项目、跨目录使用 | 每个 workspace 都要跑一次初始化，且要自己处理并发 |
 
-Host 与 Client 的分工是固定的：`workspaceRegistry.create`（`packages/workspace/workspace/src/index.ts:238` 的 `WorkspaceService.create`）与 `sessionController.create`（`packages/api/session-controller/src/index.ts:301`）负责建；**选中**由 client 的 `uiWorkspace.openSession` 负责（用法见 `packages/client/ui-chat/src/client/apply.ts:291`）。
+Host 与 Client 的分工是固定的：`workspaceRegistry.create`（`packages/workspace/workspace/src/index.ts:254` 的 `WorkspaceService.create`）与 `sessionController.create`（`packages/api/session-controller/src/index.ts:307`）负责建；**选中**由 client 的 `uiWorkspace.openSession` 负责（用法见 `packages/client/ui-chat/src/client/apply.ts:310`）。
 
 **换盘其实是三件事**：workspace 注册、session 归属、client 选中。三者不会自动同步——建了不等于归属，归属了不等于选中。
 
@@ -131,7 +131,7 @@ Host 与 Client 的分工是固定的：`workspaceRegistry.create`（`packages/w
 | 先写正式文件、后做校验 | 崩溃留下半文件；下次启动解析失败或 schema 校验不过 | 原子写语义 |
 | 不做 lease，允许多进程同时初始化 | 两个进程各写一遍，后写覆盖先写；「看起来成功了」但状态随机 | 无跨进程锁 |
 | 把「已完成」标记写进 profile patch | 用户改 patch 或重置 profile 后标记消失，首启重新跑一遍 | patch 分层（属用户可编辑层） |
-| 在 `apply` 里同步做完整初始化 | 就绪被推迟；HMR 拿不到 `appReady`，直接抛错 | 实测 + 源码守卫（`hmr/src/index.ts:369`） |
+| 在 `apply` 里同步做完整初始化 | 就绪被推迟；HMR 拿不到 `appReady`，直接抛错 | 实测 + 源码守卫（`hmr/src/index.ts:370`） |
 
 ## 硬限制（附失败信号）
 

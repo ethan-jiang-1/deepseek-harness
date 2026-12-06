@@ -14,10 +14,10 @@
 
 DSH 把全仓的服务、工具和配置都做成了门禁自动刷新的目录，比手工搜代码靠谱得多：
 
-- **想复用底层服务**：查 [`docs/capability-seams.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md)，99 个 `ctx` 服务谁定义、谁实现、谁在用写得明明白白。
+- **想复用底层服务**：查 [`docs/capability-seams.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md)，110 个 `ctx` 服务谁定义、谁实现、谁在用写得明明白白。
 - **想看有哪些模型工具**：查 [`docs/tool-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/tool-catalog.md)。
 - **想看能不能改配置解决**：查 [`docs/config-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/config-catalog.md)。
-- **想看有哪些可选功能包**：看 [`packages/boot/app-boot/src/profile.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/app-boot/src/profile.ts) 里的 `OPTIONAL_BUNDLES` 和 `ON_DEMAND_BUNDLES`。
+- **想看有哪些可选功能包**：看 [`packages/util/official-bundles/src/bundles.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/util/official-bundles/src/bundles.ts) 里的 `OPTIONAL_BUNDLES` 和 `ON_DEMAND_BUNDLES`。
 
 ### 第 3 步：查组装层，搞清楚为什么“默认没看到”
 

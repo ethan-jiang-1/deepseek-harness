@@ -41,7 +41,7 @@
 如果只看表面工具名，很容易以为 DSH 只是一个单线程调 bash 和改文件的编码助手；但只要看一眼官方在哪些包上砸了最多的研发资源，就会发现 **DSH 骨子里的默认姿态是一个“任务拆解与委派调度器”**：
 
 - **`ctx.subagents` 拥有全仓最多的 6 个实现方**：涵盖同进程独立派生（`spawn`）、同进程继承上下文派生（`fork`）、外部 CLI 智能体桥接（ACP / Claude Code / Codex）以及 SDK 宿主驱动（详见 [`packages/subagent/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/subagent/README.md)）。
-- **四套互补的异步与并发工具链齐备**：单步内有并发工具池，跨子代理批处理有运行在独立 Worker 线程里的 `workflow` 编排组（`workflow` + `workflow-ptc` + `tool-workflow`），长耗时命令有后台 `jobs`，多角色协同还有实验性的 `agent-team`（持久花名册 + 共享任务板；具体选型边界见 [FAQ 27](../27_runtime-orchestration-choice/answer.md)）。
+- **四套互补的异步与并发工具链齐备**：单步内有并发工具池，跨子代理批处理有运行在独立 Worker 线程里的 `workflow` 编排组（`workflow` + `workflow-ptc` + `tool-workflow`），长耗时命令有后台 `jobs`，多角色协同还有已转正并默认挂入 `base` 的 `agent-team`（复用标准子智能体 + 共享任务板；具体选型边界见 [FAQ 27](../27_runtime-orchestration-choice/answer.md)）。
 
 把这根支柱和 `goal` 拼在一起，正好构成了一把**“时间 × 空间”双轴剪刀**：
 - **时间轴切分（归 `goal`）**：把原本要连续硬撑三小时的长链路，切成最多 256 轮独立结算、每轮重验现场的短接力；

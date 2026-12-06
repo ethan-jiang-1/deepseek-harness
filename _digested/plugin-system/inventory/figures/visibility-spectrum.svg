@@ -12,7 +12,7 @@
 
   <rect x="550" y="60" width="200" height="100" fill="#fef2f2" stroke="#991b1b" rx="4"/>
   <text x="560" y="80" font-weight="700">On-demand (按需)</text>
-  <text x="560" y="100">Action: 运行时自动下载</text>
+  <text x="560" y="100">Action: 离线卡片，显式按需安装</text>
 
   <text x="50" y="180" fill="red" font-weight="700">W: 门控逻辑是否准确?</text>
 </svg>

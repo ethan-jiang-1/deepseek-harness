@@ -33,12 +33,13 @@
 - [`0013-0.2.1-rc.3-to-0.2.1-rc.5.md`](./0013-0.2.1-rc.3-to-0.2.1-rc.5.md)——第十三次合入（跨 rc.4 与 rc.5，6 个内容提交、388 个文件；思考块渲染可定制、ACP stdout 诊断纪律、客户端 tooltip；343 包不变；**例外扩为 6 项、验收改为内容级**，见「同步操作手册」）
 - [`0014-delegation-corpus-onboarding.md`](./0014-delegation-corpus-onboarding.md)——同基线内容修订（委派专题新增入门三页、28 页统一骨架、10 张新图；跨语料对齐 FAQ 27 的委派深度口径与基线，FAQ 22 引文锚点）
 - [`0015-test-strategy-corpus-reorg.md`](./0015-test-strategy-corpus-reorg.md)——同基线内容修订（测试专题 13 页重排为 16 页：新增资产账本、防漏机制、决策程序三页，重写插件契约页；新增 2 张图；计数收拢到 03）
+- [`0016-0.2.1-rc.5-to-0.2.2-rc.5.md`](./0016-0.2.1-rc.5-to-0.2.2-rc.5.md)——第十四次同步（`0.2.1-rc.5` → `0.2.2-rc.5`，4,210 commits；包 343→374、`ctx` 99→110、Agent Teams 毕业并合并具名 subagent 控制面、`tool-executor-*` 与 `official-bundles` 拆分、Node `>= 24.9.0`、Cordis `4.0.0-rc.11`；执行计划见 [`0016-0.2.1-rc.5-to-0.2.2-rc.5-plan.md`](./0016-0.2.1-rc.5-to-0.2.2-rc.5-plan.md)）
 
 > **分工**：本目录只收**产品源码同步**记录（upstream release tag 对齐、跨度审计与修复）。语料自身的维护轮次（读者反馈驱动的重写、redesign 波次、门禁新增）记在 [`../_coverage/00-corpus-maintenance.md`](../_coverage/00-corpus-maintenance.md)，与本目录互不混写。
 
 编号递增。`0000` 只记录开始消化时的 checkout；同步记录从 `0001` 起。记录里的路径与页面名是**当轮**的样子；页面后来迁移或改名时，现行入口以 [`catalog.json`](../catalog.json) 与 [`_coverage`](../_coverage/00-index.md) 为准，不改写历史记录。
 
-**选基线的口径（0012 定稿）**：只同步**已发布版本的内容**，目标是当前版本的 **release tag**（取 [`../catalog.json`](../catalog.json) 的 `baseline.tag`）。alpha / beta 不追；0.2.1 线尚未 final，所以取最后一个 RC。0006 曾按 npm `latest` 选到 `0.1.5-rc.1`，0007 起改成「最后一个 RC」，沿用至今。
+**选基线的口径（0012 定稿）**：只同步**已发布版本的内容**，目标是当前版本的 **release tag**（取 [`../catalog.json`](../catalog.json) 的 `baseline.tag`）。alpha / beta 不追；0.2.1 与 0.2.2 线均尚未 final，所以分别取最后一个 RC（当前目标 `dsh-v0.2.2-rc.5`）。0006 曾按 npm `latest` 选到 `0.1.5-rc.1`，0007 起改成「最后一个 RC」，沿用至今。
 
 **「跟上 master」的正确含义**：取 master 上**已发布版本的内容**，不是 master 分支头。master 可能领先 release tag 很多未发版提交（0012 时是 **1533 个**）；跟分支头会把未发布机制写进语料，也会让「版本」失去意义。tag 就是目标的唯一名字。
 
@@ -57,8 +58,9 @@
 ### 同步操作手册（照做即可，无需重新推导口径）
 
 ```sh
-# 1. 取上游 tag，确认目标
- git fetch upstream --tags
+# 1. 确认目标 Node / pnpm 并取上游 tag（0.2.2 起要求 Node >= 24.9.0）
+# 若系统默认 /usr/local/bin/pnpm 指向旧全局 Corepack，先切 nvm Node 24（如 `nvm use 24`）再运行 pnpm
+git fetch upstream --tags
 git tag -l 'dsh-v*' --sort=creatordate \
   --format='%(creatordate:iso-strict)  %(refname:short)  %(objectname:short)' | tail -5
 # 选基：alpha/beta 不追；未 final 的线取最后一个 RC
@@ -73,11 +75,12 @@ git archive HEAD _digested _faq_on_digested \
 # 3. 对齐产品树（换成本轮 tag）
 git read-tree -u --reset dsh-vX.Y.Z-rcN
 
-# 4. 回填例外内容（6 项全部）
+# 4. 回填 5 个研究/本地目录（第 6 项脚本需在上游新版上重基，不要直接 checkout HEAD 覆盖！）
 git checkout HEAD -- _digested _faq_on_digested \
-  _dsh_plugin_agent_ready_development _misc .pi \
-  scripts/verify-repository-references.ts \
-  scripts/verify-repository-references.spec.ts
+  _dsh_plugin_agent_ready_development _misc .pi
+
+# 5. 将第 6 项补丁重基到新版 scripts/verify-repository-references.{ts,spec.ts}，并重装工作区依赖
+pnpm run clean && pnpm install
 ```
 
 **验收用内容比对，不要用路径列表**。`read-tree --reset` 只改写 index，工作区按需更新，所以「路径集合相同」不等于「内容相同」；而 `git diff --name-only <tag>` 看的是工作区与 tag 的路径+内容，可用但不够严格。权威判据是**把 index 写成树，与 tag 树逐条比对**：
@@ -110,12 +113,15 @@ comm -23 /tmp/a.txt /tmp/b.txt   # 缺失，必须为空
 - **把版本号写进链接路径，然后每轮批量替换**（0013）。语料的外部引用曾经固定到 `blob/dsh-v0.2.1-rc.N/...`，结果是「换一个版本核验」变成改 322 行文本。实测 128 个目标路径中 125 个在 rc.2 与 rc.5 之间逐字节相同——版本号在链接里不承载信息。**已改为链接一律指向 `blob/master/`**，核验版本只记在 `catalog.json` 一处；`_digested/verify.mjs` 与 `_dsh_plugin_agent_ready_development/verify.mjs` 的白名单锁死只允许 `master`（`main`、tag、SHA 一律拒）。**同步时不要再改这批链接**；真需要版本的地方只写路径与文字，不写裸 URL。
 - **只看路径不看内容**。`read-tree` 之后的 index 与工作区可能短暂不一致，必须 `git write-tree` 后比 blob，才叫零差异。
 - **中文路径的 `quotePath` 陷阱**。`git ls-tree` 不转义、`git ls-files` 默认转义，混用时会出现约 65 条假差异（正好是语料里带中文的文件数）。两边都加 `-c core.quotePath=false`。
+- **把第 6 项例外当成整文件覆盖、不随上游合并**。上游会演进 `scripts/verify-repository-references.{ts,spec.ts}` 的默认校验逻辑（例如 `0.2.2-rc.5` 新增纯十进制数字跳过与 `uv.lock` 测试），整文件 `checkout HEAD` 会丢掉上游改进与单测；正确做法是在 `read-tree` 后的新版脚本上重基「研究语料前缀跳过 commit-hash」的最小补丁。
+- **未在 Node 24 下跑 `pnpm run clean && pnpm install`**。包增删与引擎升版（`343 → 374`、`node >= 24.9.0`）后若沿用旧全局 Corepack `pnpm` 或旧包残留目录，会触发 `ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING` 或幽灵依赖错误。
 
 ### 同步后必跑的检查
 
 ```sh
-node _digested/verify.mjs              # 语料自检
-pnpm run verify-repository-references  # 验证第 6 项例外仍然生效
+node _digested/verify.mjs                                          # 语料自检
+pnpm run verify-repository-references                              # 验证第 6 项例外仍然生效
+pnpm exec vitest run scripts/verify-repository-references.spec.ts    # 验证上游与语料单测均绿
 ```
 
 **这条口径是本目录的唯一权威**：同步前先读本节，照「同步操作手册」做一遍即可，不需要再向任何人确认「是全树跟上还是只保留下划线目录」——**答案是：全树跟上目标 tag，只保留上表 6 项**。

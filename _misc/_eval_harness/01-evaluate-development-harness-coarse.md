@@ -4,9 +4,9 @@
 
 **谁执行、谁读。** 评估由 coding agent 执行：它按本协议对目标仓库跑一遍，写出一份 Markdown 报告（第 6 节：评分卡（scorecard）、缺口清单（gap list）、切片走查（slice walkthrough）记录、三张清单，末尾列出需要人回答的问题；快诊（quick check）只出前三张表）。人读本文是为了理解判据；人读报告是为了复核证据、回答末尾的问题、决定下一步——**人不打分，也不填表**。
 
-**前置知识。** 无。本文不假设你读过任何其它材料，术语在本页定义。文中出现的 DeepSeek Harness（DSH）只是**例证**：钉版在 commit `687f282e8625c6b8d11ff58211a90524be2e4317`（`dsh-v0.2.1-rc.2` 的 release commit），用来指认"这件事在成熟仓库里长什么样"。本文只有 §1 一条带链接的原文引文；其余例证在 [02](./02-evaluate-development-harness-fine.md) 各卡不带链接的"例证（可选核对）"段落里——**不打开任何链接也能核对**。
+**前置知识。** 无。本文不假设你读过任何其它材料，术语在本页定义。文中出现的 DeepSeek Harness（DSH）只是**例证**：钉版在 release tag `dsh-v0.2.2-rc.5`（tag commit `9c2670d3bce5275e0d1610272958121af87787bb`），用来指认"这件事在成熟仓库里长什么样"。本文只有 §1 一条带链接的原文引文；其余例证在 [02](./02-evaluate-development-harness-fine.md) 各卡不带链接的"例证（可选核对）"段落里——**不打开任何链接也能核对**。
 
-**编号约定。** 维度用两字母前缀（知识归位 `KN` / 变更路径 `CP` / 证据与交付 `EV` / 状态与上下文 `ST` / 维护与发布 `MT`），探针（probe）用 `PB`，证据级（evidence level） `EL`，信息缺口（information gap） `IG`，成熟度档（maturity level） `MG`；完整对照见 [README 的标识符约定](./00-index.md#标识符约定token)。
+**编号约定。** 维度用两字母前缀（知识归位 `KN` / 变更路径 `CP` / 证据与交付 `EV` / 状态与上下文 `ST` / 维护与发布 `MT`），探针（probe）用 `PB`，证据级（evidence level） `EL`，信息缺口（information gap） `IG`，成熟度档（maturity level） `MG`；完整对照见 [`00-index.md` 的标识符约定](./00-index.md#标识符约定token)。
 
 **两份粒度。** 本文（`01`）是粗粒度（coarse-grained）：定义、两轴（two axes）、十七维粗判（coarse check）、报告格式与自检。**细粒度（fine-grained）**（[`02`](./02-evaluate-development-harness-fine.md)）才有每维的探针（probe）、锚点（anchor）与封顶规则（cap rules）。快诊（quick check）和全量用同一条：**只在粗判（coarse check）为红、这一轮要动、或要写成最终结论的维度上翻 02。** 全量是十七维都做粗判，不是把 02 的探针（probe）全部跑完。**粗粒度（coarse-grained）定下来后基本不动，细粒度（fine-grained）会持续增补。**
 
@@ -106,7 +106,7 @@ agent 能直接看到的只有仓库和它有权访问的历史。先把"提问"
 
 > This codebase is developed primarily by coding agents. Agents follow enforced gates far more reliably than prose conventions.
 >
-> — DSH [`quality-gates` Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/687f282e8625c6b8d11ff58211a90524be2e4317/.agents/notes/archived/process/2026-06-11-quality-gates.md)
+> — DSH [`quality-gates` Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-06-11-quality-gates.md)
 
 因果是反的：**因为干活的主力天然缺背景、会忘、会走捷径，仓库才被迫把成本结构整个反过来**——让"读对、改对"成为阻力最小的路径，让"读错、改错"在离错误源头最近的地方被机器拒绝。
 

@@ -10,7 +10,7 @@ Runtime Profile 决定一个 `dsh` 进程**启动时装入什么**：浏览器�
 
 ![profile 的两种所有者：launcher 发现，应用自带目录](./figures/loading-paths.svg)
 
-- **launcher profile**（五个，`dsh --profile <name>`）：住在 `$DSH_HOME/profiles/<name>`，由 `loadProfile` 发现；模板登记在 `PROFILE_TEMPLATES`（`packages/boot/app-boot/src/profile.ts`），本专题是模板清单与各 profile 差异的唯一家。
+- **launcher profile**（五个，`dsh --profile <name>`）：住在 `$DSH_HOME/profiles/<name>`，由 `loadProfile`（`packages/boot/app-boot/src/profile.ts`）发现；模板登记在 `PROFILE_TEMPLATES`（`packages/util/official-bundles/src/bundles.ts`），本专题是模板清单与各 profile 差异的唯一家。
 - **应用自有 profile**：`loadProfileDirectory(binName, dir, installAnchor, options)` 直装一个已初始化的绝对目录——不经 home 发现、不做 shipped 归一化、不认模板。现行唯一实例是 Electron 的 `desktop`（`desktop` 名被保留，CLI 一律拒绝），见 [`06-desktop.md`](./06-desktop.md)。
 
 两组数数法别混，都是五但成员不同：**launcher profile** 是 web / headless / sdk / sdk-minimal / acp；**base-backed 组合**是 web / headless / sdk / acp / desktop。差异在两端：sdk-minimal 是独立树不叠 base（所以在 launcher 里、不在 base-backed 里），desktop 由 Electron 直装（所以在 base-backed 里、不在 launcher 里）。
@@ -74,7 +74,8 @@ web 与 desktop 的「两棵树」形状（host 半边 + 浏览器半边）归 [
 
 | 路径 | 角色 |
 |------|------|
-| `packages/boot/app-boot/src/profile.ts` | `PROFILE_TEMPLATES`、`initProfile`、`loadProfile`、`loadProfileDirectory` |
+| `packages/util/official-bundles/src/bundles.ts` | `PROFILE_TEMPLATES` 与官方 bundle 清单 |
+| `packages/boot/app-boot/src/profile.ts` | `initProfile`、`loadProfile`、`loadProfileDirectory` |
 | `packages/bundle/base/cordis.patch.yml` | base-backed 组合共享的核心插件清单 |
 | `packages/bundle/{web-app,headless,sdk-app,sdk-minimal,acp-app}/cordis.patch.yml` | 各 profile 特有层 |
 | `packages/util/http-proxy/` | launcher 在任何行 mount 之前装的进程级出网代理（机制见 [`../capability-seams/06-外发代理策略.md`](../capability-seams/integration/01-egress-proxy.md)） |

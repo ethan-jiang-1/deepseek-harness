@@ -39,7 +39,7 @@
 ## 三、第三层：生成器、门禁脚本与诚实边界出处
 
 - **生成目录与 `doc-sync` 门禁实现**
-  - 9 对 `gen-*` / `verify-*` 脚本入口与 `doc-sync` 叶子门禁表：[`package.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/package.json)、[`scripts/run-gates.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts)、[`scripts/gen-config-catalog.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/gen-config-catalog.ts)、[`docs/tool-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/tool-catalog.md)
+  - 18 对 `gen-*` / `verify-*` 脚本入口（19 个 `gen-*`，外加 `verify-persistence-changes --check`）与 `doc-sync` 叶子门禁表：[`package.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/package.json)、[`scripts/run-gates.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts)、[`scripts/gen-config-catalog.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/gen-config-catalog.ts)、[`docs/tool-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/tool-catalog.md)
   - 常驻文档词数上限清单：[`scripts/doc-budgets.manifest.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/doc-budgets.manifest.json)
   - Note 分类、现在时标题检查与归档哈希校验：[`scripts/agent-note-tree.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/agent-note-tree.ts)、[`scripts/verify-agent-note-format.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-agent-note-format.ts)、[`scripts/archived-agent-notes.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/archived-agent-notes.ts)
 - **可重算证据、快照世代、持久化确认与门禁自述边界**

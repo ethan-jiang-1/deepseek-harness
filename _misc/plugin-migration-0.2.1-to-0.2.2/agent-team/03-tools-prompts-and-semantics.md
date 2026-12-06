@@ -25,8 +25,9 @@
    - `wait_agent` 只监听**调用者自己的下一步 inbox**，结果仅返回 `{ timedOut: boolean }`，**`noProgress` 字段已彻底删除**。
    - 创建任务、完成任务、解除阻塞**不会**结束任何人的 `wait_agent`，也**不会**自动唤醒 `inactive` 成员。
    - **必须改造 Prompt/流程**：任何指派或交接任务的操作之后，必须显式调 `send_message({ agent, message })` 通知对方接手。
-2. **默认预设关闭了 `interrupt_agent`**：
-   - `dsh-base` 对 `tool-subagent-control` 配置了 `interrupt: false`。若你的插件依赖模型自行中断队友，须在自定义 overlay 中显式开启 `interrupt: true`。
+2. **默认预设关闭了 `interrupt_agent`**（见 [subagent-interrupt-default](../../../docs/upgrade-guide/v0.2.2-rc.1/subagent-interrupt-default/guide.zh.md)）：
+   - `dsh-base` 与 Web 内置 `standard` / `cordis` / `ptc` preset 均对 `tool-subagent-control` 配置了 `interrupt: false`。
+   - **恢复方式区分宿主**：`headless`/`sdk`/`acp` 等 base profile 可直接在 `cordis.patch.yml` 覆盖顶层 `id: tool-subagent-control`；而在 **`web` / `desktop`** 中顶层 Host 行是禁用的，必须完整覆写对应的 `preset-standard` / `preset-cordis` / `preset-ptc` 声明内 `delegation` 组的子行（改顶层 `tool-subagent-control` 无效）。
 3. **跨分支直连、独立冷恢复与普通 fork 隔离**：
    - 同根任意深度的两个成员可直接 `send_message` 互发，无需 Lead 中转。
    - 给 `inactive` 成员发消息仅冷恢复该目标成员，不唤醒创建祖先；成员收尾不自动释放后代。

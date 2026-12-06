@@ -58,7 +58,7 @@ console.log('PASS accept: copied corpus runs outside its original repository and
 }
 
 const currentUrl = 'https://github.com/deepseek-ai/deepseek-harness/tree/master'
-for (const ref of ['main', 'dsh-v0.2.1-rc.2', 'dsh-v0.2.1-rc.5', 'a'.repeat(40), 'master-extra']) {
+for (const ref of ['main', 'dsh-v0.2.1-rc.2', 'dsh-v0.2.1-rc.5', 'dsh-v0.2.2-rc.5', 'a'.repeat(40), 'master-extra']) {
   reject(`unpinned or wrong reference ${ref}`, '00-index.md',
     source => `${source}\n[invalid](${currentUrl.replace('master', ref)})\n`,
     /external link must target/)
@@ -105,10 +105,10 @@ reject('SVG text overflowing root viewBox', '01-general-repo-harness/figures/two
   console.log('PASS reject: unregistered Markdown file missing from maintenance inventory')
 }
 reject('stale non-existent file in maintenance inventory', '_coverage/00-corpus-maintenance.md',
-  source => source.replace('| `00-index.md` | map | 2026-11-14 | reverified |', '| `00-index.md` | map | 2026-11-14 | reverified |\n| `01-general-repo-harness/98-ghost.md` | mechanism | 2026-11-14 | reverified |'),
+  source => source.replace(/^(\| `00-index\.md` \| map \| [^\n]+)$/m, '$1\n| `01-general-repo-harness/98-ghost.md` | mechanism | 2026-12-06 | reverified |'),
   /inventory entry does not exist on disk: "01-general-repo-harness\/98-ghost\.md"/)
 reject('invalid role in maintenance inventory', '_coverage/00-corpus-maintenance.md',
-  source => source.replace('| `00-index.md` | map | 2026-11-14 | reverified |', '| `00-index.md` | unknown-role | 2026-11-14 | reverified |'),
+  source => source.replace(/^(\| `00-index\.md` \| )map( \| [^\n]+)$/m, '$1unknown-role$2'),
   /invalid inventory role "unknown-role"/)
 {
   const isolatedParent = mkdtempSync(join(tmpdir(), 'dsh-charter-parity-'))

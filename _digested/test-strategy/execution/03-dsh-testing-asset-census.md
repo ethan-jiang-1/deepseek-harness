@@ -1,7 +1,7 @@
 # 03-dsh-testing-asset-census.md: 自动化测试资产的分布与成本
 
 ## 概念 (Concept)
-DSH 的测试体系不是传统的“测试金字塔”，而是**宽底窄尖**的证据分布模型：约 95% 的用例位于便宜的 Unit 层，而昂贵的 Real-API E2E、Browser Snapshot 等仅承载 5% 的用例，负责捕捉 Unit 层无法感知到的组装级失败。
+DSH 的测试体系不是传统的“测试金字塔”，而是**宽底窄尖**的证据分布模型：约 96% 的用例位于便宜的 Unit 层，而昂贵的 Real-API E2E、Browser Snapshot 等仅承载约 4% 的用例，负责捕捉 Unit 层无法感知到的组装级失败。
 
 ![资产分布图](./figures/asset-distribution.svg)
 
@@ -23,19 +23,19 @@ DSH 的测试体系不是传统的“测试金字塔”，而是**宽底窄尖**
 
 ## 一句话
 
-DSH 的自动化资产不是经典测试金字塔，而是**宽底 + 窄塔尖**：约 **95.7%** 的用例落在最便宜的 unit 层；真实的模型调用、浏览器、录制回放和性能测量合计只占约 **4%**，而且每一条昂贵用例都能回答"unit 层为什么看不见它"。
+DSH 的自动化资产不是经典测试金字塔，而是**宽底 + 窄塔尖**：约 **96.4%** 的用例落在最便宜的 unit 层；真实的模型调用、浏览器、录制回放和性能测量合计只占约 **3.6%**，而且每一条昂贵用例都能回答"unit 层为什么看不见它"。
 
 ## 账本（硬事实，按基线树实测）
 
 | 层 | 选择器 | 规模 | 运行形态 | 边际成本 | PR CI 里的位置 |
 |---|---|---|---:|---|---|
-| Unit | `*.spec.{ts,tsx}` | **2,150 文件、27,757 条 `it`/`test`** | vitest `forks` worker | 单条毫秒级 | `node 24 / coverage`（必需） |
-| Owner-local expected | `*.expected.e2e.ts` | **29 文件、90 条用例** | 起子进程 | 秒级 | `node 24 / snapshots and artifacts`（必需） |
-| E2E 车道 | `packages/*/*/tests/**/*.e2e.ts` | **110 文件、303 条用例** | 真进程：真模型与真 bash/PTY/ACP | 120s 超时 | 独立 `e2e.yml` |
-| Web browser | `apps/web/tests/**/*.{e2e,snapshot}.ts` | **190 文件、613 条用例** | 构建 CSS + frontend dist，Chromium | 真浏览器 + Host | `node 24 / snapshots and artifacts`（必需） |
-| Snapshot | `snapshots/**/*.snapshot.ts` | **250 个场景** | 经 shipped `dsh` profile 起真进程 | replay 可并行 | `node 24 / snapshots and artifacts`（必需） |
-| Benchmarks | `benchmarks/**/*.bench.ts` | **10 个文件** | 编译产物 + plain Node | 独占 runner | `node 24 / benchmarks`（必需） |
-| 手动诊断 | `*.perf.ts` 等 | **4 个文件** | 本地手动 lane | 不进 CI | 不是门 |
+| Unit | `*.spec.{ts,tsx}` | **2,714 文件、34,976 条 `it`/`test`** | vitest `forks` worker | 单条毫秒级 | `node 24 / coverage`（必需） |
+| Owner-local expected | `*.expected.e2e.ts` | **32 文件、93 条用例**（`apps/cli/tests/` 24 文件 79 用例由 expected 跑，另 8 文件 14 用例归 web） | 起子进程 | 秒级 | `node 24 / snapshots and artifacts`（必需） |
+| E2E 车道 | `packages/*/*/tests/**/*.e2e.ts` 等 | **128 文件、300 条用例** | 真进程：真模型与真 bash/PTY/ACP | 120s 超时 | 独立 `e2e.yml` |
+| Web browser | `apps/web/tests/**/*.{e2e,snapshot}.ts` 等 | **230 非 expected e2e + 5 snapshot 驱动，617 条 e2e 用例** | 构建 CSS + frontend dist，Chromium | 真浏览器 + Host | `node 24 / snapshots and artifacts`（必需） |
+| Snapshot | `snapshots/**/*.snapshot.ts` | **307 个场景**（1,945 文件） | 经 shipped `dsh` profile 起真进程 | replay 可并行 | `node 24 / snapshots and artifacts`（必需） |
+| Benchmarks | `benchmarks/**/*.bench.{ts,client.ts}` | **10 个文件** | 编译产物 + plain Node | 独占 runner | `node 24 / benchmarks`（必需） |
+| 手动诊断 | `*.perf.ts` 等 | **6 个文件** | 本地手动 lane | 不进 CI | 不是门 |
 
 ## 比例怎么读（解释）
 (以下内容保持与原件一致...)

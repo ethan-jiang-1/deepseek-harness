@@ -9,7 +9,7 @@
 | 入口 | 看什么 | 权威 |
 |---|---|---|
 | `dsh --profile <p> --dump-config` | 组合出来的**层与行**（含每行被谁覆盖） | `renderConfigDump` |
-| 启动 stderr | **失活、跳过、缺服务**（`did not activate`、`skippedBundles`、`PENDING` 点名） | `auditStartupEntries`（`packages/boot/app-boot/src/index.ts:1153`） |
+| 启动 stderr | **失活、跳过、缺服务**（`did not activate`、`skippedBundles`、`PENDING` 点名） | `auditStartupEntries`（`packages/boot/app-boot/src/index.ts:1173`） |
 | `$DSH_HOME/profiles/<p>/.plugin-manager/logs/` | 装/卸的 pnpm 输出与失败原因 | 实测落盘路径（`operation-*/pnpm.log`） |
 
 顺序固定：**先 dump 看组合，再看 stderr 看激活，最后看日志看安装**。跳步会把「没装进去」误判成「装了没生效」。

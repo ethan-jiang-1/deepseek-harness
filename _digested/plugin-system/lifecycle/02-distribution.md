@@ -6,7 +6,7 @@
 
 ## 四条 spec 通道
 
-`InstallSpecKind` 是 pnpm 词汇表里的四种形态（`packages/boot/plugin-manager/src/types.ts:184`）：
+`InstallSpecKind` 是 pnpm 词汇表里的四种形态（`packages/boot/plugin-manager/src/types.ts:231`）：
 
 | 通道 | 例子 | 装了之后依赖写成什么 |
 |------|------|----------------------|
@@ -23,17 +23,17 @@
 
 | 档位 | 规模 | 交付方式 | 用户在哪看到 |
 |------|------|----------|--------------|
-| 官方可选档 `OPTIONAL_BUNDLES` | 12 | **随安装出货**，默认关断 | Web Plugins 页的实验插件列表，一键开关 |
+| 官方可选档 `OPTIONAL_BUNDLES` | 16 | **随安装出货**，默认关断 | Web Plugins 页的实验插件列表，一键开关 |
 | 官方按需档 `ON_DEMAND_BUNDLES` | 2 | **不随安装出货**，按需拉取 | 离线也可见的卡片，点开触发安装 |
 | 市场索引 | 部署自定 | 用户的索引文件 | Plugins 页的 Discover 页签 |
 
-可选档的两个性质容易读错：它**随装出货**、**不可移除**、**默认关断**，且没有任何 shipped 模板选中它（`packages/boot/app-boot/src/profile.ts:223`–`:236` 的十二条）。按需档正好相反：不随装出货，卡片信息来自构建期生成的目录而不是 registry 查询（`packages/boot/app-boot/src/official-bundle-packages.ts:4` 的两条），但安装动作走的是同一个 `installBundle`，没有第二条安装路径。
+可选档的两个性质容易读错：它**随装出货**、**不可移除**、**默认关断**，且没有任何 shipped 模板选中它（`packages/util/official-bundles/src/bundles.ts:56-73` 的十六条）。按需档正好相反：不随装出货，离线卡片来自构建期生成的目录（`packages/util/official-bundles/src/bundles.ts:76-79` 与 `packages/util/official-bundles/src/catalog.generated.ts:6-22` 的 `OFFICIAL_ON_DEMAND_CATALOG`），未安装前详情页长文经 `readBundleDetail` 向 npm 文件 CDN 读取（`detailNpmFileSources` 默认 `['jsdelivr', 'unpkg', 'npmmirror']`），但安装动作走的仍是同一个 `installBundle`，没有第二条安装路径。
 
 市场是第三种：`pluginMarket` 读并校验用户配置的索引，标注安装状态与 DSH 兼容性，但真正的安装仍然调用 `pluginManager.installBundle`。索引只是一份菜单，不是一条安装通道。
 
 ## registry 的选择与回退
 
-registry 配置类型是 `string | null`，`null` 表示「pnpm 自己配置里那个」（`packages/boot/plugin-manager/src/types.ts:92`）。实际会问的集合是 `[first, ...known]`（`packages/boot/plugin-manager/src/registry.ts:54-76`）：`first` 是配置的 registry；`null` 表示「pnpm 自己配置里那个」，只有配置为 `null` 或与某个 fallback 相同时才会作为 `null` 项出现，配置了 URL 时不会把 pnpm 自己的 registry 追加为第三段。`known` 是 `fallbackRegistries`（默认 `['https://registry.npmmirror.com/']`）；集合外的 registry 单独询问。
+registry 配置类型是 `string | null`，`null` 表示「pnpm 自己配置里那个」（`packages/boot/plugin-manager/src/types.ts:122`）。实际会问的集合是 `[first, ...known]`（`packages/boot/plugin-manager/src/registry.ts:54-76`）：`first` 是配置的 registry；`known` 由 `configured.registry` 与 `fallbackRegistries`（默认 `['https://registry.npmmirror.com/']`）去重构成，且仅当 `pnpm` 自身解析出的 URL（`configured.resolved`）已知是公共源（官方 npm 或配置过的 fallback 之一）时，`null` 才会进入这套公共回退列表——若 `pnpm` 自己指向私有或未知源，`null` 项被排除并单独询问；集合外的 registry 同样单独询问。
 
 两条容易踩的机械规则：
 
@@ -44,13 +44,13 @@ registry 配置类型是 `string | null`，`null` 表示「pnpm 自己配置里�
 
 ## 装之前先看清楚
 
-`inspect` 读的是一个 spec 命中什么，不装任何东西（`packages/boot/plugin-manager/src/index.ts:408`）。registry 名字经 `pnpm view` 在 profile 目录里问，所以同一套代理与认证配置生效；绝对路径读它自己的 `package.json`；git 与 tarball 只回答形态和来源主机。
+`inspect` 读的是一个 spec 命中什么，不装任何东西（`packages/boot/plugin-manager/src/index.ts:620`）。registry 名字经 `pnpm view` 在 profile 目录里问，所以同一套代理与认证配置生效；绝对路径读它自己的 `package.json`；git 与 tarball 只回答形态和来源主机。
 
-结果里的 `problem` 是封闭枚举（`types.ts:187`–`:194`）：`invalid-spec`、`already-installed`、`not-found`、`not-a-package`、`not-a-bundle`、`network`、`unknown`。其中 `inspect` 用 `not-a-bundle` 描述「包存在、能装，但没有 `dsh.bundle` 声明」；应用内 `installBundle` 通道随后以 `ManagementError.code: 'not-bundle'` 拒绝并回滚（`packages/boot/plugin-manager/src/index.ts:623`），CLI `dsh plugin` 通道则装成普通依赖并警告。
+结果里的 `problem` 是封闭枚举（`types.ts:234-241`）：`invalid-spec`、`already-installed`、`not-found`、`not-a-package`、`not-a-bundle`、`network`、`unknown`。其中 `inspect` 用 `not-a-bundle` 描述「包存在、能装，但没有 `dsh.bundle` 声明」；应用内 `installBundle` 通道随后以 `ManagementError.code: 'not-bundle'` 拒绝并回滚（`packages/boot/plugin-manager/src/index.ts:1085`），CLI `dsh plugin` 通道则装成普通依赖并警告。
 
-## git 通道的预检
+## git 通道的预检与传输选择
 
-git 地址在启动 pnpm 之前先做一次 `git ls-remote`（`packages/boot/plugin-manager/src/github-connection.ts`），默认 5000ms（`githubConnectionTimeoutMs`）。这个预检**只限这一步**：它关掉凭据助手与交互提示，只有网络失败与超时才中止安装；认证错误、仓库不存在等留给 pnpm，包括它自己的 HTTPS→SSH 回退。
+git 地址在启动 pnpm 之前先做一次 `git ls-remote`（`packages/boot/plugin-manager/src/github-connection.ts`），默认 5000ms（`githubConnectionTimeoutMs`）。这个预检**只限这一步**：它关掉凭据助手与交互提示，只有网络失败与超时才中止安装；认证错误、仓库不存在等留给 pnpm。对于 `hosted-git-info` 不认识的自托管 HTTP(S) Git 地址（pnpm 对它们没有内置回退），`chooseGitTransport`（`packages/boot/plugin-manager/src/git-transport.ts:65-72`）会在 `gitTransportTimeoutMs` 内先后只读探测原 HTTP(S) URL 与 SSH 形态 `git+ssh://git@<host><pathname>`，仅当 HTTP(S) 不可读而 SSH 可读时改走 SSH。
 
 一个可达的仓库仍然可能在下载、`prepare` 或 bundle 校验阶段失败。预检消除的是「白等一次下载」，不是「安装一定会成功」。
 

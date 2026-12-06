@@ -64,7 +64,7 @@ preset 不是一份能力清单，而是**一株静态、自包含、eager 加�
 | 身份与上下文 | `persona`、`agent-instructions`、`time-context` | 模型看见的角色前缀、工作区指令、时间 |
 | 工具面 | `tool-bash`/`tool-pwsh`（按平台 disable）、`tool-fs`、`tool-fs-search`、`tool-web` | 能读写、搜索、执行什么 |
 | 计划与账本 | `tool-todo`、`plan-mode`（group）、`tool-goal` + `command-goal`、`tool-ask-user` | 轻量计划、审批门、跨轮目标、问人 |
-| 委派 | `tool-subagent-control`（含 `list-agents`）、两条 `tool-subagent`（spawn / fork）、`workflow-ptc` + `tool-workflow` | 谁能委派、走哪条通道 |
+| 委派 | `tool-subagent-control`（`list_agents`/`send_message`/`wait_agent`，`interrupt: false`）、两条 `tool-subagent`（spawn / fork）、`workflow-ptc` + `tool-workflow` | 谁能委派、走哪条通道 |
 | 技能 | `skill-filesystem` + `tool-skill` | 按需加载方法与 references |
 | 上下文治理 | `compaction-basic`、`command-compact`、`tool-result-pruner`（8192/4096/1024） | 压缩与工具结果裁剪 |
 | 产品能力 | `tool-present`、plugin-manager / plugin-market 的 tools | 呈现与插件管理（按部署增减） |
@@ -103,7 +103,7 @@ Loader 从组合声明挂载子插件；描述「当前组合写了什么」的�
 | 用户覆盖后内置新增行不见了 | 覆盖是整份子列表替换，不自动合入内置更新（`agent-preset-registry/README.md:99`） |
 | preset 激活失败但名册里还在 | 失败定义保留可见（`agent-preset-registry/README.md:2`；`registry/src/index.ts:77`） |
 | 以为 preset 能隐藏内部 worker | 没有 hidden 标志；`AgentPresetRow` 只有 `id/isDefault/name/description/broken`（`agent-preset-registry/src/types.ts:8`-`19`）；`order` 属于 `AgentPreset`（`preset.ts:4`-`10`），不在对外行类型里 |
-| 以为 preset 能按 agent 过滤工具 | 定义里没有工具过滤字段；工具侧的 `toolFilter/persona` 配置已退役，加载即报迁移错误（`tool-subagent/src/index.ts:147`-`150`）；描述符里的历史 `toolFilter` 仍会在冷恢复时重放（`child-agent.ts:160`-`163`、`:217`） |
+| 以为 preset 能按 agent 过滤工具 | 定义里没有工具过滤字段；工具侧的 `toolFilter/persona` 配置已退役，加载即报迁移错误（`tool-subagent/src/index.ts:150`-`154`）；描述符里的历史 `toolFilter` 仍会在冷恢复时重放（`child-agent.ts:160`-`163`、`:218`） |
 
 ## 推论与模式（不是 DSH 的词）
 

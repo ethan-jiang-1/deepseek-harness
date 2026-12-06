@@ -8,9 +8,9 @@
 
 `scripts/run-gates.ts` 是唯一的门禁聚合器，所有机械可检查的规则都注册成它的一个 leaf。leaf 有两种消费方式：本地按 outgoing diff 选最小的可信子集，CI 按 mode 跑完整矩阵。
 
-CI mode（`scripts/run-gates.ts:19-37` 的 Mode 联合，逐个如下）：`ci-primary`、`ci-linux-primary`、`ci-static`、`ci-lint-contracts-ready`、`ci-coverage`、`ci-unit`、`ci-bench`、`ci-snapshot`、`ci-artifacts`、`ci-consumers`、`ci-windows-blocking`、`ci-windows-complete`、`ci-windows-observational-ready`、`node-compat`、`check-all`、`hygiene`、`doc-sync`、`doc-quick`。`doc-quick`（无构建）与 `doc-sync`（全部文档门禁）是文档侧的两个聚合入口；Windows 三档与 `node-compat` 覆盖跨平台面。
+CI mode（`scripts/run-gates.ts:19-38` 的 Mode 联合，逐个如下）：`ci-primary`、`ci-linux-primary`、`ci-static`、`ci-lint-contracts-ready`、`ci-coverage`、`ci-unit`、`ci-bench`、`ci-snapshot`、`ci-artifacts`、`ci-consumers`、`ci-windows-blocking`、`ci-windows-complete`、`ci-windows-observational-ready`、`node-compat`、`check-all`、`hygiene`、`doc-sync`、`doc-quick`、`i18n`。`doc-quick`（无构建）与 `doc-sync`（全部文档门禁）是文档侧的两个聚合入口；`i18n` 归集包国际化检查；Windows 三档与 `node-compat` 覆盖跨平台面。
 
-`pnpm run build` 是 `scripts/build.ts` 的单依赖图：`build:artifacts` 产出 `lib/types`、tsdown 运行时包与 Web 产物，`build:check` 用**当前**构建产物类型检查聚合的 tests/scripts；host-check/client-check 只 `needs` 本面的 `-src` 编译，与剩余 artifact 步骤重叠，不是「先全部 artifacts 再 check」的硬顺序（`scripts/build.ts:110-121`，头注释也写明 aggregate checks overlap the remaining artifact steps）。
+`pnpm run build` 是 `scripts/build.ts` 的单依赖图：`build:artifacts` 产出 `lib/types`、tsdown 运行时包与 Web 产物，`build:check` 用**当前**构建产物类型检查聚合的 tests/scripts；host-check/client-check 只 `needs` 本面的 `-src` 编译，与剩余 artifact 步骤重叠，不是「先全部 artifacts 再 check」的硬顺序（`scripts/build.ts:107-119`，头注释也写明 aggregate checks overlap the remaining artifact steps）。
 
 ## leaf 家族
 
@@ -29,7 +29,7 @@ CI mode（`scripts/run-gates.ts:19-37` 的 Mode 联合，逐个如下）：`ci-p
 | Agent Note 治理 | `verify-agent-note-classification`、`verify-agent-note-format`、`verify-archived-agent-notes` | note 的分类、格式与归档冻结 |
 | 出口、类型与审批 | `verify-no-bare-dispatcher`、`verify-no-unknown-casts`、`test:approval-policy` | 见下 |
 
-`verify-no-bare-dispatcher` 与 `test:approval-policy` 是两条**策略型**门禁：前者拒绝本包之外以 `new Agent(...)` 覆盖全局 dispatcher（见 [`../capability-seams/02-native-containment.md`](../capability-seams/execution/02-native-containment.md)），后者钉加权审批策略。`verify-no-unknown-casts` 属于结构门禁，把 `as unknown` 白名单钉死在既有基线上。策略门禁与结构门禁的区别是：结构门禁读代码形状，策略门禁读一个部署可变的决定。
+`verify-no-bare-dispatcher` 与 `test:approval-policy` 是两条**策略型**门禁：前者拒绝本包之外以 `new Agent(...)` 覆盖全局 dispatcher（见 [`../capability-seams/execution/02-native-containment.md`](../capability-seams/execution/02-native-containment.md)），后者钉加权审批策略。`verify-no-unknown-casts` 属于结构门禁，把 `as unknown` 白名单钉死在既有基线上。策略门禁与结构门禁的区别是：结构门禁读代码形状，策略门禁读一个部署可变的决定。
 
 ## 性能基准树
 
@@ -52,7 +52,7 @@ CI mode（`scripts/run-gates.ts:19-37` 的 Mode 联合，逐个如下）：`ci-p
 | 路径 | 角色 |
 |------|------|
 | [`scripts/run-gates.ts`](../../scripts/run-gates.ts) | 聚合器：leaf 注册、mode 组合、本地子集选择 |
-| `scripts/verify-*.ts` | 各 leaf 的实现（`run-gates.ts` 三类注册器 `pnpmScript` / `pnpmExec` / `ciBuildGate` 合计 92 个 leaf id（按 18 个 mode 去重，含 build）） |
+| `scripts/verify-*.ts` | 各 leaf 的实现（`run-gates.ts` 三类注册器 `pnpmScript` / `pnpmExec` / `ciBuildGate` 合计 94 个 leaf id（按 19 个 mode 去重，含 build）） |
 | [`scripts/build.ts`](../../scripts/build.ts) | `build:artifacts` / `build:check` 两个 scope 的实现 |
 | [`benchmarks/`](../../benchmarks/) | 仓库级性能门禁与七条被测用户路径（[`AGENTS.md`](../../benchmarks/AGENTS.md) 是它的规则） |
 | [`vitest.bench.config.ts`](../../vitest.bench.config.ts) | 基准运行配置：单文件串行（`fileParallelism: false`、`maxWorkers: 1`） |

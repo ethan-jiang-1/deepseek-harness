@@ -1,12 +1,12 @@
 // 本目录六份文档的自审脚本。用法：node _misc/_eval_harness/_audit.mjs（任意工作目录均可）
-// 覆盖：链接/锚点、维度栏目与探针、封顶规则（正文↔附录、轴与档位写法、附录分组）、README 计数、
+// 覆盖：链接/锚点、维度栏目与探针、封顶规则（正文↔附录、轴与档位写法、附录分组）、00-index 计数、
 // 22 卡片栏位与验收红线、例证段数量、外链数量、引号一致性、旧标签残留、粗细两份的分工、文件规范。
 import { readFileSync, existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const dir = dirname(fileURLToPath(import.meta.url))
-const files = ['README.md', '01-evaluate-development-harness-coarse.md', '02-evaluate-development-harness-fine.md', '11-evaluate-runtime-harness-coarse.md', '12-evaluate-runtime-harness-fine.md', '21-from-gaps-to-plan-coarse.md', '22-from-gaps-to-plan-fine.md']
+const files = ['00-index.md', '01-evaluate-development-harness-coarse.md', '02-evaluate-development-harness-fine.md', '11-evaluate-runtime-harness-coarse.md', '12-evaluate-runtime-harness-fine.md', '21-from-gaps-to-plan-coarse.md', '22-from-gaps-to-plan-fine.md']
 const rd = (f) => readFileSync(resolve(dir, f), 'utf8')
 /** 中英对照注释：术语后紧跟的（English）。 */
 const G = '(?:（[^）]*）)?'
@@ -272,9 +272,9 @@ for (const [file, level, idPattern, expected] of [
   check('代码块内无 Markdown 链接', fencedLinks.length === 0, fencedLinks.slice(0, 3).join(' '))
 }
 
-// —— README 里写死的计数与实际一致 ——
+// —— 00-index.md 里写死的计数与实际一致 ——
 {
-  const readme = rd('README.md')
+  const indexDoc = rd('00-index.md')
   const count = (file, level, idPattern) => {
     const dims = dimensions(file, level, idPattern)
     const ids = Object.keys(dims)
@@ -292,8 +292,8 @@ for (const [file, level, idPattern, expected] of [
     [`12 行写 ${rt.caps} 条封顶`, new RegExp(`12-evaluate[^\\n]*${rt.caps} 条封顶`)],
     [`校验节写开发 ${dev.caps} 条 / 运行时 ${rt.caps} 条`, new RegExp(`开发 ${dev.caps} 条 / 运行时 ${rt.caps} 条`)],
   ]
-  const wrong = claims.filter(([, re]) => !re.test(readme)).map(([name]) => name)
-  check('README 的探针范围与封顶条数与实际一致', wrong.length === 0, wrong.length ? `应为：${wrong.join('；')}` : '')
+  const wrong = claims.filter(([, re]) => !re.test(indexDoc)).map(([name]) => name)
+  check('00-index.md 的探针范围与封顶条数与实际一致', wrong.length === 0, wrong.length ? `应为：${wrong.join('；')}` : '')
 }
 
 // —— 小节编号与引用自洽（拆分/搬运最容易在这里劈叉）——
@@ -333,7 +333,7 @@ for (const [file, level, idPattern, expected] of [
   check('文内「第 N 节」都存在', secRefBad.length === 0, secRefBad.slice(0, 3).join(' | '))
 
   const crossBad = []
-  const crossDocs = { ...docNum, RE: 'README.md' }
+  const crossDocs = { ...docNum, IDX: '00-index.md' }
   for (const [n, f] of Object.entries(crossDocs)) {
     for (const m of rd(f).matchAll(/\b(0[12]|1[12]|2[12]) (§|第 )(\d+)/g)) {
       const target = m[1], num = Number(m[3])
@@ -381,7 +381,7 @@ for (const [coarse, fine, dimCount] of [
   const d11 = rd('11-evaluate-runtime-harness-coarse.md')
   const d21 = rd('21-from-gaps-to-plan-coarse.md')
   const d22 = rd('22-from-gaps-to-plan-fine.md')
-  const readme = rd('README.md')
+  const indexDoc = rd('00-index.md')
 
   const probeCount = (file, level, idPattern) => {
     const dims = dimensions(file, level, idPattern)
@@ -420,8 +420,8 @@ for (const [coarse, fine, dimCount] of [
   check('最便宜的三刀不把整维算成已触发', /不把 RT1、RT4 整维算成已触发/.test(d21))
   check('11 没有快诊模式', !/快诊/.test(d11))
 
-  check('README 维护表指向 21 与 22', /\| `21` \|/.test(readme) && /\| `22` \|/.test(readme) && !/\| `20` \|/.test(readme))
-  check('README 计数是六份文档、八个文件', /这六份文档/.test(readme) && /八个文件/.test(readme) && !/这五份文档/.test(readme))
+  check('00-index.md 维护表指向 21 与 22', /\| `21` \|/.test(indexDoc) && /\| `22` \|/.test(indexDoc) && !/\| `20` \|/.test(indexDoc))
+  check('00-index.md 计数是六份文档、八个文件', /这六份文档/.test(indexDoc) && /八个文件/.test(indexDoc) && !/这五份文档/.test(indexDoc))
   check('22 运行时处置卡是三级标题', !/^#### RT/m.test(d22) && (d22.match(/^### RT\d+ /gm) ?? []).length === 11)
   check('RT5 处置卡用全名', /^### RT5 能力 seam 与可替换性 /m.test(d22))
 }

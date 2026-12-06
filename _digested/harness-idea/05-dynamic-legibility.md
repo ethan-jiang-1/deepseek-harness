@@ -52,7 +52,7 @@
 
 > **Model-visible means logged.** Every model request must be reconstructable from the log. New model-visible inputs require session events.
 >
-> —— `docs/architecture.md:124`（当时核验 `687f282e86…`）
+> —— `docs/architecture.md:130`（当时核验 `9c2670d3bc…`）
 
 > The loop builds each request from logged state. `EpochHeader` records call config, ... and records the authoritative returned tool order ... through full `request/header` snapshots. The rendered prompt is derived history — the `system/message` at surface node 0, plus any later system node an `in-history` route appended — so the header and the derived history together make the request reconstructable from the session log.
 >
@@ -66,7 +66,7 @@
 
 ## 证据入口
 
-- [`docs/architecture.md`](../../docs/architecture.md)（第 124 行；model-visible ⟺ logged）
+- [`docs/architecture.md`](../../docs/architecture.md)（第 130 行；model-visible ⟺ logged）
 - [`docs/config-catalog.md`](../../docs/config-catalog.md) / [`docs/tool-catalog.md`](../../docs/tool-catalog.md) / [`docs/persistence-catalog.md`](../../docs/persistence-catalog.md)（生成目录实例）
 - [`docs/event-producer-consumer.md`](../../docs/event-producer-consumer.md)（事件索引）
 - [`2026-07-08-self-referential-cordis-toolset`](../../.agents/notes/archived/feature/2026-07-08-self-referential-cordis-toolset.md)（已归档，历史快照；第 12-18 行；inspect 两工具、runner 生命周期与进程内存语义）

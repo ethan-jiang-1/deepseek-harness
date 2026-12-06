@@ -2,7 +2,7 @@
 
 > 本页回答：DSH 为什么不做一个读任务、把工作分派到原语上的**中心调度器**？这个形状对插件作者意味着什么？逐原语边界句见 [`selection/01`](../primitive-selection/01-per-primitive-usage-sentences-from-tool-descriptions.md)，官方空白见 [`selection/03`](../primitive-selection/03-unspecified-gaps-and-contradictions-in-usage-policy.md)。
 
-> 源码核验入口：`packages/workflow/tool-workflow/src/index.ts:324`-`325`、`packages/todo/tool-todo/src/index.ts`、`packages/jobs/tool-jobs/src/index.ts:251`、`packages/subagent/tool-subagent/src/index.ts:113`-`137`、`packages/bundle/base/cordis.patch.yml`。
+> 源码核验入口：`packages/workflow/tool-workflow/src/index.ts:324`-`325`、`packages/todo/tool-todo/src/index.ts`、`packages/jobs/tool-jobs/src/index.ts:316`-`320`、`packages/subagent/tool-subagent/src/index.ts:116`-`140`、`packages/bundle/base/cordis.patch.yml`。
 
 ## 读完你能回答
 
@@ -18,7 +18,7 @@
 - 策略随工具走：换工具即换策略，工具消失策略也一起消失。
 - 代价是真的：没有统一进度视图、没有任务级回滚、没有自动升级。
 
-DSH 面对的编排问题是「谁来决定这个任务用哪种原语」。另一种显然的答案是**中心调度器**——一个读任务的引擎把工作分派到原语上（外部叙事想象的正是这个）。DSH 的答案相反：**路由知识分布在原语自身**——每个工具的描述文本（部分工具另有 prompt 节）携带自己的使用边界，模型读了边界自己选。这个形状的考量：①策略**随工具插件走**（master convention，`packages/workflow/tool-workflow/src/index.ts:324`-`325`）——换掉工具，它自己的策略跟着走；但**跨原语引用不会自动消失**：team profile 停掉 `subagent`/`subagent_fork` 后，workflow 的 prompt 仍说 "prefer plain subagent calls"，ralph 仍指向 goal/subagents/workflows，这类残留在别的工具的文本里，组合层得自己处理；②同包双实例（`subagent` 与 `subagent_fork`）**各带各的 wording**——按 provider 是否继承上下文分叉，描述子代能看到什么，而不是“何时选 fork”的路由句（那条只在 fork README 里，不在模型面）；③它是**自描述且组合敏感的**——preset 层 disable 一个工具行，它的 description/prompt section 同时从模型视野消失，不需要中心配置同步；④**并非每个工具都有 prompt section**：todo/schedule 只有 description，jobs/goal/ralph/workflow/teams 另有 section。代价也真实：路由是单向的，缺少统一选择器；具体空白见 [`selection/03`](../primitive-selection/03-unspecified-gaps-and-contradictions-in-usage-policy.md)。这个取舍与 [`perspectives/02`](../design-perspectives/02-external-narratives-versus-source-truth.md) 的证据索引相互对应，但不能据此推出系统没有其他全局视图或调度组件。
+DSH 面对的编排问题是「谁来决定这个任务用哪种原语」。另一种显然的答案是**中心调度器**——一个读任务的引擎把工作分派到原语上（外部叙事想象的正是这个）。DSH 的答案相反：**路由知识分布在原语自身**——每个工具的描述文本（部分工具另有 prompt 节）携带自己的使用边界，模型读了边界自己选。这个形状的考量：①策略**随工具插件走**（master convention，`packages/workflow/tool-workflow/src/index.ts:324`-`325`）——换掉工具，它自己的策略跟着走；但**跨原语引用不会自动消失**：若部署在某个 preset 中停用 `subagent`/`subagent_fork`，workflow 的 prompt 仍说 "prefer plain subagent calls"，ralph 仍指向 goal/subagents/workflows，这类残留在别的工具文本里的引文需组合层自行处理（Agent Teams 并入标准 subagent 树后已消除了早年与 `subagent` 的工具面冲突）；②同包双实例（`subagent` 与 `subagent_fork`）**各带各的 wording**——按 provider 是否继承上下文分叉，描述子代能看到什么，而不是“何时选 fork”的路由句（那条只在 fork README 里，不在模型面）；③它是**自描述且组合敏感的**——preset 层 disable 一个工具行，它的 description/prompt section 同时从模型视野消失，不需要中心配置同步；④**并非每个工具都有 prompt section**：todo/schedule 只有 description，jobs/goal/ralph/workflow/teams 另有 section。代价也真实：路由是单向的，缺少统一选择器；具体空白见 [`selection/03`](../primitive-selection/03-unspecified-gaps-and-contradictions-in-usage-policy.md)。这个取舍与 [`perspectives/02`](../design-perspectives/02-external-narratives-versus-source-truth.md) 的证据索引相互对应，但不能据此推出系统没有其他全局视图或调度组件。
 
 ## 对插件作者的四个后果
 
@@ -32,7 +32,7 @@ DSH 面对的编排问题是「谁来决定这个任务用哪种原语」。另�
 | 放弃 | 代价 | 谁承担 |
 |---|---|---|
 | 统一选择器 | 模型可能漏选或选错；没有一个中心位置能一次修正全部路由 | 插件作者：写清边界文本；复核者：用探针证明选择 |
-| 跨原语引用自动更新 | 停用某个工具后，别的工具的文本仍可能引用它（team profile 停掉 subagent，workflow 的 prompt 仍说 prefer subagent） | 组合层 / 部署者 |
+| 跨原语引用自动更新 | 停用某个工具后，别的工具文本里对它的引用（如 workflow prompt 里的 "prefer plain subagent calls"）仍会残留 | 组合层 / 部署者 |
 | 集中的策略配置 | 同一份政策被多个角色使用时，必须共享同一载体，否则复制并漂移 | 每个 preset 的维护者 |
 | 引擎保证“选择正确” | 正确性只能靠证据分层（声明/挂载/工具面/行为） | 作者座 |
 
@@ -57,5 +57,5 @@ DSH 面对的编排问题是「谁来决定这个任务用哪种原语」。另�
 | 路径 | 一句话 |
 |------|--------|
 | `packages/workflow/tool-workflow/src/index.ts:324`-`325` | master convention 原文：策略随工具插件走 |
-| `packages/subagent/tool-subagent/src/index.ts:113`-`137` | 同包双实例各带各的 wording |
-| `packages/experimental/agent-team-profile/README.md:49` | 组合层的互斥替代（选择面被安装面改写） |
+| `packages/subagent/tool-subagent/src/index.ts:116`-`140` | 同包双实例各带各的 wording |
+| `packages/team/tool-agent-team/README.md:30`-`35` | Team 并入标准 subagent 树后的条件工具与策略 |

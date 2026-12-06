@@ -98,6 +98,10 @@ PASS  dsh-client-auto-continue@0.15.0                  [peers:1]
 ## 5. 本机现状快照（2026-10-25）
 
 - `dsh --version` = `0.2.1-rc.2`；`which dsh` = `/Users/bowhead/.nvm/versions/node/v22.23.1/bin/dsh`；`node -v` = `v22.23.1`；`pnpm -v` = `11.28.5`。
+
+## 6. 升级到 `0.2.2-rc.5` 的增量变化提示
+
+上文 §1–§5 保留 2026-10-25 `rc.2 → rc.3` 实测快照；若继续升级至 `0.2.2-rc.5`，须注意两项超出小步前提的变化：① `apps/cli/package.json` 已将 `engines.node` 提升至 `>=24.9.0`（不再兼容快照时期的 `v22.23.1`）；② `agent-team` 毕业重组、`dsh-office-to-pdf` 改换 `dsh-office-kit`、`ctx.tools` 拆出执行器、Client 上下文菜单Slot 变更等破坏性调整详见 [`../plugin-migration-0.2.1-to-0.2.2/00-index.md`](../plugin-migration-0.2.1-to-0.2.2/00-index.md)。
 - profile 目录 `~/.dsh/profiles/web`：`cordis.patch.yml` 13,641 B / `0584e3be…`，`package.json` 762 B / `f450fc26…`，`pnpm-lock.yaml` 51,332 B / `1a493801…`（`lockfileVersion: '9.0'`），`pnpm-workspace.yaml` 424 B / `3731ceb4…`。
 - `node_modules/.modules.yaml` 记录 `packageManager: pnpm@12.5.1`、`nodeLinker: hoisted`、store 在 `~/Library/pnpm/store/v11`；而 PATH 上的 pnpm 是 11.28.5。11.x 读得懂 lockfile 9.0，正常升级不触发差异；这就是执行手册里"不要手工改锁文件"的来源。
 - 正在运行的 `dsh web` 是 `node .../bin/dsh web --no-open`（同一时间端口上还混有 WebKit 辅助进程与别的 dsh 源码实例），**必须按 PID 精确停**。

@@ -34,6 +34,12 @@
 
 - **变化**（见 [plugin-manager-view-fields 升级指南](../../docs/upgrade-guide/v0.2.1-alpha.2/plugin-manager-view-fields/guide.zh.md)）：`@deepseek-ai/dsh-plugin-manager/operations` 的 `viewProfilePackage` 需要显式传入它打印的清单字段。
 
+### 2.4 插件入口导出与 8 语言元数据约束（`verify-*` 新门禁）
+
+如果你参照主仓标准规范开发或发布 Cordis 插件，本跨度新增了两条静态门禁与规范（[package-surface.zh.md](../../docs/defensive-patterns/package-surface.zh.md)）：
+- **插件入口导出收敛**（[scripts/verify-plugin-entry-exports.ts](../../scripts/verify-plugin-entry-exports.ts)）：函数插件入口只导出 `name`、`inject`、`Config`、`apply`（且不能同时带 `default` 导出）；服务插件入口默认导出服务类，允许额外导出供他包继承/捕获的 Service Definition 类与 Error 类，其余运行时导出应避免挂在根入口以防静态导入提前求值。
+- **8 语言本地化元数据完整性**（[scripts/verify-locale-metadata.ts](../../scripts/verify-locale-metadata.ts)）：官方随包元数据与插件模板现要求覆盖全部 8 种内置语言（`zh`、`en`、`ja`、`es`、`fr`、`de`、`ru`、`pt`）。
+
 ---
 
 ## 3. Cordis Loader / Include / Timer 底层变化

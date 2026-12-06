@@ -88,7 +88,7 @@ DSH 没有正式宣布采用某套冠名方法论；本语料只以 DSH 固定�
 
 ## 验证
 
-修改本目录后，使用 Node.js（Node 22+）运行自包含校验器。位于本目录时执行 `node verify.mjs`，位于宿主仓库根目录时执行：
+修改本目录后，使用 Node.js（Node >=24.9）运行自包含校验器。位于本目录时执行 `node verify.mjs`，位于宿主仓库根目录时执行：
 
 ```sh
 node _dsh_plugin_agent_ready_development/verify.mjs

@@ -118,7 +118,7 @@ npm install -g @deepseek-ai/dsh@latest
 
 ### 2. 升级前后的四个必知细节
 
-1. **自己把关 Node 版本（`^22.19.0 || >=24.0.0`）**：DSH 要求 Node `^22.19.0` 或 `>=24.0.0`（注意 Node 23 不在支持范围内）。由于早期发布到 npm 的包元数据里未附带 `engines.node` 字段（`2026-09-30` 实测快照），`npm install -g` 可能不会自动替你拦截过老的 Node，升级前先敲 `node -v` 核对一眼。
+1. **自己把关 Node 版本（`>=24.9.0`）**：DSH 现行基线要求 Node `>=24.9.0`（不再支持 Node 22）。由于早期发布到 npm 的包元数据里未附带 `engines.node` 字段（`2026-09-30` 实测快照），如果目标包仍缺该字段，`npm install -g` 可能不会自动替你拦截过老的 Node，升级前先敲 `node -v` 核对一眼。
 2. **先停在跑进程，防 `~/.npm` 历史权限报错**：全局覆盖安装会直接替换 `node_modules/@deepseek-ai/dsh/` 下的文件，建议先关掉正在运行的 `dsh web`；若遇到历史遗留的 `~/.npm` 缓存目录含 root 属主文件报 `EPERM`，执行 `sudo chown -R "$(id -u):$(id -g)" "$HOME/.npm"`（或临时加 `--cache "$TMPDIR/npm-cache"`）即可绕过。
 3. **秒级无损回滚**：因为会话、凭据、工作区和各 Profile 插件全都住在 `~/.dsh/` 下，全局 CLI 包本身完全无状态。万一新版本在你的环境里水土不服，直接指定升级前记下的旧版本号重装即可原样回退：
    ```sh

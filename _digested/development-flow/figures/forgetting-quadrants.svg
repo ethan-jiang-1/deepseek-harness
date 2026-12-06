@@ -10,7 +10,7 @@
 
   <rect x="40" y="72" width="216" height="118" rx="8" fill="#fff" stroke="#6b7280" stroke-width="1.4"/>
   <text x="148" y="94" text-anchor="middle" font-weight="700" fill="#111827">implemented/</text>
-  <text x="148" y="112" text-anchor="middle" font-size="11" fill="#6b7280">条目：296 篇（英文正文）</text>
+  <text x="148" y="112" text-anchor="middle" font-size="11" fill="#6b7280">条目：376 篇（英文正文）</text>
   <text x="56" y="140" font-size="11" fill="#374151">先问：只描述小 UI 调整</text>
   <text x="56" y="156" font-size="11" fill="#374151">或纯机械改动吗？</text>
   <text x="56" y="176" font-size="11" fill="#b91c1c">本地 bug fix / 性能 / 新能力 / 实质</text>

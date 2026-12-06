@@ -5,7 +5,7 @@
   <rect x="20" y="50" width="370" height="300" fill="#fee2e2" stroke="#dc2626" rx="4"/>
   <text x="30" y="70" font-weight="700">Startup Stage</text>
   <text x="30" y="90">1. Bundle Skip (Log warn)</text>
-  <text x="30" y="110">2. Preflight Denial (Exit 1)</text>
+  <text x="30" y="110">2. Preflight Denial (disabled + warn)</text>
   <text x="30" y="130">3. Required Row Fail (Abort)</text>
   <text x="30" y="200" fill="red" font-weight="700">W: 追踪最深 Cause Stack</text>
 

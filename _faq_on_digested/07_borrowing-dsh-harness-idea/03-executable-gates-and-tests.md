@@ -32,7 +32,7 @@ DSH 在 [`lefthook.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/ma
 | **`git commit`（`pre-commit`）** | 仅针对 staged 暂存文件跑快速 Oxlint（自动修复格式）、`git diff --cached --check`（尾随空白与换行检查）及极轻量守卫 | **秒级完成**。明令禁止把单测套件、快照、构建塞进 commit 钩子 |
 | **开发迭代内圈（按需执行）** | 先用 `change-scope` 看清当前分支改了哪几个包，**只跑受影响包的最窄单测**，改了文档再补跑 `doc-sync`（见 [`dsh-pre-push-checks`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-pre-push-checks/SKILL.md)） | **几秒到十几秒**。反馈够快，Agent 才愿意每改一小步就真跑一次 |
 | **`git push`（`pre-push`）** | 跑 `pnpm run typecheck` 做跨包类型兜底 | **几十秒级**。拦截跨模块签名改坏但单包测试没编译到的漏网之鱼 |
-| **远端 PR CI（`.github/workflows/ci.yml`）** | 全仓单文件 100% 覆盖率（`test:coverage`）、全套文档与生成目录同步、构建与发布包体检（`hygiene`）、跨平台矩阵，汇总为 `all-checks-passed` | **分钟级并行**。由机器集群承担穷举成本，不占本地开发心流 |
+| **远端 PR CI（`.github/workflows/ci*.yml`）** | `ci.yml` 跑全仓单文件 100% 覆盖率（`test:coverage`）、全套文档与生成目录同步、构建与发布包体检（`hygiene`）、基准测试并汇总 `all-checks-passed`；Python 与 Windows 矩阵分别在 `ci-python.yml` 与 `ci-windows.yml` 运行 | **分钟级并行**。由机器集群承担穷举成本，不占本地开发心流 |
 
 ---
 

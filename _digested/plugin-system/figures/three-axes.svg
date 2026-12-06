@@ -17,7 +17,7 @@
   <text x="500" y="115" text-anchor="middle" fill="#22c55e">运行时的插件树计算</text>
   <text x="370" y="150" fill="#14532d" font-weight="600">Watchpoints:</text>
   <text x="370" y="170" fill="#475569">• 层叠(Layers)优先级逻辑?</text>
-  <text x="370" y="190" fill="#475569">• HMR 事务是否原子?</text>
+  <text x="370" y="190" fill="#475569">• HMR 重组是否越过 apply 分界?</text>
   <text x="370" y="210" fill="#475569">• 启动窗口(Readiness)锁定?</text>
 
   <!-- Lifecycle -->
@@ -27,7 +27,7 @@
   <text x="690" y="150" fill="#7c2d12" font-weight="600">Watchpoints:</text>
   <text x="690" y="170" fill="#475569">• 显式状态转移语义?</text>
   <text x="690" y="190" fill="#475569">• 防御性资源清理契约?</text>
-  <text x="690" y="210" fill="#475569">• 失败回滚的原子性?</text>
+  <text x="690" y="210" fill="#475569">• 失败后保有哪些状态?</text>
 
   <!-- Invariants Box -->
   <rect x="50" y="380" width="900" height="50" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>

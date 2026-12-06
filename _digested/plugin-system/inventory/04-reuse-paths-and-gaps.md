@@ -23,9 +23,9 @@
 
 | 缺口场景 | 当前限制 |
 |---|---|
-| 无 GUI 部署的审批 | `ctx.approval` 缺 Provider |
+| 无 GUI 部署的审批 | `ctx.approval` 走 `approval/request` waterfall（`docs/capability-seams.md`），需部署层注册监听器或接入如 ACP `session/request_permission` |
 | 新凭据流 (OAuth 等) | `ctx.authorization` 缺 Provider |
-| 浏览器/桌面控制 | 现有实现均为 experimental |
+| 浏览器/桌面控制 | `browser-use` / `computer-use` 定义包已在一级域，但其驱动后端与 CUA bundle 仍在 `experimental/` |
 
 > [!TIP]
 > 动手写新插件前，必须遵循 [`capability-seams/00-map.md`](../../capability-seams/00-map.md) 的“定义/Provider/消费”分装合同，确保代码复用性。

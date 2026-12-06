@@ -110,7 +110,7 @@ Loader 的即时更新先校验完整候选、更新所有引用，再发 `loade
 | [简化调查](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-find-simplifications/SKILL.md) | 计算删掉了哪些维护义务；给重复配置再加同步器不等于减少义务，搬家也不等于消除复杂性 |
 | [错误处理](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-error-handling/SKILL.md) | 捕获异常不等于恢复状态；让状态所有者定义失败后的保证，测试最终状态与可见结果 |
 | [生命周期审查](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/cordis-styling-nitpicking/SKILL.md) | 配置触发重挂时，检查旧操作是否已结束、资源与监听者是否活到清理完成，不能仅以发出 abort 为完成 |
-| [文档核验](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-doc/SKILL.md) | 对 Config 示例实际解析或挂载；读取 Note 与教程不替代运行，生成目录不替代语义验证 |
+| [文档核验](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-doc-writing/SKILL.md) | 对 Config 示例实际解析或挂载；读取 Note 与教程不替代运行，生成目录不替代语义验证 |
 | [测试可靠性](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-ci-test-reliability/SKILL.md) | 等待被断言的状态，以可控暂停安排并发，隔离临时资源并等清理结束；反例应触发预期失败 |
 | [按范围选择验证](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-pre-push-checks/SKILL.md) | 根据字段、Loader、设置、模型输入或发布入口的影响选择证据，减少无关全量运行并避免漏测真实入口 |
 

@@ -9,7 +9,7 @@
   <text x="30" y="100" fill="#15803d">Action: writeFileSync([])</text>
   <text x="30" y="120" fill="#14532d">Entry: loadProfileDirectory</text>
   <text x="30" y="140" fill="#14532d">Path: apps/cli/src/profile-boot.ts</text>
-  <text x="30" y="160" fill="red" font-weight="700">W: 是否被旧root覆盖?</text>
+  <text x="30" y="160" fill="red" font-weight="700">W: 用户补丁是否在 patch.yml?</text>
 
   <!-- 阶段 2 -->
   <rect x="340" y="40" width="280" height="340" fill="#eff6ff" stroke="#3b82f6" rx="4"/>

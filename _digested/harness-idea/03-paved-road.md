@@ -44,7 +44,7 @@ dsh 的更强版本是：不只让正确路径好走，还让**路径本身可�
 
 > **Registrations are effects**: every contribution goes through `ctx.effect()` / `ctx.on()`; a registry's `register()` returns the disposer.
 >
-> —— `AGENTS.md:133`（当时核验 `687f282e86…`）
+> —— `AGENTS.md:134`（当时核验 `9c2670d3bc…`）
 
 对比：如果一个系统里「正式注册」和「临时挂上去」是两种写法，读者每次都要判断该用哪种——判断就是犯错点。
 
@@ -71,7 +71,7 @@ agent 的工作方式是「写 → 跑 → 读错误 → 改」。这个循环�
 
 > **Waterfall listeners MUST call `next()`** to delegate; returning without it short-circuits the chain.
 >
-> —— `AGENTS.md:136`（当时核验 `687f282e86…`）
+> —— `AGENTS.md:137`（当时核验 `9c2670d3bc…`）
 
 ## 机制六：规则约束落于静态门禁与类型投影
 
@@ -81,7 +81,7 @@ dsh **不**维护独立的运行时 invariant 断言层：仓库中不存在 `@d
 
 - `SessionEventMap` 的 required-on-read 类型纪律；
 - `deriveMessages()` 从 session log 到模型消息的纯函数投影；
-- 根 [`AGENTS.md:137`](../../AGENTS.md) 常驻条令与静态检查（具体退场背景见升级指南 [`docs/upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.md`](../../docs/upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.md)）。
+- 根 [`AGENTS.md:138`](../../AGENTS.md) 常驻条令与静态检查（具体退场背景见升级指南 [`docs/upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.md`](../../docs/upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.md)）。
 
 对 harness 设计而言，这条约束的落点很明确：可机械执行的保证尽量前移到**提交前门禁、类型系统与纯投影**，而不是依赖运行期额外的比对层。
 
@@ -118,6 +118,6 @@ dsh 把「正确」编码进系统的**形状**与**检查**：扩展点路由�
 - [`docs/upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.md`](../../docs/upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.md)（无运行时 invariant 机制的迁移说明；两篇相关历史 note 为 [`2026-08-28-omit-unneeded-invariant-companions`](../../.agents/notes/archived/simplification/2026-08-28-omit-unneeded-invariant-companions.md) 与 [`2026-07-19-package-invariant-runtime-contracts`](../../.agents/notes/archived/architecture/2026-07-19-package-invariant-runtime-contracts.md)，均已归档）
 - [`../../.agents/skills/dsh-pre-push-checks/SKILL.md`](../../.agents/skills/dsh-pre-push-checks/SKILL.md)（选门禁的判断被外置成 guidance）
 - [`../../docs/testing.md`](../../docs/testing.md)（第 9、35、37-41、53-55 行；coverage、元验证、真实入口与 snapshot 政策）
-- [`../../AGENTS.md`](../../AGENTS.md)（第 133、136、137、143 行；注册即效果、waterfall、model-visible、fail loud）
+- [`../../AGENTS.md`](../../AGENTS.md)（第 134、137、138、145 行；注册即效果、waterfall、model-visible、fail loud）
 - [`../../packages/AGENTS.md`](../../packages/AGENTS.md)（包级参与规则）
 - [`docs/cordis-primer.md`](../../docs/cordis-primer.md#cordis-waterfall-semantics)（waterfall 控制权）

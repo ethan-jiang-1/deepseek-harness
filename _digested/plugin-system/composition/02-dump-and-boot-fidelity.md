@@ -20,7 +20,7 @@
 |---|---|
 | dump 没有 telemetry 补丁 | 正常（非 dump 覆盖范围） |
 | `!!js` 原样输出 | 正常（dump 不求值） |
-| 补丁不生效 | 核查是否因为前面有 ID 匹配导致该 patch 被 `skip` |
+| 补丁不生效 | 核查是否因非 insert 补丁 `id` 未命中任何已有行而 warn 并跳过，或被后续层同名 `id` 覆盖 |
 
 > [!TIP]
 > 使用 `dsh --profile <name> --dump-default-config` 排除损坏的用户 patch 文件，进行纯净诊断。

@@ -13,7 +13,7 @@
 | 常见痛点 | 烂在哪一层 | DSH 靠什么接住 |
 |---|---|---|
 | **上下文腐化** | 单次会话的模型可见消息面（`surface`） | 只追加日志 + 纯函数投影；`compaction` 只遮蔽不删底账，重写摘要时主动淘汰过期结论；`goal/plan` 状态外置 |
-| **规格漂移** | 仓库里的文档、清单与粘贴代码 | 一个事实一个家、`docs/` 只写现在；9 对目录生成器配 `--check` 门禁、死链与类型块等价校验 |
+| **规格漂移** | 仓库里的文档、清单与粘贴代码 | 一个事实一个家、`docs/` 只写现在；18 对目录生成器配 `--check` 门禁（加 `verify-persistence-changes --check`）、死链与类型块等价校验 |
 | **方向反复** | 架构决策的版本化方式 | 事实原地刷新，**决定绝不原地篡改**；每写新 Note 同 PR 强制做取代检查（Supersession Check） |
 | **存量堆积** | 规则与历史记录的总体积 | 局部修改默认免写 Note；常驻文档设词数红线；老记录哈希封存进 `archived/` 并移出默认全文检索 |
 
@@ -57,7 +57,7 @@
 
 光靠文档倡议一定会烂，DSH 把能机械核对的规则全写成了非零退出的检查（详见 [`03-gates-limits-and-borrowing.md`](./03-gates-limits-and-borrowing.md)）：
 
-- **能算出来的清单绝不手抄**：工具、配置、Cordis 服务、持久化格式、Session 格式、官方 Bundle 等 **9 类目录**全部由源码生成，并配齐 `--check` 校验脚本——改了源码忘刷新目录，或者手改生成文件，门禁直接报红。
+- **能算出来的清单绝不手抄**：工具、配置、Cordis 服务、持久化格式、Session 格式、CLI 帮助、工作流宿主页、第三方声明与官方 Bundle 等 **18 对生成器 + 校验脚手架**（另加 1 个单独的 `verify-persistence-changes --check` 与 1 个纯生成器）全部由源码提取——改了源码忘刷新目录，或者手改生成文件，门禁直接报红。
 - **`pnpm run doc-sync` 守住结构与容量**：集中拦截本地 Markdown 死链、TS 注释里失效的文档路径、文档代码块里粘贴过期的 TS 类型（`verify-type-equiv`）、常驻入口文档超字数预算（如根 `AGENTS.md` 硬上限 2080 词）、`implemented/` Note 残留未来时标题，以及篡改 `archived/` 封存文件。
 - **行为与数据世代只增不抹**：模型或界面可见行为变化必须同步更新无密钥录制快照（[`snapshots/`](https://github.com/deepseek-ai/deepseek-harness/blob/master/snapshots/AGENTS.md)）；持久化格式变更只追加新世代并强制登记 `docs/persistence-changes/` 确认记录。
 
@@ -84,7 +84,7 @@
 |---|---|
 | 会话日志投影、`compaction` 记账遮蔽、`goal / plan / todo` 差异、按需加载与运行时有损边界 | [`01-runtime-context-hygiene.md`](./01-runtime-context-hygiene.md) |
 | 文档防烂铁律、Note 取代检查与冻结归档机制，以及 6 个真实架构掉头（Git 可查）怎么记账 | [`02-repo-governance-and-pivots.md`](./02-repo-governance-and-pivots.md) |
-| 9 对生成器与 `doc-sync` 门禁清单、机器查不出的 5 个盲区，以及插件仓 / 传统业务项目的实操抄法 | [`03-gates-limits-and-borrowing.md`](./03-gates-limits-and-borrowing.md) |
+| 18 对生成器与 `doc-sync` 门禁清单、机器查不出的 5 个盲区，以及插件仓 / 传统业务项目的实操抄法 | [`03-gates-limits-and-borrowing.md`](./03-gates-limits-and-borrowing.md) |
 | 本篇涉及的 DSH 权威文件链接与历史转向提交本地复核命令 | [`reference.md`](./reference.md) |
 | 延伸：单笔变更的交付载体分工 / Agent Note 写作门槛 / 外部仓库怎么低成本借这套思路 | [FAQ 06](../06_change-landing-path/answer.md) · [FAQ 20](../20_agent-note-quality-bar/answer.md) · [FAQ 07](../07_borrowing-dsh-harness-idea/answer.md) |
 

@@ -10,6 +10,6 @@ UI 插件包的 `/client` 入口是它的公开浏览器 API，不是便利 barr
 
 ## 包内目录制度
 
-一个 UI feature = 一个 plugin package（`src/client/` 浏览器半边）；多域包在「其代码以后可能拆成独立包」的地方拆 —— `ui-conversation` 是范例：`contract/` 是**唯一**共享 API，各 domain 目录**永不 import 兄弟 domain**，`apply.ts` 是唯一的跨域组装点；注册一律在 `apply` 里经 `slots.register` 完成，绝不用模块级副作用（`packages/client/AGENTS.md:113`）。
+一个 UI feature = 一个 plugin package（`src/client/` 浏览器半边）；多域包在「其代码以后可能拆成独立包」的地方拆 —— `ui-conversation` 是范例：`contract/` 是**唯一**共享 API，各 domain 目录**永不 import 兄弟 domain**，`apply.ts` 是唯一的跨域组装点；注册一律在 `apply` 里经 `slots.register` 或 `slots.registerFactory` 完成，绝不用模块级副作用（`packages/client/AGENTS.md:114`）。
 
 `scripts/verify-client-domain-graph.ts` 把这条落成可机检的三层模型：第 0 层 `contract/` 共享契约 API，第 1 层 `<domain>/` 与 service 实现，第 2 层 `apply.ts`/`index.ts` 组装点与 re-export 壳（`scripts/verify-client-domain-graph.ts:8-12`）；`CONTRACT_DIRS` 只认 `contract`（`scripts/verify-client-domain-graph.ts:24`），`ASSEMBLY_FILES` 是 `apply.ts`/`index.ts`/`index.tsx`（`scripts/verify-client-domain-graph.ts:26`）；兄弟 domain 间的 import 会以「route shared API through contract/」报 fail，顶层非组装文件 import 任何 domain 也报 fail（`scripts/verify-client-domain-graph.ts:73-76`）。

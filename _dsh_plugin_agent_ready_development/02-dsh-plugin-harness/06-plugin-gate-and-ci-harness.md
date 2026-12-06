@@ -215,7 +215,7 @@ export function assertAllEntriesActive(ctx: Context): void {
 
 外部插件仓没有 DSH 主仓内部的录制快照引擎，怎样在没有 `DEEPSEEK_API_KEY` 的常规 PR CI 里完整验证**“真实 `AgentLoop` 组装请求 → 模型看见正确的工具 Schema 与提示词 → 模型发起工具调用 → 插件修改工作区文件 → 会话日志完整落账”**？
 
-答案是直接继承公开包 `@deepseek-ai/dsh-llm` 的 `LlmAdapter` 编写一个 35 行的确定性 `ScriptedLlmAdapter`，将其与公开的 7 个核心运行时包（`dsh-llm`、`dsh-session-projection`、`dsh-session`、`dsh-system-prompt`、`dsh-tools`、`dsh-agent`、`dsh-agent-loop`）一起挂载，最后对照只读的 `tests/fixtures/write-note/workspace.expected/` 目录核验外部世界状态：
+答案是直接继承公开包 `@deepseek-ai/dsh-llm` 的 `LlmAdapter` 编写一个 35 行的确定性 `ScriptedLlmAdapter`，将其与公开的核心运行时包（`dsh-llm`、`dsh-session-projection`、`dsh-session`、`dsh-system-prompt`、`dsh-tools`、`dsh-tool-executor-native`、`dsh-agent`、`dsh-agent-loop`）一起挂载，最后对照只读的 `tests/fixtures/write-note/workspace.expected/` 目录核验外部世界状态：
 
 ```ts
 import { cp, mkdtemp, readFile, rm } from 'node:fs/promises'
@@ -230,6 +230,7 @@ import LlmRuntime, { createUserMessage, LlmAdapter, type GenerateOptions, type L
 import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
+import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
 import { afterEach, describe, expect, it } from 'vitest'
 import * as myNotePlugin from '../src/index.ts'
@@ -305,6 +306,7 @@ describe('keyless scripted-turn replay with independent workspace oracle', () =>
     await ctx.plugin(SessionStore)
     await ctx.plugin(SystemPrompt, {})
     await ctx.plugin(ToolRuntime, {})
+    await ctx.plugin(NativeToolExecutor)
     await ctx.plugin(AgentRegistry)
     await ctx.plugin(AgentLoop, { agents: [] })
     await ctx.plugin(myNotePlugin, { rootDir: workDir })

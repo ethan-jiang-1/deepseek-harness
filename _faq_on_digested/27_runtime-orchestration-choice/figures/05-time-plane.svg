@@ -54,7 +54,7 @@
   <text x="216" y="416" text-anchor="middle" font-size="9.5" fill="#0f766e">设定时间</text>
 
   <line x1="234" y1="386" x2="846" y2="386" stroke="#5eead4" stroke-width="2" stroke-dasharray="6 5"/>
-  <text x="540" y="376" text-anchor="middle" font-size="10" fill="#0f766e">after_seconds / at / every_seconds / daily / weekly / cron</text>
+  <text x="540" y="376" text-anchor="middle" font-size="10" fill="#0f766e">rrule（一行 DTSTART + 一行 RFC 5545 RRULE）</text>
   <line x1="850" y1="386" x2="850" y2="408" stroke="#64748b" stroke-width="2" marker-end="url(#tm)"/>
   <rect x="726" y="412" width="268" height="36" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
   <text x="860" y="435" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">到点往原会话投递一条跟进消息</text>

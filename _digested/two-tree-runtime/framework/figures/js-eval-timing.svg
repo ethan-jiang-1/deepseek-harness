@@ -8,19 +8,19 @@
 
   <rect x="30" y="68" width="440" height="250" rx="10" fill="#dbeafe" stroke="#93c5fd"/>
   <text x="250" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af">entry.config</text>
-  <text x="50" y="130" font-size="12" fill="#1e40af">何时：fiber 的 inject 齐了、即将 _reload</text>
+  <text x="50" y="130" font-size="12" fill="#1e40af">何时：inject 齐了、execute 调用 resolveConfig</text>
   <text x="50" y="152" font-size="12" fill="#1e40af">谁：internal/config waterfall</text>
   <text x="50" y="174" font-size="12" fill="#1e40af">对着哪个 ctx：这个插件 fiber 的 ctx</text>
   <text x="50" y="196" font-size="12" fill="#1d4ed8">所以可以写 ctx.serviceName</text>
   <text x="50" y="226" font-size="12" fill="#1e3a8a">例外：Group / Include 是 tree carrier</text>
   <text x="50" y="248" font-size="12" fill="#1e3a8a">它们的 config（entry 列表、patch 列表）保持字面量</text>
   <text x="50" y="270" font-size="12" fill="#1e3a8a">嵌套行的 !!js 等那一行自己的 fiber 再求</text>
-  <text x="50" y="296" font-size="11" fill="#2563eb">fiber.ts _resolveConfig → Loader 监听器 interpolate()</text>
+  <text x="50" y="296" font-size="11" fill="#2563eb">Fiber.resolveConfig → internal/config → Loader interpolate()</text>
 
   <rect x="490" y="68" width="440" height="250" rx="10" fill="#fff7ed" stroke="#fdba74"/>
   <text x="710" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#9a3412">entry.disabled</text>
   <text x="510" y="130" font-size="12" fill="#9a3412">何时：每一次 mount 判定</text>
-  <text x="510" y="152" font-size="12" fill="#9a3412">谁：Entry.disabledOf()</text>
+  <text x="510" y="152" font-size="12" fill="#9a3412">谁：Entry.disabled / _resolveDisabled()</text>
   <text x="510" y="174" font-size="12" fill="#9a3412">对着哪个 ctx：Entry.ctx</text>
   <text x="510" y="196" font-size="12" fill="#c2410c">= loader.ctx.extend(entry 标记)</text>
   <text x="510" y="226" font-size="12" fill="#7c2d12">不是插件 fiber 的 ctx</text>

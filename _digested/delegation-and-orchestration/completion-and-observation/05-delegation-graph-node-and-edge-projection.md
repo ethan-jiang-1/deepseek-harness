@@ -2,7 +2,7 @@
 
 > 本页回答：**一条混合链（spawn → workflow → spawn → team）的状态图从哪来、能保证什么、缺数据时怎么标？** 五个完成时刻见 [`observation/01`](./01-acceptance-visibility-quiescence-and-disposal.md)，状态三分见 [`observation/04`](./04-persistent-facts-derived-projections-and-live-authority.md)。
 
-> 源码核验入口：`packages/subagent/subagent/src/{catalog,descriptor,list-children,manager}.ts`、`packages/workflow/tool-workflow/src/index.ts:73`-`148`、`packages/experimental/agent-team/src/{journal,projection,types}.ts`、`packages/jobs/jobs/src/types.ts:53`-`66`、`packages/core/session/src/types.ts:95`-`132`。
+> 源码核验入口：`packages/subagent/subagent/src/{catalog,descriptor,list-children,manager}.ts`、`packages/workflow/tool-workflow/src/index.ts:73`-`148`、`packages/team/agent-team/src/{journal,projection,types}.ts`、`packages/jobs/jobs/src/types.ts:53`-`66`、`packages/core/session/src/types.ts:95`-`132`。
 
 ## 读完你能回答
 
@@ -41,7 +41,7 @@ DSH **没有**跨通道的统一委派视图：`ctx.subagents` 只管 child，wo
 | `subagent/catalog` | 父会话 | child id、`childCreatedAt`、`mode`（`one-shot/continuable/external/unknown`）、label | 子代内部状态、终态（终态在结算通知与子会话 `turn/end` 里，不在 catalog 行） |
 | `subagent/descriptor` | 子会话 | mode、provider、label、模型/推理、persona、历史 toolFilter；log-only、不进模型历史 | 父侧视角的边（要配 catalog） |
 | `tool-workflow/run-start` / `agent-start` / `agent-end` / `run-end` | 父会话 | run-start `{runId,name}`；agent-start `{runId,seq,label,phase?,childId}`；agent-end `{runId,seq,outcome}`；run-end `{runId,stopReason}` | 分支内部步骤、脚本变量 |
-| `team/member` / `team/task`（`team/message/queued\|delivered` 是历史 mailbox 事件，现已无生产者） | Lead 会话 | 名册、任务板；由 `agentTeam` projection 消费 | 成员内部 turn 细节；当前消息在目标会话的 `user/message`（`agent-message`）里 |
+| `team/mode` / `team/task`（历史 `team/member` 与 `team/message/*` 已无生产者，仅只读兼容） | Lead 会话 | 会话 Team 开关与共享任务板；由 `agentTeam` projection 消费 | 成员拓扑与当前消息；成员由 `subagent/catalog` 承载，消息在目标会话的 `user/message`（`agent-message`）里 |
 | `job/registered` / `job/settled` | owner 会话 | job id、终态、producer 报告 | “模型读过结果”（读取游标在内存里） |
 | 会话 header | 每个 session | `parentSession`、`delegationDepth`、`origin: 'subagent'`、`agentPreset`（subagent 的 fork 也是子代理，同样有 depth；只有**会话级 fork** 是 `parentSession`+`isSeeded`、无 `origin`/depth） | external 子代理没有子会话，因此没有这条边 |
 | `turn/end` | 各自会话 | 终态原因（`completed/aborted/blocked/error/max-tokens/interrupted/forked`） | 归属关系 |
@@ -101,7 +101,7 @@ DSH **没有**跨通道的统一委派视图：`ctx.subagents` 只管 child，wo
 | 你以为 | 实际上 |
 |---|---|
 | 图能取消或调度 | 只读投影，没有控制面 |
-| 父会话能看到整条链 | 本会话能列 direct children，并用 `list_agents(descendants)` 走完整棵子树（one-shot 行被过滤、深层只能 interrupt）；看不到的是其它会话或其它通道的链 |
+| 父会话能看到整条链 | 本会话树下任意成员可用 `list_agents()` 看到整棵可达 continuable 子树（`lead` + 斜杠路径如 `reviewer/checker`，one-shot 行被过滤）；看不到的是其它根会话 |
 | 空状态就是失败 | 可能是三个缺口词之一，各自含义不同 |
 | runtime 事件可以当持久源 | `workflow/*` 与 `subagent/start\|end` 是 runtime bus 事件 |
 
@@ -118,7 +118,7 @@ DSH **没有**跨通道的统一委派视图：`ctx.subagents` 只管 child，wo
 | `packages/subagent/subagent/src/descriptor.ts:29`-`39` | `subagent/descriptor` 的持久身份 |
 | `packages/subagent/subagent/src/list-children.ts:56`-`126` | 递归 catalog walk 与诊断 |
 | `packages/workflow/tool-workflow/src/index.ts:73`-`148` | 四个 log-only 事件与载荷 |
-| `packages/experimental/agent-team/src/{journal,projection}.ts` | Team 的 Lead-log 事务与 `agentTeam` 投影 |
+| `packages/team/agent-team/src/{journal,projection}.ts` | Team 的 Lead-log 事务与 `agentTeam` 投影 |
 | `packages/jobs/jobs/src/types.ts:53`-`66` | `job/registered` / `job/settled` |
 | `packages/core/session/src/types.ts:95`-`132` | header 的谱系与深度字段 |
 | `packages/subagent/subagent/src/index.ts:149`-`166` | `subagent/start\|end` 只是运行时事件 |

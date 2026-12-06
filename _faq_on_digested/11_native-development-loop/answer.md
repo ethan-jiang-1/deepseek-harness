@@ -20,7 +20,7 @@
 2. **引擎级强制“先看再改”，防盲目覆盖**
    不管开没开计划模式，底层 [`fs-observation-policy`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/fs/fs-observation-policy/src/index.ts) 都在生效：没先 `read` 过的文件调 `edit` 直接报 `FS_NOT_OBSERVED`，写文件也带版本校验防意外覆盖。
 3. **进度看得见，大活可先审方案**
-   多步任务有 [`todo_write`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/todo/tool-todo/src/index.ts) 实时刷新底栏进度条；遇到复杂改动，敲 `/plan` 进入计划模式后，模型交卷时在 Web 端渲染出专门的决策卡片（按钮是 `Approve` / `Refuse` / `Chat about it`），聊透批过再动手。
+   多步任务有 [`todo_write`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/todo/tool-todo/src/index.ts) 实时刷新底栏进度条；遇到复杂改动，敲 `/plan` 进入计划模式后，模型交卷时在 Web 端渲染出专门的决策卡片（按钮是 `Approve` / `Keep planning`，聊透或批准再动手）。
 4. **知识按需加载，不用人提前喂说明书**
    [`tool-skill`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/tool-skill/src/index.ts) 采用两层加载：常驻上下文里只有带哈希去重的简短技能目录，匹配到具体任务（或用户敲 `/技能名`）时才把完整指令读进来。
 5. **卡壳时温和纠偏，后台子任务自动回交**
@@ -77,7 +77,7 @@
 不把话说满，下面四笔账是在 DSH 里干活实打实会碰到的摩擦：
 
 1. **本地钩子比 CI 快得多，但绝不是“零延迟”**
-   `pre-commit` 跑 lint 和空白检查确实很快，但每次 `git push` 触发的 `pnpm run typecheck` 实际上会跑完整的宿主侧构建与客户端类型检查（[`lefthook.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/lefthook.yml) + `package.json`）。在 50 多个包的工作区里，冷缓存跑一次要几十秒到一两分钟，仓库自己的归档记录也明确拒绝承诺固定耗时。
+   `pre-commit` 跑 lint 和空白检查确实很快，但每次 `git push` 触发的 `pnpm run typecheck` 实际上会跑完整的宿主侧构建与客户端类型检查（[`lefthook.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/lefthook.yml) + `package.json`）。在 53 组、374 个工作区包的大型仓里，冷缓存跑一次要几十秒到一两分钟，仓库自己的归档记录也明确拒绝承诺固定耗时。
 2. **门禁只能替你记“死规矩”，记不住“软判断”**
    机器能抓类型错、格式错、覆盖率掉线，但抓不住“这笔改动到底该不该写 Agent Note”“你的切片是不是塞进了两件不相关的事”“注释是不是在复述代码”。这一半负担依然压在 `dsh-*` 技能阅读和人工/Agent Code Review 肩上。
 3. **真模型测试并不便宜，“不设配额”是为了防偷懒**

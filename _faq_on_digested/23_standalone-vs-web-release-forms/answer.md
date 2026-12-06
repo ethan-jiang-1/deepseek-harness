@@ -22,7 +22,7 @@
 | **谁执行装插件** | 桌面应用内置的 pnpm（不依赖系统 `PATH` 上的 Node/pnpm） | 当前机器 `PATH` 上的 pnpm（由 Web Host 或 `dsh plugin` 调用） |
 | **插件与设置落点** | `$DSH_HOME/profiles/desktop`（Electron 独占写锁） | `$DSH_HOME/profiles/web`（或 `headless` 等对应 Profile 目录） |
 | **升级方式** | 启动时异步轮询 Nightly 更新源，支持任务排空确认与失败回滚；与内核严格同版本号发版 | 手动运行 `npm install -g @deepseek-ai/dsh@latest`（或 `pnpm add -g`）整包替换 |
-| **平台支持** | **macOS arm64** 与 **Windows x64** 为主线同步发版；**macOS x64（Intel）** 支持但构建偶有滞后；**Linux 官方不支持** | 凡满足 Node `^22.19.0 \|\| >=24.0.0` 的 macOS / Linux / Windows 均可运行（Linux 用户的官方主力形态） |
+| **平台支持** | **macOS arm64** 与 **Windows x64** 为主线同步发版；**macOS x64（Intel）** 支持但构建偶有滞后；**Linux 官方不支持** | 凡满足 Node `>=24.9.0` 的 macOS / Linux / Windows 均可运行（Linux 用户的官方主力形态） |
 
 ---
 

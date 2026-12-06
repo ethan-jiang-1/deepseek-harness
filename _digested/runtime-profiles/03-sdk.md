@@ -19,18 +19,19 @@ sdk 是 `PROFILE_TEMPLATES` 中的一个名字（`dsh-base` + `dsh-sdk-app`）�
 
 ## 组合构成
 
-`dsh-sdk-app` bundle 是叠在 `dsh-base` 上的**薄协议层**，`cordis.patch.yml` 只做四件事：
+`dsh-sdk-app` bundle 是叠在 `dsh-base` 上的协议扩展层，`cordis.patch.yml` 在调整基础行为的同时补齐 Office 与桌面同款原语：
 
 | 改动 | 内容 |
 |------|------|
 | `system-prompt` override | 只设 `personaPrefix`（`You are a coding agent powered by the {{model}} model.`）（`packages/bundle/sdk-app/cordis.patch.yml:3-6`）。shipped 组合不设 `personaSuffix`；执行目录由 `ctx.workingDirectory` 作必需用户上下文供给（升级指南 [`working-directory`](../../docs/upgrade-guide/v0.2.1-alpha.1/working-directory/guide.md)） |
 | `session-title-llm` `disabled: true` | stdout 只归 JSON-RPC 协议，标题生成关掉 |
 | `hmr` `disabled: true` | 协议开始后不做运行时 patch 重载（`packages/bundle/sdk-app/cordis.patch.yml:23-24`） |
-| `insert` | `sdk-app-startup`（带 `config: { profile: sdk }`，`:12-15`）+ `sdk-jsonrpc-server`（协议处理器，bundle `inject: [sdkAppStartup, loader]`）+ `workspace-dependencies`（`:29-33`，仅在 `DSH_PRIMARY_RUNTIME ?? DSH_BUNDLED_PRIMARY_RUNTIME` 存在时启用）+ `skill-office`（`:35-41`，同一条件或 `DSH_BUNDLED_OFFICE_CLI`；Office skills 载荷，`DSH_BUNDLED_OFFICE_*` 环境变量可覆盖） |
+| `tool-plugin-manager` `disabled: false` | 放开 plugin-manager 模型工具（`:26-27`；base 中默认 `disabled: true`） |
+| `insert` | `sdk-app-startup`（带 `config: { profile: sdk }`，`:12-15`）+ `sdk-jsonrpc-server`（协议处理器，bundle `inject: [sdkAppStartup, loader]`）+ Office 组合（`office-kit` `:36-39`、`tool-office` `:42-43`、`workspace-dependencies` `:45-49` 仅在 `DSH_PRIMARY_RUNTIME` 非空时启用、`skill-office` `:51-54` 常驻加载并按 `DSH_PRIMARY_RUNTIME` 在 `workspace-dependencies` 与 `user` 环境间切换）+ 桌面同款工具与通信行（`connection`、`file-upload`、`workspace`、`schedule`、`time-context`、`tool-schedule`、`tool-ask-user`、`present`、`file-reference-local`、`deliverable-file-references`，`:57-87`） |
 
 `sdk-app-startup` 的 `profile` config 只影响 `dsh --profile <name> --help` 打印的命令语法，不改变组合（`packages/bundle/sdk-app/src/index.ts:25`、`:30`、`:38-45`）。
 
-**sdk 的工具面不收窄**：`dsh-sdk-app` 没有禁用任何 base 工具行——bash / sandbox / web / goal / plan / skill / working-directory 全部从 `dsh-base` 继承；base 默认暴露 `web_fetch`（`packages/bundle/base/cordis.patch.yml:454-466,486-490`），sdk 工具面随之多出 `web_fetch`（`dsh-sdk-app` 无反向覆盖）；sdk 另自挂 `load_workspace_dependencies`（`packages/bundle/sdk-app/cordis.patch.yml:29-33`，工具在 `packages/skill/tool-workspace-dependencies/src/index.ts:295`），供模型查询捆绑的 Python / Node.js / pnpm 运行时载荷。**`str_replace_editor` 不在这份继承清单里**：base 的默认编辑器面是 `read` / `write` / `edit`（`tool-fs`）；包 `@deepseek-ai/dsh-tool-str-replace-editor` 仍在，任何组合（含 sdk）想要它都必须显式 `insert`（仓库里的显式例子是 `snapshots/sdk/persistent-tools/cordis.yml:6-7`）。真正把工具面收窄到三个工具（持久 shell + `read_image` + `working_directory`）的是 [`sdk-minimal`](./04-sdk-minimal.md)，它是唯一不叠 base 的 profile。
+**sdk 的工具面较 base 更宽**：`dsh-sdk-app` 没有禁用任何 base 工具行——bash / sandbox / web / goal / plan / skill / working-directory 全部从 `dsh-base` 继承；base 默认暴露 `web_fetch`（`packages/bundle/base/cordis.patch.yml:464-508`，`tool-web` 在 `:504-508`），sdk 工具面随之继承；同时 sdk 自持并打开了 `tool-plugin-manager`、`tool-office`、`load_workspace_dependencies`（`packages/bundle/sdk-app/cordis.patch.yml:45-49`，工具在 `packages/skill/tool-workspace-dependencies/src/index.ts:295`）、`tool-schedule`、`tool-ask-user` 与 `present`（`sdk-app/cordis.patch.yml:26-87`）。**`str_replace_editor` 不在这份清单里**：base 的默认编辑器面是 `read` / `write` / `edit`（`tool-fs`）；包 `@deepseek-ai/dsh-tool-str-replace-editor` 仍在，任何组合（含 sdk）想要它都必须显式 `insert`（仓库里的显式例子是 `snapshots/sdk/persistent-tools/cordis.yml:6-7`）。真正把工具面收窄到三个工具（持久 shell + `read_image` + `working_directory`）的是 [`sdk-minimal`](./04-sdk-minimal.md)，它是唯一不叠 base 的 profile。
 
 ## 进程模型
 

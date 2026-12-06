@@ -8,9 +8,9 @@
 
 纸面规定“请记得同步更新文档”一定会被忙忘。DSH 的工程原则（[`docs/defensive-patterns/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/defensive-patterns/README.md)）是：**凡是能从代码重算或机械校验的事实，一律做成非零退出的门禁脚本，绝不靠人脑同步。**
 
-### 1. 九对“生成器 + 新鲜度校验”孪生脚本：消灭手抄清单
+### 1. 生成器 + `--check` 孪生脚本：消灭手抄清单（18 对 + 1 独立校验）
 
-仓库里最容易过期的“有哪些工具、哪些配置项、哪些服务”，全部禁止手写，统一由 [`package.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/package.json) 里的 `gen-*` 脚本从源码提取生成，并在门禁里跑对应的 `verify-*`（`--check` 模式）比对字节一致性：
+仓库里最容易过期的“有哪些工具、哪些配置项、哪些服务、有哪些官方 Bundle”，全部禁止手写，统一由 [`package.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/package.json) 里的 `gen-*` 脚本（19 个）从源码提取生成，并在门禁里跑对应的 18 对 `verify-* --check`（另加独立持久型记录门禁 `verify-persistence-changes --check`）比对字节一致性：
 
 | 自动生成的权威目录 | 生成命令 | 门禁校验命令 | 额外卡住什么漂移？ |
 |---|---|---|---|
@@ -19,7 +19,7 @@
 | 插件 `Config` 配置项目录 | `gen-config-catalog` | `verify-config-catalog` | 甚至会报错拦截“运行时 Schema 放行了该字段、但 TS 类型漏声明”的不一致（[`gen-config-catalog.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/gen-config-catalog.ts)） |
 | 持久化存储与会话格式目录 | `gen-persistence-catalog` / `gen-session-format-catalog` | `verify-persistence-catalog` / `verify-session-format-catalog` | 落盘结构变更未同步进格式参考表 |
 | 模块依赖图与工作区依赖表 | `gen-module-graph` / `gen-dependency-catalog` | `verify-module-graph` / `verify-dependency-catalog` | 包间依赖关系图与真实 `package.json` 脱节 |
-| 客户端目录与官方 Bundle 目录 | `gen-client-catalog` / `gen-official-bundle-catalog` | `verify-client-catalog` / `verify-official-bundle-catalog` | 前端组件槽位与预设组装清单过期 |
+| 客户端目录、官方 Bundle 与其余目录（CLI 帮助、Cordis API、Provider/Notices、Graph 等） | `gen-client-catalog` / `gen-official-bundle-catalog` 等 18 个 `gen-*` | 各自 `verify-* --check`（共 18 对，另加 `verify-persistence-changes --check`） | 前端槽位、预设清单、帮助与扩展目录与源码脱节 |
 
 ### 2. `pnpm run doc-sync`：集中拦截断链、过期类型粘贴与容量超标
 

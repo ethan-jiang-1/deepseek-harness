@@ -85,10 +85,10 @@ packages/<group>/<pkg>/
 
 | 维度 / 清单位置 | 它代表什么意思 | 典型例子 |
 |---|---|---|
-| **`packages/experimental/*`**（成熟度边界） | 整套公开能力仍在评估期，**不承诺长期产品兼容**（随时可能改接口或下线，但代码质量、安全、文档与测试门禁一点不松） | `agent-team`、`hooks-claude-code`、`webhook`、`voice-input-bundle`、`inspector`、`worktree` 等 |
-| **`OPTIONAL_BUNDLES`**（[`app-boot/src/profile.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/app-boot/src/profile.ts)） | **随安装包一起出货、但默认关闭**的官方可选功能包，用户在 Web 插件管理页的 Official 栏点一下开关就能启用 | `session-search`、`terminal-bundle`、`agent-team-profile`、`cot-translation-bundle`、`auto-review`、`tool-worktree` 等 12 项 |
-| **`ON_DEMAND_BUNDLES`**（[`official-bundle-packages.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/app-boot/src/official-bundle-packages.ts)） | 安装包体积大或带外部运行时，**默认不随主包预装、启用时按需下载安装**的官方 bundle | `subagent-claude-code`、`subagent-codex` |
-| **`PRODUCT_PACKAGE_POLICY`**（[`scripts/product-package-policy.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/product-package-policy.ts)） | **成熟度已转正（不在 `experimental/` 里）**，但因需要额外配置凭据/服务或属于 SDK/构建/测试底座而**不进默认运行树**的包 | `ssh/*`、`lsp/*`、`storage-sqlite`、`web-search-exa`、`sdk/client`、`test-support/*` 等 |
+| **`packages/experimental/*`**（成熟度边界） | 整套公开能力仍在评估期，**不承诺长期产品兼容**（随时可能改接口或下线，但代码质量、安全、文档与测试门禁一点不松） | `hooks-claude-code`、`webhook`、`voice-input-bundle`、`inspector`、`worktree` 等 |
+| **`OPTIONAL_BUNDLES`**（[`official-bundles/src/bundles.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/util/official-bundles/src/bundles.ts)） | **随安装包一起出货、但默认关闭**的官方可选功能包，用户在 Web 插件管理页的 Official 栏点一下开关就能启用 | `session-search`、`terminal-bundle`、`cot-translation-bundle`、`auto-review`、`tool-worktree` 等 16 项 |
+| **`ON_DEMAND_BUNDLES`**（[`official-bundles/src/bundles.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/util/official-bundles/src/bundles.ts)） | 安装包体积大或带外部运行时，**默认不随主包预装、启用时按需下载安装**的官方 bundle | `subagent-claude-code`、`subagent-codex` |
+| **`PRODUCT_PACKAGE_POLICY`**（[`scripts/product-package-policy.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/product-package-policy.ts)） | **成熟度已转正（不在 `experimental/` 里）**，但因需要额外配置凭据/服务或属于 SDK/构建/测试底座而**不进默认运行树**的包 | `ssh/*`、`lsp/*`、`storage-sqlite`、`sdk/client`、`test-support/*` 等 |
 
 一句话分清：**`experimental` 讲的是“稳不稳定、保不保修”；`optional` 讲的是“默认开不开、要不要用户手动选”。** 门禁脚本强制检查每一个不在 `experimental/` 里的包：要么被默认产品树实际挂载，要么必须在 `product-package-policy.ts` 里写明正当角色，绝不允许仓库里躺着无人认领的僵尸包。
 

@@ -2,18 +2,18 @@
 
 ## 一句话
 
-安装主要改 `package.json`（依赖 + `dsh.profile.bundles`）与 `pnpm-lock.yaml`；构建批准/待决脚本还会写 `<profile>/pnpm-workspace.yaml`（`packages/boot/plugin-manager/src/build-approval.ts:49-55`、`:75-80`）。它**不写**用户的 `cordis.patch.yml`，不碰任何插件数据，也不碰 Harness home 的其它层。所以「装上」与「启用」是两件事，「装上」与「配置」也是两件事。
+安装主要改 `package.json`（依赖 + `dsh.profile.bundles`）与 `pnpm-lock.yaml`；构建批准/待决脚本还会写 `<profile>/pnpm-workspace.yaml`（`packages/boot/plugin-manager/src/build-approval.ts:63-71`、`:78-83`）。它**不写**用户的 `cordis.patch.yml`，不碰任何插件数据，也不碰 Harness home 的其它层。所以「装上」与「启用」是两件事，「装上」与「配置」也是两件事。
 
 ## 四个入口，同一套操作
 
 | 入口 | 谁在用 | 边界 |
 |------|--------|------|
 | Web **Plugins** 页 | 所有人（web 与 Desktop 共用同一个页面） | 只能管当前 profile |
-| `plugin_manager` 工具 | Creator 预设；其它预设默认关 | 每次调用需要 `danger-full-access` 或单次批准 |
-| `dsh plugin --profile <name> <pnpm args>` | 终端、脚本、CI | 直接转发给 pnpm，`desktop` 被拒 |
-| Desktop 安装的命令 | 应用退出后管理 desktop profile | npm 装的 `dsh` 命令不能改这个 profile |
+| `plugin_manager` 工具 | `standard` 与 `cordis`（Creator）预设默认启用，其余预设可插装 | 每次调用需要 `danger-full-access` 或单次批准 |
+| `dsh plugin --profile <name> <args>` | 终端、脚本、CI | 支持 `allow-version` 等子命令并其余参数转发给 pnpm；常规 CLI 拒绝 `desktop` |
+| Desktop 自带 `dsh plugin` 命令 | 应用退出后管理 `desktop` profile | 通过 `manageDesktopProfile: true` 调用同一个 CLI `apps/cli/src/plugin.ts`，npm 装的 CLI 仍拒 |
 
-页与工具落到同一个服务：`PluginManager`（`packages/boot/plugin-manager/src/index.ts:207`）。工具面只是它的薄包装：一个 `plugin_manager` 工具、八个 action（`packages/boot/plugin-manager/src/tools.ts:89` 的枚举 `list_plugins` / `list_bundles` / `set_plugin` / `set_bundle` / `install_bundle` / `remove_bundle` / `list_version_exemptions` / `set_version_exemption`），分派在 `:112`–`:153`；Desktop 的命令走同一批 HTTP 路由。
+页与工具落到同一个服务：`PluginManager`（`packages/boot/plugin-manager/src/index.ts:323`）。工具面只是它的薄包装：一个 `plugin_manager` 工具、八个 action（`packages/boot/plugin-manager/src/tools.ts:91` 的枚举 `list_plugins` / `list_bundles` / `set_plugin` / `set_bundle` / `install_bundle` / `remove_bundle` / `list_version_exemptions` / `set_version_exemption`），分派在 `:114`–`:159`；Desktop 的主界面走同一套 Web Host / HTTP RPC 路由，而其自带命令行入口走 `apps/desktop-host/src/cli.ts`。
 
 `dsh plugin` 是另一条实现路径：它在**另一个进程**里调用同一套包操作模块（`src/operations.ts`），不经过服务。两条路径不共享内存，只共享 profile 写锁，所以并发保护靠锁而不是靠服务状态。
 
@@ -53,7 +53,7 @@
 
 1. **豁免不随升级继承**。插件升级或 DSH 升级都换掉 key 或值，旧授权自动失效。
 2. **写豁免不改依赖、不改选择、不改 patch 层**。它只影响准入门。
-3. **文件坏了不阻塞启动**。读取端接受的记录照常生效，被拒的记录报到 stderr，文件随即被当作只读——此时授权与撤销都会拒绝，并提示用户手工修，而不是覆盖用户内容（`:125`–`:129`）。
+3. **文件坏了不阻塞启动**。读取端接受的记录照常生效，被拒的记录报到 stderr，文件随即被当作只读——此时授权与撤销都会拒绝，并提示用户手工修，而不是覆盖用户内容（`:128`–`:130`）。
 
 授予需要显式确认风险，`plugin_manager` 的 `set_version_exemption` 要求 `acceptRisk: true`；CLI 对应 `dsh plugin --profile <p> allow-version`。授权生效时机跟着组合走：活 profile 会重组合并当场挂载，startup-only 的 profile 要重启。
 
@@ -72,9 +72,9 @@
 
 ## 写锁
 
-profile 是共享资源：Plugins 页、`plugin_manager`、`dsh plugin`、HMR 的文件监视可能同时想改它。包操作统一走 profile 写锁，等待上限 `lockWaitMs` 默认 120000ms（`packages/boot/plugin-manager/src/index.ts:212`）。Desktop 侧还有一层自己的锁，原生恢复也要在它之下进行（`apps/desktop/src/project-manager.ts:77`）。
+profile 是共享资源：Plugins 页、`plugin_manager`、`dsh plugin`、HMR 的文件监视可能同时想改它。包操作统一走 profile 写锁，等待上限 `lockWaitMs` 默认 120000ms（`packages/boot/plugin-manager/src/index.ts:328`）。Desktop 侧还有一层自己的锁，原生恢复也要在它之下进行（`apps/desktop/src/project-manager.ts:92` 的 `withLock`、`:75-77`）。
 
-管理面的可调项都是 Config 字段而不是常量（`registry`、`fallbackRegistries`、`inspectTimeoutMs`、`githubConnectionTimeoutMs`、`outputBytes`、`lockWaitMs`、`idleTimeoutMs`），符合仓库「部署可变的取值必须是可校验的配置字段」这条规则。
+管理面的可调项都是 Config 字段而不是常量（`pnpmCommand`、`outputBytes`、`lockWaitMs`、`inspectTimeoutMs`、`githubConnectionTimeoutMs`、`gitTransportTimeoutMs`、`idleTimeoutMs`、`registry`、`fallbackRegistries`、`versionListLimit`、`versionLookupConcurrency` 与 `detail*` 等，`index.ts:326-340`），符合仓库「部署可变的取值必须是可校验的配置字段」这条规则。
 
 配置写入也取同一把 profile 写锁：`config-editor.edit()` 在 `hmr.runExclusive` 内先 `withFileLock(<profile>/package.json)`（`packages/boot/config-editor/src/index.ts:93`，默认等 2000ms；与 `plugin-manager.change()` 是同一个 `<file>.lock`），行开关经 `change()` 也取这把锁，两者的取锁顺序相反。见 [`06-更新与启停.md`](./06-update-and-stop.md)。
 

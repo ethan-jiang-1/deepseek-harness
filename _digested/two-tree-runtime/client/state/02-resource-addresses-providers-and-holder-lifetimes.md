@@ -35,11 +35,11 @@ provider 是 `{ protocol, open(address, { signal }) }`（同文件 `:71-85`）�
 
 限定（原文即写明，`docs/subsystems/client-resources.md:90-92`）：地址记录活到页面生命周期，最后一个 holder 离开后记录仍在内存里（不持流、不持值）；provider 若忽略 `signal` 会一直跑到下一帧；`failed` 的失败类型是 Remote 面的 `RemoteFailure`，所以源不是 Remote 调用的 provider 得自己造一个。
 
-明确**不建**（`docs/subsystems/sidebar-right.md:148-159`）：布局持久化、只读布局快照或订阅、capability 发现数组（`features`）、tab 类型的 `option` 优先级带、用户可见 undo、记录标题不可重设（`title(address)` 开 tab 时捕获，活标题只能走 title slot）、按实现名开 tab、服务上的地址查找、`sidebar://<kind>` 之外的导航地址。
+明确**不建**（`docs/subsystems/sidebar-right.md:150-161`）：布局持久化、只读布局快照或订阅、capability 发现数组（`features`）、tab 类型的 `option` 优先级带、用户可见 undo、记录标题不可重设（`title(address)` 开 tab 时捕获，活标题只能走 title slot）、按实现名开 tab、服务上的地址查找、`sidebar://<kind>` 之外的导航地址。
 
 ## workspaceFiles 服务
 
-Host 提供 `ctx.workspaceFiles`，生成的 `workspaceFiles` Remote namespace 让客户端读同一个服务。每个方法都在 wire 上带 Session 身份，客户端从不自己命名 root；Host 读活的 Session header，冷 Session 走 persistence 的 `stat`，不激活 Agent、不读事件体、也不借用父 Session 的 root。五个 `@Remote` 方法如下（完整读与关联文件读在 Client 侧由 `readBytes` 的无 `range` / `baseFile` 形态组合而成，不是独立 Host 方法；`packages/api/workspace-files/src/index.ts:233` 的 `read`、`:257` 的 `readBytes`、`:290` 的 `stat`、`:303` 的 `list`、`:340` 的 `changes`）：
+Host 提供 `ctx.workspaceFiles`，生成的 `workspaceFiles` Remote namespace 让客户端读同一个服务。每个方法都在 wire 上带 Session 身份，客户端从不自己命名 root；Host 读活的 Session header，冷 Session 走 persistence 的 `stat`，不激活 Agent、不读事件体、也不借用父 Session 的 root。六个 `@Remote` 方法如下（完整读与关联文件读在 Client 侧由 `readBytes` 的无 `range` / `baseFile` 形态组合而成，不是独立 Host 方法；`packages/api/workspace-files/src/index.ts:247` 的 `read`、`:271` 的 `readBytes`、`:304` 的 `stat`、`:317` 的 `list`、`:359` 的 `search`、`:400` 的 `changes`）：
 
 | 方法 | 返回 |
 |------|------|
@@ -47,4 +47,5 @@ Host 提供 `ctx.workspaceFiles`，生成的 `workspaceFiles` Remote namespace �
 | `read(path, { offset?, limit? })` | 一页文本行（`offset` 1 起，`limit` 受配置页大小封顶），带 `lines` 与 `eof` |
 | `readBytes(path, { range?, baseFile? })` | 一窗原始字节（`range.offset` 0 起，缺省读到 `maxFileBytes` 封顶；超限失败不截断），native `Uint8Array`，不做文本解码（经 Connection 的 binary RPC transport）；`baseFile` 给出时从该文件所在目录解析相对目标 |
 | `list(path)` | 工作区根内某目录的直接子项，按配置上限截断并置 `truncated` |
+| `search(request)` | 用打包的 `rg` 按 `query`/`excludedPaths`/`includeHidden`/`respectGitignore` 搜索文件与推断祖先目录，返回工作区相对的 `{ path, type }` 扁平匹配列表及截断标记 `incomplete` |
 | `changes(path)` | stream：先 `ready` 一次，之后是该目标的观察帧（`{ absolutePath, version }` 或 `{ absolutePath, absent: true }`）；Host 决定目标是文件还是目录，目录必须留在工作区根内 |

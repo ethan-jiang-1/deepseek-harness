@@ -2,7 +2,7 @@
 
 > 本页回答：JobRegistry 这个后台作业平台给了什么保证（id、隔离、结算、通知）？谁是 producer？"何时转后台"的官方边界？schedule 的时序语义与交付形态？工具描述里的跟踪纪律（不忙轮询、收尾前收集）见 [`selection/01`](../primitive-selection/01-per-primitive-usage-sentences-from-tool-descriptions.md)；workflow 与 subagent 两个 producer 的接入细节见 [`01`](./01-scripted-workflow-and-sandboxed-fan-out.md) 与 [`02`](./02-bounded-delegation-with-fresh-and-forked-subagents.md)。
 
-> 源码核验入口：`packages/jobs/jobs/`（`README.md`/`src/index.ts`）、`packages/jobs/jobs-local/`、`packages/jobs/tool-jobs/src/index.ts` 与 `README.md`、`packages/shell/tool-bash/src/index.ts`、`packages/schedule/schedule/`（`README.md`）、`packages/schedule/tool-schedule/src/index.ts`、`packages/schedule/README.md`、`packages/boot/app-boot/src/profile.ts`、`packages/bundle/web-app/cordis.patch.yml`。
+> 源码核验入口：`packages/jobs/jobs/`（`README.md`/`src/index.ts`）、`packages/jobs/jobs-local/`、`packages/jobs/tool-jobs/src/index.ts` 与 `README.md`、`packages/shell/tool-bash/src/index.ts`、`packages/schedule/schedule/`（`README.md`）、`packages/schedule/tool-schedule/src/index.ts`、`packages/schedule/README.md`、`packages/util/official-bundles/src/bundles.ts`、`packages/bundle/web-app/cordis.patch.yml`。
 
 ## 读完你能回答
 
@@ -55,7 +55,7 @@ jobs 不是某个工具的私有功能，而是一个**抽象服务合同**（`p
 
 kind 都经 `JobKindMap` **声明合并**注册——加一个 producer 不改 registry。上表列出当前四类 shipped producer（bash / pwsh / workflow / terminal）；subagent 已退出 jobs 平面，其结算通知走 subagent 自己的通道，不借 jobs 通知模板。其他插件也可以通过同一声明合并与 `jobs.start()` 接入。**controller 是启动的闸门**（`packages/jobs/jobs/README.md:40`-`42`）：producer 只能在"有服务该 owner 的 controller 在场"时启动（加载 `tool-jobs` 即挂上一个）；没有 controller 的组合 `start()` 直接失败并**点名缺失的组件**——绝不启动一个 agent 永远收不回也停不掉的工作。
 
-**可写接口**（`packages/jobs/tool-jobs/src/index.ts:312`-`400`）：`{"job_id": "workflow-3f9c1a7e2b4d6f80", "wait": true, "timeout_ms": 60000}`（`job_output`；流式 job 返回自上次读取的增量，`wait` 超时返回 `[status: running]` 不算失败）；`{"job_id": "bash-2a7e4c9d1b6f8035", "reason": "不再需要"}`（`job_kill`）；`job_list` 无参数。**通知模板**：`background job <id> (<kind>: <label>) finished [status: …]. Read its output with job_output.`。
+**可写接口**（`packages/jobs/tool-jobs/src/index.ts:433`-`570`）：`{"job_id": "workflow-3f9c1a7e2b4d6f80", "wait": true, "timeout_ms": 60000}`（`job_output`；流式 job 返回自上次读取的增量，`wait` 超时返回 `[status: running]` 不算失败）；`{"job_id": "bash-2a7e4c9d1b6f8035", "reason": "不再需要"}`（`job_kill`）；`job_list` 无参数。**通知模板**：`background job <id> (<kind>: <label>) finished [status: …]. Read its output with job_output.`。
 
 ## 通知经济学：完成什么时候打断你
 
@@ -95,7 +95,7 @@ kind 都经 `JobKindMap` **声明合并**注册——加一个 producer 不改 r
 
 **与 Session 归档互锁**（`packages/schedule/schedule/README.md:49`）：有 active reminder 的 Session **归档被拒**，直到它们停止；选择停止 = 删除全部 active reminder；unarchive 不复活它们。
 
-**启用面**（`packages/schedule/schedule/README.md:26`；`packages/bundle/web-app/cordis.patch.yml:139`-`140`、`:398`-`399`）：schedule **直接进 Web 组合**——`id: schedule` 服务行与 `id: ui-schedule` 客户端行都在 web-app bundle 里（当前树没有 `experimental/schedule-bundle`）；新工具包 `packages/schedule/tool-schedule` 提供 `schedule_create`/`schedule_list`/`schedule_delete`/`schedule_update`。`Config` 里 `deliveryHistoryDays` 默认 30、`deliveryHistoryRecords` 默认 200；**headless/SDK-only 组合不能单独挂 schedule**——交付依赖 Host Web Session controller 与 Session 持久化后端。
+**启用面**（`packages/schedule/schedule/README.md:26`；`packages/bundle/web-app/cordis.patch.yml:135`-`137`、`:433`-`434`）：schedule **直接进 Web 组合**——`id: schedule` 服务行与 `id: ui-schedule` 客户端行都在 web-app bundle 里（当前树没有 `experimental/schedule-bundle`）；新工具包 `packages/schedule/tool-schedule` 提供 `schedule_create`/`schedule_list`/`schedule_delete`/`schedule_update`。`Config` 里 `deliveryHistoryDays` 默认 30、`deliveryHistoryRecords` 默认 200；**headless/SDK-only 组合不能单独挂 schedule**——交付依赖 Host Web Session controller 与 Session 持久化后端。
 
 ## jobs 与 schedule 与 goal：三个正交平面
 
@@ -124,9 +124,9 @@ kind 都经 `JobKindMap` **声明合并**注册——加一个 producer 不改 r
 | `packages/jobs/jobs/README.md` | 平台合同全景：id/owner/first-wins/ring/归档联动 |
 | `packages/jobs/jobs/src/index.ts` | 抽象 `JobRegistry` 服务 |
 | `packages/jobs/tool-jobs/README.md:40`-`57` | 通知经济学、maxConsecutiveWakes、wait clamp、配置表 |
-| `packages/jobs/tool-jobs/src/index.ts:254` | `tool:jobs` 跟踪纪律 prompt 节 |
+| `packages/jobs/tool-jobs/src/index.ts:316`-`320` | `tool:jobs` 跟踪纪律 prompt 节 |
 | `packages/shell/tool-bash/src/index.ts:278`、`:509` | bash producer：kind 'bash' 与后台启动 |
 | `packages/schedule/schedule/README.md` | 六选择器/DST/CAS update/归档互锁/启用面 |
 | `packages/schedule/tool-schedule/src/index.ts:185`-`199`、`:454`-`:520` | 四个工具的模型可见描述 |
 | `packages/schedule/README.md:12` | 「follow-up message，不是通知推送」形态边界 |
-| `packages/boot/app-boot/src/profile.ts:223`-`236` | `OPTIONAL_BUNDLES` 成员：**不含 schedule**——schedule 已改为直接进 Web 组合 |
+| `packages/util/official-bundles/src/bundles.ts:56`-`73` | `OPTIONAL_BUNDLES` 成员：**不含 schedule**——schedule 已改为直接进 Web 组合 |

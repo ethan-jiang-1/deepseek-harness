@@ -48,7 +48,7 @@ Schemastery 的两个主要泛型参数可概括为 `Schema<S, T>`：`S` 描述�
 
 这里还有实际限制：普通 `Schema.string()` 的声明返回类型是 `string`，运行时却可能直接返回 `undefined` 或 `null`；对象的输出映射也不能保证所有字段实际存在。应当联合检查类型、解析规则与行为测试，不能只看泛型。[类型与实现对照](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/schemastery/src/index.ts#L36)及[研究实验](./research.md)记录了这一点。
 
-[AgentLoop 的静态 Config](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/agent-loop/src/index.ts#L344)是输入、输出不同的真实例子：输入允许省略默认字段，输出包含即时引用。主仓另有[即时引用类型断言](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/volatile-config.spec.ts#L9)。
+[AgentLoop 的静态 Config](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/agent-loop/src/index.ts#L294-L306)是输入、输出不同的真实例子：输入允许省略默认字段，输出包含即时引用。主仓另有[即时引用类型断言](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/volatile-config.spec.ts#L9)。
 
 ## 缺省、null、默认值和必填
 

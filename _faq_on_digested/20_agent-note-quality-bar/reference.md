@@ -42,7 +42,7 @@
 | [`.agents/skills/dsh-find-simplifications/SKILL.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-find-simplifications/SKILL.md) | 删减类提案必备的四项证据（调用方清点、省下的维护成本、放弃的能力、可观察验收）及禁止重复建 Note |
 | [`.agents/skills/dsh-code-review/SKILL.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-code-review/SKILL.md) | 审查实现 PR 时核对 `proposed/` 是否已同提交改写为现在时 `implemented/` 且路径/名称与代码一致 |
 | [`.agents/skills/dsh-create-upgrade-guide/SKILL.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-create-upgrade-guide/SKILL.md) | 升级指南超过 500 词预算时，将深层设计理由剥离进对应 Agent Note |
-| [`.agents/skills/dsh-doc/SKILL.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-doc/SKILL.md) & [`.agents/skills/dsh-pre-push-checks/SKILL.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-pre-push-checks/SKILL.md) | 区分面向人类读者的文档结构与 Agent Note 骨架；推送涉及 Note 的改动前跑 `pnpm run doc-sync` |
+| [`.agents/skills/dsh-doc-writing/SKILL.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-doc-writing/SKILL.md) & [`.agents/skills/dsh-pre-push-checks/SKILL.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-pre-push-checks/SKILL.md) | 区分面向人类读者的文档结构与 Agent Note 骨架；推送涉及 Note 的改动前跑 `pnpm run doc-sync` |
 
 ---
 

@@ -47,14 +47,14 @@
 
 在阅读 DSH 源码时，要先区分两套同样采用“渐进披露”思想但服务对象完全不同的设施：**仓库开发 Skills**（位于 `.agents/skills/`，服务于修改代码库的 coding agent）与 **产品运行时 Skill 能力**（位于 `packages/skill/`，由 Service Definition、本地文件系统 Provider 与模型侧 `skill` 工具组成，服务于终端用户的会话代理）。两者互不共享注册表。
 
-DSH 主仓 `.agents/skills/` 将高频复杂判断收敛为五组专门工作流（其中 `agent-experience/SKILL.md` 通过符号链接指向 `packages/preset/agent-preset/skills/agent-experience/SKILL.md`，让仓库开发代理与产品内置预设复用同一套工具定义精简准则；通用新建仓库起步只需挑最痛的 2–3 个场景编写，模板见 [第 10 章](./10-agent-ready-repo-blueprint.md)）：
+DSH 主仓 `.agents/skills/` 将高频复杂判断收敛为若干组专门工作流（其中 `agent-experience/SKILL.md` 作为薄入口指向产品内置包 `packages/preset/agent-preset/skills/dsh-doc/references/tool-design.md`，让仓库开发代理与安装后分发的 `dsh-doc` 技能共享同一套工具定义精简准则；通用新建仓库起步只需挑最痛的 2–3 个场景编写，模板见 [第 10 章](./10-agent-ready-repo-blueprint.md)）：
 
 | 任务领域 | DSH 仓库开发 Skills 样本 | 封装的核心判断逻辑 |
 |---|---|---|
-| **决策新陈代谢与简化** | `dsh-archive-agent-notes`、`dsh-find-simplifications`、`agent-experience` | 按“未来决策指导价值”而非字数或年龄裁决去留；识别死代码与过度抽象；压缩工具上下文开销 |
-| **文档、表达与破坏性变更** | `dsh-doc`、`dsh-prose-standard`、`dsh-trim-cot-leakage`、`dsh-translate-docs`、`dsh-create-upgrade-guide` | 维护单事实归属与双语行对齐；剥离会话推理残渣；在破坏外部可感知表面时同步产出升级指南 |
-| **界面体验与视觉资产** | `dsh-client-ui-ux`、`dsh-responsive-ui`、`dsh-official-plugin-artwork` | 约束视觉 token 复用、窄屏防截断与键盘可达性、官方图标比例与设计师准入 |
-| **故障与恢复契约** | `dsh-error-handling` | 区分可自愈业务错误与配置期致命错误，明确错误归属、隔离半径与用户可行动提示 |
+| **决策新陈代谢与简化** | `dsh-archive-agent-notes`、`dsh-find-simplifications`、`agent-experience` | 按“未来决策指导价值”而非字数或年龄裁决去留；识别死代码与过度抽象；经入口指针共享工具与上下文设计准则 |
+| **文档、PR 撰写与破坏性变更** | `dsh-doc-writing`、`dsh-prose-standard`、`dsh-trim-cot-leakage`、`dsh-translate-docs`、`dsh-create-upgrade-guide`、`dsh-pr-description` | 维护单事实归属、kind 元数据与双语行对齐；剥离会话推理残渣；破坏外部表面时产出升级指南；按四段结构与 AI Usage 级别规范编写 PR 正文 |
+| **界面体验、视觉与环境** | `dsh-client-ui-ux`、`dsh-responsive-ui`、`dsh-official-plugin-artwork`、`dsh-cua-macos-signing` | 约束视觉 token 复用、窄屏防截断与键盘可达性、官方图标比例与设计师准入，以及源码运行 Computer Use 时的个人固定签名私钥 |
+| **故障与状态恢复契约** | `dsh-error-handling`、`dsh-session-projection` | 区分可自愈业务错误与配置期致命错误，明确错误归属与隔离半径；规范新建或扩展 `SessionProjection` 水位线折叠 |
 | **交付选测、评审与性能** | `dsh-pre-push-checks`、`dsh-code-review`、`dsh-merging-stacked-prs`、`dsh-ci-test-reliability`、`dsh-speed-up-perf`、`cordis-styling-nitpicking`、`record-browser-gif` | 按 diff 选最小可信本地检查、堆叠 PR 同步校验、排查并发/时钟/端口抖动、审计插件生命周期竞态、录制真实界面演示 |
 
 ## 证据入口

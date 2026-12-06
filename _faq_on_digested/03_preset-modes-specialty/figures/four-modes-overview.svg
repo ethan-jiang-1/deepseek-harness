@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 640" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
   <title>四个内置模式总览：共享同一套宿主底座，四份声明式补丁拼出四种性格</title>
-  <desc>顶部是共享宿主底座（Agent loop、ToolRuntime 执行管道、权限审批与沙箱、会话日志）；下方四张卡片依次对比 Standard（31 工具常规基准）、PTC（折叠为唯一 run_code）、Minimal（一句提示词 + 持久终端对照基线）与 Creator（开放只读宿主探查、条件插件管理与四个创作技能）。</desc>
+  <desc>顶部是共享宿主底座（Agent loop、Tools 执行管道、权限审批与沙箱、会话日志）；下方四张卡片依次对比 Standard（40 工具 Schema 基准）、PTC（dsh-tool-executor-ptc 折叠为唯一 run_code）、Minimal（一句提示词 + 持久终端对照基线）与 Creator（开放只读宿主探查、plugin_market 与统一 dsh-doc 指南技能）。</desc>
   <defs>
     <marker id="arrowGray" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#64748b"/>
@@ -27,14 +27,14 @@
   <text x="176" y="200" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Standard（标准模式）</text>
   <text x="176" y="219" text-anchor="middle" font-size="11" fill="#e2e8f0">id: standard · order 1 · 新任务默认</text>
 
-  <text x="56" y="258" font-weight="700" fill="#0f172a">· 工具：31 个常规原生 Schema</text>
-  <text x="56" y="282" fill="#475569">　文件读写/搜索 · 后台作业 · 定时调度</text>
-  <text x="56" y="308" font-weight="700" fill="#0f172a">· 提示词：{{model}} 身份 + AGENTS.md</text>
-  <text x="56" y="332" fill="#475569">　（≤64KB）+ 时间与动态环境快照</text>
+  <text x="56" y="258" font-weight="700" fill="#0f172a">· 工具：40 个原生 Schema（完整组装）</text>
+  <text x="56" y="282" fill="#475569">　含办公工具、队伍任务与条件 plugin_manager</text>
+  <text x="56" y="308" font-weight="700" fill="#0f172a">· 提示词与技能：AGENTS.md + dsh-doc</text>
+  <text x="56" y="332" fill="#475569">　身份 + 环境快照 + 追加内置指南目录</text>
   <text x="56" y="358" font-weight="700" fill="#0f172a">· 终端与编排：单次 bash/pwsh</text>
-  <text x="56" y="382" fill="#475569">　subagent×2 + workflow + 目标/计划/待办</text>
-  <text x="56" y="408" font-weight="700" fill="#991b1b">· 收口：禁 cordis_* / mcp_* / ralph</text>
-  <text x="56" y="432" fill="#475569">　plugin_manager 等同样显式禁用</text>
+  <text x="56" y="382" fill="#475569">　subagent×2 + workflow + team_task_*</text>
+  <text x="56" y="408" font-weight="700" fill="#991b1b">· 收口：禁 cordis_* / plugin_market</text>
+  <text x="56" y="432" fill="#475569">　与 mcp_* / ralph；关 interrupt_agent</text>
 
   <rect x="54" y="492" width="244" height="50" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
   <text x="176" y="514" text-anchor="middle" font-weight="700" fill="#0f172a">90% 日常任务起点</text>
@@ -48,11 +48,11 @@
 
   <text x="358" y="258" font-weight="700" fill="#5b21b6">· 工具：仅暴露 1 个 run_code</text>
   <text x="358" y="282" fill="#475569">　其余常规工具转为提示词内 .d.ts SDK</text>
-  <text x="358" y="308" font-weight="700" fill="#5b21b6">· 核心配置：tool-presentation</text>
-  <text x="358" y="332" fill="#475569">　会话级 mode: ptc，同进程多模式不串表</text>
+  <text x="358" y="308" font-weight="700" fill="#5b21b6">· 核心配置：tool-executor-ptc</text>
+  <text x="358" y="332" fill="#475569">　独立 PTC 执行器，同进程多模式不串表</text>
   <text x="358" y="358" font-weight="700" fill="#0f172a">· 安全管道：子调用逐次过审批与日志</text>
   <text x="358" y="382" fill="#475569">　中间脏数据留内存，仅回传 print / return</text>
-  <text x="358" y="408" font-weight="700" fill="#991b1b">· 差异：显式禁用 workflow（防入口重叠）</text>
+  <text x="358" y="408" font-weight="700" fill="#991b1b">· 差异：显式禁用 workflow 与 plugin_*</text>
 
   <rect x="356" y="492" width="244" height="50" rx="8" fill="#ede9fe" stroke="#c4b5fd"/>
   <text x="478" y="514" text-anchor="middle" font-weight="700" fill="#5b21b6">大批文件/日志聚合利器</text>
@@ -82,11 +82,11 @@
   <text x="1084" y="200" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Creator（创造模式）</text>
   <text x="1084" y="219" text-anchor="middle" font-size="11" fill="#dcfce7">id: cordis · order 4 · 宿主自扩展</text>
 
-  <text x="964" y="258" font-weight="700" fill="#166534">· 工具：Standard 31 项 + 宿主探查</text>
+  <text x="964" y="258" font-weight="700" fill="#166534">· 工具：39 项 + 条件市场（省 office_*）</text>
   <text x="964" y="282" fill="#475569">　新增只读 cordis_inspect_list / query</text>
   <text x="964" y="308" font-weight="700" fill="#166534">· 条件工具：有 profileContext 时启用</text>
   <text x="964" y="332" fill="#475569">　plugin_manager 与可选 plugin_market</text>
-  <text x="964" y="358" font-weight="700" fill="#0f172a">· 技能：追加 4 个内置插件/预设创作技能</text>
+  <text x="964" y="358" font-weight="700" fill="#0f172a">· 技能：统一指南 dsh-doc（16 参考）</text>
   <text x="964" y="382" fill="#475569">　写入当前 profile 用户补丁，跨会话生效</text>
   <text x="964" y="408" font-weight="700" fill="#991b1b">· 闸门：装改插件强制走 danger 单次审批</text>
 

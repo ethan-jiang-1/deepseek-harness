@@ -1,102 +1,87 @@
-# Agent Teams：多代理编组
+> **页名与毕业注记**：文件名仍保留历史落点 `experimental/02-agent-teams.md` 以维持既有跨域直达链接；**Agent Teams 已从 `packages/experimental/` 毕业**，现拆入 `packages/team/{agent-team,tool-agent-team}/` 与 `packages/client/ui-agent-team/`，`@deepseek-ai/dsh-experimental-agent-team-profile` 已进入 `RETIRED_BUNDLES`，能力随 `dsh-base` / `dsh-web-app` 出货并由每根会话的 `team/mode` 开关按需激活。
 
-> 你熟悉 subagent：派一个一次性 worker 出去，拿回结果。但有些工作需要的不是临时工，而是一支**常驻团队**——有名字的成员、可以反复发消息、共享一块任务板，而且重启之后名册和任务还在。Agent Teams 就是在 subagent seam 上搭出的这种持久编组：一个 Lead Session 带一组 teammate，协调状态全部落在 Lead 的会话日志里。它仍是 experimental 能力（完整公开合同在评估、无产品支持承诺），但已作为可选 bundle 随安装出货，Web 插件管理器里默认关、一键开——experimental 与 optional 互不蕴含，口径见 [`00-map.md`](./00-map.md)。
+# Agent Teams：多代理共享任务板
 
-## 从一次委派到一支常驻团队
+> 你熟悉 subagent：派一个 worker 出去，拿回结果，还能用 `send_message` 续聊。但长协作还缺两样东西：**一块团队共享的任务板**（依赖 DAG、claim/complete、乐观锁 CAS），以及**开关清晰的会话协作模式**。Agent Teams 在 `0.2.2` 系列毕业后不再造第二套成员创建与消息系统，而是专注做**根会话共享的任务板服务（`ctx.agentTeams`）**：成员创建、命名寻址、对等互发、等待唤醒与中断**全部直接复用标准具名 subagent 控制面**，不再存在旧的 `spawn_teammate` 或独立 `agent-team-profile` 互斥包。
 
-![Agent Teams 的构造：状态住在 Lead 的日志里](./figures/team-anatomy.svg)
+## 从一次委派到共享任务协作
 
-先对比你已经熟悉的模型：
+![Agent Teams 的构造：共享任务板与具名 subagent 协同](./figures/team-anatomy.svg)
 
-| | 一次性 subagent | Team teammate |
+先对比两条线怎么配合：
+
+| | 具名 subagent（由 `subagent` seam 与控制工具提供） | Agent Teams 叠加层（由 `packages/team/*` 提供） |
 |---|---|---|
-| 身份 | 一个 child session id | 一个**永久名字**（如 `reviewer`），失败创建也不复用 |
-| 记忆 | 任务结束即止 | 持久名册成员；inactive 也能被消息冷恢复 |
-| 通信 | 父 → 子委派，结果通知回父 | **任意成员 → 任意成员 / Lead** 的直接 inbox 消息 |
-| 协调 | 无共享状态 | 共享任务板（依赖 DAG、claim/complete、CAS 更新） |
-| 创建者 | 任何有委派工具的 agent | **只有 Lead** 能创建 / 中断 teammate |
+| 身份与名册 | 兄弟唯一短名（如 `reviewer`，路径如 `reviewer/checker`，根恒为 `lead`）；记入父会话 `subagent/catalog`（v3） | 不再单独维护名册；所有树成员直接作为协作团队参与者 |
+| 通信与等待 | `send_message({ agent, message })` 直投目标 inbox；`wait_agent` 等下一条 inbox 输入；`list_agents` 列出整棵树 | 不再另设 mailbox；任务状态变化**不唤醒 `wait_agent`**，需显式 `send_message` |
+| 共享状态 | 无任务板 | 共享任务板（`team/task`、`team_task_*` 四工具、DAG 依赖、CAS revision、advisory `writeScopes`） |
+| 启停边界 | 随 `dsh-base` / preset 挂载 | 随 `dsh-base` / `dsh-web-app` 挂载，但新根会话默认 `enabled: false`，通过根会话 `team/mode` 切换 |
 
 三个概念要点：
 
-- **Lead 是隐式的**：每个普通 runtime 根都是一个 Team 的 Lead，`TeamId` 就是其 `SessionId` 的 branded 别名（`packages/experimental/agent-team/src/types.ts`）；没有创建事件，durable 团队状态从第一条成员或任务记录开始。
-- **teammate 就是 subagent**：成员创建直接复用 subagent seam 的 spawn / fork provider。fresh child 不带 Lead 历史；fork child 一次性继承 Lead 已完成轮的前缀。创建请求选哪种。
-- **服务要持久存储才激活**：`TeamService extends Service`（`src/index.ts`，`super(ctx, 'agentTeams')`），inject 五项 `agents` / `sessions` / `sessionPersistence` / `sessionProjections` / `subagents`。它不是 Remote 宿主服务。
+- **Lead 是隐式的**：每个普通 runtime 根都是一个 Team 的 Lead，`TeamId` 就是其 `SessionId` 的 branded 别名（`packages/team/agent-team/src/types.ts:8`-`17`）；根的名字恒为 `ROOT_AGENT_NAME = 'lead'`（`packages/subagent/subagent/src/names.ts:13`）。
+- **teammate 就是具名 subagent**：成员创建与上下文继承直接走标准 `subagent`（fresh）与 `subagent_fork`（继承已完成轮），`tool-agent-team` 在构造与初始化期也会显式拒绝旧键 `interrupt` / `freshProvider` / `forkProvider`（`packages/team/tool-agent-team/src/index.ts:24,95`-`99`）。
+- **服务是带 `@Remote` 的宿主服务**：`TeamService extends TypertRemoteService`（`packages/team/agent-team/src/index.ts:46,61`，`super(ctx, 'agentTeams')`），inject `['agents', 'sessions', 'sessionPersistence', 'sessionProjections', 'subagents']`（`:47`），仅通过 `@Remote setEnabled` 对外暴露根会话模式切换，同时仍拒绝历史 config 键 `maxMembers` / `maxMessageBytes` / `disposalTimeoutMs`（`:35,62`-`69`）。
 
 ## 跑起来是什么样
 
-把机制落到一个具体任务上，Team 的操作序列就是六步（每步都是模型可见的工具调用）：
+启用团队协作的典型操作序列只有两步启动、四步推进：
 
-1. **建队**：Lead 调 `spawn_teammate` 造 `reviewer` 与 `builder`——名字唯一、永久，`builder` 用 fork（继承 Lead 已完成轮），`reviewer` 用 fresh（不带历史）。
-2. **建任务**：`team_task_create` 加「实现 X」与「审查 X」，后者 `dependsOn` 前者；带 `writeScopes` 提示会碰的文件。
-3. **派工**：Lead `send_message` 把任务描述发给对应成员（对等成员之间也可以直接发）。
-4. **推进**：成员 `team_task_list` 看到自己能 claim 的（依赖已完成的）任务，`team_task_update` claim 开工；`builder` 完成后 complete。
-5. **等待**：Lead 用 `wait_agent` 等下一次团队变化（名册 / 消息接纳 / 任务更新），而不是轮询；超时后重读当前状态。
-6. **收尾**：`reviewer` 的依赖解锁后 claim 审查任务；Lead 汇总。
+1. **开启模式**：用户在 Web 模型选单打开 **Enable agent teamwork**（经 `remote.agentTeams.setEnabled` 写入根会话 `team/mode`，或由宿主配置 `defaultEnabled: true` 对新根会话在 `agent/created` 时开启，`packages/team/agent-team/src/index.ts:79`-`86`）。
+2. **建人建任务**：Lead 正常调 `subagent({ name: 'builder', ... })` 与 `subagent({ name: 'reviewer', ... })`（或 `subagent_fork`）创建具名子节点，再调 `team_task_create` 创建「实现 X」与「审查 X」（带 `blocked_by` 与 advisory `write_scopes`）。
+3. **派工与认领**：Lead 调 `send_message({ agent: 'builder', message })` 发出工作指示（`agent-team` 明确规定「Task readiness never starts an owner」，`packages/team/tool-agent-team/src/index.ts:31`）；成员用 `team_task_list` 查看就绪任务并用 `team_task_update({ action: 'claim', expected_revision })` 认领与 `complete`。
+4. **等待与收尾**：Lead 用 `wait_agent` 等团队成员发来的消息或完成通知，醒后先 `list_agents` 与 `team_task_list` 复核最新状态（不轮询）。
 
-**边界**：`ready` 或 task `completed` 只表示状态提交，不等于业务完成；`wait_agent` 只报告是否超时（没有其他 `running`/`provisioning` 成员时立即返回带 `noProgress: { reason: 'no-active-peer' }` 的短路结果），不返回结论；中断（`interrupt_agent`）只停当前 turn，不释放任务所有权也不删排队消息。驾驶座视角的完整工作流与协作纪律见 [`../delegation-and-orchestration/delegation-primitives/06-persistent-teams-with-a-shared-task-board.md`](../delegation-and-orchestration/delegation-primitives/06-persistent-teams-with-a-shared-task-board.md)。
+**边界**：`team/mode` 只在根会话写入，整棵运行时子树共享同一选择（`isEnabled` 通过 `ctx.subagents.rootOf(caller)` 查根投影，`packages/team/agent-team/src/index.ts:94`-`97`）；任务变更是**纯状态写**，**不结束 `wait_agent`、不写 inbox、不唤醒 idle 成员**（`packages/team/tool-agent-team/src/index.ts:33`）；普通 `subagent_fork` 产生的新会话根用 `inheritedEventCount` 屏蔽父日志继承的 `team/mode`（`packages/team/agent-team/src/projection.ts:109`-`110`），不会误继承前一个树的开启状态。驾驶座视角的完整工作流与协作纪律见 [`../delegation-and-orchestration/delegation-primitives/06-persistent-teams-with-a-shared-task-board.md`](../delegation-and-orchestration/delegation-primitives/06-persistent-teams-with-a-shared-task-board.md)。
 
 ## 状态住在 Lead 的日志里
 
 这是全页最重要的架构事实：**durable log, derived state**。Team 不另设存储——
 
-- 名册与任务变更往 Lead Session 追加 `team/member` / `team/task` 事件，**flush 成功才算操作成功**（`TeamJournal.appendAndFlush`，`src/journal.ts`）。历史的 `team/message/queued` / `team/message/delivered` 记录仍可读，Team 不写入这两种事件；成员消息的持久化跟随目标 Agent 的普通策略。
-- 四类事件都是 **log-only**：不进对话面，派生模型历史不受协调记录影响。
-- 浏览器端读 Lead Session 的 `agentTeam` 投影（`ctx.root.sessionProjections.register(teamProjectionDefinition)`，`src/index.ts`），**不做任何 Team RPC**。
-- 崩溃恢复挂 `agent/created`（session-start 边）：把未终结的 provisioning 记录对照 child 自己持久化的 Session 判成 active / failed。
+- 任务更新往 Lead Session 追加 `team/task`（v2）事件，**先 append 后 flush 成功才算操作成功**（`TeamJournal.appendAndFlush`，`packages/team/agent-team/src/journal.ts:62`-`74`；flush 失败或无持久化监听者时抛 `TEAM_TASK_PERSISTENCE_UNCONFIRMED`，提示调用方先读再重试）；模式切换写 `team/mode`（`packages/team/agent-team/src/index.ts:116`-`117`）。历史上的 `team/member` 与 `team/message/queued` / `team/message/delivered` 仍保留在 `SessionEventMap` 类型声明中作兼容（`packages/team/agent-team/src/types.ts:178`-`190`），但现行 `projection.ts` 仅折叠 `team/mode` 与 `team/task`（`packages/team/agent-team/src/projection.ts:107`-`124`），成员发现完全交给 `subagent/catalog` 投影。
+- 全部 `team/*` 事件均不进对话上下文面（log-only），派生模型历史不受协调记录污染。
+- 浏览器端在主头面板通过 `useProjection('agentTeam')` 订阅 `agentTeam` 投影（状态版本 `stateVersion: 7`，`packages/team/agent-team/src/projection.ts:210`-`217`）；除模型选单切换开关时调用 `remote.agentTeams.setEnabled` 之外，**UI 面板本身不做任务读写 RPC**（`packages/client/ui-agent-team/src/client/mount.ts:39`-`70`）。
 
-## 成员之间怎么协作
+## 任务板与协作边界
 
-**直接消息。** 任意成员可发给另一成员或 Lead；每次发送要么返回目标 inbox 的 `MessageId`，要么 throw。运行中的目标在最近 step 边界收到 steer，inactive 目标被启动或冷恢复。**成功 = inbox 接纳**，不是模型已处理；Team 不保留未接纳的发送意图、不在重启后重试新消息、不去重显式重发。每条消息都是某次成员工具调用经服务发出的——服务方法收 exact live calling `Agent`，自身不产生消息；大小校验按序列化后 JSON 的 UTF-8 字节数 `Buffer.byteLength(JSON.stringify(content), 'utf8')` 与 `maxMessageBytes` 比较（对等消息以发送者名字开头，名字计入预算）。
+**任务板状态机与授权**（`TeamTaskBoard`，`packages/team/agent-team/src/task-board.ts`）：
 
-**共享任务板。** 任何成员可加任务（标题、详情、可选依赖、可选文件提示）；依赖全部完成才可 claim。任务有 owner：claim 开工、complete 完成、release 放回、reopen 重开；Lead 可指派给任何成员。每次变更都是 **compare-and-set**：基于过期副本的更新被拒（`TEAM_TASK_STALE_REVISION`），两个成员不会悄悄覆盖彼此。文件提示（`writeScopes`）在进行中任务路径重叠时**只警告、从不阻塞**。删除的任务留 tombstone 供回放与 id 稳定，不占 `maxTasks`、不出现在 active 列表。
+- 任何启用 Team 模式的树成员可调 `createTask`（上限 `maxTasks`，默认 `256`、`packages/team/agent-team/src/index.ts:32`）、`getTask`、`listTasks`；删除任务写入 `status: 'deleted'` tombstone，不占活跃配额（`:59`）。
+- 依赖 DAG（`blockedBy`）由 `assertTaskGraphCandidate` 校验（`packages/team/agent-team/src/task-graph.ts:26`-`69`）：拒绝缺失、重复、自环、成环。仅当 `status === 'pending'` 且所有 `blockedBy` 都已 `'completed'` 时 `ready: true`（`packages/team/agent-team/src/task-view.ts:22`-`24,53`）。
+- 八种 CAS 动作（`claim` / `release` / `edit` / `set_dependencies` / `complete` / `reopen` / `reassign` / `delete`）：全部校验 `expectedRevision === current.revision`，过时副本抛 `TEAM_TASK_STALE_REVISION`（`task-board.ts:128`-`133`）；`reassign` 仅 Lead 可用，且要求目标是 `root` 或仍 continuable 的后代（`:188`-`203,232`-`238`），工具层通过 `ctx.subagents.resolveName` 把模型传入的名字（如 `lead`、`reviewer`）解析为 `SessionId`，同时保存 `ownerName` 供展示与工具投影回 `owner`（`tool-agent-team/src/index.ts:80,100`-`101,230`）。
+- 文件写范围提示（`writeScopes`）：规范化工作区相对路径前缀，与其它 `in_progress` 任务路径前缀包含重叠时只产生 `writeScopeWarnings`，**只警告、不加锁、不阻塞**（`task-view.ts:35`-`42`）。
 
-**等待与中断。** 成员可 `wait_agent` 等下一次团队变化（名册 / 消息接纳 / 任务更新 / 活状态），没有其它 `running` 或 `provisioning` 成员时立即返回 `noProgress: { reason: 'no-active-peer' }` 短路；正常等待只报告是否超时，调用方随后重读当前状态——代替轮询。Lead 可中断 teammate 当前 turn（`keepInbox`）：不删排队消息、不动任务所有权。
+**消息、等待与中断（复用的 subagent 原语）**：发送直接调用 `send_message`（写入目标 inbox、steerable 或冷恢复 idle 目标），等待使用 `wait_agent`（无 `noProgress` 字段，仅报告 `{ timedOut }`），中断使用 `interrupt_agent`（`dsh-base` 与 Web 内置预设默认通过 `tool-subagent-control` 设置 `config.interrupt: false`，即默认不暴露 `interrupt_agent` 给模型，需在 profile 显式开启）。
 
-## 模型看见什么：九个工具与两段 prompt
+## 模型看见什么：四个任务工具与条件挂载
 
-![启用 Agent Teams：组合切换与成员 scope 的工具遮蔽](./figures/team-composition-scope.svg)
+![启用 Agent Teams：随默认组合出货，按根会话 team/mode 条件显隐](./figures/team-composition-scope.svg)
 
-`tool-agent-team` 注册九个工具（`packages/experimental/tool-agent-team/src/index.ts`），按职责分两组：
+`tool-agent-team` 不再做工具集禁用或同名遮蔽（`packages/team/tool-agent-team/src/index.ts:112`-`234`），它只注册 **4 个团队任务工具**与 **1 段条件系统提示**：
 
-| 组 | 工具 |
-|---|---|
-| 成员与消息 | `spawn_teammate`、`send_message`、`list_agents`、`wait_agent`、`interrupt_agent` |
-| 任务板 | `team_task_create` / `team_task_list` / `team_task_get` / `team_task_update` |
-
-外加每个成员 scope 里的固定 prompt 段 `team:policy`（协作纪律）与 `team:identity`（模型侧身份）。
-
-注册是**成员级**而非全局：`maybeInstall` 检查 Agent 的 Team membership，非 Team 子代理跳过。与全局 continuable 子代理控制同名的 `list_agents` / `send_message` / `interrupt_agent` **只在 Team 成员 scope 内遮蔽**全局定义；宿主和非 Team 子代理仍用默认目录（图右）。
-
-## 怎么启用：一个 bundle 的组合切换
-
-`agent-team-profile` 同时服务 Host 与 Web（`packages/experimental/agent-team-profile/cordis.patch.yml`）：disable 重名的 `tool-subagent-control` / `tool-subagent-list-agents`，连同直接委派工具 `tool-subagent` / `tool-subagent-fork` 一并 disable，再 insert `agent-team` + `tool-agent-team` + 浏览器插件 `ui-agent-team`（图左）。底层 Subagent 服务与 spawn/fork provider 保留，供 teammate 创建与 workflow 使用。
-
-**启用代价要看清**：该 profile 的直接委派工具被团队工具取代——这是组合互斥，不是 bug。想要一次性委派和团队共存，得在不同的 profile / preset 里分别组合。
-
-启用方式 `dsh plugin --profile headless|web add @deepseek-ai/dsh-experimental-agent-team-profile`（已发布、从 npm 装），要求 profile 已含 `dsh-base`（其 README「Install into a profile」节）。它也是 `OPTIONAL_BUNDLES` 成员（`packages/boot/app-boot/src/profile.ts`），shipped 安装在 Web 插件管理器里默认关、一键开。最小源码组合是持久存储 + 两个 Team 包（owner README 的「Smallest working setup」）。
+- **`team_task_create` / `team_task_list` / `team_task_get` / `team_task_update`**：全部带 `{ when: ({ agent }) => enabled(agent) }` 条件注册——在步准备阶段求值，未开 `team/mode` 的会话（或独立冷恢复导致无可用根的子会话，`UNAUTHORIZED` 时返回 `false`，`:102`-`110`）根本看不见这 4 个工具。
+- **`team:policy`（`SYSTEM_PROMPT` 节）**：同样按 `enabled(agent)` 返回策略文本或空串，明确告知共享工作目录、先 `list`/`get`/`claim`/`complete`、写范围仅为建议，以及**任务变更不唤醒等待、需要人接手必须发 `send_message`**。
+- **不再存在独立互斥 bundle**：`dsh-base` 默认已挂载 `agent-team` 与 `tool-agent-team`（`packages/bundle/base/cordis.patch.yml:366`-`372`）；`dsh-web-app` 默认已挂载 `ui-agent-team`（`packages/bundle/web-app/cordis.patch.yml`），并在标准预设/base 中保留 `tool-subagent`、`tool-subagent-fork`、`tool-subagent-control`；旧 `@deepseek-ai/dsh-experimental-agent-team-profile` 已进入 `RETIRED_BUNDLES`，宿主加载旧 profile 时自动剥离（`packages/util/official-bundles/src/bundles.ts:37`-`42`）。
 
 ## 上限与合同边界
 
-服务层上限都是启动时校验的部署值，耗尽报类型化错误而不是复用 id / 名字（`src/index.ts` 的 `DEFAULT_*` 常量）：
-
-| 字段 | 默认 | 含义 |
+| 位置 | 字段 / 限制 | 含义 |
 |---|---|---|
-| `maxMembers` | 16 | 团队累计可创建成员数，**含失败的**；agent-team-profile 的 patch 行钉回 8 |
-| `maxTasks` | 256 | 任务板活跃任务上限 |
-| `maxMessageBytes` | 65536 | 单条消息上限 |
-| `disposalTimeoutMs` | 5000 | 关闭清理时限 |
+| `packages/team/agent-team/src/index.ts:32,49`-`52` | `maxTasks`（默认 `256`） | 单个 Team 允许保留的最大未删除任务数 |
+|同上 | `defaultEnabled`（默认 `false`） | 是否在非子会话 root `agent/created`（`startup`）且未记录过 `team/mode` 时自动写入开启 |
+| 已移除字段 | `maxMembers` / `maxMessageBytes` / `disposalTimeoutMs` | 显式拒绝；由 `ctx.subagents` 的 `maxActiveSubagents` 与 inbox 机制统管 |
 
-已知不支持（owner README「When to choose it」）：分离的工作目录、跨进程协调、任务 owner 自动释放。实验合同允许行为 / API 变化甚至撤下，但工程、安全、文档、测试与已发布数据义务不减；毕业方向的消化侧预判见 [`00-map.md`](./00-map.md) 的毕业路径表。
+已知不支持：独立工作目录隔离、跨进程分布式任务板、以及成员断开后自动释放已认领任务的所有权（详见 `packages/team/agent-team/README.md`）。
 
 ## 源码入口
 
 | 包 / 文档 | 一句话 |
 |---|---|
-| `packages/experimental/agent-team/` | `ctx.agentTeams` 领域服务：roster / mailbox / task-board / journal / projection |
-| `packages/experimental/tool-agent-team/` | 九个成员级工具 + `team:policy` / `team:identity` prompt 段 |
-| `packages/experimental/agent-team-profile/` | Host/Web 统一 profile patch（disable 直接委派、insert 服务 + 工具 + UI 三行；OPTIONAL_BUNDLES 成员） |
-| `packages/experimental/client-ui-agent-team/` | Web 会话头部 Team 动作 UI（读 Lead Session 投影，无 RPC；`src/client/mount.ts` 明说 "this registration performs no Team RPC"） |
-| [`agent-team README`](../../packages/team/agent-team/README.md) | 用户面合同与实现细节的 owner |
-| [`2026-08-05-agent-teams`](../../.agents/notes/implemented/feature/2026-08-05-agent-teams.md) | roster / mailbox / task / shared-checkout 决策 |
+| `packages/team/agent-team/` | `ctx.agentTeams` 宿主服务（`@Remote setEnabled`、`TeamJournal`、`TeamTaskBoard`、`teamProjectionDefinition` v7） |
+| `packages/team/tool-agent-team/` | 四个条件注册的 `team_task_*` 工具 + `team:policy` 条件提示节 |
+| `packages/client/ui-agent-team/` | Web 模型选单开关、停用确认框与头部 `Subagents` 下方折叠 Task Board |
+| `packages/subagent/tool-subagent-control/` | 被直接复用的具名 `send_message` / `list_agents` / `wait_agent` / `interrupt_agent` |
+| [`agent-team README`](../../packages/team/agent-team/README.md) | 任务操作、模式切换与限制的权威说明 |
+| [`docs/subsystems/agent-team.md`](../../docs/subsystems/agent-team.md) | 持久类型与 `ctx.agentTeams` 接口文档 |
 
-session event log 与 projection 的底层机制见 [`../session-and-loop/00-map.md`](../session-and-loop/00-map.md)；continuable 子代理的 `send_message` / steer 语义见 [`../capability-seams/01-subagent-provider.md`](../capability-seams/subagent/01-subagent-provider.md)；驾驶座用法（启用代价组合互斥表、Lead 九工具工作流、POLICY 协作纪律）见 [`../delegation-and-orchestration/delegation-primitives/06-persistent-teams-with-a-shared-task-board.md`](../delegation-and-orchestration/delegation-primitives/06-persistent-teams-with-a-shared-task-board.md)。
+session event log 与 projection 底层机制见 [`../session-and-loop/00-map.md`](../session-and-loop/00-map.md)；具名 subagent 命名与控制语义见 [`../delegation-and-orchestration/delegation-primitives/02-bounded-delegation-with-fresh-and-forked-subagents.md`](../delegation-and-orchestration/delegation-primitives/02-bounded-delegation-with-fresh-and-forked-subagents.md)；驾驶座工作流见 [`../delegation-and-orchestration/delegation-primitives/06-persistent-teams-with-a-shared-task-board.md`](../delegation-and-orchestration/delegation-primitives/06-persistent-teams-with-a-shared-task-board.md)。

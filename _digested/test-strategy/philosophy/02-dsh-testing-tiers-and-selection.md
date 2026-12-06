@@ -34,7 +34,7 @@
 - **位置纪律**："tests stay with the code area they exercise"——测试跟它测的代码住在一起；仓库级脚本测试住 `scripts/**/*.spec.ts`。
 - **强制模式一：HMR-safety**。"Every registry gets an HMR-safety test (dispose the contributing fiber, assert cleanup)"——每个注册表都必须有"卸载贡献 fiber 后断言清理干净"的测试。这是 all-plugin 架构的独有要求：插件能热插拔，注册就必须可撤销。
 - **强制模式二：契约回归永久化**。边界、错误路径、事件顺序、并发竞态优先；契约回归测试是永久资产（样板 `packages/core/agent-loop/tests/contract-regressions.spec.ts`）。
-- **执行形态**：两个内联 project（`thread-safe` / `process-bound`）全部 `pool: 'forks'`——理由写在注释里：Node 24 的 CJS lexer 在 worker 线程上崩溃。8 个动进程级全局状态的套件（session-persistence-jsonl、subagent-acp、process-exit、spawn、time-context、llm-pi-ai adapter、app-boot、workflow-ptc）单独成 `process-bound` project；`execArgv` 按能力带 `--no-webstorage`（`allowedNodeEnvironmentFlags` 认可该 flag 时才加）防进程级 Web Storage 遮蔽 jsdom。`.tsx` 客户端组件用每文件 `@vitest-environment` pragma 声明 jsdom。
+- **执行形态**：两个内联 project（`thread-safe` / `process-bound`）全部 `pool: 'forks'`——理由写在注释里：Node 24 的 CJS lexer 在 worker 线程上崩溃。9 个动进程级全局状态的套件（session-persistence-jsonl、subagent-acp、process-exit、spawn、time-context、llm-pi-ai adapter、app-boot、workflow-ptc、ptc-runtime-node/imports）单独成 `process-bound` project；`execArgv` 按能力带 `--no-webstorage`（`allowedNodeEnvironmentFlags` 认可该 flag 时才加）防进程级 Web Storage 遮蔽 jsdom。`.tsx` 客户端组件用每文件 `@vitest-environment` pragma 声明 jsdom。
 - setup 三件套：`scripts/test-proxy-environment.ts`、`test-dom-environment.ts`、`test-official-listing-guard.ts`。
 
 ### 2. Coverage gate——per-file 100%，死代码探测器
@@ -47,7 +47,7 @@
 
 ### 3. Real-API e2e——with-key，无 key 自跳过
 
-- 证据对象：live provider API——DeepSeek 模型 + 各 provider 自己 key 门控的冒烟（`EXA_API_KEY`、`PERPLEXITY_API_KEY`…）；各 suite 缺自己的 key 就 skip（"keyless CI stays green"）。
+- 证据对象：live provider API——DeepSeek 模型 + 各 provider 自己 key 门控的冒烟（`ANTHROPIC_API_KEY`、`AZURE_OPENAI_API_KEY`…）；各 suite 缺自己的 key 就 skip（"keyless CI stays green"）。
 - 执行形态：读根 `.env`；testTimeout 120s / hookTimeout 30s / **retry 2**（注释：真实模型调用的瞬态抖动——全体系唯一显式 retry 的层，见 [08](../execution/08-dsh-testing-reliability-and-flake-analysis.md)）；`DSH_E2E_MAX_WORKERS` 默认 4；**无 coverage**（注释：单元层拥有覆盖率门——覆盖率不重复计税）。
 - profile 级集成测试住 `apps/cli/tests/profiles/`；包特定组装留在包测试。
 
@@ -95,7 +95,7 @@
 
 1. **REAL-composition 测试**：boot 一份 test-only `cordis.yml`，走真 Loader、真 app/process 组装，mock 只限外部服务与非确定输入（[01](./01-dsh-testing-philosophy-and-doctrine.md) 教义 6a）。测的是"组装后插件还工作"。
 2. **Profile 级集成测试**（`apps/cli/tests/profiles/`）：启动 shipped profile 跑真实任务流。测的是"发布形态的组装"。
-3. **Built smokes**：`bin` 走 built `lib/bin.js` + plain node 冒烟。实际清单：`apps/cli/tests/built-bin.e2e.ts`（1330 行，`runBuiltBin()` 用 execa 直接跑 `apps/cli/lib/bin.js`，30 个用例：参数错误、profile 生命周期标记、patch 热重载、mock-backed ACP turn、config dump）+ 各包 `built-lib.e2e.ts`（lsp-stdio、api/job-controller、api/remotes、experimental/{agent-team,inspector,webworker-packer}、ptc-runtime-node 等）；CI 的 built-bin-smoke 门聚合 **16** 个 built 消费者 e2e 文件（13 个 built 命名 + keyless-smoke + subagent-{codex,claude-code} 的 loader-composition；`DSH_EXAMPLE_MODE=lib`）。`packages/lsp/lsp-stdio/tests/built-lib.e2e.ts` 的头注释说得最直白："plain Node imports … by name through their exports maps … Unit tests use `src/`; **this pins the downstream `lib/` path**. Skips when `lib/` is absent; CI runs it after the build"。
+3. **Built smokes**：`bin` 走 built `lib/bin.js` + plain node 冒烟。实际清单：`apps/cli/tests/built-bin.e2e.ts`（1,346 行，`runBuiltBin()` 用 execa 直接跑 `apps/cli/lib/bin.js`，30 个用例：参数错误、profile 生命周期标记、patch 热重载、mock-backed ACP turn、config dump）+ 各包 `built-lib.e2e.ts`（lsp-stdio、api/job-controller、api/remotes、team/agent-team、ptc-runtime-node 等）；CI 的 built-bin-smoke 门聚合 **17** 个 built 消费者 e2e 文件（14 个 built 命名 + keyless-smoke + subagent-{codex,claude-code} 的 loader-composition；`DSH_EXAMPLE_MODE=lib`）。`packages/lsp/lsp-stdio/tests/built-lib.e2e.ts` 的头注释说得最直白："plain Node imports … by name through their exports maps … Unit tests use `src/`; **this pins the downstream `lib/` path**. Skips when `lib/` is absent; CI runs it after the build"。
    > 注：`docs/testing.md` 引用的 `packages/examples/*/tests/built-bin.e2e.ts` 在基线树中**已不存在**——文档过期，实际清单以本条为准。
 
 三者的共同点：**都不信任手搭的组装**（"Hand-built `ctx.plugin(...)` suites are insufficient"），集成证据必须取自真实入口。

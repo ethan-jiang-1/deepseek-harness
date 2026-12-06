@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 640" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
   <title>Creator 模式：让 Agent 探查、编写、审批安装并验证 DSH 扩展的四步闭环</title>
-  <desc>Creator 模式（预设 id: cordis）在保留 Standard 全部 31 个工具的基础上，串联四步自扩展闭环：一、cordis_inspect_* 只读探查宿主；二、按需读取四个内置创作技能编写扩展；三、有 profileContext 时经 danger-full-access 审批调 plugin_manager 安装进当前 profile；四、跨会话持久生效并回到第一步实测验证。</desc>
+  <desc>Creator 模式（预设 id: cordis）串联四步自扩展闭环：一、cordis_inspect_* 只读探查宿主；二、按需读取统一内置指南技能 dsh-doc 及其 16 篇 references/ 编写扩展；三、有 profileContext 时经 danger-full-access 审批调 plugin_manager 安装进当前 profile（与 Standard 共用 plugin_manager 与 dsh-doc，另独享 plugin_market）；四、跨会话持久生效并回到第一步实测验证。</desc>
   <defs>
     <marker id="arrowGreen" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#16a34a"/>
@@ -9,7 +9,7 @@
 
   <rect width="1240" height="640" rx="8" fill="#f8fafc"/>
   <text x="620" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Creator 模式（id: cordis）：让 Agent 扩展 DSH 自身的四步闭环</text>
-  <text x="620" y="56" text-anchor="middle" font-size="12.5" fill="#475569">在完整保留 Standard 31 个常规工具的基础上，新增只读探查、条件插件管理与四个创作技能，把 DSH 宿主自身纳入工作对象。</text>
+  <text x="620" y="56" text-anchor="middle" font-size="12.5" fill="#475569">省略 tool-office 并新增宿主自省与市场检索工具，共用 dsh-doc 指南与条件 plugin_manager，把 DSH 宿主自身纳入工作对象。</text>
 
   <!-- ① 探查宿主 -->
   <rect x="36" y="88" width="272" height="206" rx="12" fill="#f0fdf4" stroke="#86efac"/>
@@ -29,14 +29,13 @@
   <rect x="336" y="88" width="280" height="206" rx="12" fill="#f0fdf4" stroke="#86efac"/>
   <circle cx="362" cy="116" r="12" fill="#16a34a"/>
   <text x="362" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">2</text>
-  <text x="484" y="121" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">按需读四个创作技能编写</text>
-  <text x="356" y="150" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#14532d">① cordis-plugin-development</text>
-  <text x="356" y="168" font-size="11" fill="#475569">　持久插件与 MCP 接入开发调试全流程</text>
-  <text x="356" y="190" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#14532d">② editing-cordis-compositions</text>
-  <text x="356" y="208" font-size="11" fill="#475569">　以 minimal 为模板新增或覆盖预设补丁</text>
-  <text x="356" y="230" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#14532d">③ cordis-composition-reference</text>
-  <text x="356" y="248" font-size="11" fill="#475569">　insert / isolate / !!js 语法与官方包表</text>
-  <text x="356" y="270" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#14532d">④ agent-experience（工具体验规范）</text>
+  <text x="484" y="121" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">按需读统一技能 dsh-doc</text>
+  <text x="356" y="150" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#14532d">dsh-doc/SKILL.md（约 4.6KB 入口）</text>
+  <text x="356" y="170" font-size="11" fill="#475569">· plugin-development / host / ui / mcp</text>
+  <text x="356" y="192" font-size="11" fill="#475569">· compositions / reference / configuration</text>
+  <text x="356" y="214" font-size="11" fill="#475569">· tool-design / artwork / plugin-details</text>
+  <text x="356" y="236" font-size="11" fill="#475569">· locate-docs / practices / verification</text>
+  <text x="356" y="264" font-size="11" fill="#15803d">按需加载 16 篇 references/ 与 templates/</text>
 
   <line x1="616" y1="191" x2="640" y2="191" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
 
@@ -73,16 +72,16 @@
 
   <!-- 下半两栏机制说明 -->
   <rect x="36" y="366" width="572" height="148" rx="10" fill="#fefce8" stroke="#fde047"/>
-  <text x="322" y="394" text-anchor="middle" font-size="13.5" font-weight="700" fill="#854d0e">为什么把开发规范做成 4 个技能，而不是塞进系统提示词？</text>
-  <text x="58" y="422" fill="#713f12">· customSkillDirs 走“追加”而非覆盖：项目与个人目录下的日常技能照常可用</text>
-  <text x="58" y="446" fill="#713f12">· 渐进披露省窗口：常驻提示仅挂简短目录；首载 SKILL.md 压在约 3.9KB（远低于</text>
-  <text x="58" y="466" fill="#713f12">　8,192 字符裁剪线），详细示例与脚手架拆在 references/ 与 templates/</text>
+  <text x="322" y="394" text-anchor="middle" font-size="13.5" font-weight="700" fill="#854d0e">为什么把开发规范做成 dsh-doc 技能，而不是塞系统提示词？</text>
+  <text x="58" y="422" fill="#713f12">· customSkillDirs 走“追加”而非覆盖：Standard 与 Creator 均挂载，日常技能照常</text>
+  <text x="58" y="446" fill="#713f12">· 渐进披露省窗口：常驻提示仅挂简短目录；首载 SKILL.md 约 4.6KB（低于 8,192 字符</text>
+  <text x="58" y="466" fill="#713f12">　裁剪线），16 篇完整示例与可拷贝脚手架拆在 references/ 与 templates/</text>
   <text x="58" y="490" font-size="11.5" fill="#a16207">· 查接口顺序：先跑 cordis_inspect_query → 再读包 README → 最后看类型或源码</text>
 
   <rect x="632" y="366" width="572" height="148" rx="10" fill="#faf5ff" stroke="#c4b5fd"/>
-  <text x="918" y="394" text-anchor="middle" font-size="13.5" font-weight="700" fill="#6d28d9">无隐藏后门：Agent 与 Web 预设编辑器走同一条落盘通道</text>
-  <text x="654" y="422" fill="#5b21b6">· 没有任何原地改模式的特权 API：新增或覆盖预设就是往当前 profile 装一份补丁</text>
-  <text x="654" y="446" fill="#5b21b6">· 设置页「让 Agent 帮我创建预设模式」与图形化预设编辑器写同一份用户补丁层</text>
+  <text x="918" y="394" text-anchor="middle" font-size="13.5" font-weight="700" fill="#6d28d9">无隐藏后门：Settings 只读查看，改写统一经 Creator 通道</text>
+  <text x="654" y="422" fill="#5b21b6">· Settings 预设页只提供只读 YAML 查看，不直接覆写内置预设（ui-agent-preset）</text>
+  <text x="654" y="446" fill="#5b21b6">· 点「让 Agent 帮我创建预设模式」或插件操作时拉起 Creator 调 plugin_manager</text>
   <text x="654" y="470" fill="#5b21b6">· 落盘自带 revision 乐观锁校验与 profile 文件锁，防止多端并发写坏配置文件</text>
   <text x="654" y="492" font-size="11.5" fill="#6d28d9">· 安装进 profile 的宿主代码运行在工作区文件沙箱之外，因此每次修改都须人工确认</text>
 

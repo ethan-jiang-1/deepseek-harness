@@ -16,8 +16,8 @@
 | CLI `main()` 里 `await loop.run(prompt)` | 各入口都经 `ctx.agents` → `followup`。CLI / Web / Desktop / ACP / SDK 可以处于不同进程和插件树，但复用 `Agent` 接口与 session 语义。 |
 | 加功能 = 改 `agent.ts` 中间那段 | 对照 [`01-finding-extension-points-for-new-behavior.md`](./01-finding-extension-points-for-new-behavior.md) 找挂点。改 loop 要同步改 architecture.md。 |
 | 换模型 = 换那个 `openai.chat.completions` 调用 | `ctx.llm` 登记 adapter。请求词汇在 `dsh-llm`，不在 loop。 |
-| 子 agent = 递归调用同一个 loop 函数 | `ctx.subagents` seam：provider 可以运行进程内 child，也可以通过 ACP / JSON-RPC 驱动独立进程。选哪个后端由 `tool-subagent` 的 `provider`（无默认值的必需字段）与 Web 设置里的插件偏好决定——进程内 child 可续跑，外部后端单次执行自动回报。Codex / Claude Code 这类产品 provider 走官方按需安装通道（`ON_DEMAND_BUNDLES`），装进 profile 后各自注册一个 provider，preset 中不含占位 disabled 行。见 [`../capability-seams/01-subagent-provider.md`](../capability-seams/subagent/01-subagent-provider.md)。session header 的 lineage 不会自动建立 scope 父链；进程内 child 可加入父 agent 正在使用的同一 preset generation，但不继承父 agent 自有层。 |
-| 配置 = 一大份 JSON | 空 `cordis.yml` + 有序 patch 层（bundle → profile → home → `--patch`，`docs/architecture.md:27`；参见 [`plugin-system/composition/00-map.md`](../plugin-system/composition/00-map.md)）。 |
+| 子 agent = 递归调用同一个 loop 函数 | `ctx.subagents` seam：provider 可以运行进程内 child，也可以通过 ACP / JSON-RPC 驱动独立进程。选哪个后端由 `tool-subagent` 的 `provider`（无默认值的必需字段）与 Web 设置里的插件偏好决定——进程内 child 可续跑，外部后端单次执行自动回报。Codex / Claude Code 这类产品 provider 走官方按需安装通道（`ON_DEMAND_BUNDLES`，定义在 `packages/util/official-bundles/src/bundles.ts`），装进 profile 后各自注册一个 provider，preset 中不含占位 disabled 行。见 [`../capability-seams/subagent/01-subagent-provider.md`](../capability-seams/subagent/01-subagent-provider.md)。session header 的 lineage 不会自动建立 scope 父链；进程内 child 可加入父 agent 正在使用的同一 preset generation，但不继承父 agent 自有层。 |
+| 配置 = 一大份 JSON | 空 `cordis.yml` + 有序 patch 层（bundle → profile → home → `--patch`，`docs/architecture.md:25`；参见 [`plugin-system/composition/00-map.md`](../plugin-system/composition/00-map.md)）。 |
 
 ## 三条最容易带错的不变量
 

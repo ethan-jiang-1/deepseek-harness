@@ -2,7 +2,7 @@
 
 > 本页回答：**阶梯上每一级在 shipped 组合里是开箱即用，还是要显式打开？** 这是「充分利用 DSH」的第一手事实，也是判断“模型为什么看不见某个原语”的起点。
 
-> 源码核验入口：`packages/bundle/base/cordis.patch.yml`、`packages/bundle/web-app/cordis.patch.yml`、`packages/boot/app-boot/src/profile.ts`、`packages/boot/app-boot/src/official-bundle-packages.ts`、`packages/experimental/ralph-bundle/cordis.patch.yml`。
+> 源码核验入口：`packages/bundle/base/cordis.patch.yml`、`packages/bundle/web-app/cordis.patch.yml`、`packages/util/official-bundles/src/bundles.ts`。
 
 ## 读完你能回答
 
@@ -14,7 +14,7 @@
 
 一句话：**「模型看不见」多数是档位问题，不是 bug。**
 
-- 三档货架：base 是 web / headless / sdk / acp 的共享层（`sdk-minimal` 是刻意例外：一个 bundle 拥有完整树，不叠 base）；`OPTIONAL_BUNDLES` 要显式安装；`ON_DEMAND_BUNDLES` 由工具按需触发安装。schedule 是第四种：直接挂在 Web 组合里。
+- 三档货架：base 是 web / headless / sdk / acp 的共享层（`sdk-minimal` 是刻意例外：一个 bundle 拥有完整树，不叠 base）；`OPTIONAL_BUNDLES` 要显式安装；`ON_DEMAND_BUNDLES` 由工具按需触发安装。schedule 是第四种：直接挂在 Web 组合里。`agent-team` 与 `tool-agent-team` 则已从 experimental 毕业进 base（会话级 `team/mode` 默认关闭），旧 `agent-team-profile` 已退役。
 - 档位只回答「默认开不开」，不回答「装着能不能用」——还要过 preset 行、provider 能力位与深度预算。
 - 默认不装的东西通常有理由：ralph 的完成是 worker 自报，实验性能力没有稳定性承诺。
 
@@ -22,18 +22,19 @@
 
 | 原语 | 默认状态 | 出处 |
 |------|---------|------|
-| `todo_write` | base 挂载，`allowParallelInProgress: true` | `packages/bundle/base/cordis.patch.yml:437`-`441` |
-| plan mode | base 挂载（plan-mode 行含 plan-mode 行为段注入） | `packages/bundle/base/cordis.patch.yml:332`-`340` |
-| `subagent` | base 挂载：`provider: spawn`、`toolName: subagent`；`backgroundMode` 配置已不存在，continuable 由 per-delegation-tool 选择（base 注释 `:373`-`374`，`send_message` 由 `tool-subagent-control` 注册） | `packages/bundle/base/cordis.patch.yml:380`-`384` |
-| `subagent_fork` | base 挂载：`provider: fork`、`toolName: subagent_fork`；fork 不选模型，让 provider/model 与父级一致、继承历史仍符合 KV Cache 前缀复用条件（注释明说） | `packages/bundle/base/cordis.patch.yml:391`-`396` |
-| `workflow` | base 挂载，执行链 `workflow-ptc`（`provider: spawn`）→ `ptc-runtime-node` | `packages/bundle/base/cordis.patch.yml:397`-`406` |
-| `ralph` | **不在 base**：由 optional bundle `packages/experimental/ralph-bundle/` 提供（`id: tool-ralph`，`subagentProvider: spawn`、`maxRounds: 64`），默认不装；理由是完成是 worker 自报而非独立评估 | `packages/experimental/ralph-bundle/cordis.patch.yml:12`-`16`、`packages/boot/app-boot/src/profile.ts:223`-`236` |
-| goal 三件套 + `/goal` | base 挂载（`goal`、`goal-round-driver`、`command-goal`、`tool-goal`） | `packages/bundle/base/cordis.patch.yml:323`-`332`、`444` |
+| `todo_write` | base 挂载，`allowParallelInProgress: true` | `packages/bundle/base/cordis.patch.yml:447`-`450` |
+| plan mode | base 挂载（plan-mode 行含 plan-mode 行为段注入） | `packages/bundle/base/cordis.patch.yml:332`-`350` |
+| `subagent` | base 挂载：`provider: spawn`、`toolName: subagent`；`tool-subagent-control`（含 `list_agents`、`send_message`、`wait_agent`）默认 `interrupt: false` | `packages/bundle/base/cordis.patch.yml:386`-`395` |
+| `subagent_fork` | base 挂载：`provider: fork`、`toolName: subagent_fork`；fork 不选模型，让 provider/model 与父级一致、继承历史仍符合 KV Cache 前缀复用条件（注释明说） | `packages/bundle/base/cordis.patch.yml:397`-`405` |
+| `workflow` | base 挂载，执行链 `workflow-ptc`（`provider: spawn`）→ `ptc-runtime-node` | `packages/bundle/base/cordis.patch.yml:407`-`416` |
+| `agent-teams` | **已毕业进 base**：挂载 `agent-team`（`maxTasks: 256`）+ `tool-agent-team`（`team/mode` 默认关闭）；Web 挂载 `ui-agent-team`。旧 `agent-team-profile` 进入 `RETIRED_BUNDLES` | `packages/bundle/base/cordis.patch.yml:366`-`373`、`packages/bundle/web-app/cordis.patch.yml:412`-`413`、`packages/util/official-bundles/src/bundles.ts:41` |
+| `ralph` | **不在 base**：由 optional bundle `packages/experimental/ralph-bundle/` 提供（`id: tool-ralph`，`subagentProvider: spawn`、`maxRounds: 64`），默认不装；理由是完成是 worker 自报而非独立评估 | `packages/experimental/ralph-bundle/cordis.patch.yml:12`-`16`、`packages/util/official-bundles/src/bundles.ts:56`-`73` |
+| goal 三件套 + `/goal` | base 挂载（`goal`、`goal-round-driver`、`command-goal`、`tool-goal`） | `packages/bundle/base/cordis.patch.yml:323`-`332`、`454` |
 | jobs | base 挂载（`jobs-local` 服务 + `tool-jobs` 工具） | `packages/bundle/base/cordis.patch.yml:97`、`289` |
-| `tool-worktree` | **不在 base**：`OPTIONAL_BUNDLES` 成员，按需给并行工作提供 `ctx.worktrees` 隔离目录 | `packages/boot/app-boot/src/profile.ts:223`-`236`、`packages/experimental/tool-worktree/src/index.ts:39` |
-| schedule | **不在 optional bundle**：直接进 Web 组合（`experimental/schedule-bundle` 已退役，历史见 `_change_log/`；组合行 `id: schedule` 与 `id: ui-schedule`） | `packages/bundle/web-app/cordis.patch.yml:139`-`140`、`:398`-`399` |
-| agent-teams / auto-review | 不在 base：experimental optional bundle（`OPTIONAL_BUNDLES` 成员） | `packages/boot/app-boot/src/profile.ts:223`-`236` |
-| `subagent_codex` / `subagent_claude_code` | 不在 base、也不在 `OPTIONAL_BUNDLES`：**按需安装档位** `ON_DEMAND_BUNDLES` 提供（进程外 provider 行，`maxDepth: provider-managed`） | `packages/boot/app-boot/src/official-bundle-packages.ts:4`-`7`、`packages/subagent/subagent-codex/cordis.patch.yml:1`-`10` |
+| `tool-worktree` | **不在 base**：`OPTIONAL_BUNDLES` 成员，按需给并行工作提供 `ctx.worktrees` 隔离目录 | `packages/util/official-bundles/src/bundles.ts:56`-`73`、`packages/experimental/tool-worktree/src/index.ts:39` |
+| schedule | **不在 optional bundle**：直接进 Web 组合（`experimental/schedule-bundle` 已退役；组合行 `id: schedule` 与 `id: ui-schedule`） | `packages/bundle/web-app/cordis.patch.yml:140`-`142`、`:433`-`434` |
+| `auto-review` | 不在 base：experimental optional bundle（`OPTIONAL_BUNDLES` 成员） | `packages/util/official-bundles/src/bundles.ts:56`-`73` |
+| `subagent_codex` / `subagent_claude_code` | 不在 base、也不在 `OPTIONAL_BUNDLES`：**按需安装档位** `ON_DEMAND_BUNDLES` 提供（进程外 provider 行，`maxDepth: provider-managed`） | `packages/util/official-bundles/src/bundles.ts:76`-`79`、`packages/subagent/subagent-codex/cordis.patch.yml:1`-`9` |
 
 > 组合会随版本变化；本页只写当前 pin 的 shipped 状态，历史差异见 `_change_log/`。
 
@@ -58,8 +59,7 @@
 
 | 路径 | 关注点 |
 |------|--------|
-| `packages/bundle/base/cordis.patch.yml` | base 组合里挂了哪些原语与默认配置 |
-| `packages/bundle/web-app/cordis.patch.yml` | Web 组合的 schedule / UI 行 |
-| `packages/boot/app-boot/src/profile.ts:223`-`236` | `OPTIONAL_BUNDLES` 清单 |
-| `packages/boot/app-boot/src/official-bundle-packages.ts:4`-`7` | `ON_DEMAND_BUNDLES` 清单 |
-| `packages/experimental/ralph-bundle/cordis.patch.yml:12`-`16` | ralph 的可选 bundle 行与 `maxRounds` |
+| `packages/bundle/base/cordis.patch.yml` | base 组合里挂了哪些原语（含 `agent-team`、`tool-agent-team`、`tool-subagent-control` 等） |
+| `packages/bundle/web-app/cordis.patch.yml` | Web 组合的 schedule / `ui-agent-team` / `subagent-model-selection-settings` 行 |
+| `packages/util/official-bundles/src/bundles.ts:37`-`79` | `RETIRED_BUNDLES`、`OPTIONAL_BUNDLES` 与 `ON_DEMAND_BUNDLES` 清单 |
+| `packages/experimental/ralph-bundle/cordis.patch.yml:1`-`16` | ralph 的可选 bundle 行与 `maxRounds` |

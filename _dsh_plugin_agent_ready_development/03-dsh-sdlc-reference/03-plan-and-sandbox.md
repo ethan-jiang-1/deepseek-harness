@@ -36,7 +36,7 @@ Plan guidance 可以要求 agent 只读探索，但文字要求本身不阻止�
 
 ## 3. 状态来自 session log
 
-`plan/mode` 的 payload 只有 `{ active: boolean }`，最后一个记录值就是状态；`ctx.planMode` 通过可选注册的 `plan` projection unit 读取它，registry、`plan` key 或 `turnBoundary` key 缺失时第一次依赖访问显式失败。因为状态整体来自日志，resume、fork 和 compaction 可以恢复已提交状态，客户端从同一个 projection 观察 `{ active, pending }`。
+`plan/mode` 的 payload 只有 `{ active: boolean }`，最后一个记录值就是状态；`dsh-plan-mode` 在激活期必选注入 `ctx.sessionProjections` 并等待 `plan` projection unit 注册完成（缺少注册表或 `plan` reader 不可用时，agent prompt 装配会显式失败，避免已开启计划模式的会话缺失引导文本）。因为状态整体来自日志，resume、fork 和 compaction 可以恢复已提交状态，客户端从同一个 projection 观察 `{ active, pending }`。
 
 运行中的状态选择先保持 pending，在下一次被 downstream 接受的 in-turn `agent/pre-step` 才追加到日志；agent idle 时可以立即追加。选择本身不强制继续 turn，所以最后一个 pre-step 之后的 pending 状态可能等到下一 turn；进程在追加前退出会丢失这段 process-local pending selection。
 
@@ -44,7 +44,7 @@ Plan guidance 可以要求 agent 只读探索，但文字要求本身不阻止�
 
 ## 4. `exit_plan_mode` 的审批时序
 
-工具始终注册，使进入和离开 Plan Mode 不改变模型看到的 tool schema。执行时它要求 calling agent、active plan mode，以及以 `#` 标题开头的非空 Markdown plan，然后通过 `ctx.userQuestions` 发出 `plan-review`：
+`exit_plan_mode` 采用**渐进披露（`{ when }` 条件准入）**：进入 Plan Mode 前不会向模型暴露该工具的 schema；从选定 plan state 首次激活的那一 step 起准入并延续至本次 Session 结束（Native 与 PTC 执行共享同一准入集合，之后进出切换只增删 `plan:policy` 引导段）。执行时它要求 calling agent、已提交的 active plan mode，以及以 `#` 标题开头的非空 Markdown plan，然后通过 `ctx.userQuestions` 发出 `plan-review`：
 
 1. 用户选择 `Approve` 后返回 `{ approved: true }`，并记录一个 silent pending exit；
 2. pending exit 在下一次 accepted in-turn pre-step 才写成 `plan/mode { active: false }`；

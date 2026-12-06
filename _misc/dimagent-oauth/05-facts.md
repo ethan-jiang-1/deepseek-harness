@@ -107,7 +107,7 @@ HTTP-Referer:  https://dimagent.cn/
 
 | 项 | 值 |
 |---|---|
-| DSH 全局版本 | `@deepseek-ai/dsh@0.2.1-rc.3` |
-| Node | `v22.23.1`（nvm） |
+| DSH 全局版本（2026-10 快照） | `@deepseek-ai/dsh@0.2.1-rc.3` |
+| Node（2026-10 快照 / 0.2.2+ 要求） | 历史快照 `v22.23.1`；升级至 `dsh 0.2.2+`（`0.2.2-rc.5`）须使用 **`>=24.9.0`** |
 | 服务 | `dsh web --no-open`，`:3080` |
 | DSH_HOME | `~/.dsh` |

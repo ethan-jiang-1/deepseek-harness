@@ -4,18 +4,18 @@
 
 ## 一句话
 
-Context 上**没有**反向的 `ctx.agent` 属性；身份只在拥有它的地方显式传递——`AgentSetup(agentCtx, agent)`、`CreateAgentOptions.parentAgent` / `ResumeAgentOptions.parentAgent`，以及 loop 用 `withInitiator` 划出的因果边界。这条边界是**权限判据**：goal round driver 靠它区分 host 的 Pause 与模型自己的 `update_goal pause`。
+Context 上**没有**反向的 `ctx.agent` 属性；身份只在拥有它的地方显式传递——`AgentSetup(agentCtx, agent)`、显式传参的服务调用、以及 loop 用 `withInitiator` 划出的因果边界。这条边界是**权限判据**：goal round driver 靠它区分 host 的 Pause 与模型自己的 `update_goal pause`。
 
 ## 源码核验入口
 
 | 路径 | 角色 |
 |------|------|
-| `packages/core/agent/src/index.ts` | `AgentSetup`、`parentAgent`、`AgentRegistry.register()`、initiator 边界 API |
-| `packages/core/agent-loop/src/index.ts` | factory：以 `parentAgent` enter 子 Agent |
+| `packages/core/agent/src/index.ts` | `AgentSetup`、`AgentRegistry.register()`/`enter()`、initiator 边界 API |
+| `packages/core/agent-loop/src/index.ts` | factory：`loopCtx.agents.enter(agent)` 注册 Agent |
 | `packages/core/agent-loop/src/agent.ts` | `wakeDriver()` 用 `withInitiator` 包住整段 activity |
 | `packages/goal/goal-round-driver/src/index.ts` | host pause / model pause 的分支判据 |
-| `packages/subagent/tool-subagent/src/index.ts` | 子级 model-selection 继承从 Session 读父 |
-| `packages/core/agent/src/runtime-types.ts` | scoped event 的 payload 自带 Agent（`:261`、`:280`） |
+| `packages/subagent/tool-subagent/src/index.ts` | 执行时从 `parent.session` 持久投影读模型选择策略 |
+| `packages/core/agent/src/runtime-types.ts` | scoped event 的 payload 自带 Agent（`:291`、`:310`） |
 
 ## 为什么没有 `ctx.agent`
 
@@ -25,22 +25,21 @@ Context 与 Agent 回答两个不同的问题：Context 是注册与生命周期
 
 ## 身份显式传递
 
-- `AgentSetup` 的签名是 `(agentCtx: Context, agent: Agent)`（`packages/core/agent/src/index.ts:50-53`）：setup 回调同时拿到「注册落在哪个 Context」与「这次操作属于哪个 Agent」，无需从前者推后者。父创建子时，setup 回调的 Agent 参数是**子**，因果父由 initiator 边界报告。
-- `CreateAgentOptions.parentAgent`（`:67`）与 `ResumeAgentOptions.parentAgent`（`:129`）是运行时子属关系的唯一入口。
-- `AgentRegistry.register()` 固定以 root 身份进入：`yield this.enter(agent, undefined)`（`:439-441`）。也就是说，已构造 Agent 的注册永远是运行时 root；子属关系只能经 `parentAgent` 建立——loop 侧的调用点是 `loopCtx.agents.enter(agent, parentAgent)`（`packages/core/agent-loop/src/index.ts:657`）。
-- 后果：`AgentRegistry.roots()` 与 `isOwnedBy()` 看的是 live 属主，不是 durable 的 `parentSession` metadata。一个 fork 或 resume 出来的 Session 在没有 live Agent 拥有它时就是运行时 root，而 `SubagentContinuationManager` 建立的 continuable child 即使在私有插件 Context 里创建，也因为有精确 `parentAgent`（`packages/subagent/subagent/src/manager.ts:908`、`:915`，冷 resume 与新建两条路径都传）而不被当成顶层。
+- `AgentSetup` 的签名是 `(agentCtx: Context, agent: Agent)`（`packages/core/agent/src/index.ts:54`）：setup 回调同时拿到「注册落在哪个 Context」与「这次操作属于哪个 Agent」，无需从前者推后者。父创建子时，setup 回调的 Agent 参数是**子**，因果父由 initiator 边界或子代理运行时目录显式关联。
+- `AgentRegistry` 本身保持扁平的实时注册表：`AgentRegistry.register()` 与 loop 侧 `create`/`resume` 都统一通过单参 `enter(agent)`（`packages/core/agent/src/index.ts:457,474`、`packages/core/agent-loop/src/index.ts:637`）把 Agent 放进注册表，不再在 `CreateAgentOptions`、`ResumeAgentOptions` 或 `AgentRegistry` 上携带 `parentAgent`、`roots()` 或 `isOwnedBy()`。
+- **subagent 归属不靠 live registry 继承**：`SubagentActivationManager` 通过 `this.ownerCtx.agents.resume`/`create` 创建或恢复成员时不再传递 `parentAgent`（`packages/subagent/subagent/src/manager.ts:850-865`），子代理树系与激活关系由 `SubagentRuntime`（`subagent/catalog` 与 activation tree）显式持有，而非从 `Context` 或 `AgentRegistry` 反推。
 
 ### 对 subagent 的直接后果
 
-同一条原则决定了 subagent 的 model-selection 继承目标：`selectForSession(session)` 从 `ctx.get('sessions')` 读父 Session（`packages/subagent/tool-subagent/src/index.ts:413-441`），而不是从 Agent registry 反查父 Agent；委派工具的装载签名因此变成 `apply(ctx, config, session?)`（`:146`），由直接 `AgentSetup` 显式传入尚未发布的 Session。host 侧的消息交付同样显式带 parent：`deliverSubagentPrompt(parent, childId, …)`（`packages/subagent/subagent/src/internal.ts:42-55`）。机制细节见 [`../capability-seams/02-subagent-catalog.md`](../capability-seams/subagent/02-subagent-catalog.md)。
+同一条原则决定了 subagent 的 model-selection 继承与消息投递都不依赖隐藏的 Context 反查：`tool-subagent` 的装载签名是 `apply(ctx, config)`（`packages/subagent/tool-subagent/src/index.ts:149`），在工具 execute 时直接读取持久投影 `subagentModelSelectionPolicy(subagentModelSelectionProjectionHandle, parent.session)`（`:281`）；host 侧对成员的消息投递走 `SubagentRuntime` 上的 `@Remote('prompt')`（`packages/subagent/subagent/src/index.ts:450-492`），转调 `manager.deliverPrompt(...)`（`packages/subagent/subagent/src/manager.ts:629`）。机制细节见 [`subagent/02-subagent-catalog.md`](../capability-seams/subagent/02-subagent-catalog.md)。
 
 ## initiator 边界
 
 ![initiator 边界：谁在边界内、谁在边界外](./figures/initiator-boundary.svg)
 
-`withInitiator(agent, operation)` 把一段进程内操作标记为「继承自这个 Agent」，`currentInitiator()` 读当前边界，`withoutInitiator(operation)` 显式清除归属（`packages/core/agent/src/index.ts:329`、`:297`、`:344`）。契约写明 presence 既不是存活证明也不是授权——它只回答因果归属。
+`withInitiator(agent, operation)` 把一段进程内操作标记为「继承自这个 Agent」，`currentInitiator()` 读当前边界，`withoutInitiator(operation)` 显式清除归属（`packages/core/agent/src/index.ts:346`、`:314`、`:361`）。契约写明 presence 既不是存活证明也不是授权——它只回答因果归属。
 
-loop 在 `wakeDriver()` 里用 `this.loopCtx.agents.withInitiator(this, () => this.kick())` 启动 driver（`packages/core/agent-loop/src/agent.ts:234`）：整个 activity（若干 turn、step、工具执行）都落在「以该 agent 为 initiator」的边界内。反过来，goal round driver 的调度任务用 `ctx.agents.withoutInitiator(async () => { … })` 包住（`packages/goal/goal-round-driver/src/index.ts:231`），因为后台调度不属于任何 agent 的 turn。
+loop 在 `wakeDriver()` 里用 `this.loopCtx.agents.withInitiator(this, () => this.kick())` 启动 driver（`packages/core/agent-loop/src/agent.ts:256`）：整个 activity（若干 turn、step、工具执行）都落在「以该 agent 为 initiator」的边界内。反过来，goal round driver 的调度任务用 `ctx.agents.withoutInitiator(async () => { … })` 包住（`packages/goal/goal-round-driver/src/index.ts:231`），因为后台调度不属于任何 agent 的 turn。
 
 ## initiator 作为 pause 来源判据
 

@@ -12,7 +12,7 @@
 
 1. **纯确定性操作直接走 `bash` / `pwsh`**：跑单测、全文批量替换、正则提取日志、校验 JSON 格式——这些活根本不需要大模型判断，直接调一条命令几秒钟完事。
 2. **需要连续调十几次工具、但中间筛选不需要大模型推理 → 用 `PTC` 代码模式（`run_code`）**：
-   假设你要先搜出 30 个配置文件、逐一读取并挑出包含特定过时字段的那 3 个。在默认的原生工具模式（`native`）下，30 次 `read` 的原始内容会原封不动堆进对话历史；而在启动会话前切到 `PTC` 预设（由 [`dsh-agent-tool-presentation`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/agent-tool-presentation/README.md) 声明 `mode: ptc`，底层交由 [`dsh-ptc-runtime-node`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/ptc-runtime/ptc-runtime-node/README.md) 执行）后，模型手里只有一个 `run_code` 入口和一套自动生成的工具 SDK：
+   假设你要先搜出 30 个配置文件、逐一读取并挑出包含特定过时字段的那 3 个。在默认的原生工具模式（`native`）下，30 次 `read` 的原始内容会原封不动堆进对话历史；而在启动会话前切到 `PTC` 预设（挂载 [`dsh-tool-executor-ptc`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/tool-executor-ptc/README.md)，底层交由 [`dsh-ptc-runtime-node`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/ptc-runtime/ptc-runtime-node/README.md) 执行）后，模型手里只有一个 `run_code` 入口和一套自动生成的工具 SDK：
 
 ```js
 // PTC 模式下在同一个 Agent 内循环调工具，中间大文本留在沙箱内存，只把过滤结果带回主对话

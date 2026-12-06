@@ -23,7 +23,7 @@
 ### 1. 体感一：`goal + plan` 外置状态循环，让快模型也能跑长跑稳
 
 - **单步高强度推理 + 低延迟底座**：默认主力 [`deepseek-flash`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/llm/llm-deepseek/src/models.ts)（1M 上下文）单步吞吐快，开启 `reasoningEffort: max` 把算力集中投在当前一步的代码判断上。
-- **跨步纪律全由系统接管**：[`dsh-base`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/base/cordis.patch.yml) 出厂即挂 [`goal`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/goal/README.md)（默认最多 256 轮自动接力、每轮强制重读工作区真实现场而非轻信早期自述、自动轮前 3 轮禁止轻言 `blocked`）与 [`plan`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/plan/plan-mode/src/index.ts)（人类点按钮批过方案才动工，且切模式故意不改工具列表以保住前缀缓存）。
+- **跨步纪律全由系统接管**：[`dsh-base`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/base/cordis.patch.yml) 出厂即挂 [`goal`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/goal/README.md)（默认最多 256 轮自动接力、每轮强制重读工作区真实现场而非轻信早期自述、由 `blockedAfterConsecutiveRounds: 3` 防单步挫败早退）与 [`plan`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/plan/plan-mode/src/index.ts)（人类点 `Approve` 按钮批过方案才动工，首次进计划态才渐进披露 `exit_plan_mode` 并保留已接入工具以稳住前缀缓存）。
 - **“dynamic workflow”的真实面目**：仓库里并没有叫这个名字的固定开关——真实过程是模型把刚获批的计划当场写成一次性 JS 脚本喂给 [`workflow`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/workflow/workflow/README.md)，通过 `parallel()` / `pipeline()` 并发扇出子智能体。
 
 ### 2. 体感二：声明式组装与 Creator 自扩展，让“边用边改”没有门槛

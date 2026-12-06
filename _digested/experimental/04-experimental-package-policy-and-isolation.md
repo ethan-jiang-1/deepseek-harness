@@ -8,21 +8,20 @@
 
 由 `scripts/experimental-package-policy.ts` 拥有：
 
-- **默认前缀** `@deepseek-ai/dsh-experimental-`（`EXPERIMENTAL_PACKAGE_NAME_PREFIX`）。进组的包默认换前缀发布。
-- **保留旧 npm 名例外** `EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS`：`cua`、`tool-session-query`、`session-title-all-prompts-llm`、`tool-terminal`、`tool-ralph`、`skill-badge`、`hook-protocol`、`hooks-claude-code`、`hooks-codex`、`webhook`、`webhook-github`——这些包在收编前已用旧名发布，改名会切断用户侧的升级路径。
+- **默认命名政策（`EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS` 与旧前缀清单）**：为避免毕业后改写依赖与用户升级路径，新进实验包改由 `EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS` 直接使用无前缀 `@deepseek-ai/dsh-*` 包名（共 21 个，包括 `cua`、`cua-bundle`、`action-cards` 推荐族、终端工具与 `hooks-*`/`webhook*`/`deepseek-chat-import` 等）；其余 42 个历史实验包暂留 `@deepseek-ai/dsh-experimental-` 前缀于 `LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES`，规则明确禁止该旧前缀列表继续增长。
 - **private 名单** `PRIVATE_EXPERIMENTAL_PACKAGE_DIRECTORIES` 是**空数组**：全组 public、加入 dsh release 家族。「实验」不等于「不发布」。
 
 ## 隔离：release 包不得点名实验包
 
 [`packages/experimental/AGENTS.md`](../../packages/experimental/AGENTS.md) 的规则：release 包和 apps 不得在 dependencies / optionalDependencies / peerDependencies 里点名实验包。执行面有三道：
 
-1. **目录分工与依赖隔离**：[`scripts/check-workspace-constraints.ts`](../../scripts/check-workspace-constraints.ts) 中 `packages/(?!experimental/)` 定义 `standardReleaseMemberDirectory`（非实验发布目录），`isReleaseMemberDirectory` 将它与公开实验目录合并进 release 成员集合，并由 `checkExperimentalDependencyIsolation` 阻止非实验发布包及应用在依赖中点名任何实验包（仅豁免 CLI `@deepseek-ai/dsh` 在 `dependencies` 中列出 `OPTIONAL_BUNDLES`，`:603,609`）。
+1. **目录分工与依赖隔离**：[`scripts/check-workspace-constraints.ts`](../../scripts/check-workspace-constraints.ts) 中 `packages/(?!experimental/)` 定义 `standardReleaseMemberDirectory`（非实验发布目录），`isReleaseMemberDirectory` 将它与公开实验目录合并进 release 成员集合，并由 `checkExperimentalDependencyIsolation` 阻止非实验发布包及应用在依赖中点名任何实验包（无论包名带不带 `-experimental-` 前缀，统一以目录与 `isExperimentalPackageName` 判定；仅豁免 CLI `@deepseek-ai/dsh` 在 `dependencies` 中列出 [`OPTIONAL_BUNDLES`](../../packages/util/official-bundles/src/bundles.ts)，`:663`-`:685`）。
 2. **默认组合隔离**：`scripts/verify-default-product-isolation.ts` 覆盖传递安装、运行时 import 与 shipped 组合——默认产品面不出现实验包。
 3. **落点核验**：`packages/bundle/` 下的 shipped bundle 组合保持零挂载（启用通道只有 map 说的三条：显式组合、`OPTIONAL_BUNDLES`、纯实验 provider）。
 
 ## 反方向：非实验包必须有产品用途
 
-`scripts/verify-product-use.ts` 从另一侧收口：**非实验**包要么被有效出货组合 / 预设子行 / 运行时 import 用到，要么在 [`scripts/product-package-policy.ts`](../../scripts/product-package-policy.ts) 里显式分类。「不用 experimental 就要证明有用」与「用了 experimental 就隔离」是同一枚硬币的两面——成熟度与出货彻底解耦（[`AGENTS.md`](../../AGENTS.md) 的 Package groups 说明）。
+`scripts/verify-product-use.ts` 从另一侧收口：**非实验**包要么被有效出货组合 / `ON_DEMAND_BUNDLES` / 预设子行 / 运行时 import 用到，要么在 [`scripts/product-package-policy.ts`](../../scripts/product-package-policy.ts) 里显式分类。「不用 experimental 就要证明有用」与「用了 experimental 就隔离」是同一枚硬币的两面——成熟度与出货彻底解耦（[`AGENTS.md`](../../AGENTS.md) 的 Package groups 说明）。
 
 ## 这套隔离不意味着什么
 

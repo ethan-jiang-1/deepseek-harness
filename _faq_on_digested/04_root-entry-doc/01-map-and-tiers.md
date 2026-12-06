@@ -5,7 +5,7 @@
 DSH 根目录最直观的设计是把**人类访客**和**coding agent**从第一秒就分到两条不同的阅读轨道上：
 
 - [`README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/README.md)（及 `README.zh.md`）面向人，讲清楚产品是什么、怎么跑起来、怎么参与开发；在开发小节末尾专门用一句 `For agents, follow AGENTS.md.` 把模型引走，避免模型把面向用户的宣传介绍当成改代码的工作规范。
-- `CLAUDE.md` 在根目录和 `packages/` 下都是指向同级 `AGENTS.md` 的符号链接（symlink），并由根规矩明令“只改真实文件 `AGENTS.md`”。这样无论外部工具默认认 `CLAUDE.md` 还是 `AGENTS.md`，读到的永远是同一份字节，从根上消灭双份规则漂移。
+- `CLAUDE.md` 在根目录、`packages/`、`vendor/` 与 `.agents/notes/implemented/` 下共四处是指向同级 `AGENTS.md` 的符号链接（symlink），并由根规矩明令“只改真实文件 `AGENTS.md`”。这样无论外部工具默认认 `CLAUDE.md` 还是 `AGENTS.md`，读到的永远是同一份字节，从根上消灭双份规则漂移。
 
 ---
 

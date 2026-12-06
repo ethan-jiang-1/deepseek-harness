@@ -54,11 +54,11 @@ child 的投递、释放和处置通过 per-child lock 串行化。`startActivat
 
 委派时，child 的权限覆盖在第一个 await 前从父 Agent 捕获，并作为 `delegation` 事件写入 child Session；其中只继承显式 sandbox override 和允许的 permission preset，approval capability 存在时固定为 `never`（`packages/subagent/subagent/src/child-agent.ts:238`-`:280`）。冷恢复重放这些事件，不重新读取当前父 Agent 的权限。
 
-控制面按操作区分授权半径：冷恢复要求调用者是 durable direct parent；`interrupt_agent` 需要精确 live ancestor；`send_message` 的下行目标限 direct continuable child，上行只到 direct parent。一个旧 Agent 即使拥有相同 Session id，也不能替代当前 live Agent 作为活体授权者。
+控制面按操作区分授权半径：冷恢复读取 `resolveCreationAncestry` 沿 `parentSession` 与父 catalog 向上校验直到活体 root（创建祖先不必自身全部在线）；`interrupt_agent` 需要精确 live ancestor（shipped `base`/`web-app` 默认 `interrupt: false`）；`send_message` 经 `resolveName` 支持同棵 subagent 树内**按名跨分支互发**（`packages/subagent/subagent/src/manager.ts:567`-`619`）。一个旧 Agent 即使拥有相同 Session id，也不能替代当前 live Agent 作为活体授权者。
 
 ## 冷恢复：不经过原 provider
 
-`send_message` 找不到 live child 时，continuation manager 先观察持久 Session，再确认 header 的 `parentSession` 与调用者一致，折叠 child 自身后缀中的 descriptor，最后 materialize 新 Activation（`packages/subagent/subagent/src/manager.ts:1250`-`1330`）。该路径不调用原 provider；descriptor 提供 provider 名、模型参数、persona 和 tool filter，Session 日志提供已捕获的 policy 与对话状态。
+`send_message` 找不到 live 目标时，continuation manager 先观察持久 Session，确认目标处于同树谱系后，折叠 child 自身后缀中的 descriptor，最后 materialize 新 Activation（`packages/subagent/subagent/src/manager.ts:1214`-`1262`）。该路径不调用原 provider，也不强制恢复创建链上的中间祖先；descriptor 提供 provider 名、模型参数、历史 persona 和 tool filter，Session 日志提供已捕获的 policy 与对话状态。
 
 这解释了三个常见误读：
 
@@ -90,6 +90,6 @@ in-process spawn/fork 可以使用 parent Session、child header、Agent scope �
 | `packages/subagent/subagent/src/child-agent.ts:135`-`155` | child header 与持久谱系 |
 | `packages/subagent/subagent/src/child-agent.ts:248`-`290` | 委派权限捕获与 durable policy 事件 |
 | `packages/subagent/subagent/src/activation.ts:39`-`111` | Activation epoch、ancestry 与 owned children |
-| `packages/subagent/subagent/src/manager.ts:379`-`476` | continuable 创建（`startLocal`）、持有与回滚（`:982`-`990`） |
-| `packages/subagent/subagent/src/manager.ts:1250`-`1330` | lineage 授权与不经 provider 的冷恢复 |
+| `packages/subagent/subagent/src/manager.ts:370`-`421` | continuable 创建（`startLocal`）、持有与提交 catalog |
+| `packages/subagent/subagent/src/manager.ts:567`-`619`、`:1214`-`1262` | 同树跨分支 `sendMessage`、创建谱系解析与不经 provider 的冷恢复 |
 | `packages/session-query/session-query/src/tracing.ts:132`-`:150` | Session lineage 追溯与循环检测 |

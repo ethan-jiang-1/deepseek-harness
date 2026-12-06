@@ -45,5 +45,5 @@
   <rect x="60" y="342" width="840" height="72" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
   <text x="78" y="366" font-size="11" font-weight="700" fill="#374151">失败面（assertEntriesActive 一次报全部）：</text>
   <text x="78" y="386" font-size="10.5" fill="#4b5563">import failed: &lt;reason&gt; · pending (waiting for services: a, b) · 其它状态直接打状态名。</text>
-  <text x="78" y="404" font-size="10.5" fill="#6b7280">不变量：模块顺序只决定能否物化，激活由 Cordis fiber 对 service 的 inject 等待决定（packages/client/web/src/boot-client.ts:36-89）。</text>
+  <text x="78" y="404" font-size="10.5" fill="#6b7280">不变量：模块顺序只决定能否物化，激活由 Cordis fiber 对 service 的 inject 等待决定（packages/client/web/src/boot-client.ts:57-134）。</text>
 </svg>

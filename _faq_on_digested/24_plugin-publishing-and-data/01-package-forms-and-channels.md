@@ -33,10 +33,10 @@
   },
   "engines": {
     "dsh": ">=0.2.0 <0.3.0",
-    "node": ">=22.19"
+    "node": ">=24.9.0"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^0.2.0",
+    "@deepseek-ai/cordis": "^4.1.0",
     "@deepseek-ai/dsh-tools": "^0.2.0"
   }
 }
@@ -90,10 +90,10 @@
 
 | 渠道 | 安装写法示例 | 构建发生地 | 适用场景与关键限制 |
 |---|---|---|---|
-| **npm registry** | `dsh plugin --profile web add @acme/pack@1.2.0` | 作者发版前预构建 | **外部公开发布首选**。支持精确版本选择、升级与回退；无需用户在装包时跑编译脚本。 |
+| **npm registry** | `dsh plugin --profile web add @acme/pack@1.2.0` | 作者发版前预构建 | **外部公开发布首选**。支持精确版本查询与升级回退（`listBundles` 标记 `update: 'registry'`，`listVersions`/`updateBundle` 按 `engines.dsh` 预检）；无需用户在装包时跑编译脚本。 |
 | **Tarball（`.tgz`）** | `dsh plugin --profile web add ./acme-pack-1.2.0.tgz` | 作者打包前预构建 | **私有/离线交付与发版前验收标准形态**。安装时不跑 `prepare`，完全复现 npm 安装后的文件树。 |
 | **本地 `link:`** | `dsh plugin --profile web add link:/abs/path/to/pack` | 本地开发实时构建 | **仅限作者本机联调**。支持文件变更后在下一次重组时 HMR 刷新，但不过滤 `files`、路径绑死本机。 |
-| **Git 仓库** | `dsh plugin --profile web add github:acme/pack#<40位sha>` | 用户本机装包时跑 `prepare` | **未发 npm 的内测或源码直装**。强烈建议锁死完整 commit SHA；若含 `prepare` 构建，用户必须批准 `allowBuilds`（按包名持久化在 profile 中，即使安装失败也不会自动撤销）。 |
+| **Git 仓库** | `dsh plugin --profile web add github:acme/pack#<40位sha>` | 用户本机装包时跑 `prepare` | **未发 npm 的内测或源码直装**。需锁死完整 40 位十六进制 SHA 才可走 `update: 'git'` 升级；安装/更新前会跑 `git ls-remote` 探活（受 `githubConnectionTimeoutMs` / `gitTransportTimeoutMs` 约束），若含 `prepare` 构建，用户须批准 `allowBuilds`（按包名持久化在 profile 中）。 |
 | **第三方市场索引** | 在设置页添加 `https://.../index.json` | 取决于条目指向 npm 还是 Git | 本质是一份静态 JSON 索引 + 图标（详见 [`plugin-market.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.md)）。跨网络必须走 HTTPS；Git 条目强制 40 位十六进制 SHA。**DSH 只校验索引格式，绝不验证作者身份或代码安全。** |
 | **官方按需目录** | 应用内 Plugins 页官方列表直装 | 官方发版流水线预构建 | 由 [`gen-official-bundle-catalog.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/gen-official-bundle-catalog.ts) 生成，只收录公开 `@deepseek-ai/dsh-*` 官方包（强制中英双语 meta 与合规图标），安装时对齐当前运行的 DSH 版本。外部团队不可用。 |
 

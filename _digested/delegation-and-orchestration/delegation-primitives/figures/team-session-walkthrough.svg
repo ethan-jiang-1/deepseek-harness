@@ -30,10 +30,10 @@
 
   <line x1="90" y1="120" x2="356" y2="120" stroke="#1677ff" stroke-width="2" marker-end="url(#ab)"/>
   <text x="223" y="112" font-size="11" fill="#333" text-anchor="middle">「开个 team，把引用复核一遍」</text>
-  <text x="223" y="136" font-size="9.5" fill="#8c8c8c" text-anchor="middle">已启用 agent-team-profile（team:policy 生效）</text>
+  <text x="223" y="136" font-size="9.5" fill="#8c8c8c" text-anchor="middle">开启 team/mode（team_task_* 条件激活）</text>
 
-  <rect x="306" y="150" width="108" height="26" rx="5" fill="#e6f4ff" stroke="#1677ff" stroke-width="1.5"/>
-  <text x="360" y="167" font-size="10" fill="#1677ff" text-anchor="middle">spawn_teammate ×2</text>
+  <rect x="296" y="150" width="128" height="26" rx="5" fill="#e6f4ff" stroke="#1677ff" stroke-width="1.5"/>
+  <text x="360" y="167" font-size="10" fill="#1677ff" text-anchor="middle">subagent(name) ×2</text>
   <line x1="414" y1="163" x2="646" y2="163" stroke="#52c41a" stroke-width="2" marker-end="url(#ag)"/>
   <line x1="414" y1="186" x2="926" y2="186" stroke="#52c41a" stroke-width="2" marker-end="url(#ag)"/>
   <text x="670" y="156" font-size="10" fill="#52c41a" text-anchor="middle">都是 fresh：读文件核行号不需要对话历史</text>
@@ -68,10 +68,10 @@
   <text x="451" y="480" font-size="10" fill="#d4380d" text-anchor="middle">两个 audit complete → fix 就绪</text>
   <text x="451" y="496" font-size="9.5" fill="#d4380d" text-anchor="middle">但 task readiness never starts an owner —— 就绪不自动开工</text>
 
-  <rect x="620" y="462" width="108" height="52" rx="5" fill="#e6f4ff" stroke="#1677ff" stroke-width="1.5"/>
-  <text x="674" y="478" font-size="10" fill="#1677ff" text-anchor="middle">wait_agent</text>
-  <text x="674" y="493" font-size="9" fill="#8c8c8c" text-anchor="middle">先 list_agents</text>
-  <text x="674" y="506" font-size="9" fill="#8c8c8c" text-anchor="middle">醒后 re-list</text>
+  <rect x="620" y="462" width="126" height="52" rx="5" fill="#e6f4ff" stroke="#1677ff" stroke-width="1.5"/>
+  <text x="683" y="478" font-size="10" fill="#1677ff" text-anchor="middle">wait_agent</text>
+  <text x="683" y="493" font-size="9" fill="#8c8c8c" text-anchor="middle">等消息/结算/steer</text>
+  <text x="683" y="506" font-size="9" fill="#8c8c8c" text-anchor="middle">任务变更不唤醒</text>
   <line x1="596" y1="484" x2="616" y2="484" stroke="#1677ff" stroke-width="2" marker-end="url(#ab)"/>
 
   <rect x="306" y="534" width="290" height="62" rx="5" fill="#e6f4ff" stroke="#1677ff" stroke-width="1.5"/>
@@ -90,7 +90,7 @@
   <text x="640" y="698" font-size="10" fill="#333">fix blocked → ready → in_progress → completed；写域重叠会显示警告</text>
 
   <rect x="40" y="726" width="1000" height="44" rx="8" fill="#f6ffed" stroke="#52c41a" stroke-width="1.5"/>
-  <text x="58" y="744" font-size="10.5" fill="#333">任意一步崩溃：消息与任务板都在 Lead Session 的事件日志里（log-only 事件 + 投影）——重启后队友 resume 时收到排队的消息，</text>
+  <text x="58" y="744" font-size="10.5" fill="#333">任意一步崩溃：team/mode 与任务板都在 Lead 日志（log-only 事件 + 投影），成员会话各自持久（可 send_message 按名冷恢复），</text>
   <text x="58" y="760" font-size="10.5" fill="#333">任务板原样；这与外部叙事虚构的「dsh rollback --task」形成对照——真实的恢复语义是会话级持久，不是任务级回滚</text>
 
   <text x="40" y="796" font-size="10" fill="#8c8c8c">fresh/fork 的种子语义见 primitives/02；外部叙事逐条核对见 perspectives/02；走查中每条规则的源码出处见本页各节与源码入口表</text>

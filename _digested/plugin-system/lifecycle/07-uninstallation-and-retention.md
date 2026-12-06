@@ -6,7 +6,7 @@
 
 ## 三个拒绝，四种动作
 
-`removeBundle`（`packages/boot/plugin-manager/src/index.ts:686`）先过三道闸，再按固定顺序做四件事。
+`removeBundle`（`packages/boot/plugin-manager/src/index.ts:1148`）先过三道闸，再按固定顺序做四件事。
 
 **三道拒绝**：
 
@@ -39,9 +39,9 @@
 
 ## 退休 bundle 是特例
 
-`RETIRED_BUNDLES`（`packages/boot/app-boot/src/profile.ts:206`）记录产品已经不再发布、但用户 profile 里可能还留着的名字——目前一条：`@deepseek-ai/dsh-experimental-schedule-bundle`，Schedule 改由 Web 组合自己挂载。
+`RETIRED_BUNDLES`（`packages/util/official-bundles/src/bundles.ts:37-42`）记录产品已经不再发布、但用户 profile 里可能还留着的名字——目前两条：`@deepseek-ai/dsh-experimental-schedule-bundle`（Schedule 改由 Web 组合自己挂载）与 `@deepseek-ai/dsh-experimental-agent-team-profile`（`agent-team` 毕业进 base 组合）。
 
-它们的移除**只做第一步**：从选择列表里去掉，不跑 pnpm。名字既不在依赖里、也不在安装里，`pnpm remove` 无事可做。`loadProfileDirectory` 装载时也会清掉退休成员（`packages/boot/app-boot/src/profile.ts:676` 的 `dropRetiredBundles`），只有列表里确实有它时才回写清单——装载因此可能改动磁盘。
+它们的移除**只做第一步**：从选择列表里去掉，不跑 pnpm。名字既不在依赖里、也不在安装里，`pnpm remove` 无事可做。`loadProfileDirectory` 装载时也会通过 `dropRetiredBundles` 清掉退休成员（`packages/boot/app-boot/src/profile.ts:612-619`，在 `:684` 调用），只有列表里确实有它时才回写清单——装载因此可能改动磁盘。
 
 ## 留下的到底是什么
 

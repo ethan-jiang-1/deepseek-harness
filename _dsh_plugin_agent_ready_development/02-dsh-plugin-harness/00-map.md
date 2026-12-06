@@ -16,7 +16,7 @@
   1. 本卷出现的每一个包名、服务键（如 `ctx.fs`、`ctx.workingDirectory`、`ctx.jobs`）、方法签名（如 `createUserMessage`、`ctx.remote.$mount`）、`package.json#dsh` 字段与打包格式（`window.__ModuleLoader__.load`），都必须严格对齐 DSH `master` 公开导出面与真实源码，**严禁凭印象编造便捷伪代码**。
   2. 给出的每一套验证方案（如 `verify-plugin.mjs`、`assertAllEntriesActive`、`ScriptedLlmAdapter`、`ci.yml`）都必须在**完全脱离 DSH 主仓私有内部脚本与无 `DEEPSEEK_API_KEY` 的外部独立仓库**中自包含闭环运行。
 - **严禁混入本卷的内容（Hard Out-of-Scope）**：
-  1. **严禁把 DSH 主仓内部治理义务强加给外部插件仓**：外部插件仓不需要双语 `.zh.md` 结对门禁、不需要 `blame` 加权批准机器人、不需要多语言三家族发版脚本，也拿不到官方内置 `BUNDLE_PREVIEWS` 清单特权——凡属主仓自治制度一律留在 [卷三](../03-dsh-sdlc-reference/00-map.md)，本卷提到时只能作为“外部仓免抄边界”点明。
+  1. **严禁把 DSH 主仓内部治理义务强加给外部插件仓**：外部插件仓不需要双语 `.zh.md` 结对门禁、不需要 `blame` 加权批准机器人、不需要多语言三家族发版脚本，也无需经过主仓官方图标设计师评审——凡属主仓自治制度一律留在 [卷三](../03-dsh-sdlc-reference/00-map.md)，本卷提到时只能作为“外部仓免抄边界”点明（而每个 Bundle 自带的 `meta.detail` 图文详情页对外部插件同样开放）。
   2. **严禁重复长篇讲授跨语言通用理论**：为什么需要 ADR、为什么门禁胜过散文、存量老仓怎么做通用棘轮迁移，全部由 [卷一](../01-general-repo-harness/00-map.md) 独家拥有；本卷只写这些理念落到 **Cordis + DSH 插件生命周期**上的具体形态。
   3. **严禁脱离真实故障模式写四平八稳的注意事项**：每条防坑红线必须绑定具体失败机制（如 `Loader.unwrapExports` 吞掉具名 `inject`、同 `id` 整块覆盖 `config`、未挂载 `./remote` 就顶层注入 `remote.<ns>` 导致死锁 `PENDING`）。
 

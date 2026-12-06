@@ -32,7 +32,7 @@ goal round N
   ├─ 1. agent 回到 idle（上一轮结束）
   │      │
   │      ├─ 触发 agent/status({ status: 'idle' }) 事件
-  │      │   （agent-loop/src/agent.ts:140-143 get status；:145-152 setPhase 定义，:150 emit）
+  │      │   （agent-loop/src/agent.ts:157 get status；:162 起 setPhase）
   │      │
   │      └─ goal-round-driver 监听器收到通知
   │         （goal-round-driver/src/index.ts:274-301）
@@ -57,8 +57,8 @@ goal round N
   │      ├─ currentGoal() 存在且 phase === 'active' && activation === 'armed'？
   │      │   不是 → 直接 return（第 172-173 行）
   │      │
-  │      ├─ 有 subagents 服务？→ 先等子代理收敛
-  │      │   （ctx.get('subagents').waitForChildren(agent)，第 177-181 行）
+  │      ├─ 有 subagents 服务？→ 先等子代理树在跑工作收敛
+  │      │   （ctx.get('subagents').waitForTreeWork(agent)，第 177-181 行；`packages/subagent/subagent/src/index.ts:351-353`）
   │      │
   │      └─ roundsStarted < maxGoalRounds？
   │         已达上限 → ctx.goals.block(agent, ref, { code: 'round-limit' })（第 182-188 行）
@@ -81,20 +81,20 @@ goal round N
   │      │
   │      └─ wakeDriver() → 创建新 activity → kick() 循环启动
   │         （loop 侧在 `ctx.agents.withInitiator(agent, …)` 内运行整段 activity，
-  │          `packages/core/agent-loop/src/agent.ts:234`；driver 的调度任务本身则跑在
+  │          `packages/core/agent-loop/src/agent.ts:256`；driver 的调度任务本身则跑在
   │          `withoutInitiator` 内，`packages/goal/goal-round-driver/src/index.ts:231`）
   │
-  ├─ 6. turn() 开始新 turn（agent-loop/src/agent.ts:298）
+  ├─ 6. turn() 开始新 turn（agent-loop/src/agent.ts:333）
   │      │
   │      ├─ turn/start 事件写入 session
   │      ├─ preStep('next-turn') → inbox.claim() 取出 round 消息
   │      │
   │      └─ agent/pre-step waterfall 启动
   │
-  ├─ 7. goal-round-driver 的 pre-step 拦截（第 380-445 行）
+  ├─ 7. goal-round-driver 的 pre-step 拦截（第 387-452 行）
   │      │
   │      ├─ 在消息列表中找到 source.kind === 'goal' 的那条
-  │      ├─ validReservation() 验证（第 365-378 行）：
+  │      ├─ validReservation() 验证（第 372-385 行）：
   │      │   ├─ state.attempt.phase === 'claimed'（刚被 claim 的）
   │      │   ├─ !attempt.stale（未被标记为过期）
   │      │   ├─ sameQueued（内容和 source 与预约完全一致）
@@ -118,9 +118,9 @@ goal round N
   │      ├─ 场景 B：模型调用 update_goal blocked → 进入 wrapup
   │      └─ 场景 C：模型没调 goal tool 直接 final message
   │
-  ├─ 9. 场景 A/B：模型标记完成/阻塞（tool-goal/src/index.ts:291 起的 authority 检查、:313-331 的 complete/block 与 wrapup）
+  ├─ 9. 场景 A/B：模型标记完成/阻塞（tool-goal/src/index.ts:281 起的 authority 检查、:294-311 的 complete/block 与 wrapup）
   │      │
-  │      ├─ completionAuthority() 检查（`packages/goal/tool-goal/src/authority.ts:111-118`）
+  │      ├─ completionAuthority() 检查（`packages/goal/tool-goal/src/authority.ts:110-117`）
   │      │   ├─ direct human input？→ 允许
   │      │   └─ goal round？→ 检查 isMatchingGoalRound
   │      │      → 当前 turn 中有带 correct goalId/revision/round 的 goal 消息
@@ -157,7 +157,7 @@ goal round N
 | 人插入新消息 | 用户 | driver 第 315-322 行 `agent/inbox/inserted` → `competingQueued = true` | `readyToDrive()` 第 116 行检查 `!state.competingQueued` → 不推进 |
 | 人 `/goal clear` | human 命令 | `goal/change` operation='clear'，goal 被清除 | `currentGoal()` 返回 undefined → return |
 | goal pause/disarm | 各种路径 | `goal/change` phase→paused 或 activation→disarmed | drive 第 173 行检查不通过；host pause 还会中止在跑的 turn（见下节） |
-| pre-step 验证失败 | driver 主动 | 第 419-429 行调用 `ctx.goals.block()` code='prompt-rejected' | block 后不再续 |
+| pre-step 验证失败 | driver 主动 | 第 426-436 行调用 `ctx.goals.block()` code='prompt-rejected' | block 后不再续 |
 
 ## 并发安全
 
@@ -190,11 +190,11 @@ while (state.requested && !state.stopping) {
 2. 若 `change.operation === 'pause'` 且 agent 正在 `running`，且 `ctx.agents.currentInitiator() !== agent`（第 308-310 行），执行 `agent.cancel({ kind: 'user' }, { keepInbox: true })`。Web 按钮在 agent initiator 边界之外运行，所以 host 的 Pause 会**中止正在跑的 turn**；模型自己的 `update_goal pause` 在自身 turn 内运行（`currentInitiator() === agent`），正常跑完自己的 turn，不被中止。`keepInbox` 保留待处理输入。
 3. 其它 mutation 只做 checkpoint 标记与重新排程。
 
-idle 分支的 pause 竞态栅栏条件（`packages/goal/goal-round-driver/src/index.ts:283-286`）：仅在 `attempt` 满足 `(attempt.phase === 'queued' || attempt.phase === 'claimed' || attempt.cancelled)`、goal 仍为 `active + armed`，且**同时满足 `attempt.goalId === goal.id && attempt.revision === goal.revision`** 时才触发 `ctx.goals.pause(...)`。由于 resume 会递增 revision，「pause → 在被中止的 turn 收敛到 idle 之前立刻 resume」时旧 attempt 的 revision 不匹配，不会被误判再次 pause。测试分别覆盖 host pause 中止（`packages/goal/goal-round-driver/tests/goal-round-driver.spec.ts:353-370`）、pause 后立即 resume（同文件 `:372-389`）、model pause 跑完自己的 turn（同文件 `:391-418`，断言 `turn/end` 含 `completed` 不含 `aborted`）。
+idle 分支的 pause 竞态栅栏条件（`packages/goal/goal-round-driver/src/index.ts:283-286`）：仅在 `attempt` 满足 `(attempt.phase === 'queued' || attempt.phase === 'claimed' || attempt.cancelled)`、goal 仍为 `active + armed`，且**同时满足 `attempt.goalId === goal.id && attempt.revision === goal.revision`** 时才触发 `ctx.goals.pause(...)`。由于 resume 会递增 revision，「pause → 在被中止的 turn 收敛到 idle 之前立刻 resume」时旧 attempt 的 revision 不匹配，不会被误判再次 pause。测试分别覆盖 host pause 中止（`packages/goal/goal-round-driver/tests/goal-round-driver.spec.ts:358-375`）、pause 后立即 resume（同文件 `:377-394`）、model pause 跑完自己的 turn（同文件 `:396-423`，断言 `turn/end` 含 `completed` 不含 `aborted`）。
 
 ## 持久化检查点
 
 每一轮开始前，driver 先等持久化写完（第 150-162 行）再发下一轮。这样可以保证：
 
 - round 计数（`roundsStarted`）完全重建自 session log，不会漏 round 也不会计数超前
-- 但注意：崩溃重启后 phase 重建为 active，而 activation 不持久化、重启即 disarmed——driver 要等 human re-arm 之后才会「从 round N 重来」（见 [`03-activity-vs-goal-boundaries.md`](./03-activity-vs-goal-boundaries.md) 与 [`figures/restart-rearm.svg`](./figures/restart-rearm.svg)）。re-arm 通道有两条：模型 `update_goal resume` 只对 `active·disarmed` 与 `blocked` 有效，若 goal 是 `paused` 则必须走 human 的 `/goal resume` 或 Web 恢复（`tool-goal/src/index.ts:279-286`）
+- 但注意：崩溃重启后 phase 重建为 active，而 activation 不持久化、重启即 disarmed——driver 要等 human re-arm 之后才会「从 round N 重来」（见 [`03-activity-vs-goal-boundaries.md`](./03-activity-vs-goal-boundaries.md) 与 [`figures/restart-rearm.svg`](./figures/restart-rearm.svg)）。re-arm 通道有两条：模型 `update_goal resume` 只对 `active·disarmed` 与 `blocked` 有效，若 goal 是 `paused` 则必须走 human 的 `/goal resume` 或 Web 恢复（`tool-goal/src/index.ts:266-275`）

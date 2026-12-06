@@ -50,7 +50,7 @@ ps -o command= -p <PID>
 - 全局版：`.../lib/node_modules/@deepseek-ai/dsh/lib/bin.js web`
 - 源码版：`... --import tsx/esm apps/cli/src/bin.ts web` ← 看到 `tsx/esm` 就说明起错了
 
-源码版和全局版读的是**不同的 profile 组成**：全局版走 `~/.dsh/profiles/web/`（你的 8 个 provider、6 个第三方插件），源码版走仓库里的 bundle。所以起错了会"插件没了、模型少了"，但页面照样能打开——这是它最坑的地方。
+源码版和全局版读的是**不同的 profile 组成**：全局版走 `~/.dsh/profiles/web/`（你的 8 个 provider、7 个第三方插件），源码版走仓库里的 bundle。所以起错了会"插件没了、模型少了"，但页面照样能打开——这是它最坑的地方。
 
 ---
 
@@ -81,6 +81,8 @@ grep -o "dsh web: http://[^ ]*" <日志文件> | tail -1
 | 浏览器 | 自动打开 | `--no-open` |
 
 **通配地址会被拒绝**：`--host 0.0.0.0` 直接报错，这是设计如此（绑定全部网卡等于把 RCE 暴露到网络）。要给局域网用，就绑**某一具体网卡 IP**，例如 `--host 192.168.1.10`。
+
+**Node 版本前提**：`dsh >= 0.2.2`（如 `0.2.2-rc.5`）要求 `Node >= 24.9.0`，已不再支持 Node 22。启动前确认 `node -v` 满足 `>= v24.9.0`（nvm 多版本环境下，切换到 v24+ 前缀后需确认全局 `@deepseek-ai/dsh` 安装在该前缀下）。
 
 ---
 

@@ -27,7 +27,7 @@ Host state ──► Remote transport ──► Client model ──► UI adapte
      └──────────── 回调闭合在注入的 Client service / 生成的 Remote namespace 上 ◄──────────────────────────────┘
 ```
 
-同一句还给出硬约束：**presentation component 永远不接收 Cordis `ctx`、transport 对象，或另一个 feature plugin 的实现**（`docs/subsystems/web-client.md:20`）。`ctx` 只属于 apply 世界 —— plugin body 与闭包住它的 inject factory；组件只通过派生的 props share 拿数据与回调，不调触达 ctx 的 hook、不 import service class 去戳它、不读 React context（`packages/client/AGENTS.md:44`）。`docs/subsystems/slots.md:66` 用同样口径复述：组件拿到的 owner 值、store、service 都在 binding site 组装，service 与 model 对象留在 `apply` 闭包里。
+同一句还给出硬约束：**presentation component 永远不接收 Cordis `ctx`、transport 对象，或另一个 feature plugin 的实现**（`docs/subsystems/web-client.md:20`）。`ctx` 只属于 apply 世界 —— plugin body 与闭包住它的 inject factory；组件只通过派生的 props share 拿数据与回调，不调触达 ctx 的 hook、不 import service class 去戳它、不读 React context（`packages/client/AGENTS.md:44`）。`docs/subsystems/slots.md:101` 用同样口径复述：组件拿到的 owner 值、store、service 都在 binding site 组装，service 与 model 对象留在 `apply` 闭包里（参见 `:89-97` 的输入组装表）。
 
 跨包边界另有一条：feature plugin 可以用 `import type` 共享声明，但**不得** runtime-import 或 re-export 另一个 feature plugin 的值（`docs/subsystems/web-client.md:91`）；共享运行时值只能放进没有 feature 生命周期的窄静态 owner，如 `client/store`、`ui-primitives` 或 browser-safe utility 包（`docs/subsystems/web-client.md:93`）。Client model 不是第二份业务真相：Host controller 决定耐久状态与 mutation 结果，Client model 只维护最新可用的本地投影并编码「延迟响应与替换基线如何合并」（`docs/subsystems/web-client.md:54`）。
 

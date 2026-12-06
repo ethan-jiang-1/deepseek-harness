@@ -16,7 +16,7 @@
 
 DSH 的插件行由 Loader 导入，再按依赖激活。手工在测试里 `ctx.plugin(...)` 挂几个对象，可以绕过实际导出形式、依赖声明、配置表达式与加载次序。[测试政策](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/testing.md#test-the-real-entry-path)因此要求产品可见插件有非单测的真实组合验证；只 mock 外部服务或不确定输入，保留其后的真实实现。
 
-Web preset 测试的 `bootWeb` 读取实际 Web 组合，经 Loader 启动，再创建选用目标 preset 的 Agent。`standard` 断言精确工具集合，`minimal` 则组装系统提示词并检查完整段落、工具列表和 shell 说明。工具根本没注册、注册在全局而没有进入 Agent、意外继承其他能力，都可能让 YAML 正常加载，却被这些断言发现。[启动代码](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L99-L227)、[能力断言](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L288-L373)。
+Web preset 测试的 `bootWeb` 读取实际 Web 组合，经 Loader 启动，再创建选用目标 preset 的 Agent。`standard` 断言精确工具集合，`minimal` 则组装系统提示词并检查完整段落、工具列表和 shell 说明。工具根本没注册、注册在全局而没有进入 Agent、意外继承其他能力，都可能让 YAML 正常加载，却被这些断言发现。[启动代码](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L108-L231)、[能力断言](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L284-L364)。
 
 这些真实组合测试仍会替换外部服务或不确定输入；普通 headless 回放 patch 还可固定权限并使用 passthrough sandbox runner。因此“真实组合”指保留被测加载与执行路径，不表示生产默认提示词、网络和操作系统隔离均被覆盖。实际限制应由相应专门场景验证。
 

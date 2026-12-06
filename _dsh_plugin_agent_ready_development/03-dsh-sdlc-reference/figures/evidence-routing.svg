@@ -42,28 +42,28 @@
 
   <line x1="934" y1="192" x2="934" y2="348" stroke="#475569" marker-end="url(#arr)"/>
   <rect x="40" y="352" width="1000" height="190" rx="12" fill="#f5f3ff" stroke="#8b7bb8"/>
-  <text x="60" y="381" font-size="13" font-weight="700" fill="#554879">Pull request remote evidence · .github/workflows/ci.yml</text>
+  <text x="60" y="381" font-size="13" font-weight="700" fill="#554879">Pull request remote evidence · ci / ci-python / ci-windows</text>
   <rect x="60" y="406" width="180" height="78" rx="6" fill="#fff" stroke="#a89bc9"/>
-  <text x="150" y="430" text-anchor="middle" font-weight="700" fill="#554879">static</text>
+  <text x="150" y="430" text-anchor="middle" font-weight="700" fill="#554879">static (ci.yml)</text>
   <text x="150" y="451" text-anchor="middle" font-size="11" fill="#746894">docs · package gates</text>
   <text x="150" y="470" text-anchor="middle" font-size="11" fill="#746894">module graph · run-gates</text>
   <rect x="255" y="406" width="180" height="78" rx="6" fill="#fff" stroke="#a89bc9"/>
-  <text x="345" y="430" text-anchor="middle" font-weight="700" fill="#554879">coverage</text>
+  <text x="345" y="430" text-anchor="middle" font-weight="700" fill="#554879">coverage / lint / bench</text>
   <text x="345" y="451" text-anchor="middle" font-size="11" fill="#746894">exhaustive per-file 100%</text>
-  <text x="345" y="470" text-anchor="middle" font-size="11" fill="#746894">instrumented partitions</text>
+  <text x="345" y="470" text-anchor="middle" font-size="11" fill="#746894">ci.yml parallel lanes</text>
   <rect x="450" y="406" width="180" height="78" rx="6" fill="#fff" stroke="#a89bc9"/>
   <text x="540" y="430" text-anchor="middle" font-weight="700" fill="#554879">consumers</text>
   <text x="540" y="451" text-anchor="middle" font-size="11" fill="#746894">build · snapshots · artifacts</text>
   <text x="540" y="470" text-anchor="middle" font-size="11" fill="#746894">real published paths</text>
   <rect x="645" y="406" width="180" height="78" rx="6" fill="#fff" stroke="#a89bc9"/>
-  <text x="735" y="430" text-anchor="middle" font-weight="700" fill="#554879">compatibility</text>
-  <text x="735" y="451" text-anchor="middle" font-size="11" fill="#746894">Node · Python SDK/runtime</text>
-  <text x="735" y="470" text-anchor="middle" font-size="11" fill="#746894">supported engines</text>
+  <text x="735" y="430" text-anchor="middle" font-weight="700" fill="#554879">compat + Python</text>
+  <text x="735" y="451" text-anchor="middle" font-size="11" fill="#746894">Node 24.9 / 26 (ci.yml)</text>
+  <text x="735" y="470" text-anchor="middle" font-size="11" fill="#746894">SDK / exe (ci-python.yml)</text>
   <rect x="840" y="406" width="180" height="78" rx="6" fill="#fff" stroke="#a89bc9"/>
   <text x="930" y="430" text-anchor="middle" font-weight="700" fill="#554879">Windows</text>
-  <text x="930" y="451" text-anchor="middle" font-size="11" fill="#746894">native build · tests</text>
+  <text x="930" y="451" text-anchor="middle" font-size="11" fill="#746894">ci-windows build · tests</text>
   <text x="930" y="470" text-anchor="middle" font-size="11" fill="#746894">required · Wine on master</text>
-  <text x="540" y="520" text-anchor="middle" font-size="11" fill="#746894">all checks passed 聚合 required jobs；real API e2e 使用独立 secret-backed workflow。</text>
+  <text x="540" y="520" text-anchor="middle" font-size="11" fill="#746894">三条必需汇聚检查：all / python / windows checks passed；real API e2e 走独立 workflow。</text>
 
   <rect x="160" y="575" width="280" height="42" rx="7" fill="#f7ecda" stroke="#c68b2c"/>
   <text x="300" y="601" text-anchor="middle" font-weight="700" fill="#744d0f">semantic review：意图与证据是否匹配</text>

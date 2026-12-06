@@ -2,7 +2,7 @@
 
 > 本页回答：编排状态里哪些是持久事实、哪些是派生投影、哪些只是内存权限？各自的恢复与失效规则是什么？
 
-> 源码核验入口：`packages/core/session/src/types.ts`、`packages/subagent/subagent/src/{catalog,projection}.ts`、`packages/experimental/agent-team/src/{journal,projection}.ts`、`packages/jobs/jobs/src/types.ts:53`-`66`。
+> 源码核验入口：`packages/core/session/src/types.ts`、`packages/subagent/subagent/src/{catalog,projection}.ts`、`packages/team/agent-team/src/{journal,projection}.ts`、`packages/jobs/jobs/src/types.ts:53`-`66`。
 
 ## 读完你能回答
 
@@ -26,8 +26,8 @@ DSH 的编排状态不能只按“有没有保存”二分。当前实现至少�
 
 | 层 | 典型内容 | 生命周期 | 主要用途 | 重启后如何处理 |
 |------|----------|----------|----------|----------------|
-| 持久事实 | Session event、goal change、team task/message、plan mode event、schedule record | 日志或 Host 存储确认后保留 | 重建状态、审计、恢复输入 | 读取并重新折叠；若事实不完整，按拥有者规则拒绝或保留待处理 |
-| 派生投影 | goal view、team roster/task view、todo list、job view、session catalog | 从事实或 registry 状态计算 | UI、模型查询、过滤与诊断 | 重新计算；投影不单独成为新的事实来源 |
+| 持久事实 | Session event、goal change、`team/mode` / `team/task`、plan mode event、schedule record | 日志或 Host 存储确认后保留 | 重建状态、审计、恢复输入 | 读取并重新折叠；若事实不完整，按拥有者规则拒绝或保留待处理 |
+| 派生投影 | goal view、team mode/task view、todo list、job view、session catalog | 从事实或 registry 状态计算 | UI、模型查询、过滤与诊断 | 重新计算；投影不单独成为新的事实来源 |
 | 内存权限/执行态 | goal armed、driver reservation、Agent identity、Activation、job cursor、pending dispatch | 当前进程或当前 runtime incarnation | 防止竞态、授权、容量、取消、资源收尾 | 丢弃并重新建立；不能从“持久 phase 存在”直接推导执行授权 |
 
 “派生”不等于“不重要”：projection 可以包含 `ready`、`failure` 或 roster 等调用方必须看到的结果；但它仍应由权威事实重新计算，而不是被当作可独立修改的状态。
@@ -56,7 +56,7 @@ Job 记录本身由 registry 管理，producer 资源、终态、owner fence、�
 
 ## Teams：事实在 Lead log，projection 在读取侧
 
-Agent Teams 只把 `team/member` 与 `team/task` 事件追加到 Lead Session，并在 flush 成功后发布；`team/message/*` 已无生产者，历史记录只可解码。任务视图由 roster、非删除任务、`ready` 派生；projection failure 会停止继续折叠并让 journal 后续权威读取拒绝操作。Mailbox 只保留接纳内容；历史 `team/message/queued` 与 `delivered` 记录仍可读，但 Team 不再投递、确认、重试或去重，投影不能把历史三段确认当成现行投递合同（专题 [`01`](./01-acceptance-visibility-quiescence-and-disposal.md)）。
+Agent Teams 只把 `team/mode` 与 `team/task` 事件追加到 Lead Session，并在 flush 成功后发布；成员名册由标准 subagent 树（`subagentCatalog`）提供，不再写入 `team/member` 或 `team/message/*`。任务视图由非删除任务、`ready` 与写域重叠告警派生；task-board 的 projection failure 会停止继续折叠任务事件（但 `team/mode` 仍可继续应用）并让 journal 后续操作抛出（`packages/team/agent-team/src/projection.ts:107`-`124`、`:190`-`195`；`journal.ts:34`；专题 [`01`](./01-acceptance-visibility-quiescence-and-disposal.md)）。
 
 ## 统一恢复问题
 
@@ -87,4 +87,4 @@ Agent Teams 只把 `team/member` 与 `team/task` 事件追加到 Lead Session，
 | `packages/todo/tool-todo/src/index.ts:119`-`:134` | todo projection 与 `turn/start` 清空 |
 | `packages/plan/plan-mode/src/index.ts:182`-`:215` | pending intent 与 accepted pre-step 提交 |
 | `packages/jobs/jobs-local/src/index.ts:1`-`:10` | process-local job、ring、cursor |
-| `packages/experimental/agent-team/src/projection.ts:225`-`:237`、`:342`-`:360` | Team projection failure 与完整 client view |
+| `packages/team/agent-team/src/projection.ts:107`-`124`、`:190`-`217` | Team projection failure 与 `agentTeam` 投影定义 |

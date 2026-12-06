@@ -546,7 +546,7 @@ const retiredTerms = [
   'fs-e2b',
   'subprocess-e2b',
   'ctx\\.e2b',
-  'settings-file',
+  'settings-file(?!\\.ts)',
   'installSection',
   'settings\\.plugin\\.item',
   'cordis_define',

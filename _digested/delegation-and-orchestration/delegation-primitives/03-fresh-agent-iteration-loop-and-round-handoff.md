@@ -74,7 +74,7 @@ round-failed 的渲染与校验在 `:281`-`331`（readRunResult）、`:383`-`390
 
 `maxResultChars`（默认 16384）用 `boundResult` 封顶**含 envelope 与截断标记在内的完整文本**（`:349`-`356`）。
 
-两个 Config 默认值要区分**包默认**与 **shipped 组合值**：包默认 `maxRounds` 256（`packages/experimental/tool-ralph/src/index.ts:187`），而可选 bundle 行把 shipped 值覆盖为 **64**（`packages/experimental/ralph-bundle/cordis.patch.yml:12`-`16` 的 `maxRounds: 64`）——装上 `ralph-bundle` 后，实际生效的默认轮预算是 64。ralph 已不在 base：它由该 optional bundle 提供（`packages/boot/app-boot/src/profile.ts:223`-`236` 的 `OPTIONAL_BUNDLES` 成员之一），默认不装。
+两个 Config 默认值要区分**包默认**与 **shipped 组合值**：包默认 `maxRounds` 256（`packages/experimental/tool-ralph/src/index.ts:187`），而可选 bundle 行把 shipped 值覆盖为 **64**（`packages/experimental/ralph-bundle/cordis.patch.yml:12`-`16` 的 `maxRounds: 64`）——装上 `ralph-bundle` 后，实际生效的默认轮预算是 64。ralph 已不在 base：它由该 optional bundle 提供（`packages/util/official-bundles/src/bundles.ts:56`-`73` 的 `OPTIONAL_BUNDLES` 成员之一），默认不装。
 
 ## 为什么分成 goal 与 ralph 两种策略
 

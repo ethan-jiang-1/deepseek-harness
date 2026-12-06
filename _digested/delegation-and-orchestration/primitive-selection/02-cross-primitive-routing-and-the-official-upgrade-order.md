@@ -2,7 +2,7 @@
 
 > 本页回答：原语之间**官方怎么互相路由**？从轻到重的升级顺序有没有明文证据？为什么 DSH 把路由放在工具里而不是中心调度器（设计后果见 [`perspectives/03`](../design-perspectives/03-why-primitives-instead-of-a-central-scheduler.md)）？逐原语边界句见 [`selection/01`](./01-per-primitive-usage-sentences-from-tool-descriptions.md)，空白见 [`selection/03`](./03-unspecified-gaps-and-contradictions-in-usage-policy.md)。
 
-> 源码核验入口：`packages/workflow/tool-workflow/src/index.ts`、`packages/experimental/tool-ralph/src/index.ts`、`packages/goal/tool-goal/src/index.ts`、`packages/subagent/subagent-fork-in-process/README.md`、`packages/experimental/agent-team-profile/README.md`、`packages/todo/tool-todo/README.md`、`packages/jobs/README.md`、`packages/bundle/base/cordis.patch.yml`。
+> 源码核验入口：`packages/workflow/tool-workflow/src/index.ts`、`packages/experimental/tool-ralph/src/index.ts`、`packages/goal/tool-goal/src/index.ts`、`packages/subagent/subagent-fork-in-process/README.md`、`packages/team/agent-team/README.md`、`packages/todo/tool-todo/README.md`、`packages/jobs/README.md`、`packages/bundle/base/cordis.patch.yml`。
 
 ## 读完你能回答
 
@@ -27,10 +27,9 @@
 | ralph → goal | "Ordinary long-running same-session work belongs to goal tools."（`packages/experimental/tool-ralph/src/index.ts:181`-`182`） |
 | goal → 单轮（互斥） | "not for single-turn work"（`packages/goal/tool-goal/src/index.ts:54`） |
 | subagent(fresh) ↔ subagent_fork | "Choose fork when… Choose spawn when… or an out-of-process backend when the child must not share this process."（`packages/subagent/subagent-fork-in-process/README.md:32`） |
-| agent-teams ↔ subagent/fork（互斥替代） | "The `subagent` and `subagent_fork` tools and overlapping global child controls are disabled."（`packages/experimental/agent-team-profile/README.md:49`） |
-| agent-teams → spawn/fork 语义复用 | `spawn_teammate` 的 `context` 参数："fresh starts without Lead history; fork inherits completed Lead turns. Defaults to fresh."（`packages/experimental/tool-agent-team/src/index.ts:202`） |
-| todo_write ↔ exit_plan_mode（plan 模式内互斥） | `packages/bundle/base/cordis.patch.yml:340` |
-| ask_user_question ↔ 自行查证 | `packages/bundle/base/cordis.patch.yml:342` |
+| agent-teams → subagent/fork 语义复用 | 在启用 `team/mode` 后直接复用标准 `subagent` / `subagent_fork`、`list_agents`、`send_message`、`wait_agent`（`packages/team/tool-agent-team/src/index.ts:31`-`33`）；旧互斥 bundle 已退役 |
+| todo_write ↔ exit_plan_mode（plan 模式内互斥） | `packages/bundle/base/cordis.patch.yml:344` |
+| ask_user_question ↔ 自行查证 | `packages/bundle/base/cordis.patch.yml:346` |
 | jobs ↔ 各 producer 工具 | workflow 的后台结果渲染文本指名 `job_output`/`job_kill`（`packages/workflow/tool-workflow/src/index.ts:405`）；subagent 已无 `run_in_background` 与 job 字样 |
 | todo_write 并行开关 ↔ 编排原语 | "Set `true` for agents that may run work concurrently (subagents, background commands, workflow fan-out)"（`packages/todo/tool-todo/README.md:36`） |
 | workflow → subagent（构成性） | workflow 脚本钩子 `agent(prompt, opts)` 就是 subagent 调用（`packages/workflow/tool-workflow/src/index.ts:161`） |
@@ -43,7 +42,7 @@
 4. **ralph**（长程 fresh-agent 循环）：仅人类显式要求，且被官方从 goal 中分出（"Ordinary long-running same-session work belongs to goal tools"）。
 5. **goal**（跨轮次长目标的默认档）：不需要用户说出 "goal"，从请求语义推断。
 6. **jobs / schedule**（正交平面）：jobs 是执行平面（"without blocking its own turn"，`packages/jobs/README.md:12`），schedule 是时间平面（wall-clock 提醒），不与阶梯竞争而是叠加。
-7. **agent-teams**（部署级 opt-in 顶配）：模型侧政策只声明 "Agent Teams is available in this session"；是否启用由 optional bundle 与部署决定。
+7. **agent-teams**（会话级开启共享任务板）：`base` 默认挂载但 `team/mode` 默认关闭；启用后只叠加 4 个 `team_task_*` 工具，直接复用标准 subagent 树进行成员创建与通信（`packages/team/agent-team/README.md:28`-`35`）。
 
 ## 设计后果：选择面 = 安装面
 
@@ -65,6 +64,6 @@
 | `packages/experimental/tool-ralph/src/index.ts:177`-`182`、`:405`-`409` | ralph 边界句与三分路由节 |
 | `packages/goal/tool-goal/src/index.ts:52`-`54` | goal 的“长目标默认档 / 不做单轮” |
 | `packages/subagent/subagent-fork-in-process/README.md:32` | fresh ↔ fork 的选择句 |
-| `packages/experimental/agent-team-profile/README.md:49` | teams 与 subagent/fork 的互斥替代 |
+| `packages/team/tool-agent-team/src/index.ts:27`-`33`、`packages/team/agent-team/README.md:28`-`35` | teams 在标准 subagent 树上条件激活任务板 |
 | `packages/todo/tool-todo/README.md:36` | 并行开关与编排原语的关系 |
 | `packages/jobs/README.md:12` | jobs 作为执行平面的定位 |

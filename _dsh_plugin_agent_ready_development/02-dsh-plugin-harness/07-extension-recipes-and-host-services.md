@@ -57,7 +57,7 @@
 
 ### 3. 长耗时后台任务接入 `ctx.jobs.start()` 与取消信号交接
 
-如果工具支持 `run_in_background: true`（例如启动长编译或日志监听），切忌自己用裸 `Promise` 悬在后台不管：应调用 `const jobId = ctx.jobs.start({ kind, label, owner: exec.agent?.session.id, run })` 注册给宿主任务中心（`owner` 为可选 `SessionId`），再由工具返回 `{ kind: 'background', jobId }` 等业务结构，并遵守**信号交接铁律**——前台同步等待期间遵守传入的 `exec.signal`；**一旦 `ctx.jobs.start()` 成功发布任务，后台 `run` 内部必须改用任务自有的取消信号，而不再绑定外层当次工具调用的 `exec.signal`**（否则外层单步调用一结束就会把刚转入后台的活任务误杀！后台任务的生命周期此后归 `job_kill`、所属会话销毁与宿主停机统一管辖）。
+如果工具支持 `run_in_background: true`（例如启动长编译或日志监听），切忌自己用裸 `Promise` 悬在后台不管：应确认所属 owner 作用域已挂载作业控制器（如 `dsh-tool-jobs`；未挂控制器时 `start()` 直接报错），再调用 `const jobId = ctx.jobs.start({ kind, label, owner: exec.agent?.session.id, run })`（其中 `run(handle): JobHooks` 同步返回 `{ cancel, done }`）注册给宿主任务中心（`owner` 为可选 `SessionId`），并由工具返回 `{ kind: 'background', jobId }` 等业务结构，同时遵守**信号交接铁律**——前台同步等待期间遵守传入的 `exec.signal`；**一旦 `ctx.jobs.start()` 成功发布任务，后台 `run` 内部必须改用自有的 `{ cancel }` 控制器与取消状态，而不再绑定外层当次工具调用的 `exec.signal`**（否则外层单步调用一结束就会把刚转入后台的活任务误杀！后台任务的生命周期此后归 `job_kill`、所属会话销毁与宿主停机统一管辖）。
 
 ### 4. 异步向会话补发上下文：Session V4 必须用 `createUserMessage` 并扩展 `MessageSourceMap`
 

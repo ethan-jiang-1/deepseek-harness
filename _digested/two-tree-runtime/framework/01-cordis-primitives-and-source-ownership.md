@@ -39,15 +39,15 @@
 fiber 上有一份 `inject` 图（服务名 → 可选 intercept）。`_refresh()` 扫这些名字：
 
 - 缺任何一个实现：epoch 设成 `INACTIVE`，状态 `PENDING`，插件代码不跑。
-- 齐了：epoch 变成实现 fiber uid 的拼接，触发 `_reload()`，状态 `LOADING`。
+- 齐了：epoch 变成 `_revision` 与实现 uid（`impl.uid`，`vendor/cordis/src/fiber.ts:625`）的拼接，触发 `_reload()`，状态 `LOADING`。
 
 所以加载顺序不是 boot 脚本里的数组下标，而是「谁 provide 了谁在等的 key」。服务被替换（uid 变了）也会让依赖方卸掉重载。
 
-配置真正交给插件之前，走 `_resolveConfig`：先 `internal/config` waterfall，再 `resolveConfig(runtime, config)` 用插件的 Standard Schema。这是 `!!js` 插值的挂点，见 [`03-loader-include-and-javascript-expression-timing.md`](./03-loader-include-and-javascript-expression-timing.md)。
+配置真正交给插件之前，通过 `Fiber.prototype.resolveConfig`（`vendor/cordis/src/fiber.ts:255`、`:676-679`）走 `internal/config` waterfall，再由 `EventsService` 默认监听器调用 `resolveConfig(fiber.runtime, config)`（`vendor/cordis/src/events.ts:156-159`、`fiber.ts:50-62`）用插件的 Standard Schema 验证。这是 `!!js` 插值的挂点，见 [`03-loader-include-and-javascript-expression-timing.md`](./03-loader-include-and-javascript-expression-timing.md)。
 
 ## Events → `events.ts`
 
-`Events` 接口本身是 `vendor/cordis/src/events.ts:329` 的普通导出 interface，产品包往事件表里加名字靠 `declare module '@deepseek-ai/cordis'`（如 `packages/core/agent/src/runtime-types.ts:245`）；同一文件里那个 `declare module './context.ts'` 合并的是 **Context**，给 `ctx` 加上 `emit` / `waterfall` / `parallel` / `serial` / `bail` 五个派发方法。Harness 各包往里面加 `agent/pre-step` 这种名字。模式是合同：只能用对应的 `ctx.emit` / `waterfall` / `parallel` / `serial` / `bail` 派发。
+`Events` 接口本身是 `vendor/cordis/src/events.ts:334` 的普通导出 interface，产品包往事件表里加名字靠 `declare module '@deepseek-ai/cordis'`（如 `packages/core/agent/src/runtime-types.ts:275-432`，其中 `agent/pre-step` 在 `:351`）；同一文件里那个 `declare module './context.ts'` 合并的是 **Context**，给 `ctx` 加上 `emit` / `waterfall` / `parallel` / `serial` / `bail` 五个派发方法。Harness 各包往里面加 `agent/pre-step` 这种名字。模式是合同：只能用对应的 `ctx.emit` / `waterfall` / `parallel` / `serial` / `bail` 派发。
 
 `ctx.on(name, listener)` 在当前 fiber 上登记 effect。fiber 一卸，监听器撤掉。布尔参数是 `prepend` 的简写。
 
@@ -63,7 +63,7 @@ fiber 上有一份 `inject` 图（服务名 → 可选 intercept）。`_refresh(
 
 本地修改把 wrapper **先**推进 `_disposables`，再跑 `execute()`。这样 setup 期间若有人开始卸 fiber，卸载快照里已经看得到这个 effect，不会把 setup 里登记的子清理漏掉。`UNLOADING` 时再 `effect()` 会抛 `INACTIVE_EFFECT`。`PENDING` 和 `LOADING` 仍允许——等依赖时登记东西是合法的。
 
-公开 disposer 是单次的；内部用 `effectInertia` 让外层 effect 能 join 已经开始的清理。这是 vendor 清单第 6 条，产品 HMR / 配置失败回滚靠它。
+公开 disposer 是单次的；内部用 `effectInertia` 让外层 effect 能 join 已经开始的清理。这是 `vendor/README.md` 的 `V6`，产品 HMR / 配置失败回滚靠它。
 
 ## Service → `service.ts`
 

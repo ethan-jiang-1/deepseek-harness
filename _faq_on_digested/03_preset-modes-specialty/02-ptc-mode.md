@@ -28,16 +28,14 @@ return { checked: matches.length, missing }
 
 ## 一、预设里到底改了哪一行？模型眼里看到了什么？
 
-对比 `standard.patch.yml`，[`ptc.patch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/presets/ptc.patch.yml) 真正改变调用形态的核心配置其实只有一行插件声明：
+对比 `standard.patch.yml`，[`ptc.patch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/presets/ptc.patch.yml) 真正改变调用形态的核心配置其实只有一行执行器替换：
 
 ```yaml
-- id: tool-presentation
-  name: '@deepseek-ai/dsh-agent-tool-presentation'
-  config:
-    mode: ptc
+- id: tool-executor-ptc
+  name: '@deepseek-ai/dsh-tool-executor-ptc'
 ```
 
-工具注册表 `ToolRuntime` 本身支持 `'native' | 'ptc' | 'both'` 三种呈现方式（默认 `'native'`）。`dsh-agent-tool-presentation` 把 `mode: ptc` 绑定在当前会话预设的 `scope` 上（见 [`agent-tool-presentation` README](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/agent-tool-presentation/README.md)），带来四点立竿见影的变化：
+Tools 服务已将工具执行层拆分为独立的执行器包（默认由 `@deepseek-ai/dsh-tool-executor-native` 处理原生并发调 tool；早先负责切换呈现模式的 `dsh-agent-tool-presentation` 已废弃）。在当前预设 `scope` 上挂载 `@deepseek-ai/dsh-tool-executor-ptc`（见 [`tool-executor-ptc` README](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/tool-executor-ptc/README.md)）后，带来四点立竿见影的变化：
 
 1. **发给模型的工具列表只剩 1 个 `run_code`**：必填参数是 `{ code, description }`。`run_code` 位于工具过滤层之外，任何权限或裁剪规则都不会误删这唯一的调用入口。
 2. **其余工具变成系统提示词里的 `.d.ts` SDK**：原本的 `read`、`edit`、`glob`、`bash`、`subagent`、`web_search`、`todo_write` 等工具在当前会话里一个没少，只是不再逐个发送 JSON Schema，而是按**字典序稳定排列**生成一份 TypeScript `tools.*` 类型声明与并发调用约定，确保提示词前缀字节稳定以命中模型缓存。

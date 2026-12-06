@@ -42,7 +42,7 @@ Agent Teams 从 `packages/experimental/` 毕业为一级包组 `packages/team/` 
 
 ### 4. 内置配置默认关闭 `interrupt_agent`
 
-- **变化**（[subagent-interrupt-default](../../docs/upgrade-guide/v0.2.2-rc.1/subagent-interrupt-default/guide.zh.md)）：`dsh-base` 对 `@deepseek-ai/dsh-tool-subagent-control` 设置了 `config: { interrupt: false }`。若你的插件/Prompt 依赖模型调 `interrupt_agent`，需在 overlay 覆写 `interrupt: true`。
+- **变化**（[subagent-interrupt-default](../../docs/upgrade-guide/v0.2.2-rc.1/subagent-interrupt-default/guide.zh.md)）：`dsh-base` 与 Web 内置 `standard` / `cordis` / `ptc` preset 均对 `tool-subagent-control` 设置了 `config: { interrupt: false }`。如需在 `web`/`desktop` 恢复，不能改被禁用的顶层 `tool-subagent-control` 行，必须覆写对应 `preset-*` 声明内 `delegation` 组的子行（`headless`/`sdk`/`acp` 可直接改顶层）。
 
 ### 5. `reasoning_effort` 覆盖要求显式路由
 

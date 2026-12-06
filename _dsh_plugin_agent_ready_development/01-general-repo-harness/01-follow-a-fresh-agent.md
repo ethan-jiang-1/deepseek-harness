@@ -34,7 +34,7 @@ Agent 进场的第一步不是遍历成百上千个源码目录，而是读取�
 
 ## 3. 按任务特征动态加载程序化工作记忆（Skills）
 
-根级 `AGENTS.md` 只放每轮必守的常驻硬指令（standing orders）。一旦任务进入带有多分支判断的具体工序——例如重构文档体系、根据待推送差异挑选最小可信测试、或执行深度的代码生命周期审查——agent 就按目录摘要匹配并加载对应的 `.agents/skills/<name>/SKILL.md`（如 `dsh-doc`、`dsh-pre-push-checks`、`dsh-code-review`）。
+根级 `AGENTS.md` 只放每轮必守的常驻硬指令（standing orders）。一旦任务进入带有多分支判断的具体工序——例如重构文档体系、根据待推送差异挑选最小可信测试、或执行深度的代码生命周期审查——agent 就按目录摘要匹配并加载对应的 `.agents/skills/<name>/SKILL.md`（如 `dsh-doc-writing`、`dsh-pre-push-checks`、`dsh-code-review`）。
 
 Skill 既不是聊天记录，也不是死板的布尔脚本：它把资深维护者做某类专门工作时的**先决背景读取清单、高频陷阱排查顺序、豁免边界与诚实报告模板**固化成可按需展开的模块，用完即退，平时零上下文占用。完整设计方法见 [03 · Skills 专章](./03-skills-as-procedural-memory.md)。
 

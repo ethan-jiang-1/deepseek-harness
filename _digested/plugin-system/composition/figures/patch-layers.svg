@@ -12,7 +12,7 @@
 
   <rect x="220" y="132" width="520" height="52" rx="8" fill="#dcfce7" stroke="#86efac"/>
   <text x="480" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">bundle 层（profile 声明的顺序）</text>
-  <text x="480" y="172" text-anchor="middle" font-size="11" fill="#16a34a">dsh-base → web-app/headless/sdk-app/acp-app · sdk-minimal 不叠 base · 每包一份 cordis.patch.yml</text>
+  <text x="480" y="172" text-anchor="middle" font-size="11" fill="#16a34a">dsh-base → web-app/headless/sdk-app/acp-app · sdk-minimal 不叠 base · dsh.bundle.patch 声明层列表</text>
   <line x1="480" y1="184" x2="480" y2="200" stroke="#4b5563" marker-end="url(#arr)"/>
 
   <rect x="220" y="204" width="520" height="44" rx="8" fill="#bbf7d0" stroke="#4ade80"/>
@@ -32,5 +32,5 @@
   <text x="480" y="436" text-anchor="middle" font-size="11" fill="#2563eb">boot 复用 applyEntryPatches，再追加 launcher 派生层</text>
 
   <text x="480" y="474" text-anchor="middle" font-size="12" fill="#374151">patch 只覆盖它写到的 key：config 整份替换，id 不动、name 只做校验，其余 key（含 inject）覆盖目标行。空文件或只有注释会解析成「不是列表」，直接失败。</text>
-  <text x="480" y="496" text-anchor="middle" font-size="12" fill="#374151">列出的 bundle 若缺少 dsh.bundle 声明：跳过并记入 skippedBundles，启动时警告一次；用户 patch 解析失败直接 fail。</text>
+  <text x="480" y="496" text-anchor="middle" font-size="12" fill="#374151">bundle 缺 dsh.bundle / 平台不符 / 兼容或 patch 读不出：跳过并记入 skippedBundles，启动警告；用户 patch 解析失败直接 fail。</text>
 </svg>

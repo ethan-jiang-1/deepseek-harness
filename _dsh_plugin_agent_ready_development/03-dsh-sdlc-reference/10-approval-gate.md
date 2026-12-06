@@ -46,7 +46,7 @@
 
 > SECURITY: the status-writing job executes policy from the trusted default branch and reads pull-request reviews and comments only as API data.
 >
-> — DSH [`weighted-approval.yml` 的 checkout 注释](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/weighted-approval.yml#L32)。所有步骤 pin commit SHA；job 不 checkout 也不执行 PR 代码、不使用仓库 secrets（唯一的历史抓取凭据只存在于 Git 子进程环境）；approval policy 的变更必须先 merge 进默认分支才对自己之后的 run 生效。review-event workflow 权限为空，只经 run title 传递一个十进制 PR 号，publisher 会拒绝无效 title 和无法解析到当前 PR head 的编号。
+> — DSH [`weighted-approval.yml` 的 checkout 注释](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/weighted-approval.yml#L33)。所有步骤 pin commit SHA；job 不 checkout 也不执行 PR 代码、不使用仓库 secrets（唯一的历史抓取凭据只存在于 Git 子进程环境）；approval policy 的变更必须先 merge 进默认分支才对自己之后的 run 生效。review-event workflow 权限为空，只经 run title 传递一个十进制 PR 号，publisher 会拒绝无效 title 和无法解析到当前 PR head 的编号。
 
 评分与委托的 rationale 分别记录在三篇已归档的 Agent Note 里：[production blame approval weight](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-09-11-production-blame-approval-weight.md)、[PR approval delegation](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-09-15-pr-approval-delegation.md)、[author approval credit](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-09-16-author-approval-credit.md)。
 

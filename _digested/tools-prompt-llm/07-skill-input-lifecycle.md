@@ -8,7 +8,7 @@
 
 ## 目录是发现提示
 
-每个请求边界，`tool-skill` 按调用 Agent 的 cwd 和 scope 取得可见 skills；只有该 Agent 实际解析到本插件注册的 `skill` 工具时，才发布模型目录。目录项包含名称和截断、规范化后的 description；digest 只由这些发布项计算。目录不是正文副本，也不代表正文已加载。
+每个请求边界，`tool-skill` 按调用 Agent 的 cwd 和 scope 取得可见 skills；只有该 Agent 实际解析到本插件注册的 `skill` 工具时，才发布模型目录。目录项包含名称和截断、规范化后的 description；digest 由这些发布项以及发现是否完整（`incomplete`，`packages/skill/tool-skill/src/index.ts:347-355`）共同计算。目录不是正文副本，也不代表正文已加载。
 
 对 Filesystem provider，发现会读取 Skill 文件的 frontmatter，并保存文件 locator；后续正文读取不使用发现时解析出的内容。内容是否进入模型请求，取决于调用路径，而不是目录出现本身。
 
@@ -21,9 +21,9 @@
 
 ## 变化、失败与限制
 
-Filesystem provider 的 `get()` 会重新解析当前文件；只改正文而保持 name/description 不变，不改变目录 digest，也不触发目录替换消息。watcher 或第一方文件写入/编辑可能触发重新发现，但正文会在下一次加载时重新读取。目录 digest 只取决于发布的名称和规范化、截断后的描述；其他 frontmatter 变化只有改变可见项或发布描述时才影响 digest。可见目录被压缩移出 surface 后，相同目录也会重新发布。其他 provider 可采用不同的正文读取策略，不能从 Filesystem 行为推断其版本语义。
+Filesystem provider 的 `get()` 会重新解析当前文件；只改正文而保持 name/description 不变，不改变目录 digest，也不触发目录替换消息。watcher 或第一方文件写入/编辑可能触发重新发现，但正文会在下一次加载时重新读取。目录 digest 由发布的名称、规范化/截断后的描述及 `incomplete` 状态决定；其他 frontmatter 变化只有改变可见项、发布描述或完整性状态时才影响 digest。可见目录被压缩移出 surface 后，相同目录也会重新发布。其他 provider 可采用不同的正文读取策略，不能从 Filesystem 行为推断其版本语义。
 
-加载时文件已消失、不是文本或无法解析时，Filesystem provider 返回无结果；模型工具报告 skill unknown/unavailable，显式用户调用则保留原始文本而不注入正文。无效 frontmatter 或 invocation 值的文件会在发现时跳过。发现不完整时，`tool-skill` 不以不完整结果替换当前目录；候选消失或策略不允许也不会把正文交给调用者。非缺失类的读取错误可能向上传播并使当前调用失败。
+加载时文件已消失、不是文本或无法解析时，Filesystem provider 返回无结果；模型工具报告 skill unknown/unavailable，显式用户调用则保留原始文本而不注入正文。无效 frontmatter 或 invocation 值的文件会在发现时跳过。发现不完整时，`tool-skill` 仍发布替换目录并在 source 标记 `incomplete: true`（`packages/skill/tool-skill/src/index.ts:289-327`），提示本次仅列出已确认项、要求不得沿用旧目录名称且将在下次请求重试发现（并在恢复完整后借助 digest 差异清除告警，`:344-355`）；候选消失或策略不允许也不会把正文交给调用者。非缺失类的读取错误可能向上传播并使当前调用失败。
 
 **诊断要点：** 目录中有名称，只说明当前发现观察发布了摘要；要确认模型实际收到哪段指令，应检查对应 `skill` 工具结果或 `skill-invocation` 会话消息。preset revision、目录 digest 和当前磁盘正文是不同事实。
 

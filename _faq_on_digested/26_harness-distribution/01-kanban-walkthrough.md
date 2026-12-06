@@ -70,7 +70,7 @@ dsh --profile kanban --dump-config
     "@acme/kanban-tools": "1.0.0"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^0.2.0",
+    "@deepseek-ai/cordis": "^4.1.0",
     "@deepseek-ai/dsh-agent-preset": "^0.2.0",
     "@deepseek-ai/dsh-tool-present": "^0.2.0"
   },

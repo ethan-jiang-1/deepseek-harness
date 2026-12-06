@@ -66,13 +66,13 @@ if (segs.length !== 3 || cls === undefined || base === undefined) {
 | 3 | 三件套文件（`.md` / `.zh.md` / `.i18n.yaml`） | 每目录 N 篇 | 只能加文件，不能加目录 |
 | 4 | — | **不存在** | 出现即 `got depth 4` |
 
-叶子目录**最多**是 4×6=24 个，实际存在 **20** 个——`rejected/` 下只有 `architecture/` 与 `simplification/` 两个，其余四个 class 目录从未被创建（[09 的 class × lifecycle 矩阵](./09-agent-note-decision-classification.md#真实负载class--lifecycle-矩阵)里 rejected 那列的 0 就是它们的缺席）。这 20 个叶子目录合计承载 **1270** 篇英文正文，全部平摊其中（`.md` 与 `.zh.md` 的成对计数口径见 [`06`](./06-honest-gaps.md) 缺口二）；实测**没有任何三级以下的目录**。
+叶子目录**最多**是 4×6=24 个，实际存在 **20** 个——`rejected/` 下只有 `architecture/` 与 `simplification/` 两个，其余四个 class 目录从未被创建（[09 的 class × lifecycle 矩阵](./09-agent-note-decision-classification.md#真实负载class--lifecycle-矩阵)里 rejected 那列的 0 就是它们的缺席）。这 20 个叶子目录合计承载 **1359** 篇英文正文，全部平摊其中（`.md` 与 `.zh.md` 的成对计数口径见 [`06`](./06-honest-gaps.md) 缺口二）；实测**没有任何三级以下的目录**。
 
 ### 实测负载：分布在 20 个目录，而不是均匀分布
 
 完整的 class × lifecycle 计数矩阵与复现命令在 [09](./09-agent-note-decision-classification.md#真实负载class--lifecycle-矩阵)；目录视角只补两条矩阵读不出的观察：
 
-- **负载高度集中。** 最大的四个目录 `archived/feature`、`archived/architecture`、`archived/bug-fix`、`implemented/architecture` 合计约占全部英文正文的 **67%**；最小的两个目录各只有 1 篇。
+- **负载高度集中。** 最大的四个目录 `archived/feature`、`implemented/architecture`、`archived/architecture`、`archived/bug-fix` 合计约占全部英文正文的 **66%**；最小的两个目录各只有 1 篇。
 - **目录的存在与否本身是信息。** 20 而非 24，缺的四个全在 `rejected/`——`rejected/` 只接纳过架构类与简化类的被否提案。**class 是每个 lifecycle 各自的一个槽位，不是全树共享的一层**；这也是为什么它不能当第二层的分类轴来「切话题」：切出来的每一格都要在四个状态里各存在一次。
 
 ### 为什么平摊能撑住：两条红利
@@ -87,8 +87,8 @@ if (segs.length !== 3 || cls === undefined || base === undefined) {
 
 红利一不随篇数变化（路径永远只三段），变的是红利二：**当单个目录越过几十篇，`ls` 输出的信息密度就掉到不可读**。可观测的迹象有三条：
 
-1. **时间切片丢失。** `implemented/architecture` 按月是 8 / 26 / 28 / **88** / 30——2026-09 那一波彼此强相关的架构决策在目录结构里完全不可见。
-2. **主题被日期打散。** 那 180 篇里去掉 `yyyy-mm-dd-` 日期前缀后，仅 `session-` 开头 8 篇、`desktop-` 7 篇、`client-` 7 篇，本该聚在一起的一组被 `yyyy-mm-dd-` 前缀均匀摊开。
+1. **时间切片丢失。** `implemented/architecture` 按月是 8 / 26 / 28 / **91** / **63** / 7——2026-09 与 2026-10 两波彼此强相关的架构决策在目录结构里完全不可见。
+2. **主题被日期打散。** 那 223 篇里去掉 `yyyy-mm-dd-` 日期前缀后，仅 `session-` 开头 13 篇、`cua-` 9 篇、`client-` 8 篇、`desktop-` 7 篇，本该聚在一起的一组被 `yyyy-mm-dd-` 前缀均匀摊开。
 3. **唯一替代品被禁止。** 想靠索引补回可浏览性时，`INDEX.md` 的专用报错会挡住——它的理由是「重复路径元数据 + 让无关修改争用同一文件」，两条都成立，所以不能靠放开它来解决。
 
 ### 为什么仍然不加第四层
@@ -102,7 +102,7 @@ if (segs.length !== 3 || cls === undefined || base === undefined) {
 | 失效保护 | 分错组后仍然只能 grep，且多了一套要维护的分类 | 分类错了至少还落在对的状态里 |
 | 可预测性 | 「这属于哪个组」在每次写入时重新争论一次 | 「这属于哪个 class」有 README 的 6 行表可查 |
 
-换句话说：**放弃第四层换取的是「分类只有一套、且有校验收口」**。代价是 `browse` 在 180 篇这个量级已经不堪用，检索事实上只剩 grep 一条路。
+换句话说：**放弃第四层换取的是「分类只有一套、且有校验收口」**。代价是 `browse` 在 223 篇这个量级已经不堪用，检索事实上只剩 grep 一条路。
 
 所以准确的读法是：`browse its lifecycle/class folders or search the repository` 这句话在**小规模时是两条路**，在**当前规模下已经退化成一条**。这不是缺陷报告，而是维护者在考虑「要不要放开第四层」时必须先承认的现状——因为一旦承认 browse 已失效，`INDEX.md` 禁令的理由也要重新称量。
 

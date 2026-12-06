@@ -32,7 +32,7 @@
   <text x="78" y="327" text-anchor="middle" font-size="11" font-weight="700" fill="#6d28d9">3</text>
   <text x="104" y="312" font-size="13" font-weight="700" fill="#0f172a">单向汇总就够，还是要多角色持续通信与任务板</text>
   <text x="104" y="334" fill="#475569">「几个具名角色边改边对表、共享依赖任务板、跨重启保留协作态」</text>
-  <text x="104" y="354" fill="#64748b" font-size="11">星形单向汇总用 workflow · 网状协作在启动前挂载 agent-team-profile（替换 subagent）</text>
+  <text x="104" y="354" fill="#64748b" font-size="11">星形单向汇总用 workflow · 网状协作在根会话开启 Use Agent Teams</text>
   <rect x="536" y="294" width="126" height="24" rx="12" fill="#f5f3ff"/>
   <text x="599" y="310" text-anchor="middle" font-size="10.5" fill="#6d28d9">见 02 · 对等团队</text>
 
@@ -62,14 +62,14 @@
 
   <text x="732" y="172" font-size="12" font-weight="700" fill="#1d4ed8">① 启动会话前（人配运行环境）</text>
   <text x="732" y="192" fill="#475569" font-size="11">选 Standard 原生工具预设，还是 PTC 代码预设（默认关 workflow）？</text>
-  <text x="732" y="210" fill="#64748b" font-size="10.5">挂不挂 agent-team-profile（会关掉普通 subagent）或 ralph-bundle？</text>
+  <text x="732" y="210" fill="#64748b" font-size="10.5">根会话开不开 Use Agent Teams，或启动前是否挂 ralph-bundle？</text>
 
   <text x="732" y="244" font-size="12" font-weight="700" fill="#0f766e">② 会话运行中（模型在已有工具箱里选）</text>
   <text x="732" y="264" fill="#475569" font-size="11">用户显式点名优先 → 纯确定性操作走 bash / PTC run_code</text>
   <text x="732" y="282" fill="#64748b" font-size="10.5">需模型判断时，按控制流归属、上下文隔离与跨重启要求选最轻一档</text>
 
   <text x="732" y="316" font-size="12" font-weight="700" fill="#b45309">③ 默认配额与拓扑纪律</text>
-  <text x="732" y="336" fill="#475569" font-size="11">workflow 单次运行最多 1000 child · Team 默认 8–16 成员</text>
+  <text x="732" y="336" fill="#475569" font-size="11">workflow 单次运行最多 1000 child · Team 任务板默认上限 256 项</text>
   <text x="732" y="354" fill="#64748b" font-size="10.5">subagent 默认 maxDepth = 1，鼓励水平宽扇出而非多层嵌套套娃</text>
 
   <line x1="732" y1="380" x2="1138" y2="380" stroke="#e2e8f0"/>

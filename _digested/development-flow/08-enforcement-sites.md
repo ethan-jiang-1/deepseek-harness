@@ -6,7 +6,7 @@
 
 | 执法者 | 检查对象 | 时机 | 失败后果 | 由谁配置 |
 | --- | --- | --- | --- | --- |
-| **三个 leaf 门禁** | 活跃区的树形状与正文骨架 | 提交前（`doc-sync`） | 红灯，并指明文件与行 | [`scripts/run-gates.ts:852-854`](../../scripts/run-gates.ts) |
+| **三个 leaf 门禁** | 活跃区的树形状与正文骨架 | 提交前（`doc-sync`） | 红灯，并指明文件与行 | [`scripts/run-gates.ts:885-887`](../../scripts/run-gates.ts) |
 | **`verify-archived-agent-notes` + lefthook** | 冻结层的封印与三件套 | **`pre-commit` / `pre-merge-commit`** | 提交被拒 | [`lefthook.yml:13-15`](../../lefthook.yml) |
 | **`translation-pairing`** | 双语三件套的一致性 | 提交前（`doc-sync`）+ `pre-commit`（仅 staged 记录） | 红灯 | 同上 + `run-gates.ts` |
 | **全仓文本门禁的排除规则** | 「归档文件算不算源散文」 | 提交前（`doc-sync`） | 决定这些门禁查不查归档层 | [`scripts/repo-files.ts:33`](../../scripts/repo-files.ts) |
@@ -84,7 +84,7 @@ export function isArchivedAgentNotePath(path: string): boolean
 | `dsh-find-simplifications` | 写新 note 前必须做**有范围的取代检查**，并声明「代码巡检不等于全仓 note 审计」 |
 | `dsh-prose-standard` | 全仓排除 `vendor/` 与 `.agents/notes/archived/`；implemented note 保留理由与证据，删计划清单 |
 | `dsh-trim-cot-leakage` | 推理转录泄漏在 note 里的形态；引用 `#1470` 保留在 README，不得挪进 note |
-| `dsh-doc` | 手册类文档与 note 的分工；写出当前状态，理由交给 note |
+| `dsh-doc-writing` | 手册类文档与 note 的分工；写出当前状态，理由交给 note |
 
 读这六份 skill 能看出一件 [05](./05-writeback-loop.md) 没展开的事：**纪律的载体本身就是分片的**。`dsh-archive-agent-notes` 只在自己被调用时生效，`dsh-code-review` 只在 review 时生效——而 [05](./05-writeback-loop.md) 的阶梯把 skill 排在「按需阅读」这一档，正对应这个事实：**没有哪一份 skill 常驻上下文**，所以判据被反复指路、反复重述，而不是集中一次讲清。
 

@@ -11,7 +11,7 @@
 
 ### 关键阶段与 Watchpoints
 1.  **prepareProfile**：初始化 profile 环境。
-    *   **[Watchpoint]**：检查 `profiles/<name>/cordis.yml` 是否被意外覆盖。
+    *   **[Watchpoint]**：`prepareProfile`/`composeProfile`（`apps/cli/src/profile-boot.ts:198,231`）每次启动会按设计重写空的 `profiles/<name>/cordis.yml`（用户补丁保存在 `cordis.patch.yml`）。
 2.  **composeProfile**：解析层叠顺序 (`bundle` > `profile` > `home` > `argv`)。
     *   **[Watchpoint]**：确认补丁 ID 冲突策略是否符合预期。
 3.  **boot()**：加载 Context 与插件。

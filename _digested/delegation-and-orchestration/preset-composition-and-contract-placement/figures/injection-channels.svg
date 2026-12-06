@@ -67,7 +67,7 @@
   <text x="720" y="234" font-size="10.5" fill="#8c8c8c">下一轮「inspect workspace」接着用</text>
   <text x="720" y="260" font-size="10.5" fill="#333">收尾顺序纪律：先 job_output / job_kill 清完 job，</text>
   <text x="720" y="276" font-size="10.5" fill="#333">再 update_goal complete（wrapup 之后禁调工具）</text>
-  <text x="720" y="296" font-size="10" fill="#8c8c8c">tool-jobs/src/index.ts:253 · wrapup.ts:27</text>
+  <text x="720" y="296" font-size="10" fill="#8c8c8c">tool-jobs/src/index.ts:317 · wrapup.ts:27</text>
 
   <line x1="656" y1="350" x2="696" y2="320" stroke="#595959" stroke-width="2" marker-end="url(#a)"/>
 
@@ -90,5 +90,5 @@
 
   <text x="40" y="580" font-size="10.5" fill="#8c8c8c">深度双字段取大：max(header.delegationDepth, options.subagentDepth)，header 是单调 floor，冷恢复不能降（subagent/src/depth.ts:28-36）</text>
   <text x="40" y="598" font-size="10.5" fill="#8c8c8c">通知经济学：maxConsecutiveWakes 界定自激链（醒来 turn 又启动唤醒它的 job），用户消息恢复预算（tool-jobs/README.md:42）</text>
-  <text x="40" y="616" font-size="10.5" fill="#8c8c8c">源码核验：workflow-ptc/src/host.ts:200-220 · subagent/src/index.ts:195-198 · subagent/src/manager.ts:878-904 · goal-round-driver/src/prompt.ts:13-25</text>
+  <text x="40" y="616" font-size="10.5" fill="#8c8c8c">源码核验：workflow-ptc/src/host.ts:203-218 · subagent/src/index.ts:186-192 · subagent/src/manager.ts:829-842 · goal-round-driver/src/prompt.ts:13-25</text>
 </svg>

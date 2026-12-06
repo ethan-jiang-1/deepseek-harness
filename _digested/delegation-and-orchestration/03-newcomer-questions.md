@@ -30,7 +30,7 @@
 
 ### 4. 能不能让子代理用更便宜的模型
 
-只有当那个工具行开启了模型选择时，参数面里才会出现 `provider` / `model` / `reasoning_effort`。base 的 `subagent` 行没开，web preset 开了；shipped 的 `subagent_fork` 行也不开——它要保持与父同路由以复用前缀缓存。工具本身支持对继承上下文的 provider 开启模型选择，但会警告前缀复用可能失效。
+只有当那个工具行开启了模型选择时，参数面里才会出现 `provider` / `model` / `reasoning_effort`。base 的 `subagent` 行没开，web preset 开了（`modelSelection: true` 与 `modelDiscovery: true`，同时配合 `subagent-model-selection-settings` 与 `list_subagent_models`）；shipped 的 `subagent_fork` 行也不开——它要保持与父同路由以复用前缀缓存。工具本身支持对继承上下文的 provider 开启模型选择，但会警告前缀复用可能失效。
 
 外部 provider（Codex、Claude Code、ACP、SDK）自管运行时，能力位更少，参数面也不同。深读 [`composition/01`](./preset-composition-and-contract-placement/01-channel-capability-differences-and-inheritance.md)。
 
@@ -62,11 +62,11 @@ fatal 不会变成 `null`：写错的选项、非法 schema、触到 cap 都会�
 
 这是有意的：恢复出来的会话不该自动接着烧钱。深读 [`primitives/04`](./delegation-primitives/04-cross-round-goals-and-the-round-driver.md)。
 
-### 10. 装了 Team，为什么 `subagent` 工具没了
+### 10. 开启 Team 后，为什么没看到 `subagent` 被禁用，也没有 `spawn_teammate`
 
-因为 Team 的组合 patch 把四行 disable 了：`tool-subagent`、`tool-subagent-fork`、`tool-subagent-control`、`tool-subagent-list-agents`。直接委派改由 `spawn_teammate` 与成员级消息承担。
+因为 Agent Teams 已并入标准 subagent 树，旧 `experimental/agent-team-profile` 已退役。Team 直接随 `base` 挂载（默认 `team/mode` 关闭）；会话级启用后只在模型侧条件激活 4 个 `team_task_*` 工具，teammate 直接由 `subagent` / `subagent_fork` 按 `name` 创建，成员发现、跨分支通信与等待仍由统一的 `list_agents`、`send_message`、`wait_agent` 承担。
 
-底层 subagent 服务没有消失，workflow 仍然用它；消失的是**模型可见的那几个工具**。深读 [`primitives/06`](./delegation-primitives/06-persistent-teams-with-a-shared-task-board.md)。
+底层 Subagent 与 workflow 均原样保留；Team 模式额外提供的只是条件激活的共享任务板与 `team:policy`。深读 [`primitives/06`](./delegation-primitives/06-persistent-teams-with-a-shared-task-board.md)。
 
 ### 11. 怎么证明「模型真的会选 workflow」
 
@@ -90,14 +90,14 @@ fatal 不会变成 `null`：写错的选项、非法 schema、触到 cap 都会�
 
 | 事实 | 出处 |
 |---|---|
-| fresh / fork 的历史边界 | `packages/subagent/tool-subagent/src/index.ts:113`-`137` |
-| 冷恢复不经过 provider | `packages/subagent/subagent/src/manager.ts:1254`-`1329` |
+| fresh / fork 的历史边界 | `packages/subagent/tool-subagent/src/index.ts:116`-`140` |
+| 冷恢复不经过 provider | `packages/subagent/subagent/src/manager.ts:1214`-`1262` |
 | job 进程内、随 harness 结束 | `packages/jobs/jobs-local/README.md:12`、`:61` |
-| child 按父 preset 重建工具面；shipped 组合不配 toolFilter | `packages/subagent/subagent/src/child-agent.ts:186`-`218`、`packages/subagent/tool-subagent/src/index.ts:147`-`151` |
-| 模型选择参数的出现条件 | `packages/subagent/tool-subagent/src/index.ts:214`-`262`、`packages/bundle/web-app/presets/cordis.patch.yml:92`-`103` |
+| child 按父 preset 重建工具面；shipped 组合不配 toolFilter | `packages/subagent/subagent/src/child-agent.ts:187`-`203`、`packages/subagent/tool-subagent/src/index.ts:150`-`154` |
+| 模型选择参数的出现条件 | `packages/subagent/tool-subagent/src/index.ts:219`-`259`、`packages/bundle/web-app/presets/cordis.patch.yml:95`-`106` |
 | workflow 的 `null` 与 fatal 两级 | `packages/workflow/workflow/src/index.ts:121`-`148` |
 | `log` channel 仅人可见 | `packages/workflow/tool-workflow/src/record.ts:1`-`6` |
 | goal 的创建语义与 resume / fork 后的 disarm | `packages/goal/tool-goal/src/index.ts:51`-`54`、`:117` |
-| Team 的四个 disable 行 | `packages/experimental/agent-team-profile/cordis.patch.yml:4`-`14` |
+| Team 的 base 挂载与条件激活 4 工具 | `packages/bundle/base/cordis.patch.yml:366`-`373`、`packages/team/tool-agent-team/src/index.ts:102`-`234` |
 | 证据分层 | `docs/testing.md`、[`observation/07`](./completion-and-observation/07-evidence-layers-declaration-mount-mechanism-behaviour.md) |
-| 深度的绝对量与 workflow 分支计数 | `packages/subagent/subagent/src/child-agent.ts:49`-`58`、`packages/subagent/subagent/src/index.ts:196`、`packages/subagent/subagent/src/depth.ts:20`-`35`、`packages/workflow/workflow-ptc/src/host.ts:203`-`219` |
+| 深度的绝对量与 workflow 分支计数 | `packages/subagent/subagent/src/child-agent.ts:49`-`58`、`packages/subagent/subagent/src/index.ts:189`、`packages/subagent/subagent/src/depth.ts:20`-`35`、`packages/workflow/workflow-ptc/src/host.ts:203`-`219` |

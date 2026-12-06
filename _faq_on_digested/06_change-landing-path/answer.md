@@ -31,7 +31,7 @@ DSH 把“一个事实只放一个地方”（one home per fact）贯彻到了�
 | **3. 本次施工单** | 会话内的 Plan Mode（`exit_plan_mode`） | 这一回具体改哪几个子系统、接口、边界情况和测试？ | **纯可选会话状态**；提示词软约束，须经用户批准才退出计划态 |
 | **4. 当前合同** | 类型声明、JSDoc、包 `README`、`docs/`、生成目录 | **截至当前 HEAD，系统对外承诺的行为与接口是什么？** | **每次行为变更必同步更新**；由 `typecheck`、`doc-sync`、双语配对与目录新鲜度门禁强制 |
 | **5. 行为证据** | 单测、真实组装测试、`snapshots/`、浏览器与真 API e2e | 代码在真实入口下真的按合同工作吗？改坏了能抓到吗？ | **每次行为变更必同步交付**；CI 跑单文件 100% 覆盖率（`test:coverage`）与全平台矩阵 |
-| **6. 工程规则与合入** | `AGENTS.md`、`dsh-*` 技能、`scripts/run-gates.ts`、`.github/` | 仓库有哪些底线不能破？谁批准、哪些检查全绿才能合入？ | 9 个必过 CI Job 汇总为 `all-checks-passed`，叠加审批策略与语义 Review 后合入 |
+| **6. 工程规则与合入** | `AGENTS.md`、`dsh-*` 技能、`scripts/run-gates.ts`、`.github/` | 仓库有哪些底线不能破？谁批准、哪些检查全绿才能合入？ | Linux PR 5 项必过（`all checks passed`）、Python（`python checks passed`）与 Windows（`windows checks passed`）跨平台 workflow，叠加审批策略与语义 Review 后合入 |
 
 ---
 

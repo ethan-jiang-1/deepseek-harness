@@ -13,7 +13,7 @@ DSH 走了一条完全相反的路：**凡是能从模型脑子里拿出来变�
 | 长任务最容易崩的环节 | 传统做法靠谁扛 | DSH 交给哪层机制管 |
 |---|---|---|
 | **跑了两小时忘掉最初目标和约束** | 靠模型超长上下文注意力硬记 | **会话日志 + `<goal_round>` 注入**：每轮从持久日志重建历史，开头固定重申目标与当前轮次，并明令禁止轻信早期自述 |
-| **遇到报错就偷懒交卷或草率喊卡壳** | 靠提示词反复叮嘱“请务必认真完成” | **`tool-goal` 结构化门禁**：完成前必须重读目标并附客观证据；自动续轮前 3 轮内直接从代码层面拒绝 `blocked` 申报 |
+| **遇到报错就偷懒交卷或草率喊卡壳** | 靠提示词反复叮嘱“请务必认真完成” | **`tool-goal` 结构化门禁**：完成前必须重读目标并附客观证据；由可配置的连续轮次门槛 `blockedAfterConsecutiveRounds: 3` 拒绝草率 `blocked` 申报 |
 | **还没想清楚就乱改一通代码** | 靠人工在聊天框里盯着喊停 | **`plan-mode` 审批态**：调用 `exit_plan_mode` 弹出交互式决策卡，人类点 `Approve` 前禁止进入施工阶段 |
 | **大改几十个文件串行跑太慢、污染主上下文** | 在同一个长对话里硬刷几百次工具调用 | **`workflow` 与异步 `subagent`**：当场生成编排脚本并发拉起子智能体，主会话只收结构化阶段结果 |
 | **进程意外退出或超长中断后前功尽弃** | 只能重开对话凭印象接着聊 | **每轮前强制落盘 + 严格回放**：驱动器每次派活前先调 `ctx.sessions.flush()` 落检查点；重启后完整还原阶段，等人类授权续跑 |
@@ -41,23 +41,20 @@ DSH 走了一条完全相反的路：**凡是能从模型脑子里拿出来变�
 敢把会话挂在后台跑几个小时，靠的是四道写死在代码里的机械闸门（详见 [`goal/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/goal/goal/README.md) 与 [`goal-round-driver/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/goal/goal-round-driver/README.md)）：
 
 1. **轮次预算只扣自动轮，人类插话零损耗**：`defaultMaxGoalRounds` 默认上限为 `256` 轮。只有真正进入模型历史的 `goal` 来源消息才消耗预算；中途人类插话补充背景或纠偏，一概不扣轮次。耗尽上限时自动转为 `blocked`（错误码 `round-limit`）停机候命。
-2. **防早退门槛与体面收尾**：在自动续轮期间，如果已启动轮次不足 3 轮，工具执行器会直接拒绝模型的 `blocked` 请求（提示“有难度或不确定不算阻塞，先尝试推进”），逼模型真去排查问题；只有人类直接发起的轮次不受此限。一旦成功标记 `complete` 或 `blocked`，系统注入收尾提示让当轮自然结束，而不是粗暴腰斩工具流。
+2. **防早退门槛与体面收尾**：在自动续轮期间，模型报 `blocked` 受可配置的 `blockedAfterConsecutiveRounds`（默认为 `3`）连续轮次硬下限约束（逼模型在连续多轮排查后再决定是否真被卡住）；只有人类直接发起的轮次不受此限。一旦成功标记 `complete` 或 `blocked`，系统注入收尾提示让当轮自然结束，而不是粗暴腰斩工具流。
 3. **等子任务收拢 + 先落盘再派活 + 异常零盲目重试**：续轮驱动器只在主 Agent 完全空闲、且名下仍在运行的子智能体全部结算完毕后才触发下一轮；入队前强制等待 `ctx.sessions.flush()` 持久化落盘，并在 `agent/pre-step` 拦截链前后两次核对目标修订号。遇到输出截断（`max-tokens`）、用户取消或任何未预期异常，一律停止自动续跑——绝不搞失控的死循环重试。
 4. **“目标状态”与“自动点火开关”彻底分家**：目标的 `active` 阶段会写进日志跨重启保留，但驱动自动续跑的开关 `activation`（`armed | disarmed`）纯属进程内存状态。**只要进程重启、会话恢复或分叉（fork），开关一律强制归零为 `disarmed`**，必须由人类亲口发话恢复（或敲 `/goal` 控制）才会重新点火，防止旧后台任务重启后背着人乱改工作区。
 
 ---
 
-## 三、`plan` 模式的一个精妙细节：为了保住快模型的缓存，绝不动工具列表
+## 三、`plan` 模式与渐进披露：`Approve` / `Keep planning`，在首次进入后才接入 `exit_plan_mode`
 
-打开 [`packages/plan/plan-mode/src/index.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/plan/plan-mode/src/index.ts) 和 [`packages/bundle/base/cordis.patch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/base/cordis.patch.yml) 里的出厂配置，会看到两个反常规的设计决定：
+打开 [`packages/plan/plan-mode/src/index.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/plan/plan-mode/src/index.ts) 和 [`packages/bundle/base/cordis.patch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/base/cordis.patch.yml) 里的出厂配置，可以看到计划模式的两项关键设计：
 
 1. **只管“人类拍板流程”，不另造一套沙箱权限**
    计划模式的持久状态只有一个布尔事件 `plan/mode { active }`。模型调研完代码后，必须把以 `#` 标题开头的完整 Markdown 方案作为当轮唯一且最后一次工具调用传给 `exit_plan_mode`，经 `ctx.userQuestions.ask` 在前端渲染出专门的方案评审卡片（`Approve` / `Keep planning`，或直接关闭卡片亲自打字回复）。
-2. **切换模式时故意保留全部写入工具定义（保 KV Cache！）**
-   按直觉，进只读规划态应该把 `write`、`edit` 从工具表里摘掉；但 `plan:policy` 原文明明白白写着原因：
-   > `The tool catalog stays the same across modes for request-cache stability.`
-
-   因为在大模型 API 请求里，工具 Schema 排在消息历史最前面——**一旦进出计划模式增删了一个工具定义，前面积攒的几万 token 调研代码历史瞬间全部失去前缀缓存命中资格！** 所以 DSH 宁可用系统提示词压制写入冲动（外加底层的审批管线兜底），也要死保快模型在“先调研规划 → 批准后立刻施工”交接点上的缓存不断裂。同时提示词明确禁止在规划期调 `todo_write`，把“批前定方案（`exit_plan_mode`）”与“批后跟进度（`todo_write`）”切得清清楚楚。
+2. **`exit_plan_mode` 走渐进披露，其余工具照常保前缀稳态**
+   `exit_plan_mode` 在注册时带 `when: ({ agent }) => this.selectedActive(agent.session) || this.planState(agent.session).entered` 门控条件：普通会话未进入 `/plan` 前不占用常驻工具 Schema 列表；首次进入计划模式后接入工具表并在该会话后续步骤持续留存，既避免平常对话携带无用工具定义，也不在进入后反覆剔除常规写入工具（依然靠系统提示词禁令把“批前定方案”与“批后调 `todo_write` 跟进度”切清，并由底层权限管线兜底）。
 
 ---
 

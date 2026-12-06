@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 680" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
   <title>Minimal 模式：清空预设指令栈，只留一句提示词与持久终端</title>
-  <desc>上半场展示 persona 的 complete: true 与 includeRuntimeContext: false 将多层常规提示词剥离到只剩一句英文提示词；下半场展示工具从 31 个收缩为 3 个（持久 PTY bash/pwsh、read_image、working_directory）并保留基础压缩，作为干净的 A/B 对照实验基线。</desc>
+  <desc>上半场展示 persona 的 complete: true 与 includeRuntimeContext: false 将多层常规提示词剥离到只剩一句英文提示词；下半场展示工具从 Standard 的 40 个收缩为 3 个（持久 PTY bash/pwsh、read_image、working_directory）并保留基础压缩，作为干净的 A/B 对照实验基线。</desc>
   <defs>
     <marker id="arrowOrange" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#ea580c"/>
@@ -46,7 +46,7 @@
   <text x="40" y="384" font-size="14" font-weight="700" fill="#9a3412">二、工具收缩与跨步状态托管切换</text>
 
   <rect x="40" y="400" width="260" height="112" rx="10" fill="#e2e8f0" stroke="#94a3b8"/>
-  <text x="170" y="428" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Standard：31 个专用工具</text>
+  <text x="170" y="428" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Standard：40 个专用工具</text>
   <text x="170" y="452" text-anchor="middle" font-size="11.5" fill="#475569">文件读写 / 搜索 / 后台任务 /</text>
   <text x="170" y="472" text-anchor="middle" font-size="11.5" fill="#475569">目标 / 计划 / 待办 / 子智能体</text>
   <text x="170" y="494" text-anchor="middle" font-size="11" fill="#64748b">单次 bash 子进程（状态不跨步）</text>
