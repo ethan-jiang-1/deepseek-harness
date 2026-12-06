@@ -30,7 +30,7 @@ npm ls -g --depth=0 @deepseek-ai/dsh
 | `pnpm -v` | `11.28.5`（PATH 上的；任意 10+ 均可） |
 | `npm ls -g --depth=0 @deepseek-ai/dsh` | `@deepseek-ai/dsh@0.2.1-rc.2` |
 
-> **升级到 `0.2.2+`（含 `0.2.2-rc.5`）前置前提**：DSH 现要求 **`Node >= 24.9.0`**（Node 22 已停止支持）。若用通用脚本升往 `0.2.2+`，先切换 nvm 至 `v24.9.0+` 并确认 `dsh` 所在全局前缀（同路径下 `dsh-upgrade.sh` 会自动拦截 `< 24.9.0`）；同时按 [0.2.1 → 0.2.2 迁移手册](../plugin-migration-0.2.1-to-0.2.2/00-index.md) 复核已装插件兼容性。
+> **升级到 `0.2.2+`（含 `0.2.2-rc.5`）请切换专用脚本与手册**：DSH `0.2.2` 要求 `Node >= 24.9.0` 且存在插件/配置破坏性变更，不要沿用本历史手册——请使用 [`dsh-upgrade-0.2.2.sh`](./dsh-upgrade-0.2.2.sh)、[`04-runbook-0.2.2.md`](./04-runbook-0.2.2.md) 与 [0.2.1 → 0.2.2 插件迁移手册](../plugin-migration-0.2.1-to-0.2.2/00-index.md)。本页保留 2026-10-25 `0.2.1-rc.2 → 0.2.1-rc.3` 历史记录（对应 [`dsh-upgrade-0.2.1.sh`](./dsh-upgrade-0.2.1.sh)）。
 
 再记录插件版本：
 

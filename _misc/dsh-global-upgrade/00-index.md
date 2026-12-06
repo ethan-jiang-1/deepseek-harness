@@ -1,25 +1,45 @@
-# DSH 全局安装升级执行包（0.2.1-rc.2 → 0.2.1-rc.3）
+# DSH 全局安装升级执行包（多版本脚本 + 历史记录）
 
-**状态**：计划已就绪，**尚未执行**。快照时间 2026-10-25；环境 macOS、Node v22.23.1、pnpm 11.28.5（PATH 上）。
+> **重要结构调整**：为保留历史版本记录，本目录已按大/次版本线拆分为独立脚本与手册——**`0.2.1` 历史归档**与 **`0.2.2` 当前升级**各用各的 `.sh` 和手册，不再把不同代的逻辑硬塞进同一份文档里。
 
-**读者**：负责执行升级的另一个 Agent，或直接操作的人。动手前必须读完本文件与 [执行手册](./01-runbook.md)；验收按 [验收清单](./02-acceptance.md)；判断依据在 [证据附录](./03-evidence.md)。
+## 版本脚本与文档导航
 
-> 上一版（10-19）覆盖的是 `0.2.0-rc.2 → 0.2.1-rc.2`，那一步已经跑完，备份留在 `~/.dsh/backups/pre-upgrade-20261019-113258`。本版文档以 2026-10-25 快照记录 `0.2.1-rc.2 → 0.2.1-rc.3` 的实地排查与步骤；若使用同目录脚本升级至 **`0.2.2+`（如 `0.2.2-rc.5`）**，须先满足 **`Node >= 24.9.0`**（`dsh 0.2.2` 已放弃 Node 22），并对照 [`../plugin-migration-0.2.1-to-0.2.2/00-index.md`](../plugin-migration-0.2.1-to-0.2.2/00-index.md) 评估已装第三方插件兼容性。
+| 版本线 | 专用脚本 | 配套手册与文档 | 核心适用范围 |
+|---|---|---|---|
+| **`0.2.2` 系列（当前）** | [`dsh-upgrade-0.2.2.sh`](./dsh-upgrade-0.2.2.sh) | [04 · `0.2.2` 执行与验收手册](./04-runbook-0.2.2.md) · [插件破坏性变更手册](../plugin-migration-0.2.1-to-0.2.2/00-index.md) | `0.2.1 → 0.2.2-rc.5` / `0.2.2+`（强制 `Node >= 24.9.0`、前缀检查、patch 废弃项扫描、`RETIRED_BUNDLES` 放行、`--backup-sessions`） |
+| **`0.2.1` 系列（历史归档）** | [`dsh-upgrade-0.2.1.sh`](./dsh-upgrade-0.2.1.sh) | [01 · 执行手册](./01-runbook.md) · [02 · 验收清单](./02-acceptance.md) · [03 · 证据附录](./03-evidence.md) | 保留 2026-10-25 `0.2.1-rc.2 → 0.2.1-rc.3` 实测快照与 Node 22 时期原版脚本 |
+| **兼容路由入口** | [`dsh-upgrade.sh`](./dsh-upgrade.sh) | — | 保留向后兼容路径：按 `--to` / `--rollback` 的 `meta.txt` 自动路由到 `0.2.1` 或 `0.2.2` 脚本（默认走 `0.2.2`） |
 
-## 怎么用
+## 快速开始（升级到 `0.2.2-rc.5`）
 
-下面是文档；想直接跑就用同目录的 [`dsh-upgrade.sh`](./dsh-upgrade.sh)，它把阶段 0–3 串成一个带守卫的脚本：
+```sh
+nvm use 24                        # 必须 Node >= 24.9.0 且 dsh 在当前前缀下
+cd /Users/bowhead/deepseek-harness/_misc/dsh-global-upgrade
+./dsh-upgrade-0.2.2.sh --dry-run --to 0.2.2-rc.5              # 只读预检（含 patch 废弃项与插件声明）
+./dsh-upgrade-0.2.2.sh --to 0.2.2-rc.5 --backup-sessions      # 执行升级（推荐备份 sessions）
+./dsh-upgrade-0.2.2.sh --rollback                             # 回滚到最近一次升级前
+```
+
+---
+
+## 以下保留 `2026-10-25`（`0.2.1-rc.2 → 0.2.1-rc.3`）历史执行包原文
+
+**历史快照状态**：2026-10-25；环境 macOS、Node v22.23.1、pnpm 11.28.5（PATH 上）；对应脚本 [`dsh-upgrade-0.2.1.sh`](./dsh-upgrade-0.2.1.sh)。
+
+**读者**：执行或复盘 `0.2.1` 历史升级时参考 [01 · 执行手册](./01-runbook.md)、[02 · 验收清单](./02-acceptance.md)、[03 · 证据附录](./03-evidence.md)。
+
+> 上一版（10-19）覆盖的是 `0.2.0-rc.2 → 0.2.1-rc.2`，那一步已经跑完，备份留在 `~/.dsh/backups/pre-upgrade-20261019-113258`。
+
+## 历史 `0.2.1` 脚本用法
 
 ```sh
 cd /Users/bowhead/deepseek-harness/_misc/dsh-global-upgrade
-./dsh-upgrade.sh --dry-run        # 只读预检，不改任何东西
-./dsh-upgrade.sh                  # 升到最新版
-./dsh-upgrade.sh --rollback       # 回滚到最近一次升级前
+./dsh-upgrade-0.2.1.sh --dry-run        # 只读预检，不改任何东西
+./dsh-upgrade-0.2.1.sh                  # 0.2.1 线原版脚本
+./dsh-upgrade-0.2.1.sh --rollback       # 回滚到最近一次升级前
 ```
 
-脚本是**版本无关**的：目标版本运行时从 npm dist-tag 解析（默认 `newest` = `next` 与 `latest` 取大），上一版从备份目录的 `meta.txt` 读，所以同一个脚本既能升也能回滚，换版本不用改脚本。要钉住某一版用 `--to <版本>`，或改脚本头的 `TARGET_VERSION`。
-
-脚本在**独立终端**里跑（铁律 2 由它自己检查：若当前 shell 是被升级的那个 `dsh web` 的后代进程，直接拒绝执行）。文档仍然保留，因为脚本只盖住你说的这两步；扩展到下一个版本时，改文档与脚本要同步。
+脚本在**独立终端**里跑（铁律 2 由它自己检查：若当前 shell 是被升级的那个 `dsh web` 的后代进程，直接拒绝执行）。文档仍然保留作为 `0.2.1` 线历史记录。
 
 ## 这个目录是什么
 
