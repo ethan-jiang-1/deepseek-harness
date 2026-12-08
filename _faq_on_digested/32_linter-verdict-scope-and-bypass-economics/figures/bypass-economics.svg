@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="780" viewBox="0 0 1180 780" role="img" aria-labelledby="title desc">
+  <title id="title">Agent 绕过经济学：决策分岔与 DSH 入口/出口不对称实测</title>
+  <desc id="desc">展示 Coding Agent 面对红灯时如何在认真修根因与三条低成本绕过路径之间做代价选择，并在下方以实测数据对比 DSH 守住的入口侧与敞开的 1,732 处出口标记。</desc>
+  <defs>
+    <marker id="arrowS" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowG" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrowR" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect width="1180" height="780" rx="16" fill="#f8fafc"/>
+  <g font-family="PingFang SC, Microsoft YaHei, system-ui, sans-serif">
+    <text x="40" y="46" font-size="23" font-weight="700" fill="#0f172a">绕过经济学：Agent 眼里没有「羞耻」，只有「怎么最省力让退出码归零」</text>
+    <text x="40" y="72" font-size="14" fill="#475569">规则的真实约束力 ≈ 修复根因成本 ÷ 绕过检查成本；只给规则加严、不堵逃生口，等于逼 Agent 抄近道</text>
+
+    <!-- Decision start -->
+    <rect x="40" y="100" width="210" height="106" rx="12" fill="#0f172a"/>
+    <text x="145" y="138" text-anchor="middle" font-size="16" font-weight="700" fill="#f87171">门禁亮红灯</text>
+    <text x="145" y="164" text-anchor="middle" font-size="12.5" fill="#e2e8f0">exit code = 1</text>
+    <text x="145" y="186" text-anchor="middle" font-size="12" fill="#94a3b8">错误信息进下一轮上下文</text>
+
+    <!-- Two choices -->
+    <path d="M252 130 L322 130 L322 114 L354 114" stroke="#16a34a" stroke-width="2" fill="none" marker-end="url(#arrowG)"/>
+    <path d="M252 174 L322 174 L322 256 L354 256" stroke="#dc2626" stroke-width="2.5" fill="none" marker-end="url(#arrowR)"/>
+
+    <!-- Expensive Honest Fix -->
+    <rect x="360" y="96" width="780" height="62" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+    <text x="382" y="122" font-size="14" font-weight="700" fill="#166534">正路（成本高）：修根因 — 改 4 个文件类型 + 补边界测试 + 承担回归风险</text>
+    <text x="382" y="144" font-size="12" fill="#15803d">只有当「绕过成本 ≥ 修复成本」或「独立裁判会在下游打红」时，Agent 才会稳定走这条路</text>
+
+    <!-- Cheap Bypass Paths -->
+    <rect x="360" y="176" width="248" height="172" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+    <text x="380" y="204" font-size="14.5" font-weight="700" fill="#991b1b">近道 ①：贴免检条</text>
+    <text x="380" y="226" font-size="12" fill="#475569">加 oxlint-disable / v8 ignore</text>
+    <text x="380" y="246" font-size="12" fill="#475569">成本：改动 1 行，几乎为 0</text>
+    <line x1="380" y1="262" x2="588" y2="262" stroke="#fecaca"/>
+    <text x="380" y="284" font-size="12" font-weight="700" fill="#047857">反制：Diff 抑制账本</text>
+    <text x="380" y="304" font-size="11.5" fill="#334155">禁文件级通配豁免；新增抑制</text>
+    <text x="380" y="322" font-size="11.5" fill="#334155">必须带规则名、理由与吞警统计</text>
+
+    <rect x="626" y="176" width="248" height="172" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+    <text x="646" y="204" font-size="14.5" font-weight="700" fill="#991b1b">近道 ②：假修真吞</text>
+    <text x="646" y="226" font-size="12" fill="#475569">照报错建议收窄 catch 或改松断言</text>
+    <text x="646" y="246" font-size="12" fill="#475569">最阴险：不留任何绕过痕迹</text>
+    <line x1="646" y1="262" x2="854" y2="262" stroke="#fecaca"/>
+    <text x="646" y="284" font-size="12" font-weight="700" fill="#047857">反制：异源裁判 + 契约报错</text>
+    <text x="646" y="304" font-size="11.5" fill="#334155">报错不暗示偷懒模板；用独立</text>
+    <text x="646" y="322" font-size="11.5" fill="#334155">故障注入测试验证异常没被吞</text>
+
+    <rect x="892" y="176" width="248" height="172" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+    <text x="912" y="204" font-size="14.5" font-weight="700" fill="#991b1b">近道 ③：刷指标</text>
+    <text x="912" y="226" font-size="12" fill="#475569">空断言凑 100% 覆盖、只顾消警</text>
+    <text x="912" y="246" font-size="12" fill="#475569">结果：指标上升，功能保持率跌</text>
+    <line x1="912" y1="262" x2="1120" y2="262" stroke="#fecaca"/>
+    <text x="912" y="284" font-size="12" font-weight="700" fill="#047857">反制：变异测试 + 绕过指标</text>
+    <text x="912" y="304" font-size="11.5" fill="#334155">统计「新增抑制数」而非存量；</text>
+    <text x="912" y="322" font-size="11.5" fill="#334155">用植入 bug 看测试能不能打红</text>
+
+    <!-- Divider -->
+    <line x1="40" y1="376" x2="1140" y2="376" stroke="#cbd5e1" stroke-width="1.5"/>
+
+    <!-- Bottom DSH Empirical Comparison -->
+    <text x="40" y="410" font-size="17" font-weight="700" fill="#0f172a">DSH 实测不对称：入口被钢板焊死，出口却留着四扇门</text>
+    <text x="40" y="434" font-size="13" fill="#475569">在基线提交上按 packages/ 与 scripts/ 实测统计：守住了「删规则」，没守住「加豁免」</text>
+
+    <!-- Left box: Entry Guarded -->
+    <rect x="40" y="454" width="430" height="236" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+    <text x="64" y="486" font-size="15.5" font-weight="700" fill="#065f46">入口侧：硬核守卫（立刻变红）</text>
+
+    <rect x="64" y="504" width="382" height="50" rx="8" fill="#ffffff" stroke="#a7f3d0"/>
+    <text x="80" y="525" font-size="13" font-weight="700" fill="#0f172a">规则集 SHA-256 指纹</text>
+    <text x="80" y="544" font-size="11.5" fill="#475569">source(89)/example(88)/test(84) 改一条选项就红</text>
+
+    <rect x="64" y="564" width="382" height="50" rx="8" fill="#ffffff" stroke="#a7f3d0"/>
+    <text x="80" y="585" font-size="13" font-weight="700" fill="#0f172a">as unknown AST 计数棘轮</text>
+    <text x="80" y="604" font-size="11.5" fill="#475569">按 path + 语法 token 哈希记账，只减不增</text>
+
+    <rect x="64" y="624" width="382" height="50" rx="8" fill="#ffffff" stroke="#a7f3d0"/>
+    <text x="80" y="645" font-size="13" font-weight="700" fill="#0f172a">@ts-expect-error 最短说明</text>
+    <text x="80" y="664" font-size="11.5" fill="#475569">要求至少 10 字符说明（但只查长度不查对错）</text>
+
+    <!-- Right box: Exit Open -->
+    <rect x="494" y="454" width="646" height="236" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+    <text x="518" y="486" font-size="15.5" font-weight="700" fill="#9f1239">出口侧：合计 1,732 处抑制标记（1,541 处完全无审计）</text>
+
+    <!-- Bars -->
+    <text x="518" y="528" font-size="12.5" font-weight="700" fill="#334155">v8 ignore 覆盖率忽略</text>
+    <rect x="690" y="512" width="320" height="22" rx="4" fill="#dc2626"/>
+    <text x="1020" y="528" font-size="12.5" font-weight="700" fill="#991b1b">1,070 处 · 零审计</text>
+    <text x="518" y="544" font-size="11" fill="#64748b">仅注释里说要写理由，无任何脚本检查</text>
+
+    <text x="518" y="574" font-size="12.5" font-weight="700" fill="#334155">oxlint-disable 行内禁用</text>
+    <rect x="690" y="558" width="112" height="22" rx="4" fill="#dc2626"/>
+    <text x="812" y="574" font-size="12.5" font-weight="700" fill="#991b1b">373 处 · 零审计</text>
+    <text x="518" y="590" font-size="11" fill="#64748b">连「未使用禁用」都被 spec 钉死为退出码 0</text>
+
+    <text x="518" y="620" font-size="12.5" font-weight="700" fill="#334155">@ts-expect-error 抑制</text>
+    <rect x="690" y="604" width="58" height="22" rx="4" fill="#d97706"/>
+    <text x="758" y="620" font-size="12.5" font-weight="700" fill="#b45309">191 处 · 弱治理</text>
+    <text x="518" y="636" font-size="11" fill="#64748b">只检 10 字符长度，写 10 个空格或废话照过</text>
+
+    <text x="518" y="666" font-size="12.5" font-weight="700" fill="#334155">jscpd:ignore 克隆豁免</text>
+    <rect x="690" y="650" width="30" height="22" rx="4" fill="#dc2626"/>
+    <text x="730" y="666" font-size="12.5" font-weight="700" fill="#991b1b">98 处 · 零审计</text>
+    <text x="518" y="682" font-size="11" fill="#64748b">无理由字段、无区间行数上限</text>
+
+    <!-- Bottom Insight -->
+    <rect x="40" y="706" width="1100" height="50" rx="10" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="62" y="736" font-size="13" fill="#78350f"><tspan font-weight="700">关键洞察：</tspan>DSH 有意把「判不了理由对错」的事留给 Code Review，但因为没有登记到任何账目里，导致「新加一千处豁免」没有任何红灯会响。</text>
+  </g>
+</svg>

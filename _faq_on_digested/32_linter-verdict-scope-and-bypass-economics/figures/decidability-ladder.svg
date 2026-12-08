@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="820" viewBox="0 0 1180 820" role="img" aria-labelledby="title desc">
+  <title id="title">十类判定面光谱与 DSH 实测覆盖热力图</title>
+  <desc id="desc">按可判定性由硬到软排列十类检查判定面，左侧展示可判定性光谱条，中间写清绿灯证明终点与必须更换的裁判，右侧给出 DSH 仓库的实际覆盖密度与代表实现。</desc>
+
+  <rect width="1180" height="820" rx="16" fill="#f8fafc"/>
+  <g font-family="PingFang SC, Microsoft YaHei, system-ui, sans-serif">
+    <text x="40" y="46" font-size="23" font-weight="700" fill="#0f172a">十类判定面光谱：从「数学算得清」到「只能跑起来比」</text>
+    <text x="40" y="72" font-size="14" fill="#475569">越往下，静态分析的天花板越低（Rice 定理限制）；DSH 把重火力压在前四行，对⑤⑥⑩有意留白或换运行态兜底</text>
+
+    <!-- Header -->
+    <rect x="40" y="92" width="1100" height="36" rx="8" fill="#e2e8f0"/>
+    <text x="58" y="115" font-size="13" font-weight="700" fill="#334155">可判定性档位</text>
+    <text x="200" y="115" font-size="13" font-weight="700" fill="#334155">判定面（查什么结构）</text>
+    <text x="460" y="115" font-size="13" font-weight="700" fill="#334155">绿灯真正能保的底线</text>
+    <text x="735" y="115" font-size="13" font-weight="700" fill="#334155">判不了 → 要换的裁判</text>
+    <text x="975" y="115" font-size="13" font-weight="700" fill="#334155">DSH 覆盖与真实落点</text>
+
+    <!-- Left vertical gradient spectrum bar -->
+    <defs>
+      <linearGradient id="specGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#16a34a"/>
+        <stop offset="40%" stop-color="#2563eb"/>
+        <stop offset="68%" stop-color="#d97706"/>
+        <stop offset="100%" stop-color="#dc2626"/>
+      </linearGradient>
+    </defs>
+    <rect x="44" y="140" width="10" height="572" rx="5" fill="url(#specGrad)"/>
+
+    <!-- Rows (10 rows, height 56 each, spacing 58) -->
+    <!-- Row 1 -->
+    <rect x="64" y="138" width="1076" height="54" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="74" y="151" width="104" height="26" rx="13" fill="#dcfce7"/><text x="126" y="169" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">完全可判定</text>
+    <text x="200" y="161" font-size="13.5" font-weight="700" fill="#0f172a">① 词法 / 格式</text>
+    <text x="200" y="180" font-size="11.5" fill="#64748b">Token、空白、表格列数</text>
+    <text x="460" y="168" font-size="12.5" fill="#334155">排版与命名统一，消掉 diff 噪音</text>
+    <text x="735" y="168" font-size="12.5" fill="#475569">内容对错、可读性 → 人工 / 行为测试</text>
+    <rect x="975" y="150" width="36" height="24" rx="6" fill="#15803d"/><text x="993" y="167" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">高</text>
+    <text x="1020" y="168" font-size="11.5" fill="#334155">Oxlint stylistic / 尾随空白</text>
+
+    <!-- Row 2 -->
+    <rect x="64" y="196" width="1076" height="54" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <rect x="74" y="209" width="104" height="26" rx="13" fill="#dcfce7"/><text x="126" y="227" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">AST 可判定</text>
+    <text x="200" y="219" font-size="13.5" font-weight="700" fill="#0f172a">② 语法模式 / 禁用构造</text>
+    <text x="200" y="238" font-size="11.5" fill="#64748b">语法树匹配 + 指纹计数</text>
+    <text x="460" y="226" font-size="12.5" fill="#334155">源码中没出现特定危险语法</text>
+    <text x="735" y="226" font-size="12.5" fill="#475569">等价绕开写法 → 靠基线棘轮抬高代价</text>
+    <rect x="975" y="208" width="36" height="24" rx="6" fill="#15803d"/><text x="993" y="225" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">高</text>
+    <text x="1020" y="226" font-size="11.5" fill="#334155">as unknown 棘轮 / randomUUID</text>
+
+    <!-- Row 3 -->
+    <rect x="64" y="254" width="1076" height="54" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="74" y="267" width="104" height="26" rx="13" fill="#dbeafe"/><text x="126" y="285" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">类型系统可判</text>
+    <text x="200" y="277" font-size="13.5" font-weight="700" fill="#0f172a">③ 类型 / 契约 / 签名</text>
+    <text x="200" y="296" font-size="11.5" fill="#64748b">TS 类型、JSON Schema</text>
+    <text x="460" y="284" font-size="12.5" fill="#334155">接口签名闭合、文档类型块不过期</text>
+    <text x="735" y="284" font-size="12.5" fill="#475569">声明是否诚实 → 差分 / 运行态契约测试</text>
+    <rect x="975" y="266" width="36" height="24" rx="6" fill="#15803d"/><text x="993" y="283" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">高</text>
+    <text x="1020" y="284" font-size="11.5" fill="#334155">strict TS / doc-typecheck</text>
+
+    <!-- Row 4 -->
+    <rect x="64" y="312" width="1076" height="54" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <rect x="74" y="325" width="104" height="26" rx="13" fill="#dbeafe"/><text x="126" y="343" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">图算法可判定</text>
+    <text x="200" y="335" font-size="13.5" font-weight="700" fill="#0f172a">④ 依赖图 / 架构边界</text>
+    <text x="200" y="354" font-size="11.5" fill="#64748b">包导入图、目录分层</text>
+    <text x="460" y="342" font-size="12.5" fill="#334155">没有禁止边、没有跨层偷引、无环</text>
+    <text x="735" y="342" font-size="12.5" fill="#475569">运行时动态装配 → 真实 Loader 冒烟</text>
+    <rect x="975" y="324" width="36" height="24" rx="6" fill="#15803d"/><text x="993" y="341" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">高</text>
+    <text x="1020" y="342" font-size="11.5" fill="#334155">client-domain-graph / product-use</text>
+
+    <!-- Row 5 -->
+    <rect x="64" y="370" width="1076" height="54" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="74" y="383" width="104" height="26" rx="13" fill="#fef3c7"/><text x="126" y="401" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">保守近似</text>
+    <text x="200" y="393" font-size="13.5" font-weight="700" fill="#0f172a">⑤ 数据流 / 污点</text>
+    <text x="200" y="412" font-size="11.5" fill="#64748b">CFG + 指针别名近似</text>
+    <text x="460" y="400" font-size="12.5" fill="#334155">在保守规则下没搜到某条危险路径</text>
+    <text x="735" y="400" font-size="12.5" fill="#475569">路径真假与动态值 → 沙箱隔离 + 运行轨迹</text>
+    <rect x="975" y="382" width="36" height="24" rx="6" fill="#94a3b8"/><text x="993" y="399" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">空</text>
+    <text x="1020" y="400" font-size="11.5" fill="#64748b">由进程沙箱与审批边界承担</text>
+
+    <!-- Row 6 -->
+    <rect x="64" y="428" width="1076" height="54" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <rect x="74" y="441" width="104" height="26" rx="13" fill="#fef3c7"/><text x="126" y="459" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">有限抽象可判</text>
+    <text x="200" y="451" font-size="13.5" font-weight="700" fill="#0f172a">⑥ 状态机 / 时序</text>
+    <text x="200" y="470" font-size="11.5" fill="#64748b">FSM、DAG 拓扑校验</text>
+    <text x="460" y="458" font-size="12.5" fill="#334155">抽象状态模型内没有死锁或非法迁移</text>
+    <text x="735" y="458" font-size="12.5" fill="#475569">抽象丢掉的并发竞态 → 生命周期并发测</text>
+    <rect x="975" y="440" width="36" height="24" rx="6" fill="#eab308"/><text x="993" y="457" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">低</text>
+    <text x="1020" y="458" font-size="11.5" fill="#334155">run-gates DAG 环检 + HMR 单测</text>
+
+    <!-- Row 7 -->
+    <rect x="64" y="486" width="1076" height="54" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="74" y="499" width="104" height="26" rx="13" fill="#dbeafe"/><text x="126" y="517" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">区间可判定</text>
+    <text x="200" y="509" font-size="13.5" font-weight="700" fill="#0f172a">⑦ 资源 / 预算</text>
+    <text x="200" y="528" font-size="11.5" fill="#64748b">覆盖率%、词数、耗时</text>
+    <text x="460" y="516" font-size="12.5" fill="#334155">数值落在了声明阈值内（如覆盖 100%）</text>
+    <text x="735" y="516" font-size="12.5" fill="#475569">空断言刷满覆盖率 → 变异测试 / 基准</text>
+    <rect x="975" y="498" width="36" height="24" rx="6" fill="#2563eb"/><text x="993" y="515" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">中</text>
+    <text x="1020" y="516" font-size="11.5" fill="#334155">test:coverage / doc-budgets</text>
+
+    <!-- Row 8 -->
+    <rect x="64" y="544" width="1076" height="54" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <rect x="74" y="557" width="104" height="26" rx="13" fill="#fee2e2"/><text x="126" y="575" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">语义不可判</text>
+    <text x="200" y="567" font-size="13.5" font-weight="700" fill="#0f172a">⑧ 自然语言工件</text>
+    <text x="200" y="586" font-size="11.5" fill="#64748b">README、Skill、Note</text>
+    <text x="460" y="574" font-size="12.5" fill="#334155">章节齐全、链接没断、术语没踩禁用词</text>
+    <text x="735" y="574" font-size="12.5" fill="#475569">写得对不对、命令能不能跑 → 实跑 / 探针</text>
+    <rect x="975" y="556" width="36" height="24" rx="6" fill="#2563eb"/><text x="993" y="573" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">中</text>
+    <text x="1020" y="574" font-size="11.5" fill="#334155">Note 骨架 / README 三段合同</text>
+
+    <!-- Row 9 -->
+    <rect x="64" y="602" width="1076" height="54" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="74" y="615" width="104" height="26" rx="13" fill="#fee2e2"/><text x="126" y="633" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">只能样本代理</text>
+    <text x="200" y="625" font-size="13.5" font-weight="700" fill="#0f172a">⑨ 行为等价</text>
+    <text x="200" y="644" font-size="11.5" fill="#64748b">回放、差分、独立期望</text>
+    <text x="460" y="632" font-size="12.5" fill="#334155">在已录制样本上重构未改变外显结果</text>
+    <text x="735" y="632" font-size="12.5" fill="#475569">样本外退化 / 新模型决策 → 真模型 e2e</text>
+    <rect x="975" y="614" width="36" height="24" rx="6" fill="#2563eb"/><text x="993" y="631" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">中</text>
+    <text x="1020" y="632" font-size="11.5" fill="#334155">snapshots + workspace.expected/</text>
+
+    <!-- Row 10 -->
+    <rect x="64" y="660" width="1076" height="54" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <rect x="74" y="673" width="104" height="26" rx="13" fill="#fef3c7"/><text x="126" y="691" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">条款级可判</text>
+    <text x="200" y="683" font-size="13.5" font-weight="700" fill="#0f172a">⑩ 协议 / 一致性套件</text>
+    <text x="200" y="702" font-size="11.5" fill="#64748b">外部规范 MUST 条款</text>
+    <text x="460" y="690" font-size="12.5" fill="#334155">已覆盖的强制条款未违约（跳过算失败）</text>
+    <text x="735" y="690" font-size="12.5" fill="#475569">未测条款互操作 → 外部互操作联调</text>
+    <rect x="975" y="672" width="36" height="24" rx="6" fill="#94a3b8"/><text x="993" y="689" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">微</text>
+    <text x="1020" y="690" font-size="11.5" fill="#64748b">仅内部 wire/ACP 契约，无外部套件</text>
+
+    <!-- Bottom takeaway -->
+    <rect x="40" y="730" width="1100" height="68" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="62" y="756" font-size="13.5" font-weight="700" fill="#92400e">核心铁律：同一条「全部通过」的汇总，里面混着强度差整整一个数量级的检查</text>
+    <text x="62" y="780" font-size="12.5" fill="#78350f">①–④ 能用确定的数学/编译器算死，适合做硬阻塞门；⑦–⑨ 一旦变成硬卡点，Agent 就会刷指标或降级实现，必须配独立裁判或变异反例。</text>
+  </g>
+</svg>

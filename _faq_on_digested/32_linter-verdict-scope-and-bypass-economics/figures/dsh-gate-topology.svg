@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="720" viewBox="0 0 1180 720" role="img" aria-labelledby="title desc">
+  <title id="title">DSH 门禁网络三层接线与三大实测盲区拓扑</title>
+  <desc id="desc">展示 DSH 主仓的本地 Git 钩子、集中调度器 run-gates.ts 的 19 个 Mode 与 skipped 等价失败语义、以及 GitHub Policy 工作流三档模式，并标出空语料通过、只查字段不查内容、缺失效力账目三个实测盲区。</desc>
+  <defs>
+    <marker id="arrDark" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect width="1180" height="720" rx="16" fill="#f8fafc"/>
+  <g font-family="PingFang SC, Microsoft YaHei, system-ui, sans-serif">
+    <text x="40" y="46" font-size="23" font-weight="700" fill="#0f172a">DSH 门禁网络全景：三层接线面、五种脚本形态与三大盲区</text>
+    <text x="40" y="72" font-size="14" fill="#475569">「没进 run-gates.ts」不等于没在跑；所有调度都在代码里，文档不抄清单（单一事实源）</text>
+
+    <!-- Layer 1: Local Lefthook -->
+    <rect x="40" y="102" width="330" height="260" rx="12" fill="#ffffff" stroke="#3b82f6" stroke-width="1.6"/>
+    <rect x="40" y="102" width="330" height="40" rx="12" fill="#eff6ff"/>
+    <rect x="40" y="130" width="330" height="12" fill="#eff6ff"/>
+    <text x="60" y="128" font-size="15" font-weight="700" fill="#1d4ed8">接线面 ①：本地 Git 钩子 (lefthook.yml)</text>
+    <text x="60" y="166" font-size="12.5" font-weight="700" fill="#0f172a">pre-commit（只跑暂存区、亚秒/秒级）</text>
+    <text x="60" y="188" font-size="12" fill="#334155">• .oxlintrc.staged.json（关闭 typeAware 求快）</text>
+    <text x="60" y="208" font-size="12" fill="#334155">• 归档 Note 封存防篡改 + vendor 清单守卫</text>
+    <text x="60" y="228" font-size="12" fill="#334155">• git diff --cached --check 尾部空白</text>
+    <text x="60" y="258" font-size="12.5" font-weight="700" fill="#0f172a">pre-push</text>
+    <text x="60" y="280" font-size="12" fill="#334155">• pnpm run typecheck（增量类型检查）</text>
+    <rect x="60" y="302" width="290" height="44" rx="8" fill="#f1f5f9"/>
+    <text x="72" y="321" font-size="11.5" fill="#475569">原则：本地钩子绝不拖慢提交，穷举交给远端 CI</text>
+    <text x="72" y="338" font-size="11.5" fill="#475569">且 Agent 环内显式排除 LSP 诊断（缺新鲜度规则）</text>
+
+    <!-- Layer 2: Central Runner -->
+    <rect x="400" y="102" width="400" height="260" rx="12" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+    <rect x="400" y="102" width="400" height="40" rx="12" fill="#0f172a"/>
+    <rect x="400" y="130" width="400" height="12" fill="#0f172a"/>
+    <text x="420" y="128" font-size="15" font-weight="700" fill="#f8fafc">接线面 ②：集中 DAG 调度器 (run-gates.ts)</text>
+    <text x="420" y="166" font-size="12.5" font-weight="700" fill="#0f172a">19 个命名 Mode（ci-primary / hygiene / doc-sync ...）</text>
+    <text x="420" y="190" font-size="12" fill="#334155">• 先跑 validateGateGraph() 拦截未知依赖与环</text>
+    <text x="420" y="210" font-size="12" fill="#334155">• needs（强依赖，上游挂则跳过）vs after（仅排序）</text>
+    <text x="420" y="230" font-size="12" fill="#334155">• 非 allowFailure 下，failed 或 skipped 一律判失败</text>
+    <text x="420" y="250" font-size="12" fill="#334155">• fail-fast 中止后标记 aborted=true，防子进程装 0</text>
+    <rect x="420" y="270" width="360" height="76" rx="8" fill="#ecfdf5" stroke="#86efac"/>
+    <text x="434" y="291" font-size="12" font-weight="700" fill="#065f46">亮眼设计：18 对「生成器 + --check」孪生</text>
+    <text x="434" y="311" font-size="11.5" fill="#166534">工具/配置/模块目录由源码生成，门禁重算做逐字节比对；</text>
+    <text x="434" y="330" font-size="11.5" fill="#166534">直接消灭「手写清单必过期」问题</text>
+
+    <!-- Layer 3: GitHub Policy -->
+    <rect x="830" y="102" width="310" height="260" rx="12" fill="#ffffff" stroke="#8b5cf6" stroke-width="1.6"/>
+    <rect x="830" y="102" width="310" height="40" rx="12" fill="#f5f3ff"/>
+    <rect x="830" y="130" width="310" height="12" fill="#f5f3ff"/>
+    <text x="850" y="128" font-size="15" font-weight="700" fill="#6d28d9">接线面 ③：合并策略与发布流</text>
+    <text x="850" y="166" font-size="12.5" font-weight="700" fill="#0f172a">独立于聚合器的硬检查</text>
+    <text x="850" y="188" font-size="12" fill="#334155">• pre-merge-check.ts（plain Node 运行）</text>
+    <text x="850" y="208" font-size="12" fill="#334155">• 加权审批策略 / Issue 策略测试（钉死流程）</text>
+    <text x="850" y="228" font-size="12" fill="#334155">• verify-npm-install-layout（发布流独占）</text>
+    <text x="850" y="258" font-size="12.5" font-weight="700" fill="#0f172a">渐进式三档开关（缺省值按 report）</text>
+    <rect x="850" y="272" width="84" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/><text x="892" y="292" text-anchor="middle" font-size="12" fill="#475569">off</text>
+    <rect x="943" y="272" width="90" height="30" rx="6" fill="#fef3c7" stroke="#f59e0b"/><text x="988" y="292" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">report (默认)</text>
+    <rect x="1042" y="272" width="78" height="30" rx="6" fill="#fee2e2" stroke="#ef4444"/><text x="1081" y="292" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">block</text>
+    <text x="850" y="330" font-size="11.5" fill="#64748b">新策略先只报告不阻断，经观测再切 block</text>
+
+    <!-- Bottom section: 3 Real Blind Spots -->
+    <text x="40" y="406" font-size="17" font-weight="700" fill="#0f172a">网络里的三个真实盲区（在源码中可直接复现）</text>
+
+    <rect x="40" y="426" width="352" height="256" rx="12" fill="#fff1f2" stroke="#fca5a5" stroke-width="1.5"/>
+    <text x="62" y="458" font-size="15" font-weight="700" fill="#991b1b">盲区 ①：空语料安静通过</text>
+    <text x="62" y="484" font-size="12.5" fill="#334155">verify-skill-invocation-metadata.ts 扫描</text>
+    <text x="62" y="504" font-size="12.5" fill="#334155">*/agents/openai.yaml，但该文件被</text>
+    <text x="62" y="524" font-size="12.5" fill="#334155">.agents/skills/.gitignore 忽略了。</text>
+    <rect x="62" y="544" width="308" height="62" rx="6" fill="#1e293b"/>
+    <text x="74" y="567" font-family="monospace" font-size="11.5" fill="#4ade80">0 cross-product skill policy</text>
+    <text x="74" y="587" font-family="monospace" font-size="11.5" fill="#4ade80">pair(s) aligned.   (exit=0)</text>
+    <text x="62" y="632" font-size="12" font-weight="700" fill="#b91c1c">教训：不打印对象数量 + 不防空集合 = 假绿</text>
+    <text x="62" y="654" font-size="11.5" fill="#7f1d1d">在 logs 里，「全过」与「一个没扫」长得一模一样</text>
+
+    <rect x="414" y="426" width="352" height="256" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+    <text x="436" y="458" font-size="15" font-weight="700" fill="#92400e">盲区 ②：查了壳子，没查正文</text>
+    <text x="436" y="484" font-size="12.5" fill="#334155">Skill 元数据检查只读 frontmatter 里的</text>
+    <text x="436" y="504" font-size="12.5" fill="#334155">布尔字段是否一致；完全不检查正文里的</text>
+    <text x="436" y="524" font-size="12.5" fill="#334155">pnpm/verify-* 命令还能不能跑通。</text>
+    <rect x="436" y="544" width="308" height="62" rx="6" fill="#fff" stroke="#fde68a"/>
+    <text x="448" y="568" font-size="12" fill="#78350f">22 个 skill 目录中，至少 11 个正文写了命令；</text>
+    <text x="448" y="588" font-size="12" fill="#78350f">脚本改名或路径搬家后，元数据门禁依旧绿灯。</text>
+    <text x="436" y="632" font-size="12" font-weight="700" fill="#b45309">教训：判定面 ⑧ 只保结构，不能当语义有效</text>
+    <text x="436" y="654" font-size="11.5" fill="#78350f">解法：把文档/Skill 里的命令真的抽出来跑一遍</text>
+
+    <rect x="788" y="426" width="352" height="256" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="810" y="458" font-size="15" font-weight="700" fill="#1e293b">盲区 ③：只记录通过，不记录效力</text>
+    <text x="810" y="484" font-size="12.5" fill="#334155">聚合器做到了「失败可见、跳过当失败」，</text>
+    <text x="810" y="504" font-size="12.5" fill="#334155">但仓库里没有任何账本统计「每条规则</text>
+    <text x="810" y="524" font-size="12.5" fill="#334155">这辈子拦截过几次真实错误」。</text>
+    <rect x="810" y="544" width="308" height="62" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="822" y="568" font-size="12" fill="#334155">死规则（年拦截 0 次）与核心守卫混合跑；</text>
+    <text x="822" y="588" font-size="12" fill="#334155">同时「只报不算过」的性能基准也在同一张表里。</text>
+    <text x="810" y="632" font-size="12" font-weight="700" fill="#334155">教训：没有效力账本，规则腐化与膨胀不可见</text>
+    <text x="810" y="654" font-size="11.5" fill="#475569">补齐：记录命中数、真阳率、新增抑制与维护工时</text>
+  </g>
+</svg>

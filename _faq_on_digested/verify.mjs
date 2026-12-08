@@ -403,6 +403,182 @@ function checkTerminology(path, source) {
   })
 }
 
+/**
+ * Registration checks the charter requires but a link scan cannot express.
+ *
+ * `00-index.md` is the corpus's only page registry and `00-baseline.md` its only
+ * baseline home, so a topic that exists on disk but is missing from either is a
+ * page no reader can find and no round will re-verify. These checks make that
+ * failure loud, and keep the baseline tag from spreading into citing pages,
+ * where it would become a second home to update on every synchronization.
+ */
+const topicDirectoryPattern = /^\d+_[^/]+$/
+const registrationHeading = '## 已有问题'
+const baselineHeading = '## 各篇核验状态'
+const baselineOwners = new Set(['00-baseline.md', 'CORPUS-CHARTER.md'])
+
+/** Topic directories on disk, keyed by their numeric prefix. */
+function topicDirectories() {
+  const topics = new Map()
+  for (const entry of readdirSync(corpusRoot, { withFileTypes: true })) {
+    if (!entry.isDirectory() || !topicDirectoryPattern.test(entry.name)) continue
+    const number = Number.parseInt(entry.name, 10)
+    const path = resolve(corpusRoot, entry.name)
+    if (isIgnored(path)) continue
+    if (topics.has(number)) report(path, undefined, `duplicate topic number ${String(number)}`)
+    topics.set(number, entry.name)
+  }
+  return topics
+}
+
+/** Table rows of the section that starts at `heading`, as cells without the outer pipes. */
+function sectionRows(source, heading) {
+  const lines = source.split('\n')
+  const start = lines.indexOf(heading)
+  if (start === -1) return undefined
+  const rows = []
+  for (let index = start + 1; index < lines.length; index += 1) {
+    const line = lines[index]
+    if (line.startsWith('## ')) break
+    if (!line.trimStart().startsWith('|')) continue
+    rows.push({ line: index + 1, text: line })
+  }
+  return rows
+}
+
+/** Split one table row into cells, treating a backslash-escaped pipe as content. */
+function rowCells(text) {
+  let body = text.trim()
+  if (body.startsWith('|')) body = body.slice(1)
+  if (body.endsWith('|') && !body.endsWith('\\|')) body = body.slice(0, -1)
+  return body.split(/(?<!\\)\|/)
+}
+
+/** Numbers named in the first cell of a registry table, plus that row's links. */
+function registryEntries(source, heading, numberPattern) {
+  const rows = sectionRows(source, heading)
+  if (rows === undefined) return undefined
+  const entries = []
+  for (const row of rows) {
+    const cells = rowCells(row.text)
+    const match = cells[0].trim().match(numberPattern)
+    if (match === null) continue
+    entries.push({
+      line: row.line,
+      number: Number.parseInt(match[1], 10),
+      label: cells[0].trim(),
+      urls: [...markdownUrls(maskInlineCode(row.text))],
+    })
+  }
+  return entries
+}
+
+/**
+ * Verify the two registries and the baseline's single home.
+ * @param allFiles - every published Markdown file in the corpus.
+ */
+function checkRegistration(allFiles) {
+  const indexPath = resolve(corpusRoot, '00-index.md')
+  const baselinePath = resolve(corpusRoot, '00-baseline.md')
+  const indexSource = decodeText(indexPath)
+  const baselineSource = decodeText(baselinePath)
+  if (indexSource === undefined || baselineSource === undefined) return
+
+  const topics = topicDirectories()
+  const indexEntries = registryEntries(indexSource, registrationHeading, /^(\d+)\b/)
+  const baselineEntries = registryEntries(baselineSource, baselineHeading, /^(\d+)\b/)
+  if (indexEntries === undefined) report(indexPath, undefined, `missing registry section: ${registrationHeading}`)
+  if (baselineEntries === undefined) report(baselinePath, undefined, `missing registry section: ${baselineHeading}`)
+  if (indexEntries === undefined || baselineEntries === undefined) return
+
+  const registered = new Map()
+  for (const entry of indexEntries) {
+    if (registered.has(entry.number)) report(indexPath, entry.line, `duplicate registration for topic ${String(entry.number)}`)
+    registered.set(entry.number, entry)
+    const directory = topics.get(entry.number)
+    if (directory === undefined) {
+      report(indexPath, entry.line, `registered topic ${String(entry.number)} has no directory on disk`)
+      continue
+    }
+    const targets = entry.urls.map(url => linkParts(url).path).filter(path => path !== undefined)
+    for (const required of ['question.md', 'answer.md']) {
+      const found = targets.some(path => path.split('/').pop() === required)
+      if (!found) report(indexPath, entry.line, `topic ${String(entry.number)} registration does not link its ${required}`)
+    }
+  }
+
+  const verified = new Set(baselineEntries.map(entry => entry.number))
+  for (const [number, directory] of topics) {
+    if (!registered.has(number)) report(resolve(corpusRoot, directory), undefined, `topic directory is not registered in 00-index.md: ${directory}`)
+    if (!verified.has(number)) report(resolve(corpusRoot, directory), undefined, `topic is missing a verification row in 00-baseline.md: ${directory}`)
+    for (const required of ['question.md', 'answer.md']) {
+      const path = resolve(corpusRoot, directory, required)
+      if (!existsSync(path)) report(resolve(corpusRoot, directory), undefined, `topic directory has no ${required}: ${directory}`)
+    }
+  }
+  for (const entry of baselineEntries) {
+    if (!topics.has(entry.number)) report(baselinePath, entry.line, `verification row names a missing topic: ${String(entry.number)}`)
+  }
+
+  // Orphan pages: a page inside a topic directory must be reachable from some other page.
+  const linked = new Set()
+  for (const path of allFiles) {
+    const source = decodeText(path)
+    if (source === undefined) continue
+    for (const { text } of activeMarkdownLines(source)) {
+      for (const rawUrl of markdownUrls(text)) {
+        if (isExternal(rawUrl)) continue
+        const parts = linkParts(rawUrl)
+        if (parts.path === undefined || parts.path === '') continue
+        linked.add(resolve(dirname(path), parts.path))
+      }
+    }
+  }
+  for (const path of allFiles) {
+    const local = relative(corpusRoot, path).split(sep)
+    if (local.length < 2 || !topicDirectoryPattern.test(local[0])) continue
+    if (path === indexPath || path === baselinePath) continue
+    if (!linked.has(path)) report(path, undefined, 'orphan page: no other corpus file links to it')
+  }
+
+  // Table columns: a row with extra or missing cells silently moves content out of view.
+  for (const path of allFiles) {
+    const source = decodeText(path)
+    if (source === undefined) continue
+    const lines = source.split('\n')
+    let fenced = false
+    for (let index = 0; index < lines.length; index += 1) {
+      const line = lines[index]
+      if (line.trimStart().startsWith('```')) {
+        fenced = !fenced
+        continue
+      }
+      if (fenced) continue
+      const next = lines[index + 1]
+      if (!line.trimStart().startsWith('|') || next === undefined) continue
+      if (!/^\s*\|[\s:|-]+\|\s*$/u.test(next)) continue
+      const width = rowCells(line).length
+      let row = index + 2
+      while (row < lines.length && lines[row].trimStart().startsWith('|')) {
+        const cells = rowCells(lines[row]).length
+        if (cells !== width) report(path, row + 1, `table row has ${String(cells)} cell(s); header has ${String(width)}`)
+        row += 1
+      }
+    }
+  }
+
+  // The baseline tag has exactly one home; citing pages must not restate it.
+  const baselineTag = /\bdsh-v\d+\.\d+/u
+  for (const path of allFiles) {
+    if (baselineOwners.has(relative(corpusRoot, path))) continue
+    const source = decodeText(path)
+    if (source === undefined) continue
+    source.split('\n').forEach((line, index) => {
+      if (baselineTag.test(line)) report(path, index + 1, 'current baseline tag belongs in 00-baseline.md only')
+    })
+  }
+}
+
 const files = corpusFiles(corpusRoot)
 let markdownCount = 0
 
@@ -420,12 +596,14 @@ for (const path of corpusFiles(corpusRoot, ['.svg'])) {
   if (source !== undefined) checkTerminology(path, source)
 }
 
+checkRegistration(files)
+
 if (failures.length > 0) {
   console.error(`_faq_on_digested verification failed with ${failures.length} problem(s):`)
   for (const failure of failures) console.error(`  ${failure}`)
   process.exitCode = 1
 } else {
-  console.log(`_faq_on_digested verification passed: ${markdownCount} Markdown files, links, anchors and terminology resolve.`)
+  console.log(`_faq_on_digested verification passed: ${markdownCount} Markdown files; links, anchors and terminology resolve; registries, baseline home, orphan pages and table columns are consistent.`)
 }
 if (warnings.length > 0) {
   console.error(`${warnings.length} citation(s) resolve outside the repository (left unverified):`)

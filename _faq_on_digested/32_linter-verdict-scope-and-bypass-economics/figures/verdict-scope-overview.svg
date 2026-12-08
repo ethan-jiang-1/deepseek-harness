@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="660" viewBox="0 0 1160 660" role="img" aria-labelledby="title desc">
+  <title id="title">四道安检门：绿灯能拦住什么，拦不住什么</title>
+  <desc id="desc">用四道递进的安检门对比静态检查、类型/架构图、结构/预算与真实运行验收各自能挡住与会放过的故障，标注 DSH 真实事故 0001 与 0002 的穿透路径。</desc>
+  <defs>
+    <marker id="arrSlate" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#64748b"/>
+    </marker>
+    <marker id="arrRed" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect width="1160" height="660" rx="16" fill="#f8fafc"/>
+  <g font-family="PingFang SC, Microsoft YaHei, system-ui, sans-serif">
+    <text x="44" y="48" font-size="24" font-weight="700" fill="#0f172a">四道安检门：全绿 ≠ 没坏，每一道门只认一种问题</text>
+    <text x="44" y="76" font-size="14.5" fill="#475569">把前一道门的绿灯当成后一道门的结论，是「绿而错」最常见的起点</text>
+
+    <!-- Gate 1 -->
+    <rect x="44" y="106" width="246" height="320" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="44" y="106" width="246" height="44" rx="12" fill="#eff6ff"/>
+    <rect x="44" y="138" width="246" height="12" fill="#eff6ff"/>
+    <text x="64" y="134" font-size="16" font-weight="700" fill="#1d4ed8">① 词法与语法门</text>
+    <text x="64" y="172" font-size="13" font-weight="700" fill="#0f172a">查什么（金属探测）</text>
+    <text x="64" y="194" font-size="12.5" fill="#334155">• 缩进、引号、行宽、尾随空格</text>
+    <text x="64" y="214" font-size="12.5" fill="#334155">• 禁用 API（如 crypto.randomUUID）</text>
+    <text x="64" y="234" font-size="12.5" fill="#334155">• 悬空 Promise（no-floating-promises）</text>
+    <line x1="64" y1="254" x2="270" y2="254" stroke="#e2e8f0"/>
+    <text x="64" y="278" font-size="13" font-weight="700" fill="#15803d">绿灯只证明</text>
+    <text x="64" y="298" font-size="12.5" fill="#334155">源码表面没有违规写法</text>
+    <rect x="60" y="324" width="214" height="84" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="72" y="346" font-size="12.5" font-weight="700" fill="#b91c1c">拦不住什么</text>
+    <text x="72" y="366" font-size="12" fill="#7f1d1d">换种写法绕开、或加一行</text>
+    <text x="72" y="384" font-size="12" fill="#7f1d1d">oxlint-disable 直接贴免检条</text>
+
+    <path d="M292 266 L316 266" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrSlate)"/>
+
+    <!-- Gate 2 -->
+    <rect x="320" y="106" width="246" height="320" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="320" y="106" width="246" height="44" rx="12" fill="#eef2ff"/>
+    <rect x="320" y="138" width="246" height="12" fill="#eef2ff"/>
+    <text x="340" y="134" font-size="16" font-weight="700" fill="#4338ca">② 类型与架构图门</text>
+    <text x="340" y="172" font-size="13" font-weight="700" fill="#0f172a">查什么（结构蓝图）</text>
+    <text x="340" y="194" font-size="12.5" fill="#334155">• 严格 TS 类型、穷举 switch</text>
+    <text x="340" y="214" font-size="12.5" fill="#334155">• 包依赖方向与客户端领域分层</text>
+    <text x="340" y="234" font-size="12.5" fill="#334155">• 非实验包是否可达产品组合</text>
+    <line x1="340" y1="254" x2="546" y2="254" stroke="#e2e8f0"/>
+    <text x="340" y="278" font-size="13" font-weight="700" fill="#15803d">绿灯只证明</text>
+    <text x="340" y="298" font-size="12.5" fill="#334155">静态声明自洽、没有禁止依赖边</text>
+    <rect x="336" y="324" width="214" height="84" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="348" y="346" font-size="12.5" font-weight="700" fill="#b91c1c">拦不住什么</text>
+    <text x="348" y="366" font-size="12" fill="#7f1d1d">运行时动态加载丢了依赖（0001）</text>
+    <text x="348" y="384" font-size="12" fill="#7f1d1d">或把异常吞掉只返回 { ok: true }</text>
+
+    <path d="M568 266 L592 266" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrSlate)"/>
+
+    <!-- Gate 3 -->
+    <rect x="596" y="106" width="246" height="320" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="596" y="106" width="246" height="44" rx="12" fill="#fefce8"/>
+    <rect x="596" y="138" width="246" height="12" fill="#fefce8"/>
+    <text x="616" y="134" font-size="16" font-weight="700" fill="#a16207">③ 文档与预算门</text>
+    <text x="616" y="172" font-size="13" font-weight="700" fill="#0f172a">查什么（表皮体检）</text>
+    <text x="616" y="194" font-size="12.5" fill="#334155">• 100% 行覆盖率与词数上限</text>
+    <text x="616" y="214" font-size="12.5" fill="#334155">• YAML 头字段、死链、锚点、双语</text>
+    <text x="616" y="234" font-size="12.5" fill="#334155">• 文档代码块参与 TS 编译</text>
+    <line x1="616" y1="254" x2="822" y2="254" stroke="#e2e8f0"/>
+    <text x="616" y="278" font-size="13" font-weight="700" fill="#15803d">绿灯只证明</text>
+    <text x="616" y="298" font-size="12.5" fill="#334155">壳子完整、代码行被跑过一遍</text>
+    <rect x="612" y="324" width="214" height="84" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="624" y="346" font-size="12.5" font-weight="700" fill="#b91c1c">拦不住什么</text>
+    <text x="624" y="366" font-size="12" fill="#7f1d1d">覆盖率 100% 但断言是空的</text>
+    <text x="624" y="384" font-size="12" fill="#7f1d1d">文档命令早过期、或扫描到 0 个文件</text>
+
+    <path d="M844 266 L868 266" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrSlate)"/>
+
+    <!-- Gate 4 -->
+    <rect x="872" y="106" width="244" height="320" rx="12" fill="#ffffff" stroke="#10b981" stroke-width="1.8"/>
+    <rect x="872" y="106" width="244" height="44" rx="12" fill="#ecfdf5"/>
+    <rect x="872" y="138" width="244" height="12" fill="#ecfdf5"/>
+    <text x="892" y="134" font-size="16" font-weight="700" fill="#047857">④ 真实运行与独立验收</text>
+    <text x="892" y="172" font-size="13" font-weight="700" fill="#0f172a">查什么（实弹试车）</text>
+    <text x="892" y="194" font-size="12.5" fill="#334155">• 真实 Loader + 构建产物冒烟</text>
+    <text x="892" y="214" font-size="12.5" fill="#334155">• 录制会话回放 + 独立只读期望树</text>
+    <text x="892" y="234" font-size="12.5" fill="#334155">• 真实 API 端到端 + 反例自证</text>
+    <line x1="892" y1="254" x2="1096" y2="254" stroke="#e2e8f0"/>
+    <text x="892" y="278" font-size="13" font-weight="700" fill="#15803d">绿灯能证明</text>
+    <text x="892" y="298" font-size="12.5" fill="#334155">在已测入口与样本上真的跑通了</text>
+    <rect x="888" y="324" width="212" height="84" rx="8" fill="#fff7ed" stroke="#fdba74"/>
+    <text x="900" y="346" font-size="12.5" font-weight="700" fill="#c2410c">唯一防呆条件</text>
+    <text x="900" y="366" font-size="12" fill="#7c2d12">裁判必须独立于被测输出：</text>
+    <text x="900" y="384" font-size="12" fill="#7c2d12">禁止刷新快照时顺手把错录成对</text>
+
+    <!-- Bottom Real Incidents Strip -->
+    <rect x="44" y="454" width="1072" height="172" rx="12" fill="#0f172a"/>
+    <text x="68" y="486" font-size="15.5" font-weight="700" fill="#f8fafc">DSH 主仓两起真实「全绿翻车」事故，怎么穿破前几道门的？</text>
+
+    <rect x="68" y="504" width="496" height="102" rx="8" fill="#1e293b" stroke="#475569"/>
+    <text x="86" y="528" font-size="13.5" font-weight="700" fill="#fca5a5">事故 0001：178 个单测全绿 + 100% 覆盖率，上线一连就崩</text>
+    <text x="86" y="552" font-size="12.5" fill="#e2e8f0">多写了一行 export default apply，Loader 拆包时丢掉了旁边的 inject 声明。</text>
+    <text x="86" y="572" font-size="12.5" fill="#cbd5e1">①②③ 门全绿，因为单测是手工调用 apply()，绕开了真实 Loader 入口。</text>
+    <text x="86" y="592" font-size="12" fill="#93c5fd">破局：第 ④ 道门补真实 Loader 子进程冒烟 + 故意引入回归看它变红。</text>
+
+    <rect x="596" y="504" width="496" height="102" rx="8" fill="#1e293b" stroke="#475569"/>
+    <text x="614" y="528" font-size="13.5" font-weight="700" fill="#fca5a5">事故 0002：文件工具全部失效，快照门禁却整套绿灯通过</text>
+    <text x="614" y="552" font-size="12.5" fill="#e2e8f0">YAML 里误把 !!js 写在 disabled 上，对象恒真，工具全被静默禁用。</text>
+    <text x="614" y="572" font-size="12.5" fill="#cbd5e1">刷新快照时把 UNKNOWN_TOOL 失败卡片刷成了「新基准」，自己给自己背书。</text>
+    <text x="614" y="592" font-size="12" fill="#93c5fd">破局：配置静态检查拦错位 !!js + 独立只读期望树绝不随刷新改写。</text>
+  </g>
+</svg>

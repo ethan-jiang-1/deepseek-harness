@@ -8,6 +8,31 @@
 
 ---
 
+## M16 · 2026-12-08 · 新增「规则的准入与退役」，补记逃生舱治理现状
+
+**性质**：读者反馈驱动的机制补页。产品源码与发布基线不变；语料自身扩一页。
+
+1. **新增 [`10-gate-admission-and-retirement.md`](../development-flow/10-gate-admission-and-retirement.md)**：补 `05`（学到的东西落成什么形态、每级多硬）与 `08`（六类执法者与时机）之间的两段——**准入判据**与**退役判据**——以及贯穿两者的第三件事：**规则被绕过的成本**。逐节范围：判定面先于规则；准入在 DSH 里的四条现有判据（顶层登记、反例证明、不重复更窄的既有检查、语料型门禁防空集合）；`allowFailure` 的收窄用法与本地/CI 的成本分工；四族抑制标记的治理不一致；knip 退役给出的可复用判据；环内诊断被显式排除的理由；「结果可见」与「效力可追」的区别。全页不含计数读数。
+2. **不碰既有页**：判定面边界、跳过语义、leaf 清单、回写梯度四类结论一律「一句合同 + 链接」，未复制。`development-flow/00-map.md` 增一行入口并把标题由「十个问题，九篇入口」更新为「十一个问题，十篇入口」；§边界补一条把判定面与清单让给 `test-strategy/` 与 `system-overview/`。`00-index.md` 的专题摘要补「规则的准入判据、阻塞权、逃生舱治理与退役论证」。
+3. **注册与门禁**：`catalog.json` 增页（`role: mechanism`、`status: reverified`、`verifiedAt` 取当前基线 commit）；`_coverage/00-index.md` 由生成器重建，手改会被判 stale。
+
+**本轮核到、且此前没有家的事实**（`B` = 当前基线 commit，命令可直接重跑）：
+
+| 结论 | 复核入口 |
+| --- | --- |
+| 四族抑制标记的治理程度不一致：类型注释有最短描述长度、`as unknown` 有计数棘轮，行内禁用/覆盖率忽略/克隆豁免三族无审计 | `git grep -E "oxlint-disable\|v8 ignore\|jscpd:ignore-start\|@ts-expect-error" $B -- packages scripts \| wc -l` 对照 `git show $B:.oxlintrc.json`、`git show $B:.jscpd.json` |
+| 「覆盖率忽略必须带理由」只在归档决策记录与覆盖率配置注释里成文，配置注释指向的测试政策并未收录该规则 | `git grep -n "v8 ignore" $B -- AGENTS.md docs vitest.config.ts .agents/notes/archived` |
+| 规则集被 spec 按 profile 钉死（启用规则数 + 规范化规则集 SHA-256），行内禁用不在其覆盖内 | `git show $B:scripts/lint-rule-fingerprint.spec.ts` |
+| 存在一条语料为空时安静通过的注册门禁（无空语料守卫） | 直接运行该门禁脚本，观察输出为「对齐了零对」且退出码为零 |
+| 环内诊断被产品能力面显式排除，理由是新鲜度与累积规则未解决 | `git show $B:packages/lsp/lsp/README.md` |
+| 退役一条门禁的可复用判据：已有更窄检查覆盖、例外清单本身是负债、未来同类检查须满足更低前提 | `git show $B:.agents/notes/archived/process/2026-08-19-remove-knip.md` |
+
+4. **成稿后独立复核并修订**：一次对抗式事实核对推翻了初稿的四处判断——①「聚合器是唯一接线面」不成立（`pre-merge-check.ts` 由合并策略工作流调用，`verify-npm-install-layout` 由发布工作流调用，钩子另有一批）；②「产品侧考虑过并拒绝把 lint 搬进环内」是过度解读（语言服务排除的是导航能力面里的诊断，且用的是「暂缓」，理由分三条）；③「编辑期整格是空的」不准确（存在读后写的编辑期行为闸，但随基础组合 `disabled: true` 发货）；④「阻塞权只有 `allowFailure` 一个平面」漏掉了合并策略的三档变量，其默认值是只报告。同时修正了引文归属（门禁服从度那段出自归档决策记录，不是 `harness-idea/03`）、退役第三判据的方向（是更严的设计前提，不是更低）、以及「任何削弱规则集都会红」的范围（哈希只覆盖被钉住的 override 规则严重度与选项）。本页据此重写相应小节。
+
+**验证**：`node _digested/render-indexes.mjs`（覆盖矩阵由生成器重建）、`node _digested/verify.mjs`（227 Markdown / 157 SVG、27 专题 / 194 目录页、13 claims 与 14 项指标）、`node _digested/ref-sweep.mjs _digested --quotes`（新增页零命中；剩余候选全部落在冻结的 `_change_log/` 历史记录，按 0009 的三态口径分诊）。
+
+---
+
 ## M15 · 2026-11-20 · 难点诊断配图与英文文件名
 
 **性质**：面向熟悉 AI Agent、尚不熟悉 DSH 的读者，补充具体状态示例与诊断入口；产品源码与发布基线不变。

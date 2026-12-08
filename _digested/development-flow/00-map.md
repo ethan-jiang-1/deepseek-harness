@@ -34,7 +34,7 @@ DSH 把「一个决定为什么是这样」做成了仓库里的一等语料：�
 
 由 [`walkAgentNoteTree`](../../scripts/agent-note-tree.ts) 走出来、由 `verify-agent-note-classification` 强制。除此之外的排布——每个 class 里同时住着三件套（`.md` / `.zh.md` / `.i18n.yaml`）、文件名前缀日期、每篇正文必须同骨架——都不是「再加一个维度」，而是**同一件事的三个侧面**：可寻址、可配对、可校验。树的深度为什么钉死在三层、负载怎么分布，详见 [`01`](./01-lifecycle.md)。
 
-## 十个问题，九篇入口
+## 十一个问题，十篇入口
 
 | 你的问题 | 入口 | 一句话答案 |
 | --- | --- | --- |
@@ -48,6 +48,7 @@ DSH 把「一个决定为什么是这样」做成了仓库里的一等语料：�
 | **这套制度哪里没有闭环？** | [`06-honest-gaps.md`](./06-honest-gaps.md) | 六条缺口逐条附一个能把它推翻的观察：分类门禁不读 README、口径两个计数、改写纪律无内容检查等 |
 | **命名和日常写法的规矩从哪来？** | [`07-naming-and-house-style.md`](./07-naming-and-house-style.md) | 三层命令文件、与 `docs/` 的管辖权对偶、动词命名五律、闭集章节词汇、链接代替叙述 |
 | **这些规则究竟由谁执行、什么时候响？** | [`08-enforcement-sites.md`](./08-enforcement-sites.md) | `doc-sync` 只是六类执法者之一：git 钩子、十余道门禁的排除谓词、六份 skill、PR review 各管一段 |
+| **新加一条检查凭什么准入、什么时候该退役、它会被怎么绕过？** | [`10-gate-admission-and-retirement.md`](./10-gate-admission-and-retirement.md) | 判定面先于规则；准入要求已证明会拒绝无效样例、且不重复更窄的既有检查；规则的入口被守住而出口敞开 |
 
 ## 谁拥有哪一段
 
@@ -78,6 +79,7 @@ DSH 把「一个决定为什么是这样」做成了仓库里的一等语料：�
 ## 边界
 
 - 本专题不解释 Agent Note **该记什么内容**（那是每条 note 自己的事），只解释它的容器与处置规则。
+- 规则系统的判定面边界与逐项能力归 [`test-strategy/execution/04`](../test-strategy/execution/04-dsh-testing-anti-omission-mechanisms.md)，leaf 清单与聚合器归 [`system-overview/03`](../system-overview/03-quality-gates-and-performance-benchmarks.md)；[`10`](./10-gate-admission-and-retirement.md) 只在需要时引用它们。
 - 机制页把「测试政策、扩充 cookbook、升级指南」当作相邻资产提及，但它们的机制归 [`test-strategy/`](../test-strategy/00-map.md) 与 [`canon/10-process.md`](../canon/10-process.md)。
 - 「这套外置让 agent 更容易做对」是可迁移判断，归 [`harness-idea/`](../harness-idea/00-map.md)；本专题只在需要证据时引用它。
 - 流程的**名字与原文**（六条成文规则）在 [`canon/10-process.md`](../canon/10-process.md)；本专题是它们的机制深挖。

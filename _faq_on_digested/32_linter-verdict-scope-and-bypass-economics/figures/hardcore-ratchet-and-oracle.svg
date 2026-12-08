@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="680" viewBox="0 0 1180 680" role="img" aria-labelledby="title desc">
+  <title id="title">抗 Agent 绕过的硬核工程闭环</title>
+  <desc id="desc">展示一个抗 Agent 绕过的代码质量防线如何串联四道硬机制：入口规则集指纹、AST 存量棘轮、Diff 级抑制审计，以及不与被测源码同源的独立只读 Oracle 与反例自证。</desc>
+  <defs>
+    <marker id="arrBlue" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrGreen" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="1180" height="680" rx="16" fill="#f8fafc"/>
+  <g font-family="PingFang SC, Microsoft YaHei, system-ui, sans-serif">
+    <text x="40" y="46" font-size="23" font-weight="700" fill="#0f172a">硬核防线设计：把「能算死的算死」，把「逃生舱锁进账本」，用「异源裁判」兜底</text>
+    <text x="40" y="72" font-size="14" fill="#475569">只有四步闭合，规则体系才不会在 Agent 的高速消警循环下逐渐空心化</text>
+
+    <!-- Step 1 -->
+    <rect x="40" y="106" width="256" height="246" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+    <rect x="40" y="106" width="256" height="40" rx="12" fill="#eff6ff"/>
+    <rect x="40" y="134" width="256" height="12" fill="#eff6ff"/>
+    <text x="58" y="132" font-size="14.5" font-weight="700" fill="#1d4ed8">1. 锁死入口：配置指纹 + 元测试</text>
+    <text x="58" y="170" font-size="12" font-weight="700" fill="#0f172a">机制</text>
+    <text x="58" y="190" font-size="12" fill="#334155">• 规范化规则选项算 SHA-256 钉死</text>
+    <text x="58" y="210" font-size="12" fill="#334155">• 临时目录跑真实规则（Meta-test）</text>
+    <text x="58" y="230" font-size="12" fill="#334155">• 语料型脚本强制检查 N &gt; 0</text>
+    <rect x="58" y="252" width="220" height="82" rx="8" fill="#f1f5f9"/>
+    <text x="70" y="274" font-size="11.5" font-weight="700" fill="#1e293b">挡住什么逃生动作</text>
+    <text x="70" y="294" font-size="11.5" fill="#475569">暗中把规则从 error 改成 off/warn，</text>
+    <text x="70" y="312" font-size="11.5" fill="#475569">或改 glob 导致扫描了 0 个文件</text>
+
+    <path d="M298 228 L328 228" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#arrBlue)"/>
+
+    <!-- Step 2 -->
+    <rect x="332" y="106" width="256" height="246" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+    <rect x="332" y="106" width="256" height="40" rx="12" fill="#eff6ff"/>
+    <rect x="332" y="134" width="256" height="12" fill="#eff6ff"/>
+    <text x="350" y="132" font-size="14.5" font-weight="700" fill="#1d4ed8">2. 锁死存量：AST 指纹棘轮</text>
+    <text x="350" y="170" font-size="12" font-weight="700" fill="#0f172a">机制（只减不增）</text>
+    <text x="350" y="190" font-size="12" fill="#334155">• 提取 AST Token 序列算哈希</text>
+    <text x="350" y="210" font-size="12" fill="#334155">• 按 file + fingerprint 记基线计数</text>
+    <text x="350" y="230" font-size="12" fill="#334155">• 改缩进/加注释不误报，新增即红</text>
+    <rect x="350" y="252" width="220" height="82" rx="8" fill="#f1f5f9"/>
+    <text x="362" y="274" font-size="11.5" font-weight="700" fill="#1e293b">挡住什么逃生动作</text>
+    <text x="362" y="294" font-size="11.5" fill="#475569">历史债务借口新加坏写法，或用整</text>
+    <text x="362" y="312" font-size="11.5" fill="#475569">文件计数掩护「删一条老的加两条新」</text>
+
+    <path d="M590 228 L620 228" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#arrBlue)"/>
+
+    <!-- Step 3 -->
+    <rect x="624" y="106" width="256" height="246" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+    <rect x="624" y="106" width="256" height="40" rx="12" fill="#ecfdf5"/>
+    <rect x="624" y="134" width="256" height="12" fill="#ecfdf5"/>
+    <text x="642" y="132" font-size="14.5" font-weight="700" fill="#047857">3. 锁死出口：Diff 级抑制审计</text>
+    <text x="642" y="170" font-size="12" font-weight="700" fill="#0f172a">机制（公开账目）</text>
+    <text x="642" y="190" font-size="12" fill="#334155">• 扫描 git diff 新增的禁用/忽略注释</text>
+    <text x="642" y="210" font-size="12" fill="#334155">• 拒绝文件级/无规则名宽豁免</text>
+    <text x="642" y="230" font-size="12" fill="#334155">• 强制规则名 + 结构化理由 + 影响行数</text>
+    <rect x="642" y="252" width="220" height="82" rx="8" fill="#f1f5f9"/>
+    <text x="654" y="274" font-size="11.5" font-weight="700" fill="#1e293b">挡住什么逃生动作</text>
+    <text x="654" y="294" font-size="11.5" fill="#475569">Agent 用一行 file-disable 吞掉整篇</text>
+    <text x="654" y="312" font-size="11.5" fill="#475569">告警，或用无理由 ignore 过覆盖门</text>
+
+    <path d="M882 228 L912 228" stroke="#059669" stroke-width="2" fill="none" marker-end="url(#arrGreen)"/>
+
+    <!-- Step 4 -->
+    <rect x="916" y="106" width="224" height="246" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+    <rect x="916" y="106" width="224" height="40" rx="12" fill="#ecfdf5"/>
+    <rect x="916" y="134" width="224" height="12" fill="#ecfdf5"/>
+    <text x="932" y="132" font-size="14.5" font-weight="700" fill="#047857">4. 独立裁判：异源 Oracle</text>
+    <text x="932" y="170" font-size="12" font-weight="700" fill="#0f172a">机制（防假修真吞）</text>
+    <text x="932" y="190" font-size="12" fill="#334155">• 真实入口冒烟 + 只读期望树</text>
+    <text x="932" y="210" font-size="12" fill="#334155">• 变异/植入缺陷自证会变红</text>
+    <text x="932" y="230" font-size="12" fill="#334155">• 报错指向行为契约而非消警模板</text>
+    <rect x="932" y="252" width="192" height="82" rx="8" fill="#f1f5f9"/>
+    <text x="944" y="274" font-size="11.5" font-weight="700" fill="#1e293b">挡住什么逃生动作</text>
+    <text x="944" y="294" font-size="11.5" fill="#475569">收窄 catch 静默返回 null、</text>
+    <text x="944" y="312" font-size="11.5" fill="#475569">空断言刷 100% 覆盖、刷基准</text>
+
+    <!-- Bottom Lifecycle Loop -->
+    <rect x="40" y="384" width="1100" height="266" rx="12" fill="#0f172a"/>
+    <text x="64" y="418" font-size="16" font-weight="700" fill="#f8fafc">规则自己的生命周期：准入 → 观测期 → 阻塞 → 退役（防止规则膨胀反噬）</text>
+
+    <rect x="64" y="442" width="242" height="140" rx="8" fill="#1e293b" stroke="#475569"/>
+    <text x="82" y="470" font-size="14" font-weight="700" fill="#60a5fa">阶段 A · 准入先自证</text>
+    <text x="82" y="496" font-size="12" fill="#e2e8f0">1. 写清正误反例各 1 个</text>
+    <text x="82" y="518" font-size="12" fill="#e2e8f0">2. 故意植入回归看它变红</text>
+    <text x="82" y="540" font-size="12" fill="#e2e8f0">3. 确认不被既有窄规则覆盖</text>
+    <text x="82" y="562" font-size="12" fill="#93c5fd">过不了就不进阻塞线</text>
+
+    <path d="M312 512 L334 512" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrBlue)"/>
+
+    <rect x="338" y="442" width="242" height="140" rx="8" fill="#1e293b" stroke="#475569"/>
+    <text x="356" y="470" font-size="14" font-weight="700" fill="#fbbf24">阶段 B · 观测期 (report)</text>
+    <text x="356" y="496" font-size="12" fill="#e2e8f0">• 默认只告警不阻断合并</text>
+    <text x="356" y="518" font-size="12" fill="#e2e8f0">• 统计真实命中率 vs 误报噪音</text>
+    <text x="356" y="540" font-size="12" fill="#e2e8f0">• 观测 Agent 是否批量绕过</text>
+    <text x="356" y="562" font-size="12" fill="#fcd34d">误报高立刻调规则，不强行卡死</text>
+
+    <path d="M586 512 L608 512" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrBlue)"/>
+
+    <rect x="612" y="442" width="242" height="140" rx="8" fill="#1e293b" stroke="#475569"/>
+    <text x="630" y="470" font-size="14" font-weight="700" fill="#34d399">阶段 C · 稀缺阻塞 (block)</text>
+    <text x="630" y="496" font-size="12" fill="#e2e8f0">同时满足三条件才升阻塞：</text>
+    <text x="630" y="518" font-size="12" fill="#e2e8f0">• 误报极低 + 漏报代价高</text>
+    <text x="630" y="540" font-size="12" fill="#e2e8f0">• 绕过成本已被账本/棘轮抬高</text>
+    <text x="630" y="562" font-size="12" fill="#6ee7b7">本地亚秒级，重扫描归 CI</text>
+
+    <path d="M860 512 L882 512" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrBlue)"/>
+
+    <rect x="886" y="442" width="230" height="140" rx="8" fill="#1e293b" stroke="#475569"/>
+    <text x="904" y="470" font-size="14" font-weight="700" fill="#f87171">阶段 D · 有据退役 (参考 Knip)</text>
+    <text x="904" y="496" font-size="12" fill="#e2e8f0">1. 已被更窄的确定检查覆盖</text>
+    <text x="904" y="518" font-size="12" fill="#e2e8f0">2. 豁免清单成了维护负债</text>
+    <text x="904" y="540" font-size="12" fill="#e2e8f0">3. 写下重启所需的更低前提</text>
+    <text x="904" y="562" font-size="12" fill="#fca5a5">写明退役后由谁兜底</text>
+
+    <text x="64" y="626" font-size="12.5" fill="#cbd5e1">检验体系是否健康的终极问题：过去一个季度里，有没有一条检查「从未拒绝过任何东西」却依然占着阻塞位？如果有，先查它是不是已经空跑了。</text>
+  </g>
+</svg>
