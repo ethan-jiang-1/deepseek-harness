@@ -98,6 +98,20 @@ Secret-backed e2e 在独立 workflow 里运行；无 key 时的本地命令 self
 
 `gh stack sync` 是唯一顺序例外：它把 fetch、cascade rebase 和 push 合成一步，无法在 publication 前插入验证。Sync 后立即对每个 rewritten layer 重算 scope、运行相关证据，并在全部通过前保持 PR unmerged；失败时保留 lease-protected heads，修复、验证再发布 correction。
 
+## 7. 调度内核不变量、入口指纹锁与抑制出口边界
+
+在理解了“跑哪些检查”之后，核实主仓门禁真正硬在哪里、边界漏在哪里，还需查看四组一手内核约束：
+
+![DSH 调度器硬不变量、入口指纹与抑制出口不对称](./figures/gate-integrity-and-escapes.svg)
+
+| 维度 | DSH 主仓现行机制 | 守住了什么 / 现行边界或缺口 | 一手源码入口 |
+|---|---|---|---|
+| **调度防假绿** | `validateGateGraph` 开跑前做三色 DFS 检环；区分 `needs`（前驱须 `passed`，否则 `skipped`）与 `after`（仅排序）；非 `allowFailure` 下 **`failed` 与 `skipped` 一律触发聚合退出码 `1`**；`fail-fast` 中止后若子进程捕获信号返回 `0`，凭 `aborted === true` 强制改判 `skipped` | 彻底堵死“上游构建失败导致下游跳过却看似整批通过”和“中止竞态窗口内子进程退出码伪装 `passed`”两类假绿 | [`scripts/run-gates.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts) |
+| **分级阻塞开关** | `allowFailure` 控制聚合器内部是否标红（仅观测档放开）；分支保护由 `.github/workflows/pr-check-*.yml` 读取仓库变量 `MERGE_POLICY_*` 控制三档（`off` / `report` / `block`） | [`pre-merge-check.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/pre-merge-check.ts) 将缺失或未知配置一律按 **`report`（只警告不拦合并）** 处理，体现“新规则先观测后卡死” | [`.github/AGENTS.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/AGENTS.md)、[`scripts/pre-merge-check.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/pre-merge-check.ts) |
+| **规则入口双锁** | `lint-rule-fingerprint.spec.ts` 将 `.oxlintrc.json` 规范化后算 SHA-256 钉死规则配置；`oxlint-contract.spec.ts` 在隔离临时目录用探针文件实测打红；`verify-no-unknown-casts.ts` 用 AST token `syntaxFingerprint` 做基线计数棘轮（只减不增） | **入口边界**：规则集 SHA-256 只覆盖特定 override 内的规则严重度与选项，`plugins`、`jsPlugins` 与 `ignorePatterns` 不在哈希覆盖内，增删忽略范围仍靠评审 | [`scripts/lint-rule-fingerprint.spec.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/lint-rule-fingerprint.spec.ts)、[`scripts/oxlint-contract.spec.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/oxlint-contract.spec.ts)、[`scripts/verify-no-unknown-casts.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-no-unknown-casts.ts) |
+| **抑制出口与空语料缺口** | `.oxlintrc.json` 对 `@ts-expect-error` 要求 `minimumDescriptionLength`；`v8 ignore` 理由要求仅写在注释、归档笔记与 `packages/client/AGENTS.md` 散文中；`.jscpd.json` 识别克隆豁免区间；`verify-skill-invocation-metadata.ts` 检查跨产品 Skill 策略 | **出口断层**：`oxlint-disable`、`v8 ignore`、`jscpd:ignore-start` 尚无自动化解析审计（`oxlint-contract.spec.ts` 甚至钉死未用禁用返回退出码 `0`）；且因 `.agents/skills/.gitignore` 忽略 `*/agents/openai.yaml` 又缺少空语料守卫，`verify-skill-invocation-metadata.ts` 在干净工作树下输出 `0 cross-product skill policy pair(s) aligned.` 并返回 `0` | [`.oxlintrc.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.oxlintrc.json)、[`.jscpd.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.jscpd.json)、[`scripts/verify-skill-invocation-metadata.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-skill-invocation-metadata.ts) |
+| **退役与环内隔离** | 退役宽检查（Knip）留档三条判据：已有更窄实现覆盖、例外清单成负债、写清未来重装门槛；`dsh-tool-lsp` 显式排除诊断（需先解决新鲜度与累积规则），`dsh-fs-observation-policy` 仅做默认关闭的读后写操作闸 | **度量空白**：聚合器做到“结果可见”，但主仓尚未建立按规则统计拦截命中、真阳率与新增绕过数的效力账本 | [`2026-08-19-remove-knip.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-08-19-remove-knip.md)、[`packages/lsp/lsp/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/lsp/lsp/README.md) |
+
 ## 证据入口
 
 - DSH [根 `AGENTS.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/AGENTS.md#run-relevant-checks-locally)：本地 relevant checks 与 CI exhaustive matrix 的职责分配。

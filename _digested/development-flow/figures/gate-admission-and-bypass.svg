@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="760" viewBox="0 0 1160 760" role="img" aria-labelledby="title desc">
+  <title id="title">门禁准入、双平面阻塞与逃生舱不对称</title>
+  <desc id="desc">展示 DSH 门禁从三处接线准入、双开关阻塞分流，到入口硬守卫与出口四族逃生舱不对称的架构全景，并在底部给出三条架构诊断点。</desc>
+  <defs>
+    <marker id="arrS" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#64748b"/>
+    </marker>
+    <marker id="arrB" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <rect width="1160" height="760" rx="14" fill="#f8fafc"/>
+  <g font-family="PingFang SC, Microsoft YaHei, system-ui, sans-serif">
+    <text x="40" y="46" font-size="22" font-weight="700" fill="#0f172a">规则的准入、双平面阻塞与逃生舱：入口焊死，出口敞开</text>
+    <text x="40" y="72" font-size="13.5" fill="#475569">约束力 = 修复成本 / 绕过成本；只锁规则入口而不审计豁免出口，等于留着四条零成本逃生通道</text>
+
+    <!-- Column 1: Admission & 3 Wiring Planes -->
+    <rect x="40" y="98" width="330" height="388" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="40" y="98" width="330" height="40" rx="12" fill="#eff6ff"/>
+    <rect x="40" y="126" width="330" height="12" fill="#eff6ff"/>
+    <text x="58" y="124" font-size="15" font-weight="700" fill="#1d4ed8">一、准入四律与三处接线</text>
+
+    <text x="58" y="164" font-size="12.5" font-weight="700" fill="#0f172a">三张触发网（缺一不可查）</text>
+    <text x="58" y="186" font-size="12" fill="#334155">1. run-gates.ts（集中模式 DAG）</text>
+    <text x="58" y="206" font-size="12" fill="#334155">2. Policy / Release（独立工作流）</text>
+    <text x="58" y="226" font-size="12" fill="#334155">3. lefthook.yml（本地 Git 钩子）</text>
+
+    <line x1="58" y1="244" x2="352" y2="244" stroke="#e2e8f0"/>
+    <text x="58" y="268" font-size="12.5" font-weight="700" fill="#0f172a">准入四判据（来自常驻条令与退役档案）</text>
+    <text x="58" y="290" font-size="12" fill="#334155">• 自证打红：同目录 .spec.ts 先红后绿</text>
+    <text x="58" y="310" font-size="12" fill="#334155">• 不重复既有更窄检查（否则退回）</text>
+    <text x="58" y="330" font-size="12" fill="#334155">• 语料检查必须防空集合通过</text>
+    <text x="58" y="350" font-size="12" fill="#334155">• 判不了的转入 defensive-patterns 规则卡</text>
+
+    <rect x="58" y="372" width="294" height="96" rx="8" fill="#f1f5f9"/>
+    <text x="72" y="394" font-size="12" font-weight="700" fill="#1e293b">非机械规则的正规形态</text>
+    <text x="72" y="414" font-size="11.5" fill="#475569">写清成立条件、评审依据、边界与例外批准人</text>
+    <text x="72" y="432" font-size="11.5" fill="#475569">配正误两例；改扫描范围须域所有者确认</text>
+    <text x="72" y="452" font-size="11.5" fill="#0f766e">（全仓唯一成文的“防放松规则”条款）</text>
+
+    <path d="M372 280 L404 280" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#arrB)"/>
+
+    <!-- Column 2: Dual Blocking Planes -->
+    <rect x="408" y="98" width="320" height="388" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="408" y="98" width="320" height="40" rx="12" fill="#fefce8"/>
+    <rect x="408" y="126" width="320" height="12" fill="#fefce8"/>
+    <text x="426" y="124" font-size="15" font-weight="700" fill="#a16207">二、双平面阻塞开关（渐进升级）</text>
+
+    <rect x="426" y="156" width="284" height="130" rx="8" fill="#fffbeb" stroke="#fde68a"/>
+    <text x="440" y="180" font-size="13" font-weight="700" fill="#92400e">平面 ①：聚合器内部 (allowFailure)</text>
+    <text x="440" y="202" font-size="12" fill="#334155">• 默认阻塞（非 allowFailure 下 failed 或</text>
+    <text x="440" y="220" font-size="12" fill="#334155">  skipped 一律令聚合退出码 = 1）</text>
+    <text x="440" y="242" font-size="12" fill="#334155">• 仅平台观测档显式设为 true：</text>
+    <text x="440" y="260" font-size="12" fill="#b45309">  保留失败可见，但不让整轮变红</text>
+
+    <rect x="426" y="302" width="284" height="166" rx="8" fill="#f5f3ff" stroke="#ddd6fe"/>
+    <text x="440" y="326" font-size="13" font-weight="700" fill="#6d28d9">平面 ②：分支合并策略 (Policy 变量)</text>
+    <text x="440" y="348" font-size="12" fill="#334155">pull_request_target 读三档变量：</text>
+    <rect x="440" y="362" width="68" height="26" rx="5" fill="#f1f5f9" stroke="#cbd5e1"/><text x="474" y="380" text-anchor="middle" font-size="11.5" fill="#475569">off</text>
+    <rect x="516" y="362" width="106" height="26" rx="5" fill="#fef3c7" stroke="#f59e0b"/><text x="569" y="380" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">report (默认)</text>
+    <rect x="630" y="362" width="66" height="26" rx="5" fill="#fee2e2" stroke="#ef4444"/><text x="663" y="380" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">block</text>
+    <text x="440" y="410" font-size="11.5" fill="#475569">• 缺失或无法识别值一律按 report 处理</text>
+    <text x="440" y="428" font-size="11.5" fill="#475569">• 作业名与工作流名受分支规则绑定不可改</text>
+    <text x="440" y="448" font-size="11.5" fill="#6d28d9">体现“先观测后卡死”的默认成本策略</text>
+
+    <path d="M730 280 L762 280" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrS)"/>
+
+    <!-- Column 3: Entry Guarded vs Exit Open -->
+    <rect x="766" y="98" width="354" height="388" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="766" y="98" width="354" height="40" rx="12" fill="#ecfdf5"/>
+    <rect x="766" y="126" width="354" height="12" fill="#ecfdf5"/>
+    <text x="784" y="124" font-size="15" font-weight="700" fill="#047857">三、入口守卫 vs 出口逃生舱</text>
+
+    <rect x="784" y="154" width="318" height="122" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+    <text x="798" y="176" font-size="12.5" font-weight="700" fill="#065f46">入口已锁死（改动配置或新增存量必红）</text>
+    <text x="798" y="198" font-size="11.5" fill="#334155">• 规则指纹：合并规范化后比对 SHA-256</text>
+    <text x="798" y="216" font-size="11.5" fill="#475569">  （注：ignorePatterns / plugins 不在哈希内）</text>
+    <text x="798" y="236" font-size="11.5" fill="#334155">• as unknown 棘轮：AST token 哈希只减不增</text>
+    <text x="798" y="254" font-size="11.5" fill="#334155">• @ts-expect-error：强制最短说明长度</text>
+
+    <rect x="784" y="290" width="318" height="178" rx="8" fill="#fff1f2" stroke="#fda4af"/>
+    <text x="798" y="314" font-size="12.5" font-weight="700" fill="#9f1239">出口敞开（三族抑制无自动化审计）</text>
+    <text x="798" y="338" font-size="11.5" fill="#334155">• oxlint-disable：新增不阻断；未用禁用</text>
+    <text x="798" y="356" font-size="11.5" fill="#475569">  甚至被契约 spec 显式钉死为退出码 0</text>
+    <text x="798" y="378" font-size="11.5" fill="#334155">• v8 ignore：三处散文要求写理由，无解析器</text>
+    <text x="798" y="400" font-size="11.5" fill="#334155">• jscpd:ignore-start：无理由字段与上限</text>
+    <line x1="798" y1="418" x2="1088" y2="418" stroke="#fecdd3"/>
+    <text x="798" y="438" font-size="11.5" font-weight="700" fill="#b91c1c">可证伪判据：出现任一脚本拦截新增宽抑制</text>
+    <text x="798" y="456" font-size="11.5" fill="#b91c1c">或无理由抑制时，此缺口即告闭合</text>
+
+    <!-- Bottom Diagnostic Watchpoints -->
+    <rect x="40" y="512" width="1080" height="214" rx="12" fill="#0f172a"/>
+    <text x="64" y="546" font-size="15.5" font-weight="700" fill="#fbbf24">Watchpoints · 架构诊断断点（排查门禁失效时的第一站）</text>
+
+    <rect x="64" y="566" width="330" height="136" rx="8" fill="#1e293b" stroke="#475569"/>
+    <text x="82" y="592" font-size="13.5" font-weight="700" fill="#93c5fd">断点 1 · 接线漏网</text>
+    <text x="82" y="616" font-size="12" fill="#e2e8f0">「不在 run-gates.ts 里」不等于没跑；</text>
+    <text x="82" y="636" font-size="12" fill="#e2e8f0">同时核查 package.json、lefthook.yml</text>
+    <text x="82" y="656" font-size="12" fill="#e2e8f0">与 .github/workflows/。</text>
+    <text x="82" y="682" font-size="11.5" fill="#94a3b8">只靠人记清单必然漏掉 pre-merge 检查</text>
+
+    <rect x="415" y="566" width="330" height="136" rx="8" fill="#1e293b" stroke="#475569"/>
+    <text x="433" y="592" font-size="13.5" font-weight="700" fill="#fcd34d">断点 2 · 策略静默降级</text>
+    <text x="433" y="616" font-size="12" fill="#e2e8f0">合并策略变量缺失或拼写错误不会报错，</text>
+    <text x="433" y="636" font-size="12" fill="#e2e8f0">而是静默按 report（只警告不拦合并）</text>
+    <text x="433" y="656" font-size="12" fill="#e2e8f0">执行，导致主干看似有门禁实则放行。</text>
+    <text x="433" y="682" font-size="11.5" fill="#94a3b8">排查：核查 Policy 作业注解级别是 warning 还是 error</text>
+
+    <rect x="766" y="566" width="330" height="136" rx="8" fill="#1e293b" stroke="#475569"/>
+    <text x="784" y="592" font-size="13.5" font-weight="700" fill="#fca5a5">断点 3 · 代理自证与空壳</text>
+    <text x="784" y="616" font-size="12" fill="#e2e8f0">Linter 变绿 ≠ 语义正确；单测绕过真</text>
+    <text x="784" y="636" font-size="12" fill="#e2e8f0">实入口、刷新快照录进错结果、空语料</text>
+    <text x="784" y="656" font-size="12" fill="#e2e8f0">返回 0，都会制造全绿假象。</text>
+    <text x="784" y="682" font-size="11.5" fill="#94a3b8">验证法则：先注入回归看门禁变红，再撤回</text>
+  </g>
+</svg>

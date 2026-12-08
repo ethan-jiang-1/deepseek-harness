@@ -16,6 +16,7 @@
 | `skill-and-enforcement.svg` | [`../03-skills-as-procedural-memory.md`](../03-skills-as-procedural-memory.md) |
 | `participation-ladder.svg` | [`../04-paved-road-and-participation.md`](../04-paved-road-and-participation.md) |
 | `feedback-layers.svg` | [`../05-executable-feedback.md`](../05-executable-feedback.md) |
+| `gate-bypass-economics.svg` | [`../05-executable-feedback.md`](../05-executable-feedback.md) |
 | `runtime-queries.svg` | [`../06-runtime-inspection.md`](../06-runtime-inspection.md) |
 | `content-maintenance-forms.svg` | [`../08-repository-taxonomy.md`](../08-repository-taxonomy.md) |
 | `multi-repo-platform-legibility.svg` | [`../09-platform-and-multi-repo-legibility.md`](../09-platform-and-multi-repo-legibility.md) |

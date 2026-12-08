@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="720" viewBox="0 0 1160 720" role="img" aria-labelledby="title desc">
+  <title id="title">调度硬不变量、环内诊断排除与退役决策闭环</title>
+  <desc id="desc">左侧拆解 run-gates.ts 的调度硬不变量与防信号伪装机制，右侧对比编辑期为何排除 LSP 诊断以及空语料盲区，底部给出架构诊断断点与退役三判据。</desc>
+  <defs>
+    <marker id="arrDark2" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <rect width="1160" height="720" rx="14" fill="#f8fafc"/>
+  <g font-family="PingFang SC, Microsoft YaHei, system-ui, sans-serif">
+    <text x="40" y="46" font-size="22" font-weight="700" fill="#0f172a">调度硬不变量、环内边界与退役判据：门禁本身如何不腐化</text>
+    <text x="40" y="72" font-size="13.5" fill="#475569">「结果可见」只解决知不知道挂了；「跳过语义」「防信号假死」「空语料守卫」与「有据退役」才决定体系能否长期可信</text>
+
+    <!-- Left panel: run-gates.ts Hardcore Invariants -->
+    <rect x="40" y="98" width="528" height="360" rx="12" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+    <rect x="40" y="98" width="528" height="40" rx="12" fill="#0f172a"/>
+    <rect x="40" y="126" width="528" height="12" fill="#0f172a"/>
+    <text x="60" y="124" font-size="15" font-weight="700" fill="#f8fafc">左侧内核：scripts/run-gates.ts 调度器的四条硬防线</text>
+
+    <rect x="60" y="154" width="488" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="76" y="176" font-size="13" font-weight="700" fill="#1d4ed8">1. 图预检（validateGateGraph）</text>
+    <text x="76" y="198" font-size="12" fill="#334155">开跑前校验全部 needs / after 引用存在性，三色 DFS 拦截任何依赖环</text>
+
+    <rect x="60" y="226" width="488" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="76" y="248" font-size="13" font-weight="700" fill="#047857">2. 依赖语义分离（needs vs after）</text>
+    <text x="76" y="270" font-size="12" fill="#334155">needs 要求前置 passed（否则跳过）；after 仅要求前置已落定（无论成败）</text>
+
+    <rect x="60" y="298" width="488" height="66" rx="8" fill="#fff1f2" stroke="#fda4af"/>
+    <text x="76" y="320" font-size="13" font-weight="700" fill="#9f1239">3. 跳过等价于失败（非 allowFailure）</text>
+    <text x="76" y="342" font-size="12" fill="#334155">status === "failed" || status === "skipped" 一律返回 1；</text>
+    <text x="76" y="357" font-size="11.5" fill="#be123c">彻底堵死「前置构建挂了，下游全跳过却看似整批通过」的假绿</text>
+
+    <rect x="60" y="374" width="488" height="68" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="76" y="396" font-size="13" font-weight="700" fill="#92400e">4. aborted 标记防信号伪装</text>
+    <text x="76" y="418" font-size="12" fill="#334155">fail-fast 中止后，即便子进程捕获 SIGTERM 强行返回 0，只要 aborted === true，</text>
+    <text x="76" y="433" font-size="11.5" fill="#b45309">仍强制重写为 skippedByFailFast 并丢弃半截输出，不认作 passed</text>
+
+    <!-- Right panel: In-Loop Boundary & Empty Corpus -->
+    <rect x="592" y="98" width="528" height="360" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="592" y="98" width="528" height="40" rx="12" fill="#eef2ff"/>
+    <rect x="592" y="126" width="528" height="12" fill="#eef2ff"/>
+    <text x="612" y="124" font-size="15" font-weight="700" fill="#3730a3">右侧边界：为什么环内没有 Lint，以及空语料怎么漏过</text>
+
+    <rect x="612" y="154" width="488" height="132" rx="8" fill="#f8fafc" stroke="#c7d2fe"/>
+    <text x="628" y="178" font-size="13" font-weight="700" fill="#3730a3">编辑期两件相邻设施（均非语义 Lint）</text>
+    <text x="628" y="200" font-size="12" fill="#334155">• dsh-tool-lsp：仅 4 项只读导航；诊断被刻意排除，因为尚未定义</text>
+    <text x="628" y="218" font-size="12" fill="#4338ca">  新鲜度失效与同位置累积规则（直接塞进上下文会污染模型决策）</text>
+    <text x="628" y="242" font-size="12" fill="#334155">• dsh-fs-observation-policy：读后写状态闸（FS_NOT_OBSERVED /</text>
+    <text x="628" y="260" font-size="12" fill="#334155">  FS_STALE_VERSION），只管操作许可，且在基础组合默认 disabled: true</text>
+
+    <rect x="612" y="300" width="488" height="142" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="628" y="324" font-size="13" font-weight="700" fill="#991b1b">空语料安静通过（实测零效力现场）</text>
+    <text x="628" y="346" font-size="12" fill="#334155">verify-skill-invocation-metadata.ts 扫描 */agents/openai.yaml；</text>
+    <text x="628" y="364" font-size="12" fill="#334155">但 .agents/skills/.gitignore 忽略该文件，脚本又没有空集合守卫。</text>
+    <rect x="628" y="376" width="456" height="32" rx="5" fill="#1e293b"/>
+    <text x="640" y="397" font-family="monospace" font-size="11.5" fill="#4ade80">0 cross-product skill policy pair(s) aligned. (exit=0)</text>
+    <text x="628" y="428" font-size="11.5" font-weight="700" fill="#b91c1c">缺少「每条门禁拦截过多少真错」的效力账本，零扫描门禁会长期存活</text>
+
+    <!-- Bottom: Retirement Criteria & Watchpoints -->
+    <rect x="40" y="484" width="1080" height="206" rx="12" fill="#0f172a"/>
+    <text x="64" y="518" font-size="15.5" font-weight="700" fill="#fbbf24">Watchpoints · 退役三判据（参考 Knip 退役档案）与失效识别</text>
+
+    <rect x="64" y="538" width="330" height="128" rx="8" fill="#1e293b" stroke="#475569"/>
+    <text x="82" y="564" font-size="13.5" font-weight="700" fill="#34d399">退役判据 ① &amp; ②</text>
+    <text x="82" y="588" font-size="12" fill="#e2e8f0">1. 所覆盖的失败类已有更窄实现接住；</text>
+    <text x="82" y="608" font-size="12" fill="#e2e8f0">2. 例外清单本身沦为维护负债，迫使普通</text>
+    <text x="82" y="626" font-size="12" fill="#e2e8f0">   业务改动去同步一份失真的静态图。</text>
+    <text x="82" y="648" font-size="11.5" fill="#94a3b8">宽信号低信噪比时，果断砍掉比硬维持更省</text>
+
+    <rect x="415" y="538" width="330" height="128" rx="8" fill="#1e293b" stroke="#475569"/>
+    <text x="433" y="564" font-size="13.5" font-weight="700" fill="#60a5fa">退役判据 ③（写出重启门槛）</text>
+    <text x="433" y="588" font-size="12" fill="#e2e8f0">未来同类检查必须原生理解清单驱动加载、</text>
+    <text x="433" y="608" font-size="12" fill="#e2e8f0">生成产物与 Host/Client 双编译面，且不需</text>
+    <text x="433" y="626" font-size="12" fill="#e2e8f0">要每工作区维护一份忽略清单。</text>
+    <text x="433" y="648" font-size="11.5" fill="#94a3b8">把「为什么现在不做」写成判据，不是待办</text>
+
+    <rect x="766" y="538" width="330" height="128" rx="8" fill="#1e293b" stroke="#475569"/>
+    <text x="784" y="564" font-size="13.5" font-weight="700" fill="#fca5a5">诊断断点 · 编排 vs 实现分离</text>
+    <text x="784" y="588" font-size="12" fill="#e2e8f0">清单与调度在 scripts/，但实际拒绝实现</text>
+    <text x="784" y="608" font-size="12" fill="#e2e8f0">分散在 scripts/、benchmarks/（性能预算）</text>
+    <text x="784" y="626" font-size="12" fill="#e2e8f0">与 packages/（如 Typert、快照语料校验）。</text>
+    <text x="784" y="648" font-size="11.5" fill="#94a3b8">只盯 scripts/ 会漏掉包内自检与构建期断言</text>
+  </g>
+</svg>

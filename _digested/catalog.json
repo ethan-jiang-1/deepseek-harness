@@ -1638,7 +1638,7 @@
         },
         {
           "file": "10-gate-admission-and-retirement.md",
-          "title": "10 — 规则的准入与退役：判定面、阻塞权与逃生舱",
+          "title": "10 — 规则的准入与退役：判定面、阻塞权、调度内核与逃生舱",
           "role": "mechanism",
           "verifiedAt": "9c2670d3bce5275e0d1610272958121af87787bb",
           "status": "reverified",

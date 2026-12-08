@@ -74,8 +74,11 @@ Coding Agent 没有社交羞耻，它面对的唯一奖励函数就是终端退�
 
 > 三层接线全貌（`lefthook.yml`、`scripts/run-gates.ts`、GitHub `Policy` 工作流）与复现命令，见 [`03 · DSH 门禁网络全景与三大盲区`](./03-dsh-gate-network-inventory-and-blind-spots.md)。
 
-### 3. 顺带一问：为什么 DSH 不把 Lint 塞进 Agent 的工具环里（边写边报错）？
-很多人觉得“让 Agent 每次 `edit` 完文件就立刻跑一遍 LSP 诊断”岂不是更好？DSH 在 [`packages/lsp/lsp/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/lsp/lsp/README.md) 里明明白白解释了为什么暂缓：**难题不在跑得多快，而在诊断的生命周期——旧诊断何时失效、多文件编辑怎么累积、刚改完哪一条还算数？** 这些规则没理清之前，把漂移的诊断塞进上下文只会干扰模型。因此 DSH 环内只留只读导航（定义/引用/实现/悬停），真正的代码体检留在 Git 钩子与 CI。
+### 3. 先说清一个常见误解：DSH 原生有没有显性的 Linter？
+
+答案必须拆成两侧来看，否则极易把“开发主仓”和“运行时产品”搞混：
+- **在“开发主仓（Repo Harness）”侧，有很重的显性 Linter 与自研门禁**：主力引擎是 Oxlint（[`.oxlintrc.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.oxlintrc.json) 开启 `typeAware: true`，挂在 `pnpm run lint`、`lefthook.yml` 和 `scripts/run-gates.ts`），外加 82 个 `verify-*.ts`、`check-*`、`jscpd` 等自研检查共同组成 Quality Gates。
+- **在“运行时产品（Agent Runtime）”侧，没有原生的显性 Linter 工具**：[`docs/tool-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/tool-catalog.md) 暴露给模型的工具集里没有任何 `lint` 或 `diagnostics` 工具；[`packages/lsp/lsp/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/lsp/lsp/README.md) 明确只提供四种只读导航（跳转定义、查找引用、查找实现、悬浮文档）并显式排除了诊断——**难题不在跑得多快，而在诊断的生命周期**：旧诊断何时失效、多文件编辑怎么累积、刚改完哪一条还算数？这些规则没理清之前，把漂移的诊断塞进上下文只会干扰模型。因此编辑期最多只有默认关闭的读后写权限闸（`fs-observation-policy`），代码级体检全部放在 Git 钩子与 CI 门禁侧。
 
 ---
 

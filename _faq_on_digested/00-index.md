@@ -81,7 +81,7 @@ _faq_on_digested/
 | 29 | [`keyless` 在 DSH 测试体系里到底按什么判据界定？它能证明什么、证不了什么？](./29_keyless-meaning-boundaries/question.md) | [`keyless` 唯一判据与边界：只看单次运行有没向真实模型服务商发请求（塞 `*-no-call` 假 Key、跑 `refresh` 写盘都算 `keyless`），解析 `record + replay` 如何破除组装盲区及五档测试证据上限](./29_keyless-meaning-boundaries/answer.md) |
 | 30 | [Schemastery 是什么，DSH 又怎样把相关质量做好？](./30_schemastery-basics/question.md) | [可执行配置声明：类型与运行时解析、Standard Schema、volatile 即时更新、设置与 JSON Schema 分工；附主仓真实装配/失败恢复/文档防漂移做法，以及对质量体系归纳的逐项核验](./30_schemastery-basics/answer.md) |
 | 31 | [怎样定义、配置和验证 Agent Preset，并在长期开发中维持高质量？](./31_preset-quality/question.md) | [以 DSH 原生机制维护 preset：真实组合、模型输入快照、固定模型流与真实工具回放、独立工作区验收、source/artifact 检查及开发迭代闭环；配 SVG 和原生 skill 开发走查，company-pack 作为补充案例](./31_preset-quality/answer.md) |
-| 32 | [Linter 和门禁到底能证明什么？为什么规则全绿、线上照崩，往 Agent 仓库加检查怎么才不会被绕过？](./32_linter-verdict-scope-and-bypass-economics/question.md) | [安检门谱系、绕过经济学与硬核防线：配 5 张架构/博弈图，从 `postmortem 0001`/`0002` 讲透「绿灯只管一道门」、三条 Agent 消警近道与 1,732 处抑制缺口、DSH 三层接线与 `0 aligned` 实测盲区，以及 Rice 定理、`run-gates.ts` / AST 棘轮源码解剖与 Diff 抑制审计方案](./32_linter-verdict-scope-and-bypass-economics/answer.md) |
+| 32 | [质量门禁和 Linter 到底能证明什么？DSH 原生有没有内置 Linter，往 Agent 仓库加检查怎么才不会被绕过？](./32_quality-gates-limits-and-bypass/question.md) | [质量门禁的证明边界、绕过经济学与硬核防线：配 5 张图，先拆清「开发仓有 Oxlint + 门禁网、运行时产品无原生 Linter」，再讲透 `postmortem 0001`/`0002`「绿灯只管一道门」、三条 Agent 消警近道与 1,732 处抑制缺口、DSH 三层接线与 `0 aligned` 盲区，以及 Rice 定理、`run-gates.ts` / AST 棘轮源码解剖与 Diff 抑制审计方案](./32_quality-gates-limits-and-bypass/answer.md) |
 
 ### 历史编号演进说明
 

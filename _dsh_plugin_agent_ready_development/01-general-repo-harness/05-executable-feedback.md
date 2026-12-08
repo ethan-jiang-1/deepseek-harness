@@ -51,6 +51,56 @@ Coding agent 在缺乏硬护栏的代码库里工作时，会表现出惊人一�
 
 与此同时，好的 Harness 同样敢于**删掉投入产出比失衡的冗余检查层**。DSH 早期曾维护过一套平行的运行时不变量子系统（`@deepseek-ai/dsh-invariants`、各包 `./invariant` 导出与配套门禁），后来在 [`remove-runtime-invariants` 升级指南](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.md) 中将其彻底退役，改为由常驻规则、真实入口会话回放快照与语义评审共同守住诸如“模型可见即已记录”的跨层不变量。这一取舍给所有架构师敲响了警钟：**不要在业务代码之外再造一套需要双倍维护的平行运行时断言框架；把静态不变式交给编译与门禁脚本，把动态行为交给真实入口回放测试。**
 
+## 门禁防空心化：Agent 绕过经济学与出口治理
+
+人类程序员在红灯面前有社交羞耻感——随手加一行 `lint-disable` 或删掉严格断言会在 Code Review 里被同事质疑；Coding Agent 没有羞耻感，它只优化一个标量：**`exit code === 0`**。于是检查体系的实际约束力不再取决于文档有多严厉，而取决于一个经济比值：**`修复根因成本 ÷ 绕过检查成本`**。一旦“贴免检条”比“修好类型或边界”便宜十倍，规则就会在几轮反馈循环内被系统性架空。
+
+![Agent 绕过经济学与门禁防空心化三道防线](./figures/gate-bypass-economics.svg)
+
+| Agent 高频绕过近道 | 典型退化写法（全绿但埋雷） | 通用工程反制（语言无关） |
+|---|---|---|
+| **① 贴免检条（出口零审计）** | 入口把 Linter 规则锁死，但 Agent 在 PR 里顺手插入文件级禁用或无理由覆盖率忽略注释，甚至把之后新增的几十行告警一起吞掉 | **Diff 级抑制审计**：拒绝文件级/无规则名宽豁免；仅审计新增行，要求带具体规则名与 `-- <实质性理由>` |
+| **② 假修真吞（报错建议反噬）** | 报错提示“别用裸异常捕获”，Agent 精确抄写建议模板改成 `catch (err) { if (err instanceof Error) return fallback }`——告警消失，错误继续被静默吞掉 | **契约型报错文案**：报错只说明要守住的行为契约（“非预期错误必须向上传播”），不给偷懒语法模板，并配故障注入测试 |
+| **③ 空跑与刷指标** | 扫描目标目录被 `.gitignore` 或空 glob 过滤，脚本静默输出 `0 aligned` 并退出 `0`；或写出“调用函数但断言为空”的测试凑满覆盖率 | **非空语料守卫 + 变异测试**：所有扫描型门禁强制断言 `items.length >= minExpected` 并打印分母；用植入缺陷验证断言真会失败 |
+
+### 可复制的通用防空心化代码守卫（不绑定特定框架）
+
+下面两段极轻量的纯 Node 检查逻辑可直接放入任何语言的仓库 CI（配合 `git diff` 与扫描脚本）堵住出口与空跑漏洞：
+
+```js
+// 1. Diff 级抑制审计片段：只卡 PR 新增行，封杀文件级宽豁免与无理由忽略（适用任意语言注释语法）
+import { execFileSync } from 'node:child_process'
+
+const diff = execFileSync('git', ['diff', '--unified=0', 'origin/main...HEAD'], { encoding: 'utf8' })
+for (const line of diff.split('\n')) {
+  if (!line.startsWith('+') || line.startsWith('+++')) continue
+  const added = line.slice(1)
+  // 拦截文件级块禁用或未写明规则名的行内禁用
+  if (/\/\*\s*(?:oxlint|eslint)-disable\b/.test(added) || /\/\/\s*(?:oxlint|eslint)-disable-next-line\s*(?:--.*)?$/.test(added)) {
+    throw new Error(`Forbidden broad lint disable in diff: ${added.trim()}`)
+  }
+  // 拦截新增但缺少实质性理由（-- <不少于15字符>）的抑制/覆盖率忽略/类型忽略
+  if (/(?:disable-next-line|@ts-expect-error|v8 ignore|noqa|type:\s*ignore)/.test(added) && !/(?:--|#|\/\/)\s*\S.{13,}/.test(added)) {
+    throw new Error(`New suppression must include a concrete rationale: ${added.trim()}`)
+  }
+}
+
+// 2. 扫描型门禁通用的空语料守卫：杜绝“扫到 0 个目标却退出码 0”的假绿
+export function assertNonEmptyCorpus(gateName, targets, minExpected = 1) {
+  if (targets.length < minExpected) {
+    throw new Error(`${gateName}: matched only ${targets.length} target(s) (expected >= ${minExpected}); refusing silent exit 0.`)
+  }
+}
+```
+
+### 规则本身的生命周期：准入、观测期与有据退役
+
+门禁不是一次性配置，而是一个需要防膨胀、防腐化的软件系统：
+
+- **准入四问**：① 要防的失败是否已有更窄的既有检查覆盖；② 它查的是可判定的结构/类型，还是只能靠独立运行态或人工判断的语义；③ 报错是否指向行为契约且不提供偷懒模板；④ 是否已用故障注入亲眼看它变红（Prove-Red）。
+- **观测期优先（默认 `report`，稀缺 `block`）**：新检查上线先以只警告不阻断运行一到两周，校准误报率与 Agent 绕过率；**只把阻塞权授予“误报极低 + 漏报代价高 + 绕过通道已封堵”的一小撮核心守卫**。
+- **有据退役**：当一条宽口径检查已被更窄的确定性门禁接管、且它的例外清单沦为日常开发的维护负债时，果断退役并写清“退役后由谁兜底”以及“未来重启所需的前提条件”（例如 DSH 在 [`remove-knip` 历史决策记录](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-08-19-remove-knip.md) 中的退役三判据）。
+
 ## 本地聚焦选测与远端 CI 的双层协同
 
 拥有几十条检查命令并不意味着每次改一行文档都要在本地把全仓单测跑一遍。DSH 通过 `dsh-pre-push-checks` Skill 引导 agent 先分析待推送 diff 触碰了哪些包、配置或文档表面，只挑选能精确覆盖该改动面的最小本地检查组合；而 `.github/workflows/` 则在受控权限与干净环境下承担全量覆盖率、跨操作系统矩阵与打包冒烟（本地选测细则见 [门禁与本地检查参考](../03-dsh-sdlc-reference/04-gates-and-local-checks.md)，远端事件编排见 [Issue、PR 与合并生命周期](../03-dsh-sdlc-reference/02-issue-pr-lifecycle.md)，模型请求与外部世界断言规范见 [Agent 契约证据](../03-dsh-sdlc-reference/12-agent-contract-evidence.md)）。

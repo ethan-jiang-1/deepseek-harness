@@ -15,6 +15,7 @@
 | `github-event-flow.svg` | [`../02-issue-pr-lifecycle.md`](../02-issue-pr-lifecycle.md) |
 | `plan-vs-enforcement.svg` | [`../03-plan-and-sandbox.md`](../03-plan-and-sandbox.md) |
 | `evidence-routing.svg` | [`../04-gates-and-local-checks.md`](../04-gates-and-local-checks.md) |
+| `gate-integrity-and-escapes.svg` | [`../04-gates-and-local-checks.md`](../04-gates-and-local-checks.md) |
 | `agent-contract-evidence.svg` | [`../12-agent-contract-evidence.md`](../12-agent-contract-evidence.md) |
 | `test-drives-the-change.svg` | [`../12-agent-contract-evidence.md`](../12-agent-contract-evidence.md) |
 | `three-red-cases.svg` | [`../12-agent-contract-evidence.md`](../12-agent-contract-evidence.md) |

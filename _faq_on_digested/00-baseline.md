@@ -40,7 +40,7 @@
 | 29 keyless 边界 | `dsh-v0.2.2-rc.5` | reverified | 重组为 `answer` + `01..02`；唯一判据、哨兵假 Key、`refresh` 语义与五档测试证据按 rc.5 核 |
 | 30 Schemastery 与质量实践 | `dsh-v0.2.2-rc.5` | reverified | 对齐 `agent-loop/src/index.ts#L294-L306` 与 `.agents/skills/dsh-doc-writing/SKILL.md`；覆盖解析语义、Standard Schema、volatile、设置/投影/目录及主仓质量措施 |
 | 31 Preset 长期质量 | `dsh-v0.2.2-rc.5` | reverified | 对齐统一 `dsh-doc/references/*`、`web-app` `tool-office` 装配、`apps/cli/tests/web-agent-presets.e2e.ts` 等当前行号与对象职责/行为验收矩阵 |
-| 32 Linter 判定面与绕过经济学 | `dsh-v0.2.2-rc.5` | reverified | 四道安检门与十类判定面光谱、绕过经济学与抑制治理、DSH 三层接线与硬核防线；核对 `scripts/run-gates.ts`（`allowFailure`、失败/跳过聚合、`aborted` 防伪装）、`lefthook.yml` 延迟预算、`.oxlintrc.json`、`.oxlintrc.staged.json`、`lint-rule-fingerprint.spec.ts`、`oxlint-contract.spec.ts`、`verify-no-unknown-casts.ts`、`.jscpd.json`、`packages/lsp/lsp/README.md`、`verify-skill-invocation-metadata.ts`（实测 `0 aligned, exit=0`），以及 `Policy` 三档模式与 `pre-merge-check.ts`。规模类读数附重算命令，见 `03` 末尾复算命令一节 |
+| 32 质量门禁边界与防绕过 | `dsh-v0.2.2-rc.5` | reverified | 四道安检门与十类判定面光谱、绕过经济学与抑制治理、DSH 三层接线与硬核防线；核对 `scripts/run-gates.ts`（`allowFailure`、失败/跳过聚合、`aborted` 防伪装）、`lefthook.yml` 延迟预算、`.oxlintrc.json`、`.oxlintrc.staged.json`、`lint-rule-fingerprint.spec.ts`、`oxlint-contract.spec.ts`、`verify-no-unknown-casts.ts`、`.jscpd.json`、`packages/lsp/lsp/README.md`、`verify-skill-invocation-metadata.ts`（实测 `0 aligned, exit=0`），以及 `Policy` 三档模式与 `pre-merge-check.ts`。规模类读数附重算命令，见 `03` 末尾复算命令一节 |
 
 ## 版本号能写在哪
 
