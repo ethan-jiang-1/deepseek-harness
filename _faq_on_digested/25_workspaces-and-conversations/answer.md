@@ -8,7 +8,7 @@
 2. **四个经常被混为一谈的“目录与归属”各管一摊**：启动进程时的 `process.cwd()` 只做缺省兜底；会话创建时写死在日志头的 `SessionHeader.cwd` 锁定**原始项目与沙箱可写边界（`sandboxPolicy`）**；会话内可随 `working_directory` 工具切换的 `ctx.workingDirectory` 决定**当前轮工具执行的有效工作目录**；而左侧边栏分组只认 **`Workspace` 记录里的 `sessionIds` 名册**。
 3. **会话靠显式 `attach` 挂进工作区，`Ungrouped` 是前端实时算出来的差集**：目录路径一致只是入组校验的门票，只有真正调用过 `attachSession` 的会话才会进入 `sessionIds` 名册；后端根本不存在叫 `Ungrouped` 的分组，它是客户端用“侧栏可见主会话 − 所有活跃 Workspace 已认领的会话”做减法得出的兜底视图。
 
-想看底层存储结构、入组校验与会话中途切目录的完整联动，跳读 [`01-workspace-entity-and-sidebar-grouping.md`](./01-workspace-entity-and-sidebar-grouping.md)；想排查与清理本机 `$DSH_HOME` 里的未分组残留，直接看 [`02-diagnosing-and-cleaning-up-sessions.md`](./02-diagnosing-and-cleaning-up-sessions.md)。
+想看底层存储结构、入组校验与会话中途切目录的完整联动，跳读 [`01-workspace-entity-and-sidebar-grouping.md`](./01-workspace-entity-and-sidebar-grouping.md)；想排查与清理本机 `$DSH_HOME` 里的未分组残留，直接看 [`02-diagnosing-and-cleaning-up-sessions.md`](./02-diagnosing-and-cleaning-up-sessions.md)；想批量把各工作区列表压回「最近 N 条」、或修复幽灵行，看 [`03-cap-conversation-list-via-registry.md`](./03-cap-conversation-list-via-registry.md)。
 
 ---
 
@@ -88,6 +88,7 @@
 |---|---|
 | `workspace.json` 存储结构、四道入组门与五步校验、前端 `deriveGroups` 投影细节，以及启动跟随与中途切目录的完整时序 | [`01-workspace-entity-and-sidebar-grouping.md`](./01-workspace-entity-and-sidebar-grouping.md) |
 | 为什么日常 `~/.dsh` 会攒出几十个工作区与未分组会话（含 31 工作区 / 58 未分组会话实测拆解），以及分角色安全清理手册 | [`02-diagnosing-and-cleaning-up-sessions.md`](./02-diagnosing-and-cleaning-up-sessions.md) |
+| 列表涨到一百多条后怎么批量压回「最近 N 条」；外部搬文件不改注册表造成的幽灵行（列表里有、点开找不到）怎么诊断修复（含 2026-12-13 事故实测与压制 playbook） | [`03-cap-conversation-list-via-registry.md`](./03-cap-conversation-list-via-registry.md) |
 | 子系统文档、前后端源码路径、历史决策记录（Agent Notes）与只读排查脚本汇总 | [`reference.md`](./reference.md) |
 
 > 核验状态见 [核验基线登记](../00-baseline.md)。

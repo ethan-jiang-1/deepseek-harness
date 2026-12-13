@@ -33,7 +33,7 @@
 | 22 规格漂移 | `dsh-v0.2.2-rc.5` | reverified | 重组为 `answer` + `01..03` + `reference`；运行时投影/压缩、18 对生成器 `--check` 门禁（加 `verify-persistence-changes --check`）与历史转向提交按 rc.5 核 |
 | 23 发布物形态 | `dsh-v0.2.2-rc.5` | reverified | 重组为 `answer` + `01..03` + `reference`（保留 `upgrade-dsh-global.sh`）；Node `>=24.9.0` 与发布规则按 rc.5 核，社区反馈为 2026-10-25 快照 |
 | 24 插件发布与数据 | `dsh-v0.2.2-rc.5` | reverified | 独立聚焦插件与智能体作者：`dsh.bundle.patch`、`BundleInfo.update`（`'registry' \| 'git'`）、`node >=24.9.0`、`cordis ^4.1.0` 与 `dsh-doc` 引用按 rc.5 核 |
-| 25 Workspace | `dsh-v0.2.2-rc.5` | reverified | 重组为 `answer` + `01..02` + `reference`；`workspace.json`、`ctx.workingDirectory` 与 Node `>=24.9.0` 入口按 rc.5 核，含 2026-10-27 本机案例读数 |
+| 25 Workspace | `dsh-v0.2.2-rc.5` | reverified | 重组为 `answer` + `01..03` + `reference`；`workspace.json`、`ctx.workingDirectory` 与 Node `>=24.9.0` 入口按 rc.5 核，含 2026-10-27 与 2026-12-13 两次本机案例读数（03 为 2026-12-13 幽灵行修复与列表压制实测 playbook） |
 | 26 定制工作台发行 | `dsh-v0.2.2-rc.5` | reverified | 由原 `24/release/` 独立成篇：以 Kanban Studio 串联 Profile 组装、`$DSH_HOME` 隔离、`cordis ^4.1.0`、`Node >=24.9` 与生命周期，按 rc.5 与隔离冒烟核 |
 | 27 运行时编排 | `dsh-v0.2.2-rc.5` | reverified | 重组为 `answer` + `01..03`；`tool-executor-ptc`、`subagent`、`workflow`、已转正 `packages/team/` `agent-team`、RFC 5545 `rrule` 调度与 `goal`/`ralph` 契约按 rc.5 核 |
 | 28 探针工作法 | `dsh-v0.2.2-rc.5` | reverified | 重组为 `answer` + `01..02` + `reference`；4 个主仓夹具实例按 rc.5 实测核对，外仓 `probes/` 读数为 2026-11-10 本机清点 |

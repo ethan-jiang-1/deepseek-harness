@@ -72,3 +72,5 @@
 1. **先只读核对路径**：用 [`reference.md`](./reference.md#四本地只读体检脚本) 中的只读脚本确认目标会话的 `SessionHeader.cwd` 经 `fs.realpath` 解析后，与目标工作区的 `workspace.path` 逐字符一致（注意 macOS 下 `/var` → `/private/var` 等符号链接差异）。
 2. **彻底关闭正在运行的 Web / Desktop 宿主进程**，并先备份一份 `$DSH_HOME/storages/workspace.json`。
 3. **只走官方 `ctx.workspaceRegistry` API 写入，绝不手拼 JSON**：在挂载了 `@deepseek-ai/dsh-workspace`（及配套 `sessionPersistence`、`storageDomain`）的宿主上下文中，先调用 `const ws = await ctx.workspaceRegistry.create(targetPath)` 获取或创建对应工作区，再对符合路径条件的会话逐条调用 `await ws.attachSession(sessionId)`。API 内部会自动完成五步合法性校验、前插名册、清理失效候选并原子刷新持久存储。
+
+另一个批量场景是反向操作：不改名册归属，而是把各工作区可见列表批量压回「最近 N 条」（登记归档），并处理外部搬文件不改注册表造成的「列表里有、点开找不到」幽灵行；该场景需要额外的幽灵对账与停机窗口纪律，完整步骤见 [`03-cap-conversation-list-via-registry.md`](./03-cap-conversation-list-via-registry.md)。
