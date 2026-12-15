@@ -81,7 +81,7 @@ Web 界面下拉框里的 **Standard / PTC / Minimal / Creator / Chat** 并不�
 
 | 你想细看哪个模式 | 去哪篇看 |
 |---|---|
-| Standard 的 40 个工具 Schema 怎么分组？为什么 `cordis_*`、`mcp_*`、`ralph` 被刻意挡在门外，而 `web_fetch` 却能进？ | [`01-standard-mode.md`](./01-standard-mode.md) |
+| Standard 的 32 个工具 Schema 怎么分组？为什么 `mcp_*`、`ralph`、`plugin_market` 被刻意挡在门外，而 `web_fetch` 与 `cordis_inspect` 却能进？ | [`01-standard-mode.md`](./01-standard-mode.md) |
 | PTC 怎么靠 `tool-registry-ptc` 把几十次工具往返压成 1 次？躲在代码里的子调用怎么过审批和记日志？ | [`02-ptc-mode.md`](./02-ptc-mode.md) |
 | Minimal 的 `complete: true` 屏蔽了多彻底？持久终端怎么接管跨步状态？怎么做公平的 A/B 对照？ | [`03-minimal-mode.md`](./03-minimal-mode.md) |
 | Creator 多出来的 `cordis_inspect_*`、`!ctx.get('profileContext')` 条件开关与统一指南技能 `dsh-doc` 怎么跑通自扩展闭环？ | [`04-creator-mode.md`](./04-creator-mode.md) |
