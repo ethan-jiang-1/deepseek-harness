@@ -40,7 +40,7 @@ hooks（Claude Code / Codex 桥）把外部 permission 决策映射成 `pre-exec
 
 投影需要完整声明历史：缺少 `toolHistory`，或辅助请求前缀遗漏所需更新消息时，回退为当前工具声明并过滤 developer 消息。
 
-DeepSeek wire 侧把保留的 developer 块序列化成 system-role 的 `tool_addition` / `tool_removal` tool 引用，`defer_loading` 声明按 schema 字段透传（`packages/llm/llm-deepseek/src/serialize.ts`）。内置唯一声明者 `deepseek-flash` 用 `addition-only`（`models.ts`，catalog Schemastery 校验在 `config.ts`）。tool 模式可被官方 listing 的 `api_capabilities.anthropic_messages.tool_update` 覆盖：`in-history` / `addition-only` 照收，省略保留内建，其他值按 `leading-only` 移除（`listed-catalog.ts`）。未声明模式的 route 在可见 schema 集变化时使 `startsSeries` 成立（`packages/core/agent-loop/src/agent.ts` 的 `preparedCall?.toolUpdate === undefined && this.toolsChanged(assembly.tools)` 条件）。
+DeepSeek wire 侧把保留的 developer 块序列化成 system-role 的 `tool_addition` / `tool_removal` tool 引用，`defer_loading` 声明按 schema 字段透传（`packages/llm/llm-deepseek/src/serialize.ts`）。内置唯一声明者 `deepseek-flash` 用 `addition-only`（`models.ts`，catalog Schemastery 校验在 `config.ts`）。tool 模式可被官方 listing 的 `api_capabilities.anthropic_messages.tool_update` 覆盖：`in-history` / `addition-only` 照收，省略保留内建，其他值按 `leading-only` 移除（`listed-catalog.ts`）。0.3.0 起「新 series」由 `agent/pre-step` 的 `PreStepDecision.startsRequestSeries`（`packages/core/agent/src/runtime-types.ts`）决定，loop 在第一步计算 `firstAttempt && decision.startsRequestSeries === true`（`packages/core/agent-loop/src/agent.ts:439`）；工具列表变化与 `developer/message` 的 `tool-addition`/`tool-removal` 块在 `buildRequest` 里另行记录（`:676` 起）。
 
 ## timeout 挂在 `tools/execute`
 

@@ -52,7 +52,7 @@ dispatch = () => {
 
 loop 的 `preStep()`：
 
-1. `inbox.claim(target, position.turn)` 与 `this.model.current()`、`this.loopCtx.tools.resolve({ agent: this, modelSelection: selection, signal })`（`packages/core/agent-loop/src/agent.ts:293-298`）
+1. `inbox.claim(target, position.turn)` 与 `this.model.current()`、`ToolStep.capture(this.loopCtx.tools, this)`（`packages/core/agent-loop/src/agent.ts:295`；0.3.0 起 `tools.resolve()` 由 `ToolStep.capture` 取代）
 2. `systemPrompt.assemble({ ...assembleContextFor(this, signal), modelSelection: selection, toolSet })`（`:300`）
 3. `waterfall('agent/pre-step', { messages: claimed, ...position, signal, modelSelection: selection }, inner)`（`:302-312`）
 

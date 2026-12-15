@@ -260,7 +260,7 @@ describe('greet-tool real Loader composition', () => {
     // 3. HMR 卸载清理验证：销毁插件 Fiber 后，工具注册表不残留旧 schema
     const targetEntry = activeEntries.find(entry => entry.options.id === 'greet-under-test')
     await targetEntry?.fiber?.dispose()
-    expect(context.tools.schemas().some(schema => schema.name === 'greet')).toBe(false)
+    expect(context.tools.getAll().some(tool => tool.name === 'greet')).toBe(false)
   })
 })
 ```

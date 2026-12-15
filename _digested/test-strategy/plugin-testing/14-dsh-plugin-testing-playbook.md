@@ -27,7 +27,7 @@
 async function harness(adapter: MockAdapter): Promise<Context> {
   const ctx = new Context()
   await mountAgentLoopTestDependencies(ctx)            // 真依赖栈：LLM→Session→投影→提示词→工具→agents
-  await ctx.plugin(AgentLoop, { agents: [] })
+  await ctx.plugin(AgentLoop)
   await ctx.plugin(ToolTodo, { allowParallelInProgress: true })   // 被测插件
   ctx.llm.registerAdapter(['mock'], adapter)           // 唯一 mock：脚本化模型
   return ctx
