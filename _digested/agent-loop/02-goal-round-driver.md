@@ -190,7 +190,7 @@ while (state.requested && !state.stopping) {
 2. 若 `change.operation === 'pause'` 且 agent 正在 `running`，且 `ctx.agents.currentInitiator() !== agent`（第 308-310 行），执行 `agent.cancel({ kind: 'user' }, { keepInbox: true })`。Web 按钮在 agent initiator 边界之外运行，所以 host 的 Pause 会**中止正在跑的 turn**；模型自己的 `update_goal pause` 在自身 turn 内运行（`currentInitiator() === agent`），正常跑完自己的 turn，不被中止。`keepInbox` 保留待处理输入。
 3. 其它 mutation 只做 checkpoint 标记与重新排程。
 
-idle 分支的 pause 竞态栅栏条件（`packages/goal/goal-round-driver/src/index.ts:283-286`）：仅在 `attempt` 满足 `(attempt.phase === 'queued' || attempt.phase === 'claimed' || attempt.cancelled)`、goal 仍为 `active + armed`，且**同时满足 `attempt.goalId === goal.id && attempt.revision === goal.revision`** 时才触发 `ctx.goals.pause(...)`。由于 resume 会递增 revision，「pause → 在被中止的 turn 收敛到 idle 之前立刻 resume」时旧 attempt 的 revision 不匹配，不会被误判再次 pause。测试分别覆盖 host pause 中止（`packages/goal/goal-round-driver/tests/goal-round-driver.spec.ts:358-375`）、pause 后立即 resume（同文件 `:377-394`）、model pause 跑完自己的 turn（同文件 `:396-423`，断言 `turn/end` 含 `completed` 不含 `aborted`）。
+idle 分支的 pause 竞态栅栏条件（`packages/goal/goal-round-driver/src/index.ts:283-286`）：仅在 `attempt` 满足 `(attempt.phase === 'queued' || attempt.phase === 'claimed' || attempt.cancelled)`、goal 仍为 `active + armed`，且**同时满足 `attempt.goalId === goal.id && attempt.revision === goal.revision`** 时才触发 `ctx.goals.pause(...)`。由于 resume 会递增 revision，「pause → 在被中止的 turn 收敛到 idle 之前立刻 resume」时旧 attempt 的 revision 不匹配，不会被误判再次 pause。测试分别覆盖 host pause 中止（`packages/goal/goal-round-driver/tests/goal-round-driver.spec.ts`）、pause 后立即 resume（同文件 `:377-394`）、model pause 跑完自己的 turn（同文件 `:396-423`，断言 `turn/end` 含 `completed` 不含 `aborted`）。
 
 ## 持久化检查点
 

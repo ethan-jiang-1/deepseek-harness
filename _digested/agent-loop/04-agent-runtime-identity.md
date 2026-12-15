@@ -27,11 +27,11 @@ Context 与 Agent 回答两个不同的问题：Context 是注册与生命周期
 
 - `AgentSetup` 的签名是 `(agentCtx: Context, agent: Agent)`（`packages/core/agent/src/index.ts:54`）：setup 回调同时拿到「注册落在哪个 Context」与「这次操作属于哪个 Agent」，无需从前者推后者。父创建子时，setup 回调的 Agent 参数是**子**，因果父由 initiator 边界或子代理运行时目录显式关联。
 - `AgentRegistry` 本身保持扁平的实时注册表：`AgentRegistry.register()` 与 loop 侧 `create`/`resume` 都统一通过单参 `enter(agent)`（`packages/core/agent/src/index.ts:457,474`、`packages/core/agent-loop/src/index.ts`）把 Agent 放进注册表，不再在 `CreateAgentOptions`、`ResumeAgentOptions` 或 `AgentRegistry` 上携带 `parentAgent`、`roots()` 或 `isOwnedBy()`。
-- **subagent 归属不靠 live registry 继承**：`SubagentActivationManager` 通过 `this.ownerCtx.agents.resume`/`create` 创建或恢复成员时不再传递 `parentAgent`（`packages/subagent/subagent/src/manager.ts:850-865`），子代理树系与激活关系由 `SubagentRuntime`（`subagent/catalog` 与 activation tree）显式持有，而非从 `Context` 或 `AgentRegistry` 反推。
+- **subagent 归属不靠 live registry 继承**：`SubagentActivationManager` 通过 `this.ownerCtx.agents.resume`/`create` 创建或恢复成员时不再传递 `parentAgent`（`packages/subagent/subagent/src/manager.ts`），子代理树系与激活关系由 `SubagentRuntime`（`subagent/catalog` 与 activation tree）显式持有，而非从 `Context` 或 `AgentRegistry` 反推。
 
 ### 对 subagent 的直接后果
 
-同一条原则决定了 subagent 的 model-selection 继承与消息投递都不依赖隐藏的 Context 反查：`tool-subagent` 的装载签名是 `apply(ctx, config)`（`packages/subagent/tool-subagent/src/index.ts:149`），在工具 execute 时直接读取持久投影 `subagentModelSelectionPolicy(subagentModelSelectionProjectionHandle, parent.session)`（`:281`）；host 侧对成员的消息投递走 `SubagentRuntime` 上的 `@Remote('prompt')`（`packages/subagent/subagent/src/index.ts:450-492`），转调 `manager.deliverPrompt(...)`（`packages/subagent/subagent/src/manager.ts:629`）。机制细节见 [`subagent/02-subagent-catalog.md`](../capability-seams/subagent/02-subagent-catalog.md)。
+同一条原则决定了 subagent 的 model-selection 继承与消息投递都不依赖隐藏的 Context 反查：`tool-subagent` 的装载签名是 `apply(ctx, config)`（`packages/subagent/tool-subagent/src/index.ts:149`），在工具 execute 时直接读取持久投影 `subagentModelSelectionPolicy(subagentModelSelectionProjectionHandle, parent.session)`（`:281`）；host 侧对成员的消息投递走 `SubagentRuntime` 上的 `@Remote('prompt')`（`packages/subagent/subagent/src/index.ts`），转调 `manager.deliverPrompt(...)`（`packages/subagent/subagent/src/manager.ts`）。机制细节见 [`subagent/02-subagent-catalog.md`](../capability-seams/subagent/02-subagent-catalog.md)。
 
 ## initiator 边界
 

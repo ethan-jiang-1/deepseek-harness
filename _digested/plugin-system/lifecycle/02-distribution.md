@@ -6,7 +6,7 @@
 
 ## 四条 spec 通道
 
-`InstallSpecKind` 是 pnpm 词汇表里的四种形态（`packages/boot/plugin-manager/src/types.ts:231`）：
+`InstallSpecKind` 是 pnpm 词汇表里的四种形态（`packages/boot/plugin-manager/src/types.ts`）：
 
 | 通道 | 例子 | 装了之后依赖写成什么 |
 |------|------|----------------------|
@@ -44,7 +44,7 @@ registry 配置类型是 `string | null`，`null` 表示「pnpm 自己配置里�
 
 ## 装之前先看清楚
 
-`inspect` 读的是一个 spec 命中什么，不装任何东西（`packages/boot/plugin-manager/src/index.ts:620`）。registry 名字经 `pnpm view` 在 profile 目录里问，所以同一套代理与认证配置生效；绝对路径读它自己的 `package.json`；git 与 tarball 只回答形态和来源主机。
+`inspect` 读的是一个 spec 命中什么，不装任何东西（`packages/boot/plugin-manager/src/index.ts`）。registry 名字经 `pnpm view` 在 profile 目录里问，所以同一套代理与认证配置生效；绝对路径读它自己的 `package.json`；git 与 tarball 只回答形态和来源主机。
 
 结果里的 `problem` 是封闭枚举（`types.ts:234-241`）：`invalid-spec`、`already-installed`、`not-found`、`not-a-package`、`not-a-bundle`、`network`、`unknown`。其中 `inspect` 用 `not-a-bundle` 描述「包存在、能装，但没有 `dsh.bundle` 声明」；应用内 `installBundle` 通道随后以 `ManagementError.code: 'not-bundle'` 拒绝并回滚（`packages/boot/plugin-manager/src/index.ts:1085`），CLI `dsh plugin` 通道则装成普通依赖并警告。
 

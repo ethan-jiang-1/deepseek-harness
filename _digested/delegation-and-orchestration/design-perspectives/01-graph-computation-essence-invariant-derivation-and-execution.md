@@ -48,7 +48,7 @@ export function taskReady(state: TeamState, task: TeamTaskSnapshot): boolean {
 }
 ```
 
-这就是「入度为零」条件的**逐任务版本**——一个任务 ready 当且仅当它的全部 blocker 已 completed。推导结果进入任务视图的 `ready` 字段（且仅当 `status === 'pending'`，`:53`）、`team_task_list` 的 `ready` 过滤参数（`packages/team/tool-agent-team/src/index.ts:144`-`162`），以及任务状态转换的准入检查：`claim` 拒绝未 ready 的任务（`task-board.ts:142`-`151`），`reassign` 给任务指定新 owner 时也拒绝未 ready 的任务（`:186`-`202`）。因此 ready 不是存储状态，也不只是展示字段；它是一个被多个消费者复用的确定性派生条件。就绪推导的本体不住在这些调用点，而在 `taskReady`——一处 3 行的纯函数。同文件还推导 **advisory 写域重叠警告**（`scopesOverlap` 前缀包含关系，`:12`-`18`；`in_progress` 任务的写域与本任务重叠即告警，`:39`）——写域提示仍然不是锁。
+这就是「入度为零」条件的**逐任务版本**——一个任务 ready 当且仅当它的全部 blocker 已 completed。推导结果进入任务视图的 `ready` 字段（且仅当 `status === 'pending'`，`:53`）、`team_task_list` 的 `ready` 过滤参数（`packages/team/tool-agent-team/src/index.ts`），以及任务状态转换的准入检查：`claim` 拒绝未 ready 的任务（`task-board.ts:142`-`151`），`reassign` 给任务指定新 owner 时也拒绝未 ready 的任务（`:186`-`202`）。因此 ready 不是存储状态，也不只是展示字段；它是一个被多个消费者复用的确定性派生条件。就绪推导的本体不住在这些调用点，而在 `taskReady`——一处 3 行的纯函数。同文件还推导 **advisory 写域重叠警告**（`scopesOverlap` 前缀包含关系，`:12`-`18`；`in_progress` 任务的写域与本任务重叠即告警，`:39`）——写域提示仍然不是锁。
 
 ## 执行分置：引擎拒绝做拓扑调度
 
@@ -82,11 +82,11 @@ export function taskReady(state: TeamState, task: TeamTaskSnapshot): boolean {
 
 | 表示 | 存在哪 | 回答什么查询 | 为什么是这种形态 |
 |------|--------|-------------|----------------|
-| **durable 边**：`parentSession`（SessionId） | child 的 session header（`child-agent.ts:146`；`packages/core/session/src/types.ts:107`） | 向上**一跳**（持久） | lineage trace 递归向上（`session-query/src/tracing.ts:135`-`150`）、冷恢复授权（header.parentSession 必须匹配 sender）、settle notice 在 handle 死后仍要找到 durable direct parent |
+| **durable 边**：`parentSession`（SessionId） | child 的 session header（`child-agent.ts:146`；`packages/core/session/src/types.ts`） | 向上**一跳**（持久） | lineage trace 递归向上（`session-query/src/tracing.ts:135`-`150`）、冷恢复授权（header.parentSession 必须匹配 sender）、settle notice 在 handle 死后仍要找到 durable direct parent |
 | **活体成员**：`ancestry: WeakSet<Agent>` | 每个 Activation（`activation.ts:55`-`59`） | "这个 caller 在我的**活体**祖先链里吗"（interrupt 授权） | Weak 成员判定保 host-scope 身份，中间祖先退出 registry 也不滞留其 runtime；**不可枚举**——所以 durable parent 要单独存（`activation.ts:55` 的注释明说 WeakSet 只记物化时观察到的 live ancestry） |
 | **向下集合**：`ownedChildren: Set<SessionId>` | 每个 Activation（`activation.ts:65`） | 我还欠谁的命（生命周期闭包） | 一个 Session 至多一个活 Activation，所以 Session id 即可定位活 child，无需再持 runtime 引用；**非空阻塞父结算** |
 
-另有两套**只读遍历**不加载任何 Agent：`listChildren`/`listDescendants` 走 catalog 投影（`docs/subsystems/subagent.md:375`-`390`）；session-query 的 lineage trace 递归 header 向上。initiator 判据（goal authority 的 runtime-root 检查）的运行时身份机制见 [`../agent-loop/04-agent-runtime-identity.md`](../../agent-loop/04-agent-runtime-identity.md)。**为什么三种而不是一种**：三种查询的时效域不同（跨进程持久回溯 / 进程内活体授权 / 生命周期闭包）——单一结构要么丢持久性（WeakSet）、要么滞留 runtime（强引用 Set 当边表）。
+另有两套**只读遍历**不加载任何 Agent：`listChildren`/`listDescendants` 走 catalog 投影（`docs/subsystems/subagent.md`）；session-query 的 lineage trace 递归 header 向上。initiator 判据（goal authority 的 runtime-root 检查）的运行时身份机制见 [`../agent-loop/04-agent-runtime-identity.md`](../../agent-loop/04-agent-runtime-identity.md)。**为什么三种而不是一种**：三种查询的时效域不同（跨进程持久回溯 / 进程内活体授权 / 生命周期闭包）——单一结构要么丢持久性（WeakSet）、要么滞留 runtime（强引用 Set 当边表）。
 
 ## workflow 的取舍记录：模型文本是数据，直到穿过受限边界
 
@@ -161,7 +161,7 @@ dynamic-workflows note 的 Alternatives 节（`.agents/notes/archived/feature/20
 | `packages/team/agent-team/src/task-view.ts:22`-`24`、`:53` | taskReady 纯函数推导 + ready 视图字段 |
 | `packages/team/agent-team/src/task-view.ts:12`-`18`、`:39` | scopesOverlap 与 advisory 写域警告 |
 | `packages/team/tool-agent-team/src/index.ts:31` | "Task readiness never starts an owner" |
-| `packages/team/tool-agent-team/src/index.ts:144`-`162` | team_task_list 的 ready 过滤 |
+| `packages/team/tool-agent-team/src/index.ts` | team_task_list 的 ready 过滤 |
 | `packages/workflow/tool-workflow/src/index.ts:158`-`166` | 脚本合同：图灵完备控制流的钩子签名 |
 | `packages/subagent/subagent/src/index.ts:186`-`192`；`packages/subagent/subagent/src/activation.ts:39`-`111` | continuable 容量与归属树的三种表示：parentSession / ancestry WeakSet / ownedChildren |
 | `packages/session-query/session-query/src/tracing.ts:135`-`150` | lineage trace：按 header 递归向上（含环检测） |

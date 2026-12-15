@@ -17,7 +17,7 @@
 | 5 挂树 | Loader + fiber | `ctx` 服务、监听器、子插件 | **能**：`apply` 从这里开始运行 |
 | 6 结算与就绪 | `auditStartupEntries` → `appReady` | 失败诊断、就绪信号 | **能**：在 `appReady` 之后做首屏/会话/workspace |
 
-两个入口函数：`runProfile`（`apps/cli/src/profile-boot.ts:282`）与 `boot`（`packages/boot/app-boot/src/index.ts:1220`）。前者管第 1–3 段与进程生命周期，后者管第 4–6 段。
+两个入口函数：`runProfile`（`apps/cli/src/profile-boot.ts:282`）与 `boot`（`packages/boot/app-boot/src/index.ts`）。前者管第 1–3 段与进程生命周期，后者管第 4–6 段。
 
 ## 叠层的三个硬事实
 
@@ -48,10 +48,10 @@
 
 | 步 | 谁做 | 机制 | 失败信号 |
 |---|---|---|---|
-| 1 打印入口 | web app | `authenticatedUrl` 把 launch token 拼进 URL（`packages/bundle/web-app/src/index.ts:228`） | 没有 token 的请求下面一步就 401 |
-| 2 token 换 cookie | `connection` 的 `authorizeIndex` | 单 token、GET、路径 `/`、authority 合法 → **303 + `set-cookie: dsh-auth-<authority>`**（`packages/host/authentication-token/src/browser-auth.ts:263`–`:288`） | token 错/多值 → 401（`:299-303`） |
-| 3 发 HTML | `frontend-static` + `webserver` | HTTP 回退路由先过 `connection` 认证（`packages/host/frontend-static/src/index.ts`），再经 `renderIndex`：先渲染结构化注入行，再跑原始 tap（`packages/host/webserver/src/index.ts:738`） | 缺路径 404、越界 403、非 GET/HEAD 405 |
-| 4 注入启动图 | `client-modules` | `bootInjections`（`packages/client/modules/src/index.ts:602`）把 entry 图写成 `global` 注入行 `globalThis.__DSH_BOOT__`（`:635`；行种类见 `packages/host/webserver/src/injections.ts:17`） | client 侧直接报 `window.__DSH_BOOT__ is missing or not an object` |
+| 1 打印入口 | web app | `authenticatedUrl` 把 launch token 拼进 URL（`packages/bundle/web-app/src/index.ts`） | 没有 token 的请求下面一步就 401 |
+| 2 token 换 cookie | `connection` 的 `authorizeIndex` | 单 token、GET、路径 `/`、authority 合法 → **303 + `set-cookie: dsh-auth-<authority>`**（`packages/host/authentication-token/src/browser-auth.ts`–`:288`） | token 错/多值 → 401（`:299-303`） |
+| 3 发 HTML | `frontend-static` + `webserver` | HTTP 回退路由先过 `connection` 认证（`packages/host/frontend-static/src/index.ts`），再经 `renderIndex`：先渲染结构化注入行，再跑原始 tap（`packages/host/webserver/src/index.ts`） | 缺路径 404、越界 403、非 GET/HEAD 405 |
+| 4 注入启动图 | `client-modules` | `bootInjections`（`packages/client/modules/src/index.ts`）把 entry 图写成 `global` 注入行 `globalThis.__DSH_BOOT__`（`:635`；行种类见 `packages/host/webserver/src/injections.ts:17`） | client 侧直接报 `window.__DSH_BOOT__ is missing or not an object` |
 | 5 client 两段式启动 | `dsh-client-web` | `run()`（`packages/client/web/src/boot.ts:51`、`moduleLoader.create` 在 `:73`）：模块段 → 插件段 → **每个 entry 激活后**才把 DOM 交给 UI 渲染器（`packages/client/web/README.md:38`、`:73`）；浏览器侧的六步与失败面见 [`../../two-tree-runtime/client/tree/03-browser-boot-and-first-render-handoff.md`](../../two-tree-runtime/client/tree/03-browser-boot-and-first-render-handoff.md) | 任一 entry 导入失败或停在非活跃态 → 聚合错误，**整页停在 boot page** |
 
 这条链的设计判断值得记住：**认证在 HTML 之前**，所以未认证请求拿不到任何页面骨架；**注入在渲染之中**，所以插件贡献的是结构化行而不是字符串拼接；**挂 UI 在全部 entry 激活之后**，所以「半个界面」不会出现——失败是全页可见的，不是静默缺失。

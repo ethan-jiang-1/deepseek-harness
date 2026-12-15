@@ -12,8 +12,8 @@
 
 | 清单 | 键 | 回答的问题 | 类型真源 |
 |------|----|------------|----------|
-| bundle | `dsh.bundle.patch` | 这个包贡献哪一层配置？ | `packages/util/package-manifest/src/types.ts:75` |
-| profile | `dsh.profile.bundles` | 这台机器上的这次启动由哪些 bundle 按什么顺序组成？ | `packages/util/package-manifest/src/types.ts:83` |
+| bundle | `dsh.bundle.patch` | 这个包贡献哪一层配置？ | `packages/util/package-manifest/src/types.ts` |
+| profile | `dsh.profile.bundles` | 这台机器上的这次启动由哪些 bundle 按什么顺序组成？ | `packages/util/package-manifest/src/types.ts` |
 
 `patch` 是 `string | string[]`：一个文件，或一份**有序**文件列表，逐个相对包根解析，作为一个层顺次应用（`types.ts:75`；同接口另有筛选宿主的 `platforms` `:73` 与决定默认展示的 `listedByDefault` `:77`）。文档给的例子是两个文件合成一层（`base.patch.yml` 加 `web.patch.yml`）；层内顺序由声明给出，不靠目录遍历。
 

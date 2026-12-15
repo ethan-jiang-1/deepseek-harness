@@ -35,30 +35,30 @@
 
 ## Session 谱系：向上可持久追溯
 
-in-process child 创建时，child header 写入父 Session id、工作目录、agent preset、delegation depth 和是否带 seed（`packages/subagent/subagent/src/child-agent.ts:135`-`155`）。Session Query 沿 `parentSession` 向上追溯；它检测循环，并在父记录缺失时返回 unresolved parent，而不是把缺失父节点伪造为 live Agent（`packages/session-query/session-query/src/tracing.ts:132`-`:150`）。
+in-process child 创建时，child header 写入父 Session id、工作目录、agent preset、delegation depth 和是否带 seed（`packages/subagent/subagent/src/child-agent.ts:135`-`155`）。Session Query 沿 `parentSession` 向上追溯；它检测循环，并在父记录缺失时返回 unresolved parent，而不是把缺失父节点伪造为 live Agent（`packages/session-query/session-query/src/tracing.ts`-`:150`）。
 
 fork 的 inherited prefix 只表示创建时复制到 child 的已完成父历史。父 Session 后续追加的事件不会实时进入 child；continuable 冷恢复读取 child 自己的后缀和 descriptor。因此 lineage、fork seed 和 live parent authority 是三个不同问题。
 
 ## Activation：Session 不变，runtime epoch 可更换
 
-continuable Activation 保存 `childId`、live `parent`、delivery、执行资源（`AgentHandle` 或外部 controller）、活体 ancestry、owned children 与结算句柄；provider 与谱系不在 Activation 里，冷恢复时从 descriptor 与 child header 读（`packages/subagent/subagent/src/activation.ts:39`-`111`）。其中：
+continuable Activation 保存 `childId`、live `parent`、delivery、执行资源（`AgentHandle` 或外部 controller）、活体 ancestry、owned children 与结算句柄；provider 与谱系不在 Activation 里，冷恢复时从 descriptor 与 child header 读（`packages/subagent/subagent/src/activation.ts`）。其中：
 
 - `parentSession` 用于在 handle 释放后定位持久 direct parent；
 - `ancestry: WeakSet<Agent>` 只回答某个 live caller 是否属于当次 materialization 观察到的祖先链，不能枚举父节点；
 - `ownedChildren: Set<SessionId>` 用于生命周期闭包，非空会阻止 child settlement；
 - Activation registry 的 `resident` 是进程内表，不写入 Session，新的 Activation 可以复用同一个 child Session id。
 
-child 的投递、释放和处置通过 per-child lock 串行化。`startActivation` 在首个 inbox prompt 被接受后返回 `{ childId, messageId? }`（`messageId` 仅本地 backend 有）；创建、持久化、权限捕获或提交失败时回滚 Activation 和 parent ownership，不返回可用 id（`packages/subagent/subagent/src/manager.ts:379`-`476`、`:982`-`990`）。
+child 的投递、释放和处置通过 per-child lock 串行化。`startActivation` 在首个 inbox prompt 被接受后返回 `{ childId, messageId? }`（`messageId` 仅本地 backend 有）；创建、持久化、权限捕获或提交失败时回滚 Activation 和 parent ownership，不返回可用 id（`packages/subagent/subagent/src/manager.ts`、`:982`-`990`）。
 
 ## 权限：持久来源与活体来源必须同时成立
 
 委派时，child 的权限覆盖在第一个 await 前从父 Agent 捕获，并作为 `delegation` 事件写入 child Session；其中只继承显式 sandbox override 和允许的 permission preset，approval capability 存在时固定为 `never`（`packages/subagent/subagent/src/child-agent.ts:238`-`:280`）。冷恢复重放这些事件，不重新读取当前父 Agent 的权限。
 
-控制面按操作区分授权半径：冷恢复读取 `resolveCreationAncestry` 沿 `parentSession` 与父 catalog 向上校验直到活体 root（创建祖先不必自身全部在线）；`interrupt_agent` 需要精确 live ancestor（shipped `base`/`web-app` 默认 `interrupt: false`）；`send_message` 经 `resolveName` 支持同棵 subagent 树内**按名跨分支互发**（`packages/subagent/subagent/src/manager.ts:567`-`619`）。一个旧 Agent 即使拥有相同 Session id，也不能替代当前 live Agent 作为活体授权者。
+控制面按操作区分授权半径：冷恢复读取 `resolveCreationAncestry` 沿 `parentSession` 与父 catalog 向上校验直到活体 root（创建祖先不必自身全部在线）；`interrupt_agent` 需要精确 live ancestor（shipped `base`/`web-app` 默认 `interrupt: false`）；`send_message` 经 `resolveName` 支持同棵 subagent 树内**按名跨分支互发**（`packages/subagent/subagent/src/manager.ts`）。一个旧 Agent 即使拥有相同 Session id，也不能替代当前 live Agent 作为活体授权者。
 
 ## 冷恢复：不经过原 provider
 
-`send_message` 找不到 live 目标时，continuation manager 先观察持久 Session，确认目标处于同树谱系后，折叠 child 自身后缀中的 descriptor，最后 materialize 新 Activation（`packages/subagent/subagent/src/manager.ts:1214`-`1262`）。该路径不调用原 provider，也不强制恢复创建链上的中间祖先；descriptor 提供 provider 名、模型参数、历史 persona 和 tool filter，Session 日志提供已捕获的 policy 与对话状态。
+`send_message` 找不到 live 目标时，continuation manager 先观察持久 Session，确认目标处于同树谱系后，折叠 child 自身后缀中的 descriptor，最后 materialize 新 Activation（`packages/subagent/subagent/src/manager.ts`）。该路径不调用原 provider，也不强制恢复创建链上的中间祖先；descriptor 提供 provider 名、模型参数、历史 persona 和 tool filter，Session 日志提供已捕获的 policy 与对话状态。
 
 这解释了三个常见误读：
 
@@ -89,7 +89,7 @@ in-process spawn/fork 可以使用 parent Session、child header、Agent scope �
 |------|--------|
 | `packages/subagent/subagent/src/child-agent.ts:135`-`155` | child header 与持久谱系 |
 | `packages/subagent/subagent/src/child-agent.ts:248`-`290` | 委派权限捕获与 durable policy 事件 |
-| `packages/subagent/subagent/src/activation.ts:39`-`111` | Activation epoch、ancestry 与 owned children |
+| `packages/subagent/subagent/src/activation.ts` | Activation epoch、ancestry 与 owned children |
 | `packages/subagent/subagent/src/manager.ts:370`-`421` | continuable 创建（`startLocal`）、持有与提交 catalog |
-| `packages/subagent/subagent/src/manager.ts:567`-`619`、`:1214`-`1262` | 同树跨分支 `sendMessage`、创建谱系解析与不经 provider 的冷恢复 |
-| `packages/session-query/session-query/src/tracing.ts:132`-`:150` | Session lineage 追溯与循环检测 |
+| `packages/subagent/subagent/src/manager.ts`、`:1214`-`1262` | 同树跨分支 `sendMessage`、创建谱系解析与不经 provider 的冷恢复 |
+| `packages/session-query/session-query/src/tracing.ts`-`:150` | Session lineage 追溯与循环检测 |

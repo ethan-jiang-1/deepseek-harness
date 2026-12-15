@@ -26,7 +26,7 @@
 
 idle 时 wakeup **一定**开 turn 边界，即使消息随后被清掉。只有 latch 住的重放会在队列不再持有 wake 时被抑制。维护中或已 abort 的驱动把 `wakeRequested` latch 住，收敛后再 `wakeDriver`。`runMaintenance` 期间 `status` 仍是 `idle`。`disposed` 原因不 latch，teardown 不等模型 turn。
 
-runtime context **不是** `inject`。`RuntimeContextProjection.project()` 造一条 `UserMessage`（source 写 `kind: 'runtime-context'` 并携带 `form: 'snapshot', sections`，包裹在 `<system-reminder>` 中，`packages/core/agent-loop/src/runtime-context.ts:14-18,21,164-180`），只在文本相对上次保留快照有变化时给出候选。它与 pre-step 的 enter 批次解耦：pre-step 下游只求值候选（`packages/core/agent-loop/src/agent.ts:304-311`），真正落盘由 `step()` 在每次 attempt 的 dispatch 前完成（`:452-456`、`:459-483`）。`inject` 是插件往 `next-step` 塞材料、不唤醒；两者都会在获准后变成 `user/message`，入队路径不同。
+runtime context **不是** `inject`。`RuntimeContextProjection.project()` 造一条 `UserMessage`（source 写 `kind: 'runtime-context'` 并携带 `form: 'snapshot', sections`，包裹在 `<system-reminder>` 中，`packages/core/agent-loop/src/runtime-context.ts:14-18,21,164-180`），只在文本相对上次保留快照有变化时给出候选。它与 pre-step 的 enter 批次解耦：pre-step 下游只求值候选（`packages/core/agent-loop/src/agent.ts`），真正落盘由 `step()` 在每次 attempt 的 dispatch 前完成（`:452-456`、`:459-483`）。`inject` 是插件往 `next-step` 塞材料、不唤醒；两者都会在获准后变成 `user/message`，入队路径不同。
 
 `cancel({ keepInbox })`：默认 `inbox.clear()`（先 next-step 再 next-turn）。`keepInbox` 只 abort 活动，不记 canceled splice。
 
@@ -39,7 +39,7 @@ projection 建 cell 时折的是 `session.snapshotEvents()` 的整段内存日�
 ## `turn()` 里实际发生的事
 
 1. `session.append('turn/start', { turn })` —— 在 claim 和 pre-step **之前**。所以拒绝也有打开的 turn。
-2. `preStep`：**先 `claim`**（消息已从 inbox 耐久删掉并 `agent/inbox/claimed`），再 `systemPrompt.assemble`，最后 `waterfall('agent/pre-step')`。runtime context 快照只在下游的 default 分支求值（`packages/core/agent-loop/src/agent.ts:304-311`），inner 默认 `{ kind: 'enter', messages: claimed + context? }`；真正写进日志推迟到 `step()` 的 attempt。
+2. `preStep`：**先 `claim`**（消息已从 inbox 耐久删掉并 `agent/inbox/claimed`），再 `systemPrompt.assemble`，最后 `waterfall('agent/pre-step')`。runtime context 快照只在下游的 default 分支求值（`packages/core/agent-loop/src/agent.ts`），inner 默认 `{ kind: 'enter', messages: claimed + context? }`；真正写进日志推迟到 `step()` 的 attempt。
 3. `reject` → `turnEnds = { kind: 'blocked' }`，没有 step，也**没有** `user/message`。claimed 的条目不会回到 inbox。
 4. 首次 step 且 `messages.length === 0`（唤醒消息被拿掉，或 enter 被改写成空）→ `completed`，仍无 step。
 5. 否则先 append `step/start`，再进 `step()`；获准的消息不在 step 边界落盘，而是在 `step()` 的**首次 attempt 内**逐条 append `user/message`（`surfaceOp: 'append'`）并按序落位 runtime context 快照（`packages/core/agent-loop/src/agent.ts:459-483`）。

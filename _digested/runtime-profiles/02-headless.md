@@ -22,7 +22,7 @@ dsh --profile headless --help
 
 `PROFILE_TEMPLATES.headless` = `['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless']`
 
-**注意**：`INSTALLATION_OWNED_PROFILE_TUPLES.headless` = `['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-headless']`（`packages/util/official-bundles/src/bundles.ts:32-34`），但 `loadProfile` 中的 `normalizeShippedProfile` 会在首次加载时把它**整理回** `['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless']`：这个 tuple 登记为 installation-owned（安装方写下的旧值），加载时按 shipped 模板重写；用户自己改过的 bundle 列表不会被触碰（`packages/boot/app-boot/src/profile.ts:596-606`、`profile.ts:743`）。
+**注意**：`INSTALLATION_OWNED_PROFILE_TUPLES.headless` = `['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-headless']`（`packages/util/official-bundles/src/bundles.ts:32-34`），但 `loadProfile` 中的 `normalizeShippedProfile` 会在首次加载时把它**整理回** `['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless']`：这个 tuple 登记为 installation-owned（安装方写下的旧值），加载时按 shipped 模板重写；用户自己改过的 bundle 列表不会被触碰（`packages/boot/app-boot/src/profile.ts`、`profile.ts:743`）。
 
 | 层 | 从哪里来 | 作用 |
 |----|---------|------|
@@ -60,7 +60,7 @@ dsh --profile headless "run the tests"
   → 打印最终 assistant 消息 → 退出（输出与退出码契约见 surfaces/01）
 ```
 
-最终消息的读取是逐 seq 的：runner 的 `summarize` 按 `session.eventAt(SessionSeq(seq))` 从首个 seq 读到捕获长度，读不到即 fail loud（`headless summary cannot read seq N below captured length M`；`packages/bundle/headless/src/index.ts:84-111`，fail-loud 抛在 `:93`，`tests/headless.spec.ts` 有对应用例）。进程中的推理进度另走 `streamReasoning`：它订阅 `agent/assistant-stream` 这个 process-local 帧（不是 WAL），只把非空 `reasoning-delta` 打到 stderr（`packages/bundle/headless/src/index.ts:121-177`，`:134` 是订阅点）——最终结局仍从耐久日志推导，两路不混。
+最终消息的读取是逐 seq 的：runner 的 `summarize` 按 `session.eventAt(SessionSeq(seq))` 从首个 seq 读到捕获长度，读不到即 fail loud（`headless summary cannot read seq N below captured length M`；`packages/bundle/headless/src/index.ts:84-111`，fail-loud 抛在 `:93`，`tests/headless.spec.ts` 有对应用例）。进程中的推理进度另走 `streamReasoning`：它订阅 `agent/assistant-stream` 这个 process-local 帧（不是 WAL），只把非空 `reasoning-delta` 打到 stderr（`packages/bundle/headless/src/index.ts`，`:134` 是订阅点）——最终结局仍从耐久日志推导，两路不混。
 
 ## 独特之处
 

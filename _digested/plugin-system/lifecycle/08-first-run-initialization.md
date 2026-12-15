@@ -89,7 +89,7 @@ DSH **没有 per-plugin 的数据根**：路径是你自己的 `Config` 字段�
 | **boot-scoped** | 启动时读 config 的 root，一次定盘 | 单项目部署、桌面产品 | 换项目要重启 |
 | **follow** | 按会话 cwd / 每个 workspace 懒初始化 | 多项目、跨目录使用 | 每个 workspace 都要跑一次初始化，且要自己处理并发 |
 
-Host 与 Client 的分工是固定的：`workspaceRegistry.create`（`packages/workspace/workspace/src/index.ts:254` 的 `WorkspaceService.create`）与 `sessionController.create`（`packages/api/session-controller/src/index.ts:307`）负责建；**选中**由 client 的 `uiWorkspace.openSession` 负责（用法见 `packages/client/ui-chat/src/client/apply.ts:310`）。
+Host 与 Client 的分工是固定的：`workspaceRegistry.create`（`packages/workspace/workspace/src/index.ts` 的 `WorkspaceService.create`）与 `sessionController.create`（`packages/api/session-controller/src/index.ts`）负责建；**选中**由 client 的 `uiWorkspace.openSession` 负责（用法见 `packages/client/ui-chat/src/client/apply.ts`）。
 
 **换盘其实是三件事**：workspace 注册、session 归属、client 选中。三者不会自动同步——建了不等于归属，归属了不等于选中。
 

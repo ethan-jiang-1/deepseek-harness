@@ -64,7 +64,7 @@ dsh --profile acp
 - **图像处理**：支持 PNG / JPEG / WebP / GIF，inline base64 准入后丢弃，日志只留 attachment 引用。图像投递前再读并校验完整性。
 - **审批转发**：`approval/request` 事件转发为 `session/request_permission` 到客户端，客户端可自动答。
 - **startup-only 重载**：协议开始后不能在运行时重载 patch。
-- **stdout 是纯数据管道**：任何 stdout logger 都会污染 ACP 协议帧。判据不是警告/信息级别，而是写 `console` 的哪个方法——`console.info`/`console.log` 落 stdout，`console.warn`/`console.error` 落 stderr。`llm-deepseek-account` 的目录诊断走 `console.warn`（`packages/llm/llm-deepseek-account/src/index.ts:69`；[包说明](../../packages/llm/llm-deepseek-account/src/index.ts)（`packages/llm/llm-deepseek-account/src/index.ts:21`）指出产品 profile 不挂 `ctx.logger` 控制台导出器）；`mcp-client` 的 resources 列表在未声明 capability 时直接返回空页而不调 SDK——SDK 的 fallback 会写 `console.debug`（详见 [`capability-seams/08`](../capability-seams/integration/02-external-ecosystem.md)）。回归见 `apps/cli/tests/profiles/acp/tests/stdout.expected.e2e.ts`。
+- **stdout 是纯数据管道**：任何 stdout logger 都会污染 ACP 协议帧。判据不是警告/信息级别，而是写 `console` 的哪个方法——`console.info`/`console.log` 落 stdout，`console.warn`/`console.error` 落 stderr。`llm-deepseek-account` 的目录诊断走 `console.warn`（`packages/llm/llm-deepseek-account/src/index.ts`；[包说明](../../packages/llm/llm-deepseek-account/src/index.ts)（`packages/llm/llm-deepseek-account/src/index.ts:21`）指出产品 profile 不挂 `ctx.logger` 控制台导出器）；`mcp-client` 的 resources 列表在未声明 capability 时直接返回空页而不调 SDK——SDK 的 fallback 会写 `console.debug`（详见 [`capability-seams/08`](../capability-seams/integration/02-external-ecosystem.md)）。回归见 `apps/cli/tests/profiles/acp/tests/stdout.expected.e2e.ts`。
 
 ## 源码入口
 

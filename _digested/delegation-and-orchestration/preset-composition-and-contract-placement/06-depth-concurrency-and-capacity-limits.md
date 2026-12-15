@@ -52,13 +52,13 @@
 
 ## Workflow：排队与 fatal cap 是两套机制
 
-workflow runtime 在 `agent()` 开始时先检查 `maxTotalAgents`，递增 started 计数，再取得并发 slot。slot waiter 按 FIFO 顺序释放（`packages/workflow/workflow-ptc/src/runtime.ts:142`-`:180`）；排队调用仍算入已开始计数。`parallel()` 和 `pipeline()` 在进入前检查项目数量，超出 `maxItemsPerCall` 直接抛 `ITEM_CAP`（`:342`-`:347`）。
+workflow runtime 在 `agent()` 开始时先检查 `maxTotalAgents`，递增 started 计数，再取得并发 slot。slot waiter 按 FIFO 顺序释放（`packages/workflow/workflow-ptc/src/runtime.ts`-`:180`）；排队调用仍算入已开始计数。`parallel()` 和 `pipeline()` 在进入前检查项目数量，超出 `maxItemsPerCall` 直接抛 `ITEM_CAP`（`:342`-`:347`）。
 
 普通 child 失败和普通 stage/thunk 异常可以局部变成 `null`；错误选项、schema、cap 或基础设施错误保持 fatal。并发 slot 只控制运行时占用，不保证叶子模型结果可复现，也不保证跨 workflow 之间的公平顺序。
 
 ## Jobs：owner fence 与 owner capacity 不同
 
-jobs-local 按 exact live owner 计数，只统计 `running` 与 `stopping`；默认上限是 10（`packages/jobs/jobs-local/src/index.ts:33`-`35`、`:220`-`225`）。owner fence 控制谁能读、停和接收通知，capacity 控制该 owner 可以同时占用多少 registry 记录。一个 job 进入 `stopping` 后仍占用容量，直到 producer 的 `done` 结算并释放资源。
+jobs-local 按 exact live owner 计数，只统计 `running` 与 `stopping`；默认上限是 10（`packages/jobs/jobs-local/src/index.ts`、`:220`-`225`）。owner fence 控制谁能读、停和接收通知，capacity 控制该 owner 可以同时占用多少 registry 记录。一个 job 进入 `stopping` 后仍占用容量，直到 producer 的 `done` 结算并释放资源。
 
 jobs-local 的容量和记录是 process-local。进程重启不会恢复旧 registry、ring 或 cursor；不能把 capacity 统计误读成跨重启的持久配额。
 
@@ -93,8 +93,8 @@ Teams 对非删除任务数量设硬上限（`maxTasks` 默认 256）。任务 r
 | `packages/subagent/tool-subagent/src/index.ts:70`-`79`、`:169`-`174` | `'provider-managed'` 语义与 `depthLimit` 挂载校验 |
 | `packages/workflow/workflow-ptc/src/host.ts:203`-`218` | 分支 child 的 parent（无 maxDepth 字段） |
 | `packages/workflow/workflow-ptc/src/index.ts:106`-`112` | workflow Config 默认限制 |
-| `packages/workflow/workflow-ptc/src/runtime.ts:142`-`180` | FIFO concurrency slot 与 total cap |
+| `packages/workflow/workflow-ptc/src/runtime.ts` | FIFO concurrency slot 与 total cap |
 | `packages/workflow/workflow-ptc/src/runtime.ts:342`-`347` | per-call item cap |
-| `packages/jobs/jobs-local/src/index.ts:33`-`35`、`:220`-`225` | owner capacity 默认值与拒绝 |
+| `packages/jobs/jobs-local/src/index.ts`、`:220`-`225` | owner capacity 默认值与拒绝 |
 | `packages/team/agent-team/src/index.ts:32`, `:49`-`52` | Team `maxTasks` 与 `defaultEnabled` 限制 |
 | `packages/team/agent-team/src/task-board.ts:141`-`202` | ready 的 claim/reassign 准入 |

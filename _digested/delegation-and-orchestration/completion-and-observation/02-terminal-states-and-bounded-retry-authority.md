@@ -51,7 +51,7 @@ DSH 的委派 / workflow / 作业单元**不重试**（模型请求的重试是 
 | `completed` / 无 turn | `droppedUnrun ? 'aborted' : 'completed'` | 干净结束且没有剩余工作才算完成；队列被取消则算中断 |
 | `forked` / 未知变体 | `error` | `forked` 只出现在 fork 种子历史里，这里是防御性默认；不可命名的结尾不能报成成功 |
 
-证据：`packages/subagent/subagent/src/lifecycle.ts:81`-`107`；`droppedUnrun` 来自 `packages/core/agent/src/consumed-work.ts:18`-`31`。
+证据：`packages/subagent/subagent/src/lifecycle.ts:81`-`107`；`droppedUnrun` 来自 `packages/core/agent/src/consumed-work.ts`。
 
 **这条折叠表是“不要把失败写成完成”的机械保证**：未知变体与 `forked` 默认落到 `error`，而不是 `completed`；`completed` 本身仍是完成。
 
@@ -61,7 +61,7 @@ DSH 的委派 / workflow / 作业单元**不重试**（模型请求的重试是 
 
 - 通知是一条 `user/message`，`source.kind = 'subagent-settled'`，带 `summary` 与 `senderSessionId`（`continuation-messages.ts:29`-`39`）。
 - 投递方式取决于父的状态：idle → `queue`（开新 turn）；busy → `steer`（最近 step）；父正在 teardown → `inject`（下一 pre-step，不唤醒）（`manager.ts:1130`-`1134`）。
-- 只有 `delivery: 'parent'` 且已经 announce 过的 activation 才通知；`caller` 只把结果返回给调用方（`docs/subsystems/subagent.md:47`、`manager.ts:1119`-`1125`）。若 child 在结束前刚给直接父发过 `send_message` 且未再调工具/领新输入，通知会省略收尾文本以避免重复（`manager.ts:578`-`580`、`continuation-messages.ts:158`-`159`）。
+- 只有 `delivery: 'parent'` 且已经 announce 过的 activation 才通知；`caller` 只把结果返回给调用方（`docs/subsystems/subagent.md`、`manager.ts:1119`-`1125`）。若 child 在结束前刚给直接父发过 `send_message` 且未再调工具/领新输入，通知会省略收尾文本以避免重复（`manager.ts:578`-`580`、`continuation-messages.ts:158`-`159`）。
 - 通知用**捕获到的 result** 构造；teardown 失败会把 `subagent/end` 与 `dispose()` 标成错误，但不会替换已经抓到的结果（`types.ts:52`-`58`、`manager.ts:1104`-`1115`）。
 
 所以走 parent delivery 的 shipped `subagent`/`subagent_fork`，失败在模型侧表现为**一条消息**，而不是启动工具返回的 `isError`；seam 合同确实定义了“非 `completed` → `isError`”的映射（`types.ts:229`-`231`），但它服务于直接消费结果的 caller/上层消费者，不适用于“启动即返回”的委派工具。

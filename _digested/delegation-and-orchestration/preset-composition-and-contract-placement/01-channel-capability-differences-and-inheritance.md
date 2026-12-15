@@ -35,9 +35,9 @@
 
 矩阵里每一格都能回到源码：
 
-- spawn 的 provider 声明 `agentPreset: true`、`inheritsParentContext = false`（`packages/subagent/subagent-spawn-in-process/src/index.ts:38`-`46`）；fork 声明 `agentPreset: false`、`inheritsParentContext = true`（`packages/subagent/subagent-fork-in-process/src/index.ts`-`68`）。
-- 工具在挂载时直接拒绝不满足条件的 provider：`if (this.configured && (!provider.capabilities.agentPreset || provider.inheritsParentContext)) throw`（`packages/subagent/tool-subagent/src/preset-selection.ts:52`-`56`）；服务侧在 `startActivation` 前再拒一次（`packages/subagent/subagent/src/index.ts:580`-`596`）。
-- workflow 的合法选项是一个闭合集合：`const SUPPORTED_AGENT_OPTIONS = new Set(['label', 'phase', 'schema', 'provider', 'model'])`，其他键抛 `UNSUPPORTED_OPTION`（`packages/workflow/workflow-ptc/src/runtime.ts:33`、`:253`-`257`）。
+- spawn 的 provider 声明 `agentPreset: true`、`inheritsParentContext = false`（`packages/subagent/subagent-spawn-in-process/src/index.ts:38`-`46`）；fork 声明 `agentPreset: false`、`inheritsParentContext = true`（`packages/subagent/subagent-fork-in-process/src/index.ts`）。
+- 工具在挂载时直接拒绝不满足条件的 provider：`if (this.configured && (!provider.capabilities.agentPreset || provider.inheritsParentContext)) throw`（`packages/subagent/tool-subagent/src/preset-selection.ts:52`-`56`）；服务侧在 `startActivation` 前再拒一次（`packages/subagent/subagent/src/index.ts`）。
+- workflow 的合法选项是一个闭合集合：`const SUPPORTED_AGENT_OPTIONS = new Set(['label', 'phase', 'schema', 'provider', 'model'])`，其他键抛 `UNSUPPORTED_OPTION`（`packages/workflow/workflow-ptc/src/runtime.ts`、`:253`-`257`）。
 - team 不再自带独立创建原语：成员即标准 `subagent`/`subagent_fork`（`packages/subagent/tool-subagent/src/index.ts:229`-`233`），Team 仅提供会话级 `team/mode` 与共享任务板（`packages/team/agent-team/README.md:63`-`69`）。
 
 ## 两种「继承」，别混
@@ -81,7 +81,7 @@
 ## 待证（不要写成已证）
 
 - `allowedAgentPresets` 打开后，模型在真实任务里的**误选率**：需要一次真模型探针（记录 `agent_preset` 参数与任务匹配度）。
-- 外部 provider（ACP / Codex / Claude Code / SDK）的能力位差异对继承与寻址的影响：本页只覆盖进程内 spawn/fork；核对方法是分别读 `SubagentCapabilities`（`packages/subagent/subagent/src/types.ts:123`-`129`，进程外后端由 `NO_START_CAPABILITIES` 一律置 `false`，见 `out-of-process.ts:56`-`61`）与 `SubagentProvider.inheritsParentContext`（`types.ts:323`，描述性、非 start 能力位），再用一次外部后端会话验证寻址。
+- 外部 provider（ACP / Codex / Claude Code / SDK）的能力位差异对继承与寻址的影响：本页只覆盖进程内 spawn/fork；核对方法是分别读 `SubagentCapabilities`（`packages/subagent/subagent/src/types.ts`，进程外后端由 `NO_START_CAPABILITIES` 一律置 `false`，见 `out-of-process.ts:56`-`61`）与 `SubagentProvider.inheritsParentContext`（`types.ts:323`，描述性、非 start 能力位），再用一次外部后端会话验证寻址。
 - team 成员在 `context: 'fork'` 下与 Lead 的修订关系是否与 `fresh` 完全相同：源码路径一致，但缺少真会话证据。
 
 ## 源码入口
@@ -92,10 +92,10 @@
 | `packages/subagent/subagent/src/types.ts` | `SubagentCapabilities` 与 `inheritsParentContext` |
 | `packages/subagent/subagent/src/out-of-process.ts:56`-`61` | `NO_START_CAPABILITIES`：外部 provider 的 `agentPreset: false` |
 | `packages/subagent/subagent-acp/src/index.ts:83`、`subagent-dsh-sdk/src/index.ts:100`-`103` | ACP/SDK 的 shipped 能力位 |
-| `packages/subagent/subagent/src/index.ts:580`-`596` | 服务侧 capability 断言 |
+| `packages/subagent/subagent/src/index.ts` | 服务侧 capability 断言 |
 | `packages/subagent/subagent/src/child-agent.ts:157`-`164`、`:187`-`203` | `composeFrom` 加入父修订、persona/toolFilter 覆盖 |
 | `packages/subagent/subagent/src/manager.ts:392`、`:829`-`842` | 子会话 meta 与组合应用点 |
 | `packages/preset/agent-preset-registry/src/index.ts:292`-`310` | 加入“父保留的那一代”修订 |
-| `packages/workflow/workflow-ptc/src/runtime.ts:33`、`:232`-`257` | workflow 的合法选项与拒绝 |
+| `packages/workflow/workflow-ptc/src/runtime.ts`、`:232`-`257` | workflow 的合法选项与拒绝 |
 | `packages/workflow/workflow-ptc/src/host.ts:203`-`218` | 分支 child 的 parent 与请求字段 |
 | `packages/team/agent-team/README.md:63`-`69` | Team 成员复用标准 `subagent`/`subagent_fork` |

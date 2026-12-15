@@ -40,7 +40,7 @@ hooks（Claude Code / Codex 桥）把外部 permission 决策映射成 `pre-exec
 
 投影需要完整声明历史：缺少 `toolHistory`，或辅助请求前缀遗漏所需更新消息时，回退为当前工具声明并过滤 developer 消息。
 
-DeepSeek wire 侧把保留的 developer 块序列化成 system-role 的 `tool_addition` / `tool_removal` tool 引用，`defer_loading` 声明按 schema 字段透传（`packages/llm/llm-deepseek/src/serialize.ts`）。内置唯一声明者 `deepseek-flash` 用 `addition-only`（`models.ts`，catalog Schemastery 校验在 `config.ts`）。tool 模式可被官方 listing 的 `api_capabilities.anthropic_messages.tool_update` 覆盖：`in-history` / `addition-only` 照收，省略保留内建，其他值按 `leading-only` 移除（`listed-catalog.ts`）。0.3.0 起「新 series」由 `agent/pre-step` 的 `PreStepDecision.startsRequestSeries`（`packages/core/agent/src/runtime-types.ts`）决定，loop 在第一步计算 `firstAttempt && decision.startsRequestSeries === true`（`packages/core/agent-loop/src/agent.ts:439`）；工具列表变化与 `developer/message` 的 `tool-addition`/`tool-removal` 块在 `buildRequest` 里另行记录（`:676` 起）。
+DeepSeek wire 侧把保留的 developer 块序列化成 system-role 的 `tool_addition` / `tool_removal` tool 引用，`defer_loading` 声明按 schema 字段透传（`packages/llm/llm-deepseek/src/serialize.ts`）。内置唯一声明者 `deepseek-flash` 用 `addition-only`（`models.ts`，catalog Schemastery 校验在 `config.ts`）。tool 模式可被官方 listing 的 `api_capabilities.anthropic_messages.tool_update` 覆盖：`in-history` / `addition-only` 照收，省略保留内建，其他值按 `leading-only` 移除（`listed-catalog.ts`）。0.3.0 起「新 series」由 `agent/pre-step` 的 `PreStepDecision.startsRequestSeries`（`packages/core/agent/src/runtime-types.ts`）决定，loop 在第一步计算 `firstAttempt && decision.startsRequestSeries === true`（`packages/core/agent-loop/src/agent.ts`）；工具列表变化与 `developer/message` 的 `tool-addition`/`tool-removal` 块在 `buildRequest` 里另行记录（`:676` 起）。
 
 ## timeout 挂在 `tools/execute`
 
@@ -52,7 +52,7 @@ DeepSeek wire 侧把保留的 developer 块序列化成 system-role 的 `tool_ad
 
 `tools/post-execute`：抛错的 tool 也作为 error 进入这条链。caller 取消在结算后只替换「已接受的成功结果」。
 
-还有 `tools/ptc-dispatch-log`（`packages/core/tool-registry-ptc/src/runtime-types.ts:46`）：只改 `run_code` 子调度写入 log 的副本（spill 预览），程序已经拿到完整值，模型也看不见这段。事件名 `tool/ptc-dispatch-start` / `tool/ptc-dispatch`（`packages/core/tool-registry-ptc/src/ptc.ts:587`、`:560`），sub-call id 为 `<parent>:ptc:<n>`，子调度产生的图像通过 `deferContext` 转为 `{ kind: 'ptc-mode' }` 的 user message（`:612-617`，细节归 [`06`](./06-file-and-image-content-projection.md)）。
+还有 `tools/ptc-dispatch-log`（`packages/core/tool-registry-ptc/src/runtime-types.ts:46`）：只改 `run_code` 子调度写入 log 的副本（spill 预览），程序已经拿到完整值，模型也看不见这段。事件名 `tool/ptc-dispatch-start` / `tool/ptc-dispatch`（`packages/core/tool-registry-ptc/src/ptc.ts`、`:560`），sub-call id 为 `<parent>:ptc:<n>`，子调度产生的图像通过 `deferContext` 转为 `{ kind: 'ptc-mode' }` 的 user message（`:612-617`，细节归 [`06`](./06-file-and-image-content-projection.md)）。
 
 **工具卡的 preparing 阶段**：`assistant/live-chunk` 的 `tool-call-delta` 帧在 `tool/call` 落 log 之前就把工具卡的 phase 置为 `preparing`（`packages/client/ui-chat/src/client/conversation-nodes/tool.ts`），Web 过程活动行同样显示准备态（同目录 `process-activity.ts`）；card 拿到的是「工具开始准备」的过程信号，不是执行结果。
 

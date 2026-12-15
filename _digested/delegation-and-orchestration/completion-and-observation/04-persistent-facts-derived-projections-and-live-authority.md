@@ -34,17 +34,17 @@ DSH 的编排状态不能只按“有没有保存”二分。当前实现至少�
 
 ## Goal：phase 持久，activation 内存化
 
-goal service 只以 owning Session log 作为 durable backing。`phase`、objective、revision、round budget 和 round counters 通过 `goal/change` 事件重建；`armed/disarmed` 保存在 `WeakMap<Session, GoalRuntimeState>` 中（`packages/goal/goal/src/index.ts:239`-`:267`）。Agent 创建时默认 disarmed，driver unload 也只移除 continuation authority，不改变 durable phase（`:282`-`:293`）。
+goal service 只以 owning Session log 作为 durable backing。`phase`、objective、revision、round budget 和 round counters 通过 `goal/change` 事件重建；`armed/disarmed` 保存在 `WeakMap<Session, GoalRuntimeState>` 中（`packages/goal/goal/src/index.ts`-`:267`）。Agent 创建时默认 disarmed，driver unload 也只移除 continuation authority，不改变 durable phase（`:282`-`:293`）。
 
 Round driver 另外保留 exact Agent 的 reservation、竞争输入、checkpoint 和 stopping 状态；它在异步 checkpoint 后重新检查 Agent identity、idle 状态和竞争输入，再决定是否入队（`packages/goal/goal-round-driver/src/index.ts:39`-`47`、`:102`-`:190`）。因此 active goal 不是自动执行许可，旧 Agent 也不能凭相同 Session id 继续执行。
 
 ## Todo：事件持久，standing projection 会在新 turn 清空
 
-`todo_write` 追加完整 `todo/write` 列表；projection 读取最新列表，但在下一次 `turn/start` 清为 `null`，`turn/end` 不清空，因此刚结束的 turn 仍可展示已完成清单（`packages/todo/tool-todo/src/index.ts:119`-`:134`）。这是一份 turn-scoped working memory，不是跨 turn 自动维护的任务系统；它没有 dependency graph，也不会启动 owner。
+`todo_write` 追加完整 `todo/write` 列表；projection 读取最新列表，但在下一次 `turn/start` 清为 `null`，`turn/end` 不清空，因此刚结束的 turn 仍可展示已完成清单（`packages/todo/tool-todo/src/index.ts`-`:134`）。这是一份 turn-scoped working memory，不是跨 turn 自动维护的任务系统；它没有 dependency graph，也不会启动 owner。
 
 ## Plan：pending intent 不是已提交 mode
 
-plan mode 的 selected state 在 accepted pre-step 才追加 mode event。命令或工具可以先把选择放进 `pendingIntents`；如果当前 step 被 reject、signal aborted 或没有 pending intent，就不提交。append 失败会保留 pending，等待后续 accepted pre-step 再尝试（`packages/plan/plan-mode/src/index.ts:182`-`:215`）。因此“用户已经选择 plan mode”和“Session log 已记录 plan mode”之间存在明确窗口。
+plan mode 的 selected state 在 accepted pre-step 才追加 mode event。命令或工具可以先把选择放进 `pendingIntents`；如果当前 step 被 reject、signal aborted 或没有 pending intent，就不提交。append 失败会保留 pending，等待后续 accepted pre-step 再尝试（`packages/plan/plan-mode/src/index.ts`-`:215`）。因此“用户已经选择 plan mode”和“Session log 已记录 plan mode”之间存在明确窗口。
 
 plan mode 的持久 event 只记录 mode 状态；pending intent、narration 选项和下一步适用的过程状态属于进程内 runtime。plan mode 也不是 sandbox 或 approval policy，它只改变规划提示和审批流程。
 
@@ -56,7 +56,7 @@ Job 记录本身由 registry 管理，producer 资源、终态、owner fence、�
 
 ## Teams：事实在 Lead log，projection 在读取侧
 
-Agent Teams 只把 `team/mode` 与 `team/task` 事件追加到 Lead Session，并在 flush 成功后发布；成员名册由标准 subagent 树（`subagentCatalog`）提供，不再写入 `team/member` 或 `team/message/*`。任务视图由非删除任务、`ready` 与写域重叠告警派生；task-board 的 projection failure 会停止继续折叠任务事件（但 `team/mode` 仍可继续应用）并让 journal 后续操作抛出（`packages/team/agent-team/src/projection.ts:107`-`124`、`:190`-`195`；`journal.ts:34`；专题 [`01`](./01-acceptance-visibility-quiescence-and-disposal.md)）。
+Agent Teams 只把 `team/mode` 与 `team/task` 事件追加到 Lead Session，并在 flush 成功后发布；成员名册由标准 subagent 树（`subagentCatalog`）提供，不再写入 `team/member` 或 `team/message/*`。任务视图由非删除任务、`ready` 与写域重叠告警派生；task-board 的 projection failure 会停止继续折叠任务事件（但 `team/mode` 仍可继续应用）并让 journal 后续操作抛出（`packages/team/agent-team/src/projection.ts`、`:190`-`195`；`journal.ts:34`；专题 [`01`](./01-acceptance-visibility-quiescence-and-disposal.md)）。
 
 ## 统一恢复问题
 
@@ -82,9 +82,9 @@ Agent Teams 只把 `team/mode` 与 `team/task` 事件追加到 Lead Session，�
 
 | 路径 | 关注点 |
 |------|--------|
-| `packages/goal/goal/src/index.ts:239`-`:267` | goal durable backing 与 disarmed runtime activation |
+| `packages/goal/goal/src/index.ts`-`:267` | goal durable backing 与 disarmed runtime activation |
 | `packages/goal/goal-round-driver/src/index.ts:39`-`47`、`:102`-`:190` | round reservation 与异步 checkpoint 后的竞态复查 |
-| `packages/todo/tool-todo/src/index.ts:119`-`:134` | todo projection 与 `turn/start` 清空 |
-| `packages/plan/plan-mode/src/index.ts:182`-`:215` | pending intent 与 accepted pre-step 提交 |
+| `packages/todo/tool-todo/src/index.ts`-`:134` | todo projection 与 `turn/start` 清空 |
+| `packages/plan/plan-mode/src/index.ts`-`:215` | pending intent 与 accepted pre-step 提交 |
 | `packages/jobs/jobs-local/src/index.ts:1`-`:10` | process-local job、ring、cursor |
-| `packages/team/agent-team/src/projection.ts:107`-`124`、`:190`-`217` | Team projection failure 与 `agentTeam` 投影定义 |
+| `packages/team/agent-team/src/projection.ts`、`:190`-`217` | Team projection failure 与 `agentTeam` 投影定义 |

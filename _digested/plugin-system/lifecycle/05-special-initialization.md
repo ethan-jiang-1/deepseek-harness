@@ -21,7 +21,7 @@
 
 ## profile 首次创建
 
-`initProfile`（`packages/boot/app-boot/src/profile.ts:198`–`:217`）写三份文件：`package.json`（`dsh.profile.bundles` + 空依赖）、`cordis.patch.yml`（内容只有模板注释加 `[]`）、hoisted 的 `pnpm-workspace.yaml`。**已有文件一律不覆盖**——这条是这个函数唯一的安全保证，也是它能被反复调用的原因。
+`initProfile`（`packages/boot/app-boot/src/profile.ts`–`:217`）写三份文件：`package.json`（`dsh.profile.bundles` + 空依赖）、`cordis.patch.yml`（内容只有模板注释加 `[]`）、hoisted 的 `pnpm-workspace.yaml`。**已有文件一律不覆盖**——这条是这个函数唯一的安全保证，也是它能被反复调用的原因。
 
 凭据就是「文件在不在」。所以这个动作严格来说不是「只跑一次」，而是「只写一次」：重复调用安全，因为它什么都不写。
 

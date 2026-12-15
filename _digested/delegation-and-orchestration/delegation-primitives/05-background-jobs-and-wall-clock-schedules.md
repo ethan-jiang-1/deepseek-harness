@@ -47,7 +47,7 @@ jobs 不是某个工具的私有功能，而是一个**抽象服务合同**（`p
 
 | producer | job kind | 接入点 |
 |----------|----------|--------|
-| bash | `bash`（`packages/shell/tool-bash/src/index.ts:278`；后台启动 `:509` 返回 `{kind:'background', jobId}`） | `run_in_background` 参数 |
+| bash | `bash`（`packages/shell/tool-bash/src/index.ts`；后台启动 `:509` 返回 `{kind:'background', jobId}`） | `run_in_background` 参数 |
 | pwsh | 同构（`packages/shell/tool-pwsh/src/index.ts:44` 的 `JobKindMap`） | 同上 |
 | subagent | — | **不再是 job producer**：统一 activation 生命周期后，每次委派立即返回 child id，前台 run 与 jobs 的 `jobs.start({kind:'subagent'})` 分支已移除（[`02`](./02-bounded-delegation-with-fresh-and-forked-subagents.md)）；要后台化请用 `job_*` 之外的 delegation 语义 |
 | workflow | `workflow`（[`01`](./01-scripted-workflow-and-sandboxed-fan-out.md)：`JobKindMap` 声明合并 + mirror 写 ring） | `run_in_background` 参数 |
@@ -125,7 +125,7 @@ kind 都经 `JobKindMap` **声明合并**注册——加一个 producer 不改 r
 | `packages/jobs/jobs/src/index.ts` | 抽象 `JobRegistry` 服务 |
 | `packages/jobs/tool-jobs/README.md:40`-`57` | 通知经济学、maxConsecutiveWakes、wait clamp、配置表 |
 | `packages/jobs/tool-jobs/src/index.ts:316`-`320` | `tool:jobs` 跟踪纪律 prompt 节 |
-| `packages/shell/tool-bash/src/index.ts:278`、`:509` | bash producer：kind 'bash' 与后台启动 |
+| `packages/shell/tool-bash/src/index.ts`、`:509` | bash producer：kind 'bash' 与后台启动 |
 | `packages/schedule/schedule/README.md` | 六选择器/DST/CAS update/归档互锁/启用面 |
 | `packages/schedule/tool-schedule/src/index.ts:185`-`199`、`:454`-`:520` | 四个工具的模型可见描述 |
 | `packages/schedule/README.md:12` | 「follow-up message，不是通知推送」形态边界 |

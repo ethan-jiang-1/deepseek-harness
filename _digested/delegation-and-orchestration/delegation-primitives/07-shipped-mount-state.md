@@ -28,13 +28,13 @@
 | `subagent_fork` | base 挂载：`provider: fork`、`toolName: subagent_fork`；fork 不选模型，让 provider/model 与父级一致、继承历史仍符合 KV Cache 前缀复用条件（注释明说） | `packages/bundle/base/cordis.patch.yml:397`-`405` |
 | `workflow` | base 挂载，执行链 `workflow-ptc`（`provider: spawn`）→ `ptc-runtime-node` | `packages/bundle/base/cordis.patch.yml:407`-`416` |
 | `agent-teams` | **已毕业进 base**：挂载 `agent-team`（`maxTasks: 256`）+ `tool-agent-team`（`team/mode` 默认关闭）；Web 挂载 `ui-agent-team`。旧 `agent-team-profile` 进入 `RETIRED_BUNDLES` | `packages/bundle/base/cordis.patch.yml:366`-`373`、`packages/bundle/web-app/cordis.patch.yml:412`-`413`、`packages/util/official-bundles/src/bundles.ts:41` |
-| `ralph` | **不在 base**：由 optional bundle `packages/experimental/ralph-bundle/` 提供（`id: tool-ralph`，`subagentProvider: spawn`、`maxRounds: 64`），默认不装；理由是完成是 worker 自报而非独立评估 | `packages/experimental/ralph-bundle/cordis.patch.yml:12`-`16`、`packages/util/official-bundles/src/bundles.ts:56`-`73` |
+| `ralph` | **不在 base**：由 optional bundle `packages/experimental/ralph-bundle/` 提供（`id: tool-ralph`，`subagentProvider: spawn`、`maxRounds: 64`），默认不装；理由是完成是 worker 自报而非独立评估 | `packages/experimental/ralph-bundle/cordis.patch.yml:12`-`16`、`packages/util/official-bundles/src/bundles.ts` |
 | goal 三件套 + `/goal` | base 挂载（`goal`、`goal-round-driver`、`command-goal`、`tool-goal`） | `packages/bundle/base/cordis.patch.yml:323`-`332`、`454` |
 | jobs | base 挂载（`jobs-local` 服务 + `tool-jobs` 工具） | `packages/bundle/base/cordis.patch.yml:97`、`289` |
-| `tool-worktree` | **不在 base**：`OPTIONAL_BUNDLES` 成员，按需给并行工作提供 `ctx.worktrees` 隔离目录 | `packages/util/official-bundles/src/bundles.ts:56`-`73`、`packages/experimental/tool-worktree/src/index.ts:39` |
+| `tool-worktree` | **不在 base**：`OPTIONAL_BUNDLES` 成员，按需给并行工作提供 `ctx.worktrees` 隔离目录 | `packages/util/official-bundles/src/bundles.ts`、`packages/experimental/tool-worktree/src/index.ts:39` |
 | schedule | **不在 optional bundle**：直接进 Web 组合（`experimental/schedule-bundle` 已退役；组合行 `id: schedule` 与 `id: ui-schedule`） | `packages/bundle/web-app/cordis.patch.yml:140`-`142`、`:433`-`434` |
-| `auto-review` | 不在 base：experimental optional bundle（`OPTIONAL_BUNDLES` 成员） | `packages/util/official-bundles/src/bundles.ts:56`-`73` |
-| `subagent_codex` / `subagent_claude_code` | 不在 base、也不在 `OPTIONAL_BUNDLES`：**按需安装档位** `ON_DEMAND_BUNDLES` 提供（进程外 provider 行，`maxDepth: provider-managed`） | `packages/util/official-bundles/src/bundles.ts:76`-`79`、`packages/subagent/subagent-codex/cordis.patch.yml:1`-`9` |
+| `auto-review` | 不在 base：experimental optional bundle（`OPTIONAL_BUNDLES` 成员） | `packages/util/official-bundles/src/bundles.ts` |
+| `subagent_codex` / `subagent_claude_code` | 不在 base、也不在 `OPTIONAL_BUNDLES`：**按需安装档位** `ON_DEMAND_BUNDLES` 提供（进程外 provider 行，`maxDepth: provider-managed`） | `packages/util/official-bundles/src/bundles.ts`、`packages/subagent/subagent-codex/cordis.patch.yml:1`-`9` |
 
 > 组合会随版本变化；本页只写当前 pin 的 shipped 状态，历史差异见 `_change_log/`。
 

@@ -95,7 +95,7 @@ fatal 不会变成 `null`：写错的选项、非法 schema、触到 cap 都会�
 | job 进程内、随 harness 结束 | `packages/jobs/jobs-local/README.md:12`、`:61` |
 | child 按父 preset 重建工具面；shipped 组合不配 toolFilter | `packages/subagent/subagent/src/child-agent.ts:187`-`203`、`packages/subagent/tool-subagent/src/index.ts:150`-`154` |
 | 模型选择参数的出现条件 | `packages/subagent/tool-subagent/src/index.ts:219`-`259`、`packages/bundle/web-app/presets/cordis.patch.yml:95`-`106` |
-| workflow 的 `null` 与 fatal 两级 | `packages/workflow/workflow/src/index.ts:121`-`148` |
+| workflow 的 `null` 与 fatal 两级 | `packages/workflow/workflow/src/index.ts` |
 | `log` channel 仅人可见 | `packages/workflow/tool-workflow/src/record.ts:1`-`6` |
 | goal 的创建语义与 resume / fork 后的 disarm | `packages/goal/tool-goal/src/index.ts:51`-`54`、`:117` |
 | Team 的 base 挂载与条件激活 4 工具 | `packages/bundle/base/cordis.patch.yml:366`-`373`、`packages/team/tool-agent-team/src/index.ts:102`-`234` |

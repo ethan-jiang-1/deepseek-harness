@@ -133,7 +133,7 @@
 **性质**：[`../REDESIGN.md`](../REDESIGN.md) 完成判据 (3) 的执行。方法：一个只读子代理扮演「熟 harness、不熟 DSH」的读者，只读 15 个 map 页（L0–L12 路径），逐站报「能否建立正确心智模型」。报告给出 4 个「否」、7 处跨文件矛盾、15 个首次使用无定义的词。本轮逐条处置。
 
 1. **七处矛盾按源码裁定并修复**：
-   - `tools/*` 计数：**四条 waterfall**（`pre-execute` / `execute` / `post-execute` 在调用管道上，`ptc-dispatch-log` 观察 PTC 子调度），`tools/result` 是同步通知不是 waterfall。四份权威交叉核对（`packages/core/tools/src/index.ts:191`、`:365`、`docs/tool-execution-pipeline.md:6` 的「three waterfalls」指的是调用管道、`_change_log/0007` 记录的当年修订）——四页统一为「四条 + 明确各自归属」。**教训**：本轮最初误改成「三条」，被 0007 的历史记录纠正。
+   - `tools/*` 计数：**四条 waterfall**（`pre-execute` / `execute` / `post-execute` 在调用管道上，`ptc-dispatch-log` 观察 PTC 子调度），`tools/result` 是同步通知不是 waterfall。四份权威交叉核对（`packages/core/tools/src/index.ts`、`:365`、`docs/tool-execution-pipeline.md:6` 的「three waterfalls」指的是调用管道、`_change_log/0007` 记录的当年修订）——四页统一为「四条 + 明确各自归属」。**教训**：本轮最初误改成「三条」，被 0007 的历史记录纠正。
    - `step` 与 attempt 的关系：GLOSSARY 补「一次逻辑请求周期，重试在同一 step 内表现为多次 attempt」。
    - `scope`「扁平两层」歧义：改为「**归属**扁平（全局 / 一个 scope key），**查找**沿 parent chain 走」——两者都保留，明确区分。
    - 一个 `ctx.<key>` 多实例：capability-seams 补「**每个 isolate realm 内**只有一个实现」，并解释 preset 用 realm 隔离。

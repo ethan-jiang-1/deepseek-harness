@@ -22,7 +22,7 @@ surface 事件类型共五种：`system/message`、`developer/message`（动态�
 
 `RequestHeaderReason` 是 `'initial' | 'resume' | 'change' | 'series'`（`packages/core/session/src/types.ts`）；`change` 只意味着 **config 或 tools** 变了——prompt 变化不写 `change`，它走自己的 `system/message` 节点。
 
-wire 请求层面：DeepSeek 序列化器把历史里的 `role: 'system'` 消息原样透传（非 in-history 路径收进 `historySystem`，`packages/llm/llm-deepseek/src/serialize.ts:106`-`:117`）；pi-ai 把 leading system history message 映射到它自己的单一 `systemPrompt` 槽（`packages/llm/llm-pi-ai/src/context.ts:156`-`:158`）。`GenerateOptions.system` 用于一次性直调（声明 `packages/llm/llm/src/types.ts:564` 的接口、`:581` 的字段），例如 title provider（`packages/session/session-title-llm/src/index.ts:268` 把它放进冻结的 `GenerateOptions`）。
+wire 请求层面：DeepSeek 序列化器把历史里的 `role: 'system'` 消息原样透传（非 in-history 路径收进 `historySystem`，`packages/llm/llm-deepseek/src/serialize.ts`-`:117`）；pi-ai 把 leading system history message 映射到它自己的单一 `systemPrompt` 槽（`packages/llm/llm-pi-ai/src/context.ts`-`:158`）。`GenerateOptions.system` 用于一次性直调（声明 `packages/llm/llm/src/types.ts:564` 的接口、`:581` 的字段），例如 title provider（`packages/session/session-title-llm/src/index.ts:268` 把它放进冻结的 `GenerateOptions`）。
 
 ## 三种路由：`SystemPromptProjection`
 
@@ -38,7 +38,7 @@ wire 请求层面：DeepSeek 序列化器把历史里的 `role: 'system'` 消息
 
 `assertSystemHeadRewrite`（`packages/core/session/src/surface.ts`）规定：替换范围覆盖 surface node 0、而 node 0 是 `system/message` 时，除非替换者本身也是恰好覆盖该节点的 `system/message`，否则拒绝。
 
-后面的 system node 没有这层保护，compaction 可以遮蔽它们。`compaction-basic` 的 `selectCompactableRange` 锚在第一个非 system 节点（`packages/compaction/compaction-basic/src/region.ts:131`，`systemHead` 判定后跳过 node 0），所以 node 0 永不被 compaction 遮蔽，摘要输入仍以有效 prompt 开头。
+后面的 system node 没有这层保护，compaction 可以遮蔽它们。`compaction-basic` 的 `selectCompactableRange` 锚在第一个非 system 节点（`packages/compaction/compaction-basic/src/region.ts`，`systemHead` 判定后跳过 node 0），所以 node 0 永不被 compaction 遮蔽，摘要输入仍以有效 prompt 开头。
 
 ## 「稳定前缀」怎样成立
 
@@ -46,7 +46,7 @@ wire 请求层面：DeepSeek 序列化器把历史里的 `role: 'system'` 消息
 
 KV cache 的机械原因不变（按请求前缀匹配），决定前缀是否不变的是 **surface node 0 的 `system/message` 文本**（以及工具 schema）：
 
-不 capable 的 route 上，prompt 变化 = 替换 node 0（必要时先空掉后面的活动节点），紧随一条 `reason: 'series'` 的 header（若这一次 header 自身也变了，则是一条带 `startsSeries` 的 `change`）；如果有效文本没变、也没有节点被清空，则不发 **node 操作**；但 header 的 `series` / `change` 仍按 `startsRequestSeries` 独立写（`packages/core/agent-loop/src/agent.ts:678-697`），两件事不能混成一句。capable 的 route 上（见 [`04-in-history-system-prompt-updates.md`](./04-in-history-system-prompt-updates.md)），变化可以 append 成新节点、完全不重写 node 0，缓存前缀因此保住；append 本身不需要 `request/header`。
+不 capable 的 route 上，prompt 变化 = 替换 node 0（必要时先空掉后面的活动节点），紧随一条 `reason: 'series'` 的 header（若这一次 header 自身也变了，则是一条带 `startsSeries` 的 `change`）；如果有效文本没变、也没有节点被清空，则不发 **node 操作**；但 header 的 `series` / `change` 仍按 `startsRequestSeries` 独立写（`packages/core/agent-loop/src/agent.ts`），两件事不能混成一句。capable 的 route 上（见 [`04-in-history-system-prompt-updates.md`](./04-in-history-system-prompt-updates.md)），变化可以 append 成新节点、完全不重写 node 0，缓存前缀因此保住；append 本身不需要 `request/header`。
 
 `resume` 不是 series start，所以重启后改过的 prompt 在 capable route 上是 append，provider 缓存可能跨进程仍然有效；在不 capable 的 route 上则回落到归一化。
 

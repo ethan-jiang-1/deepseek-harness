@@ -29,7 +29,7 @@
 3. `requireFreshProvider` 预检：provider 必须存在、具备 `outputSchema` 能力、**不继承父上下文**（fork provider 被拒：`inheritsParentContext` 为 true 直接 throw，`:218`-`230`）；
 4. `ctx.workflowEngine.start({ script: RALPH_SCRIPT, meta: RALPH_META, args: { objective, maxRounds, maxHandoffChars }, subagentProvider, maxTotalAgents: maxRounds, parent, signal: exec.signal })`（`:445`-`453`）——**`maxTotalAgents: maxRounds` 把引擎的总子代理上限钉到轮预算**，双层预算收敛为一个数字。
 
-每轮的 child prompt 由固定脚本拼六段（`RALPH_SCRIPT`，`packages/experimental/tool-ralph/src/index.ts:151`-`160`）：
+每轮的 child prompt 由固定脚本拼六段（`RALPH_SCRIPT`，`packages/experimental/tool-ralph/src/index.ts`）：
 
 1. 身份声明："You are one fresh worker in a foreground Ralph loop. You receive no parent conversation and no prior child session. **Do not call the ralph tool: this round already is its worker.**"
 2. 不可变 objective（逐字传入，每轮相同）；
@@ -74,7 +74,7 @@ round-failed 的渲染与校验在 `:281`-`331`（readRunResult）、`:383`-`390
 
 `maxResultChars`（默认 16384）用 `boundResult` 封顶**含 envelope 与截断标记在内的完整文本**（`:349`-`356`）。
 
-两个 Config 默认值要区分**包默认**与 **shipped 组合值**：包默认 `maxRounds` 256（`packages/experimental/tool-ralph/src/index.ts:187`），而可选 bundle 行把 shipped 值覆盖为 **64**（`packages/experimental/ralph-bundle/cordis.patch.yml:12`-`16` 的 `maxRounds: 64`）——装上 `ralph-bundle` 后，实际生效的默认轮预算是 64。ralph 已不在 base：它由该 optional bundle 提供（`packages/util/official-bundles/src/bundles.ts:56`-`73` 的 `OPTIONAL_BUNDLES` 成员之一），默认不装。
+两个 Config 默认值要区分**包默认**与 **shipped 组合值**：包默认 `maxRounds` 256（`packages/experimental/tool-ralph/src/index.ts:187`），而可选 bundle 行把 shipped 值覆盖为 **64**（`packages/experimental/ralph-bundle/cordis.patch.yml:12`-`16` 的 `maxRounds: 64`）——装上 `ralph-bundle` 后，实际生效的默认轮预算是 64。ralph 已不在 base：它由该 optional bundle 提供（`packages/util/official-bundles/src/bundles.ts` 的 `OPTIONAL_BUNDLES` 成员之一），默认不装。
 
 ## 为什么分成 goal 与 ralph 两种策略
 

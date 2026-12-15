@@ -10,7 +10,7 @@ Definition 是 `BrowserUseRegistry`（`packages/browser-use/browser-use/src/inde
 
 provider 全部住在 `packages/experimental/`（npm 前缀 `dsh-experimental-*`，见 [`../experimental/00-map.md`](../../experimental/00-map.md)）：`browser-use-stagehand-native`（`inject = ['browserUse', 'agents', 'tools', 'systemPrompt']`）、`browser-use-chrome-devtools-mcp` 与 `browser-use-playwright-mcp`（inject 五项、含 `workingDirectory`）。后两者经共享库 `browser-use-runtime` 的 `mountSessionMcp` 在 `agent/created` 时启动 per-Session MCP client 并在首个模型请求前完成 tool 发现（注册统一发生在 `packages/experimental/browser-use-runtime/src/mcp.ts`）。启用：核验全仓无 shipped bundle/app 挂载任何一个——纯 opt-in，仅 `snapshots/session/browser-use-*` 等快照场景显式挂 `browser-use` 注册服务 + 恰好一个 driver。
 
-`ComputerUseRegistry`（`packages/computer-use/computer-use/src/index.ts`）与 browserUse 逐行同构：独占名槽、重复注册即败、不自带工具。driver 为 experimental 包：`computer-use-cua-driver-mcp`、`computer-use-cua-driver-native`（`packages/experimental/computer-use-cua-driver-native/src/index.ts:20`，`inject = ['computerUse', 'tools', 'systemPrompt']`）；CUA 族 0.3.0 已迁入 `packages/computer-use/`（`cua`、`cua-macos`、`cua-mcp`、`app-cast`、`cua-animations`、`cua-windows`），其中 `packages/computer-use/cua/`（`ctx.cuaAccess`）作为共享运行时与同意/取消控制面服务 CUA。随可选 bundle `cua-mcp` 出货；`cua-bundle` 已退役（CUA 变为内置 profile 设置）。
+`ComputerUseRegistry`（`packages/computer-use/computer-use/src/index.ts`）与 browserUse 逐行同构：独占名槽、重复注册即败、不自带工具。driver 为 experimental 包：`computer-use-cua-driver-mcp`、`computer-use-cua-driver-native`（`packages/experimental/computer-use-cua-driver-native/src/index.ts`，`inject = ['computerUse', 'tools', 'systemPrompt']`）；CUA 族 0.3.0 已迁入 `packages/computer-use/`（`cua`、`cua-macos`、`cua-mcp`、`app-cast`、`cua-animations`、`cua-windows`），其中 `packages/computer-use/cua/`（`ctx.cuaAccess`）作为共享运行时与同意/取消控制面服务 CUA。随可选 bundle `cua-mcp` 出货；`cua-bundle` 已退役（CUA 变为内置 profile 设置）。
 
 ## 账号登录态：deepseekAccount
 
@@ -58,7 +58,7 @@ Definition 即实现：`OfficeKit` 继承 `TypertRemoteService`（`packages/docu
 
 ## ctx.web 的 DeepSeek provider
 
-`web-deepseek-api` 把 DeepSeek 的 Search 与 Fetch API 注册进同一个 `ctx.web` seam（`inject = ['web']`，`packages/web/web-deepseek-api/src/index.ts` 的 `registerSearchProvider` / `registerFetchProvider`），配置以 `*Billing`（`auto|account|api-key`）、`*BaseURL`、`*ApiKeyEnv` 区分（`Config` 在 `:64-97`；旧 `baseURL`/`apiKeyEnv`/`apiKey` 已退场）。`ctx.web` 当前的三家 provider 为 **`web-search-deepseek`、`web-deepseek-api`、`web-fetch-http`**（`docs/capability-seams.md:755`；旧 `web-search-exa` 与 `web-search-perplexity` 已移除；DeepSeek 模型路由外默认检索优先级选中 `deepseek-search-api`，`packages/web/web/src/index.ts:67`），Consumer 仍只有一个 `tool-web`。它自带外发证据（`packages/web/web-deepseek-api/tests/egress.spec.ts`，见 [`01-egress-proxy.md`](../integration/01-egress-proxy.md)）。持久化 ack `2026-10-13-deepseek-search-thinking`。
+`web-deepseek-api` 把 DeepSeek 的 Search 与 Fetch API 注册进同一个 `ctx.web` seam（`inject = ['web']`，`packages/web/web-deepseek-api/src/index.ts` 的 `registerSearchProvider` / `registerFetchProvider`），配置以 `*Billing`（`auto|account|api-key`）、`*BaseURL`、`*ApiKeyEnv` 区分（`Config` 在 `:64-97`；旧 `baseURL`/`apiKeyEnv`/`apiKey` 已退场）。`ctx.web` 当前的三家 provider 为 **`web-search-deepseek`、`web-deepseek-api`、`web-fetch-http`**（`docs/capability-seams.md`；旧 `web-search-exa` 与 `web-search-perplexity` 已移除；DeepSeek 模型路由外默认检索优先级选中 `deepseek-search-api`，`packages/web/web/src/index.ts:67`），Consumer 仍只有一个 `tool-web`。它自带外发证据（`packages/web/web-deepseek-api/tests/egress.spec.ts`，见 [`01-egress-proxy.md`](../integration/01-egress-proxy.md)）。持久化 ack `2026-10-13-deepseek-search-thinking`。
 
 ## 源码入口
 

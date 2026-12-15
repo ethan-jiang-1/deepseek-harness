@@ -9,14 +9,14 @@
 ## 归属：保留名 + 独占目录
 
 - profile 目录与锁：`$DSH_HOME/profiles/desktop` 及其下的 `lock`（`apps/desktop/src/paths.ts:17-21`）。`DesktopProjectManager.withLock` 持有该锁完成全部 profile 写事务，并回收陈旧进程留下的死锁文件（`apps/desktop/src/project-manager.ts:92-129`）。
-- 组合起点：`WEB_PROFILE = PROFILE_TEMPLATES.web`，desktop profile 的 `dsh.profile.bundles` 就是 web 那两个 bundle（`apps/desktop/src/project-manager.ts:31`；manifest 在 `:141`、`:166` 直接写入，`:174` 经 `initProfile`；模板定义 `packages/util/official-bundles/src/bundles.ts:14-16`）。用户插件由主窗口 Plugins 页经共享 Web Plugin Manager 追加进同一 manifest（`apps/desktop/README.md:175`）。
+- 组合起点：`WEB_PROFILE = PROFILE_TEMPLATES.web`，desktop profile 的 `dsh.profile.bundles` 就是 web 那两个 bundle（`apps/desktop/src/project-manager.ts:31`；manifest 在 `:141`、`:166` 直接写入，`:174` 经 `initProfile`；模板定义 `packages/util/official-bundles/src/bundles.ts`）。用户插件由主窗口 Plugins 页经共享 Web Plugin Manager 追加进同一 manifest（`apps/desktop/README.md:175`）。
 - CLI 的 boot / dump / `plugin` 入口拒绝 `desktop`（`rejectElectronProfile` 与 `manageDesktopProfile` 例外的入口证据见 [`../surfaces-entrypoints/03-desktop-electron-shell-and-private-host.md`](../surfaces-entrypoints/03-desktop-electron-shell-and-private-host.md)）；本页只记 profile 事实：`desktop` **不是** `PROFILE_TEMPLATES` 成员，`--from-default-profile desktop` 以「unknown default profile」被拒（`apps/cli/src/profile-boot.ts:117-122`）。
 
 `docs/architecture.md` 把这条归属单独写在 `## Desktop application`（`:49-53`），`:53` 原文是「Desktop listens on an OS-assigned port by default; profile configuration can override it.」；`## Application launch`（`:41-47`）仍然只列 5 个 CLI profile、不计 Desktop。
 
 ## 装载路径：`loadProfileDirectory` + 共享 `runProfile`
 
-launcher profile 的路径是 `loadProfile` → home 发现 → `normalizeShippedProfile` → 层叠（`packages/boot/app-boot/src/profile.ts:728-745`）。desktop 走的是最后一段：
+launcher profile 的路径是 `loadProfile` → home 发现 → `normalizeShippedProfile` → 层叠（`packages/boot/app-boot/src/profile.ts`）。desktop 走的是最后一段：
 
 ```ts
 // apps/desktop-host/src/index.ts:25-34
@@ -63,7 +63,7 @@ Electron shell
   → IPC ready {url, injections} → 壳换认证 cookie → dsh-app://app 请求转发到 Host
 ```
 
-壳侧准备不跑 pnpm：`applyRelease` 只校验 `desktop-runtime.json` 描述符、迁移 profile 的 pnpm 设置、`createPluginProfile`（`:198-217` 的 `initProfile` 补齐缺失的 manifest / 空 user patch / pnpm workspace 文件）并摘除旧 link 后端写下的 `.dsh-module-fallback` 投影（`apps/desktop/src/project-manager.ts:82-90`、`:172-175`；`packages/boot/app-boot/src/profile.ts:229-237` 的 `removeLinkProjections`）。
+壳侧准备不跑 pnpm：`applyRelease` 只校验 `desktop-runtime.json` 描述符、迁移 profile 的 pnpm 设置、`createPluginProfile`（`:198-217` 的 `initProfile` 补齐缺失的 manifest / 空 user patch / pnpm workspace 文件）并摘除旧 link 后端写下的 `.dsh-module-fallback` 投影（`apps/desktop/src/project-manager.ts:82-90`、`:172-175`；`packages/boot/app-boot/src/profile.ts` 的 `removeLinkProjections`）。
 
 Node IPC 的生命周期与控制消息（`ready`、`fatal`、`shutdown`、`quit-inspection`、`update-tasks`、`platform-session`）属于入口契约，单点在 [`../surfaces-entrypoints/03-desktop-electron-shell-and-private-host.md`](../surfaces-entrypoints/03-desktop-electron-shell-and-private-host.md)；本页只保留 profile 装载与组合差异。
 
@@ -77,7 +77,7 @@ Office 组合由 `dsh-web-app` bundle 统一声明：`office-kit`、`workspace-d
 | 谁装载 | `dsh` CLI：`loadProfile` → `runProfile` | host：`loadProfileDirectory` → 同一个 `runProfile`（`apps/cli/src/profile-boot.ts:282`） |
 | bundle 组合 | `dsh-base` + `dsh-web-app` | 同左（`initProfile` 用 web 模板写 manifest） |
 | profile 目录 | `$DSH_HOME/profiles/web` | `$DSH_HOME/profiles/desktop`（CLI 不可达，Electron 独占 + lock） |
-| 端口 | `webserver` 绑 `127.0.0.1:3080`（`ctx.webStartup.port ?? 3080`） | 同一 `webserver` 行；host 以 `--host 127.0.0.1 --port 0` 启动，端口由 OS 分配后经 ready URL 交给壳；`webserver.config.port` patch 可覆盖（`docs/architecture.md:53`） |
+| 端口 | `webserver` 绑 `127.0.0.1:3080`（`ctx.webStartup.port ?? 3080`） | 同一 `webserver` 行；host 以 `--host 127.0.0.1 --port 0` 启动，端口由 OS 分配后经 ready URL 交给壳；`webserver.config.port` patch 可覆盖（`docs/architecture.md`） |
 | 浏览器 | `web-startup` 解析 `--open`，`web-runtime` 打印 URL、可自动打开 | host 以 `--no-open` 启动；URL 走 IPC 交给壳，无浏览器启动 |
 | 目录选择 | `directory-picker` auto 行按主机事实解析 native / browse | 同一行共享；native 面的对话框由壳的窗口 IPC 承担（`apps/desktop/src/directory-picker.ts:10-30`） |
 | 运行时 patch 重载 | base bundle 的 `hmr` 行（有 `profileContext` 即挂载）监视 profile 与 home 两份 `cordis.patch.yml` 并 reconcile | 同左：desktop 也经 `runProfile`，`profileContext` 在场，同一 watcher 生效（机制见 [`../plugin-system/composition/03-user-patch-hmr.md`](../plugin-system/composition/03-user-patch-hmr.md)） |
@@ -87,7 +87,7 @@ Office 组合由 `dsh-web-app` bundle 统一声明：`office-kit`、`workspace-d
 ## 发布、runtime 与开发
 
 - **共享与隔离**：CLI 与桌面共享 `$DSH_HOME` 下的产品数据（会话、设置、凭据、工作区），但**不**共享可执行包、插件激活、lockfile 或 `node_modules`（`apps/desktop/README.md:118`）。壳进程另取进程级单实例锁（`apps/desktop/src/single-instance.ts:16-22`）。
-- **生产 runtime**：签名应用自带一棵可搬迁树。打包期用本地签名包集（`desktop-packages.json` + `desktop-packages/*.tgz`，`apps/desktop/src/core-package-set.ts:8-11`，校验在 `verifyDesktopCorePackageSet`）物化出 `resources/app.asar/dsh`，再封 `desktop-runtime.json` 完整性描述符（`apps/desktop/src/runtime-tree.ts:12`）。启动时只校验描述符、准备 profile、摘除旧投影，**不跑 pnpm**（`apps/desktop/src/project-manager.ts:82-90`；`apps/desktop/README.md:173`）。host 用 `installAnchor` 指向这棵树解析 `dsh-base` / `dsh-web-app`，外部插件装在 profile 自己的 `node_modules`。原生恢复可在 Host 起不来时禁用第三方 bundle 并备份 profile patch（`apps/desktop/src/project-manager.ts:75-77`；`packages/boot/app-boot/src/profile-sanitize.ts:18-33`）。
+- **生产 runtime**：签名应用自带一棵可搬迁树。打包期用本地签名包集（`desktop-packages.json` + `desktop-packages/*.tgz`，`apps/desktop/src/core-package-set.ts:8-11`，校验在 `verifyDesktopCorePackageSet`）物化出 `resources/app.asar/dsh`，再封 `desktop-runtime.json` 完整性描述符（`apps/desktop/src/runtime-tree.ts:12`）。启动时只校验描述符、准备 profile、摘除旧投影，**不跑 pnpm**（`apps/desktop/src/project-manager.ts:82-90`；`apps/desktop/README.md:173`）。host 用 `installAnchor` 指向这棵树解析 `dsh-base` / `dsh-web-app`，外部插件装在 profile 自己的 `node_modules`。原生恢复可在 Host 起不来时禁用第三方 bundle 并备份 profile patch（`apps/desktop/src/project-manager.ts:75-77`；`packages/boot/app-boot/src/profile-sanitize.ts`）。
 - **发布身份**：Electron 与 `@deepseek-ai/dsh` 恒为同一精确版本，升级 dsh 就是一次桌面发布；签名更新单元 = 壳 + 匹配 dsh runtime + pnpm（`apps/desktop/README.md:120`、`:126`）。安装/更新交接经 host 的 `update-tasks` inspect / lock / unlock：lock 拒新请求（503）、排空已准入请求后再查运行中的 agent 与 job（`apps/desktop-host/src/index.ts:114-126`；`apps/desktop-host/src/update-tasks.ts:28-62`）。发布目标是 macOS arm64 / x64 与 Windows x64，Linux 不是受支持的桌面发布目标（`apps/desktop/packaging/README.md:100`）。
 - **开发**：`pnpm run dev:desktop`（根 `package.json:31`）把 CLI 与私有 host 包连同 workspace 依赖投影进一次性 npm 工程（`apps/desktop/.desktop-build/development/project`），默认 Harness home 也投影到 `.desktop-build/development/home`；`pnpm run start:desktop`（根 `package.json:32`）跳过构建复用既有产物（`apps/desktop/README.md:192-204`）。
 

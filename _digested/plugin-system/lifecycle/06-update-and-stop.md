@@ -6,7 +6,7 @@
 
 ## 行级启停：只改一个字段
 
-`setPluginEnabled`（`packages/boot/plugin-manager/src/index.ts:929`）改的是单个 entry 行，规则三条：
+`setPluginEnabled`（`packages/boot/plugin-manager/src/index.ts`）改的是单个 entry 行，规则三条：
 
 1. 在 profile 的 `cordis.patch.yml` 里定位**最后一条匹配**的 override。匹配用 entry id，加上任何模块名断言。
 2. 只改 `disabled` 这一个字段。
@@ -18,7 +18,7 @@
 
 ## bundle 级启停：改的是顺序
 
-bundle 开关（`setBundleEnabled`，`packages/boot/plugin-manager/src/index.ts:947`）改的是 `package.json` 里 `dsh.profile.bundles` 的**有序**列表：
+bundle 开关（`setBundleEnabled`，`packages/boot/plugin-manager/src/index.ts`）改的是 `package.json` 里 `dsh.profile.bundles` 的**有序**列表：
 
 - **关掉只取消选择，不删依赖。** 包还在，随时可以再打开。
 - **打开是追加到末尾。** 于是它会排在已有 bundle 之后，**可能改变配置优先级**——同一个 entry id 被两层都配置时，后者的整份替换生效。
@@ -39,7 +39,7 @@ bundle 开关（`setBundleEnabled`，`packages/boot/plugin-manager/src/index.ts:
 
 对手动「移除后重装」而言，仍没有事务回滚；只有在显式调用 `updateBundle` 且启用 HMR 时，才会在新版本失败后尽力按精确旧版重装（`:790-799`）。而在安装新包前，若是 Git 更新则会先做只读连通性检查，不可达则根本不动已装版本（`:773-782`）。
 
-`installBundle` 里那条 HMR 特判就是必须先移除的原因：装了 `hmr` 时，同名包已存在会直接判 `already-installed`（`packages/boot/plugin-manager/src/index.ts:981-985` 的注释「With HMR, an installed package is removed before another version is installed, so its plugins stop first」）；没有 HMR 就没有这条限制，代价是需要重启。
+`installBundle` 里那条 HMR 特判就是必须先移除的原因：装了 `hmr` 时，同名包已存在会直接判 `already-installed`（`packages/boot/plugin-manager/src/index.ts` 的注释「With HMR, an installed package is removed before another version is installed, so its plugins stop first」）；没有 HMR 就没有这条限制，代价是需要重启。
 
 ![运行期三层同步](./figures/06-three-sync.svg)
 

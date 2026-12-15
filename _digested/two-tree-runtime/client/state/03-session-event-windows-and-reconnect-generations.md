@@ -8,7 +8,7 @@
 
 | 对象 | 入口 | 拥有什么 |
 |------|------|----------|
-| `ClientSessions` | `packages/api/session-controller/src/client/sessions/service.ts:250` | `ctx.sessions`：引用、source 计数、Session scope 与稳定的 `SessionBinding`；只投影目录状态，**不**选一个全局当前 Session（`docs/subsystems/web-client.md:44`） |
+| `ClientSessions` | `packages/api/session-controller/src/client/sessions/service.ts` | `ctx.sessions`：引用、source 计数、Session scope 与稳定的 `SessionBinding`；只投影目录状态，**不**选一个全局当前 Session（`docs/subsystems/web-client.md:44`） |
 | `SessionManager` | `manager.ts:89` | 列表 baseline、live list/control 更新、懒建 Session、projection store、subagent 目录，以及 pull 与后续更新之间的冲突排序（`:45`） |
 | `Session` | `session.ts:104` | 一份连续的 `SessionEventLikeEntry` 窗口、分页、follow、prompt/control 状态，以及给 adapter 的 observable 快照（`:46`） |
 

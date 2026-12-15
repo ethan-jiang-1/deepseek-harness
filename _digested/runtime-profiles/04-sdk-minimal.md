@@ -17,7 +17,7 @@ uv run --project python/sdk python scripts/smoke-python-runtime.py \
 dsh --profile sdk-minimal
 ```
 
-`sdk-minimal` 是 `PROFILE_TEMPLATES` 中的一个名字（只挂 `@deepseek-ai/dsh-sdk-minimal` 一个 bundle，`packages/util/official-bundles/src/bundles.ts:23-25`）。它是唯一**不叠 `dsh-base`** 的 profile：`dsh-sdk-minimal` bundle 的 `cordis.patch.yml` 是一个 `insert`，自己持有完整（虽已收窄）的工具树。这棵树挂载受限文件面与目录上下文（`filesystem`、`attachment-local`、只开 `read_image` 的 `tool-fs`、`working-directory` / `working-directory-context`、`token-meter`、`compaction-basic`、`image-offload`、`mcp-resources`、`tool-registry-native`、`session-checkpoint-policy`）。
+`sdk-minimal` 是 `PROFILE_TEMPLATES` 中的一个名字（只挂 `@deepseek-ai/dsh-sdk-minimal` 一个 bundle，`packages/util/official-bundles/src/bundles.ts`）。它是唯一**不叠 `dsh-base`** 的 profile：`dsh-sdk-minimal` bundle 的 `cordis.patch.yml` 是一个 `insert`，自己持有完整（虽已收窄）的工具树。这棵树挂载受限文件面与目录上下文（`filesystem`、`attachment-local`、只开 `read_image` 的 `tool-fs`、`working-directory` / `working-directory-context`、`token-meter`、`compaction-basic`、`image-offload`、`mcp-resources`、`tool-registry-native`、`session-checkpoint-policy`）。
 
 ## 组合构成
 

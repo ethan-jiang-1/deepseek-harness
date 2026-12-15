@@ -89,7 +89,7 @@ prompt section（`tool:workflow`）：
 
 —— `packages/experimental/tool-ralph/src/index.ts:177`-`182`
 
-prompt section 补充路由："Use same-session goal tools for ordinary long-running objectives, and plain subagents or workflows for bounded delegation and fan-out."（`:405`-`409`）。ralph 不在 base bundle：由 optional bundle `packages/experimental/ralph-bundle/cordis.patch.yml:12`-`16` 提供（`maxRounds: 64`），是 `OPTIONAL_BUNDLES` 成员之一（`packages/util/official-bundles/src/bundles.ts:56`-`73`），默认不装；README 自述理由："Completion is worker self-declaration — there is no independent evaluator or verifier deciding whether the objective is complete"（`packages/experimental/tool-ralph/README.md:161`）。
+prompt section 补充路由："Use same-session goal tools for ordinary long-running objectives, and plain subagents or workflows for bounded delegation and fan-out."（`:405`-`409`）。ralph 不在 base bundle：由 optional bundle `packages/experimental/ralph-bundle/cordis.patch.yml:12`-`16` 提供（`maxRounds: 64`），是 `OPTIONAL_BUNDLES` 成员之一（`packages/util/official-bundles/src/bundles.ts`），默认不装；README 自述理由："Completion is worker self-declaration — there is no independent evaluator or verifier deciding whether the objective is complete"（`packages/experimental/tool-ralph/README.md:161`）。
 
 ### goal（跨轮次长目标的默认档）
 
@@ -109,7 +109,7 @@ prompt section 补充路由："Use same-session goal tools for ordinary long-run
 
 ### schedule（时间平面：wall-clock 提醒）
 
-`schedule_create` 的 description 定义时序语义（"Supply exactly one timing parameter: after_seconds, at, every_seconds, daily, weekly, or cron. …"，`packages/schedule/tool-schedule/src/index.ts:185`）。组 README 给出形态边界："Due reminders arrive as ordinary follow-up messages in the original conversation, **not email, SMS, or push notifications**."（`packages/schedule/README.md:12`）。schedule **直接进 Web 组合**（`packages/bundle/web-app/cordis.patch.yml:135`-`137` 的服务行与 `:433`-`434` 的 UI 行），不在 optional bundle 清单里；工具包是 `packages/schedule/tool-schedule`。
+`schedule_create` 的 description 定义时序语义（"Supply exactly one timing parameter: after_seconds, at, every_seconds, daily, weekly, or cron. …"，`packages/schedule/tool-schedule/src/index.ts`）。组 README 给出形态边界："Due reminders arrive as ordinary follow-up messages in the original conversation, **not email, SMS, or push notifications**."（`packages/schedule/README.md:12`）。schedule **直接进 Web 组合**（`packages/bundle/web-app/cordis.patch.yml:135`-`137` 的服务行与 `:433`-`434` 的 UI 行），不在 optional bundle 清单里；工具包是 `packages/schedule/tool-schedule`。
 
 ### ask_user_question（人机路由）
 
@@ -160,7 +160,7 @@ README 的选择句："Choose plan mode when the agent should explore and design
 | `packages/experimental/tool-ralph/src/index.ts:177`-`182`、`:405`-`409` | ralph 边界句与三分路由节 |
 | `packages/goal/tool-goal/src/index.ts:52`-`54`、`:116`-`:123`、`:240`-`:245` | goal 推断语义、guidance 节、update 权限 |
 | `packages/jobs/tool-jobs/src/index.ts:316`-`320`、`:433`-`570` | jobs 跟踪纪律节与三工具描述 |
-| `packages/schedule/tool-schedule/src/index.ts:185`-`199` | schedule 工具时序语义 |
+| `packages/schedule/tool-schedule/src/index.ts` | schedule 工具时序语义 |
 | `packages/interaction/tool-ask-user/src/index.ts:31` | ask_user_question 边界句 |
 | `packages/plan/plan-mode/src/index.ts:81`-`84` | exit_plan_mode 边界句 |
 | `packages/team/tool-agent-team/src/index.ts:27`-`33` | `team:policy` 会话级启用段 |

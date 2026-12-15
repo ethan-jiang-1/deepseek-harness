@@ -48,7 +48,7 @@ guard 家族（`packages/guard/`，base bundle 默认启用）处理两个经典
 
 ## 机制四：反馈先落账，再进上下文
 
-会话环的第一定律是「模型可见 ⟺ 已记录」在反馈面上的应用：每一条进模型的反馈都先是一次事件追加。人的三类输入共用一条管道——`followup`（下一 turn 唤醒）、`steer`（下一 step 插入）、`inject`（下一步不唤醒），统一经 inbox splice 进队，落 `user/message` 事件（`packages/core/agent-loop/src/agent.ts:171-190,468-483`）。审批是 turn-enclosed 事件对（`approval/asked` + `approval/decided`，裸事件在恢复时是 crash-tail 垃圾，`packages/interaction/user-approval/src/index.ts:242-261`）；提问的回答以 `user-question-reply` 来源 steer 回注（`packages/interaction/user-questions/src/index.ts:170-211`）；后台任务结束发 notice，空闲则唤醒开新 turn、忙碌则注入下一步（`packages/jobs/tool-jobs/src/index.ts:400-411`）。
+会话环的第一定律是「模型可见 ⟺ 已记录」在反馈面上的应用：每一条进模型的反馈都先是一次事件追加。人的三类输入共用一条管道——`followup`（下一 turn 唤醒）、`steer`（下一 step 插入）、`inject`（下一步不唤醒），统一经 inbox splice 进队，落 `user/message` 事件（`packages/core/agent-loop/src/agent.ts:171-190,468-483`）。审批是 turn-enclosed 事件对（`approval/asked` + `approval/decided`，裸事件在恢复时是 crash-tail 垃圾，`packages/interaction/user-approval/src/index.ts`）；提问的回答以 `user-question-reply` 来源 steer 回注（`packages/interaction/user-questions/src/index.ts`）；后台任务结束发 notice，空闲则唤醒开新 turn、忙碌则注入下一步（`packages/jobs/tool-jobs/src/index.ts:400-411`）。
 
 「状态回注」这个形状在 dsh 里有三个实现，裁决者各不相同——这是读懂其反馈分权的关键表格 `[源码]`：
 
@@ -68,7 +68,7 @@ resume 遇到中断的尾轮，dsh 不重放执行，而是把未知结果**定�
 >
 > —— `packages/core/session/src/repair.ts:32-41`
 
-`interruptedTurnClosers`（入口 `repair.ts:209`，resume/fork/冷读共用）调 `openTurnClosers`（`:53-98`）补齐 tool/result（isError）→ step/end → turn/end，seq 续接、时间戳复用最后真实事件；活 loop 的 step 失败路径则用 `ToolCallRecovery` 对已派发未结算工具补齐 `tool/result`（`agent.ts:369-391`），fork 的继承面有变体文案（`repair.ts:37-39`），冷读导出也补同一组 closers（`packages/session-query/session-query/src/cold-read.ts:55`）。已启动与未启动二分——「结果未知」与「根本没跑」是两个不同的反馈，给出不同的重试资格。这是「旧证据以什么资格复用」这个问题在 dsh 里的答案：不是复用，也不是丢弃，是**把不确定性本身作为反馈交给消费者** `[推断]`。
+`interruptedTurnClosers`（入口 `repair.ts:209`，resume/fork/冷读共用）调 `openTurnClosers`（`:53-98`）补齐 tool/result（isError）→ step/end → turn/end，seq 续接、时间戳复用最后真实事件；活 loop 的 step 失败路径则用 `ToolCallRecovery` 对已派发未结算工具补齐 `tool/result`（`agent.ts:369-391`），fork 的继承面有变体文案（`repair.ts:37-39`），冷读导出也补同一组 closers（`packages/session-query/session-query/src/cold-read.ts`）。已启动与未启动二分——「结果未知」与「根本没跑」是两个不同的反馈，给出不同的重试资格。这是「旧证据以什么资格复用」这个问题在 dsh 里的答案：不是复用，也不是丢弃，是**把不确定性本身作为反馈交给消费者** `[推断]`。
 
 ## 机制六：人类反馈三分流
 
@@ -107,7 +107,7 @@ dsh 没有任何「模型从历史会话学习」的机制：跨会话持久的�
 - `packages/core/agent-loop/src/agent.ts:171-190,369-391,468-483,554-568,683-696,734`（inbox 三入口、step 恢复、request-error waterfall、header 写回与 deriveMessages）、`packages/core/tools/src/pipeline.ts:214-226,496-507,719-726,767-792`（synthetic/blocked isError）、`packages/llm/llm-retry/src/index.ts:190-241`（重试策略）
 - `packages/guard/README.md:12`、`repeat-tool-reminder/src/index.ts:190-231`、`packages/sandbox/sandbox/src/escalation.ts:113-116`（观察与富化、决策点提示）
 - `packages/compaction/compaction-basic/src/index.ts:213-235`、`region.ts:471-510`、`compaction-tool-result-pruner/src/index.ts:83-122`（预算反馈与 surface replace）
-- `packages/interaction/user-approval/src/index.ts:74,211-261`、`packages/interaction/user-questions/src/index.ts:170-211`、`packages/jobs/tool-jobs/src/index.ts:400-411`（审批、提问与后台任务回注）
+- `packages/interaction/user-approval/src/index.ts:74,211-261`、`packages/interaction/user-questions/src/index.ts`、`packages/jobs/tool-jobs/src/index.ts:400-411`（审批、提问与后台任务回注）
 - `packages/goal/goal-round-driver/src/index.ts:183-192`、`packages/goal/tool-goal/src/index.ts:255-313`、`packages/todo/tool-todo/src/index.ts:120-131`、`packages/plan/plan-mode/src/index.ts:431-466`（三种状态回注的裁决者）
 - `packages/core/session/src/repair.ts:32-41,53-98,209`（定影文案、closers 与入口）、`packages/feedback/README.md:12,28`（单向信号）
 - [`docs/testing.md:33-40`](../../docs/testing.md)（元验证条文）、[`AGENTS.md:11,148`](../../AGENTS.md)（升级指南 standing order、no-unknown 规则）、[`scripts/run-gates.ts:422,426,871,891`](../../scripts/run-gates.ts)（防漂移门禁）、[`.agents/notes/README.md:46,111`](../../.agents/notes/README.md)（note 纪律）、[`docs/postmortem/0001-acp-default-export-drops-inject.md`](../../docs/postmortem/0001-acp-default-export-drops-inject.md)（事故→规则实例）

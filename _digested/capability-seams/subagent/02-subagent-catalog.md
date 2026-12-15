@@ -22,7 +22,7 @@
 *   **Steer**：插到 child 最近的 step (`agent.steer()`)。
 
 > [!NOTE]
-> 宿主入口现在是 `SubagentRuntime` 上的 `@Remote({ name: 'prompt', ... })`（`packages/subagent/subagent/src/index.ts:450-492`），经 Gateway 访问控制与附件准入后调 `SubagentActivationManager.deliverPrompt()`（`manager.ts:629`）。模型侧的 `send_message` 工具始终是 **Steer** 语义，不随 Host 通道扩展。
+> 宿主入口现在是 `SubagentRuntime` 上的 `@Remote({ name: 'prompt', ... })`（`packages/subagent/subagent/src/index.ts`），经 Gateway 访问控制与附件准入后调 `SubagentActivationManager.deliverPrompt()`（`manager.ts:629`）。模型侧的 `send_message` 工具始终是 **Steer** 语义，不随 Host 通道扩展。
 
 ## 源码入口与核验
 

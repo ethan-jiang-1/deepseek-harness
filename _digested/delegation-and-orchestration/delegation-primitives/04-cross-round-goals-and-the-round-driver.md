@@ -34,7 +34,7 @@ goal 的设计围绕一个核心区分展开：**durable 的生命周期 ≠ 继
 
 ### objective 怎么写：官方指引只有一句但字字有据
 
-`create_goal` 的 `objective` 参数描述（`packages/goal/tool-goal/src/index.ts:213`-`215`）：
+`create_goal` 的 `objective` 参数描述（`packages/goal/tool-goal/src/index.ts`）：
 
 > "The concrete completion objective inferred from the direct human request."
 
@@ -72,7 +72,7 @@ Round Driver 注入的完整轮指令（`packages/goal/goal-round-driver/src/pro
 
 | 数字 | 默认 | 谁配 | 语义 |
 |------|------|------|------|
-| `maxGoalRounds` | 256（`packages/goal/goal/src/index.ts:243`-`245`，goal 服务 `defaultMaxGoalRounds`） | `create_goal` 的 `max_goal_rounds` 参数；`update_goal action: edit` 可替换 | **只计 admitted goal rounds**——人类消息与无关 turn 不消耗轮预算（`.agents/notes/archived/feature/2026-07-16-harness-level-loop.md`） |
+| `maxGoalRounds` | 256（`packages/goal/goal/src/index.ts`，goal 服务 `defaultMaxGoalRounds`） | `create_goal` 的 `max_goal_rounds` 参数；`update_goal action: edit` 可替换 | **只计 admitted goal rounds**——人类消息与无关 turn 不消耗轮预算（`.agents/notes/archived/feature/2026-07-16-harness-level-loop.md`） |
 | `blockedAfterConsecutiveRounds` | 3（`packages/goal/tool-goal/src/index.ts:38`-`40`，tool 政策） | 加载期部署配置（非 volatile） | **机械下界**：admitted 轮数不足此值时，模型自报 `blocked` 直接被工具层拒绝（"blocked is rejected before the configured minimum round count"，update_goal 参数描述） |
 
 第二个数字的 JSDoc 原话："Minimum admitted goal rounds before the model may self-report `blocked`"（`:33`-`34`）——它不评估语义相似性，只挡"第一轮就喊卡"的早泄行为。
@@ -87,7 +87,7 @@ Round Driver 注入的完整轮指令（`packages/goal/goal-round-driver/src/pro
 
 ## 权限与 resume：谁能动哪个 action
 
-`update_goal` 的 `action` 参数描述就是权限表（`packages/goal/tool-goal/src/index.ts:244`-`247`）：
+`update_goal` 的 `action` 参数描述就是权限表（`packages/goal/tool-goal/src/index.ts`）：
 
 | action | 权限 |
 |--------|------|
@@ -124,12 +124,12 @@ goal round 是一个 **goal-attributed 的普通 turn**：模型保持完整工�
 | 路径 | 一句话 |
 |------|--------|
 | `packages/goal/tool-goal/src/index.ts:51`-`54` | `create_goal` description（推断授权语义） |
-| `packages/goal/tool-goal/src/index.ts:213`-`215` | objective 参数描述："concrete completion objective inferred from the direct human request" |
+| `packages/goal/tool-goal/src/index.ts` | objective 参数描述："concrete completion objective inferred from the direct human request" |
 | `packages/goal/tool-goal/src/index.ts:115`-`123` | `tool:goal` 政策节：complete/blocked/resume 三条纪律 |
-| `packages/goal/tool-goal/src/index.ts:244`-`247` | update_goal action 权限表 |
+| `packages/goal/tool-goal/src/index.ts` | update_goal action 权限表 |
 | `packages/goal/tool-goal/src/index.ts:38`-`40` | `blockedAfterConsecutiveRounds` 默认 3（机械下界） |
 | `packages/goal/tool-goal/src/wrapup.ts:17`-`41` | `<goal_complete>`/`<goal_blocked>` 收尾指令与 grounding 纪律 |
 | `packages/goal/goal-round-driver/src/prompt.ts:12`-`26` | `<goal_round>` 轮 prompt 全文 |
-| `packages/goal/goal/src/index.ts:243`-`245` | `defaultMaxGoalRounds` 256 |
+| `packages/goal/goal/src/index.ts` | `defaultMaxGoalRounds` 256 |
 | `packages/goal/command-goal/src/index.ts:193`-`196` | `/goal` 命令注册与整词解析 |
 | `.agents/notes/archived/feature/2026-07-16-harness-level-loop.md` | 两策略决策：round 只计 admitted、disarmed 语义、paused 归用户 |

@@ -31,7 +31,7 @@ ACP：`dsh --profile acp`。launcher profile，stdout 留给协议帧。
 
 - **stdout**：默认只写最终 assistant 文本；`--json` 换成 newline-delimited run events（`session` … `final`；失败以 `error` 收尾、没有 `final`，`packages/bundle/headless/src/json-stream.ts`）。
 - **stderr**：诊断、`dsh: <code>: <message>` 错误行与非空 provider reasoning；reasoning 是 process-local 投影，不落日志。
-- **退出码**：`completed` 退 0；`max-tokens` / `error` / `aborted` 等非 completed 结局或无 turn 退 1（`packages/bundle/headless/src/index.ts:443`）。
+- **退出码**：`completed` 退 0；`max-tokens` / `error` / `aborted` 等非 completed 结局或无 turn 退 1（`packages/bundle/headless/src/index.ts`）。
 - **任务输入**：positional 多词按空格拼；缺省或 `-` 读 stdin，空白输入在开跑前拒绝。
 - **`--session-id <id>`**：采纳已存 Session，需要 `sessionPersistence` 与 `sessionQuery`；未知或空白 id 失败。
 - **凭据**：managed credential store / authorization / account 消费者被禁用；API key 走启动环境 → `<invocation cwd>/.env` → `$DSH_HOME/.env`（`packages/bundle/headless/README.md` 的 Credentials）。

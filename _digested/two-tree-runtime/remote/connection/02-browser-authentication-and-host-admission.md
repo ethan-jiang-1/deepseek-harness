@@ -4,10 +4,10 @@
 >
 > 核验入口：[`packages/host/authentication-token/src/browser-auth.ts`](../../../../packages/host/authentication-token/src/browser-auth.ts)、[`packages/client/connection/src/rpc-host.ts`](../../../../packages/client/connection/src/rpc-host.ts)、[`packages/bundle/web-app/src/index.ts`](../../../../packages/bundle/web-app/src/index.ts)。
 
-**浏览器认证面**（web 与桌面同一条链）：入口 URL 是一次性 process-token URL——`authenticatedUrl(baseUrl)` 把启动 token 拼进 query（`packages/host/authentication-token/src/browser-auth.ts:244`）；浏览器首个请求用它换取 `dsh-auth-` 前缀的 HMAC 签名 cookie（`:18` 的 `COOKIE_PREFIX`，HMAC secret 持久化在 credentials 体系 `client-connection/browser-session` 记录下，`:14` 的 `AUTH_RECORD_KEY`）；此后未认证请求一律 401（`packages/client/connection/src/rpc-host.ts:123-136` 的 `requestRejection` → `admit`）。web 的 stdout 行只打一条 `dsh web: ${authenticatedUrl}`，不附 LAN 地址（`packages/bundle/web-app/src/index.ts:231`；LAN 快照只服务 `/api` 的 trust fence 与 `ctx.webApp`）。
+**浏览器认证面**（web 与桌面同一条链）：入口 URL 是一次性 process-token URL——`authenticatedUrl(baseUrl)` 把启动 token 拼进 query（`packages/host/authentication-token/src/browser-auth.ts:244`）；浏览器首个请求用它换取 `dsh-auth-` 前缀的 HMAC 签名 cookie（`:18` 的 `COOKIE_PREFIX`，HMAC secret 持久化在 credentials 体系 `client-connection/browser-session` 记录下，`:14` 的 `AUTH_RECORD_KEY`）；此后未认证请求一律 401（`packages/client/connection/src/rpc-host.ts` 的 `requestRejection` → `admit`）。web 的 stdout 行只打一条 `dsh web: ${authenticatedUrl}`，不附 LAN 地址（`packages/bundle/web-app/src/index.ts`；LAN 快照只服务 `/api` 的 trust fence 与 `ctx.webApp`）。
 
 ## 插件作者视角
 
 - **`authenticatedUrl` 是一次性凭据。** 它带着启动 token；写进日志、贴进 issue 或转发给别人，等于把登录能力交出去。
-- **401 不是 bug。** 首个请求换到 `dsh-auth-` cookie 之前，未认证请求一律被 `requestRejection` 拒掉（`packages/client/connection/src/rpc-host.ts:123-136`）；排查客户端 401 时先看 cookie 是否换到。
+- **401 不是 bug。** 首个请求换到 `dsh-auth-` cookie 之前，未认证请求一律被 `requestRejection` 拒掉（`packages/client/connection/src/rpc-host.ts`）；排查客户端 401 时先看 cookie 是否换到。
 - **桌面不是例外。** 桌面宿主加载的是同一个 web 应用、同一条认证链（`apps/desktop-host/src/index.ts:135-136`）；为桌面单独写一套认证分支一定是错的。

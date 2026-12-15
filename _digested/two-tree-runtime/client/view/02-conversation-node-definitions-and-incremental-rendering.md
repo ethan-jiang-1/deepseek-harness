@@ -12,6 +12,6 @@
 
 ## 加一种节点要碰的三个注册面
 
-Definition 经 `ctx.uiConversation.events.register(definition)` 登记（`packages/client/ui-chat/src/client/conversation-nodes/tool.ts:361`、`packages/client/ui-trajectory/src/client/trajectory-assistant-definition.ts:470`），keyed renderer 登记到 `conversation.chat.node` slot；只有聚合快照视图才走 `ctx.uiConversation.views.register(...)`（`packages/client/ui-chat/src/client/conversation-nodes/chat-snapshot-builder.ts:1243`）。服务键是 `'uiConversation'`（`packages/client/ui-conversation/src/client/conversation/assembly.ts:204`）——Host 没有这些 client registry，所以别指望在 Host 侧注册一个节点。
+Definition 经 `ctx.uiConversation.events.register(definition)` 登记（`packages/client/ui-chat/src/client/conversation-nodes/tool.ts:361`、`packages/client/ui-trajectory/src/client/trajectory-assistant-definition.ts:470`），keyed renderer 登记到 `conversation.chat.node` slot；只有聚合快照视图才走 `ctx.uiConversation.views.register(...)`（`packages/client/ui-chat/src/client/conversation-nodes/chat-snapshot-builder.ts`）。服务键是 `'uiConversation'`（`packages/client/ui-conversation/src/client/conversation/assembly.ts`）——Host 没有这些 client registry，所以别指望在 Host 侧注册一个节点。
 
 顺序是：定义 `match` / `update` / `target` / `buildViewNode` → `events.register` → slot 注册 renderer → 需要快照视图时再 `views.register`。不要在 `Session`、`SessionManager` 或任何中央 dispatcher 里为你的特性加分支；那是这条纪律唯一禁止的写法。

@@ -72,11 +72,11 @@
 
 ## 写锁
 
-profile 是共享资源：Plugins 页、`plugin_manager`、`dsh plugin`、HMR 的文件监视可能同时想改它。包操作统一走 profile 写锁，等待上限 `lockWaitMs` 默认 120000ms（`packages/boot/plugin-manager/src/index.ts:328`）。Desktop 侧还有一层自己的锁，原生恢复也要在它之下进行（`apps/desktop/src/project-manager.ts:92` 的 `withLock`、`:75-77`）。
+profile 是共享资源：Plugins 页、`plugin_manager`、`dsh plugin`、HMR 的文件监视可能同时想改它。包操作统一走 profile 写锁，等待上限 `lockWaitMs` 默认 120000ms（`packages/boot/plugin-manager/src/index.ts`）。Desktop 侧还有一层自己的锁，原生恢复也要在它之下进行（`apps/desktop/src/project-manager.ts:92` 的 `withLock`、`:75-77`）。
 
 管理面的可调项都是 Config 字段而不是常量（`pnpmCommand`、`outputBytes`、`lockWaitMs`、`inspectTimeoutMs`、`githubConnectionTimeoutMs`、`gitTransportTimeoutMs`、`idleTimeoutMs`、`registry`、`fallbackRegistries`、`versionListLimit`、`versionLookupConcurrency` 与 `detail*` 等，`index.ts:326-340`），符合仓库「部署可变的取值必须是可校验的配置字段」这条规则。
 
-配置写入也取同一把 profile 写锁：`config-editor.edit()` 在 `hmr.runExclusive` 内先 `withFileLock(<profile>/package.json)`（`packages/boot/config-editor/src/index.ts:93`，默认等 2000ms；与 `plugin-manager.change()` 是同一个 `<file>.lock`），行开关经 `change()` 也取这把锁，两者的取锁顺序相反。见 [`06-更新与启停.md`](./06-update-and-stop.md)。
+配置写入也取同一把 profile 写锁：`config-editor.edit()` 在 `hmr.runExclusive` 内先 `withFileLock(<profile>/package.json)`（`packages/boot/config-editor/src/index.ts`，默认等 2000ms；与 `plugin-manager.change()` 是同一个 `<file>.lock`），行开关经 `change()` 也取这把锁，两者的取锁顺序相反。见 [`06-更新与启停.md`](./06-update-and-stop.md)。
 
 ## 安装是授权执行代码
 

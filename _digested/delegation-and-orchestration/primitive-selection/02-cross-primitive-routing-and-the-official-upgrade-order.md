@@ -30,7 +30,7 @@
 | agent-teams → subagent/fork 语义复用 | 在启用 `team/mode` 后直接复用标准 `subagent` / `subagent_fork`、`list_agents`、`send_message`、`wait_agent`（`packages/team/tool-agent-team/src/index.ts:31`-`33`）；旧互斥 bundle 已退役 |
 | todo_write ↔ exit_plan_mode（plan 模式内互斥） | `packages/bundle/base/cordis.patch.yml:344` |
 | ask_user_question ↔ 自行查证 | `packages/bundle/base/cordis.patch.yml:346` |
-| jobs ↔ 各 producer 工具 | workflow 的后台结果渲染文本指名 `job_output`/`job_kill`（`packages/workflow/tool-workflow/src/index.ts:405`）；subagent 已无 `run_in_background` 与 job 字样 |
+| jobs ↔ 各 producer 工具 | workflow 的后台结果渲染文本指名 `job_output`/`job_kill`（`packages/workflow/tool-workflow/src/index.ts`）；subagent 已无 `run_in_background` 与 job 字样 |
 | todo_write 并行开关 ↔ 编排原语 | "Set `true` for agents that may run work concurrently (subagents, background commands, workflow fan-out)"（`packages/todo/tool-todo/README.md:36`） |
 | workflow → subagent（构成性） | workflow 脚本钩子 `agent(prompt, opts)` 就是 subagent 调用（`packages/workflow/tool-workflow/src/index.ts:161`） |
 

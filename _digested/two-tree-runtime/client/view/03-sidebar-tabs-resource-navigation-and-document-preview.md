@@ -26,7 +26,7 @@
 | `id` | 实现身份，跨所有注册唯一（通常写包名）；body 与 title 都挂在这个 key 下 |
 | `kind` | 类型的判别式，也就是 `openTab` 的名字。不唯一：扩展可以接管 builtin 的 kind。builtin kind 含 `guide` / `text` / `files`、`browser`（多实例，仅 desktop 挂载，`ui-sidebar-browser`）与 `subagentchat`（寻址子 agent 会话）；另有 `terminal`（multiple）、`plan`、`scheduleTask`、`changes-review` 四个 builtin 也挂在默认 web-app，共 9 种（`docs/subsystems/sidebar-right.md:41`、`:144-148` 只列前五种；experimental 的 `session-inspector-log` 另计） |
 | `patterns` | 可选，识别哪些资源地址；按 kind 打开的页面类型不写。含 `:` 的模式匹配整个地址，不含的匹配 URL path 的任意层级。大小写不敏感，语法是 picomatch 的 POSIX 方言 |
-| `priority` | 三个字面带（`packages/client/ui-sidebar-right/src/client/tab-registry.ts:49` 的 `SidebarRightTabPriority`）：`extension`（默认且最高）、`builtin`、`fallback` |
+| `priority` | 三个字面带（`packages/client/ui-sidebar-right/src/client/tab-registry.ts` 的 `SidebarRightTabPriority`）：`extension`（默认且最高）、`builtin`、`fallback` |
 | `canOpen(address)` | 可选的同步否决，每次路由决策都跑 |
 | `title(address)` | chip 文本，在开 tab 时捕获进布局记录，之后不再改写 |
 | `guide` | 可选的 guide 入口框：`{ order, title(), description?(), icon? }`；省略就不上 guide 页 |
@@ -35,7 +35,7 @@
 
 ### 导航服务
 
-`ctx.sidebarRight` 只有两个 open，所有进入右栏的路径都走其中之一：`openResource(address, options?)` 收 `dsh-resource://` 地址（对话里的文件链接、tool 行的行号引用、文件树的行），`openTab(kind, options?)` 收页面（strip 的添加控件、guide 入口框）。`openTab` 的页面地址由右栏自己写成 `sidebar://<kind>`（`packages/client/ui-sidebar-right/src/client/contract/seed.ts:46`），调用方从不自己拼。
+`ctx.sidebarRight` 只有两个 open，所有进入右栏的路径都走其中之一：`openResource(address, options?)` 收 `dsh-resource://` 地址（对话里的文件链接、tool 行的行号引用、文件树的行），`openTab(kind, options?)` 收页面（strip 的添加控件、guide 入口框）。`openTab` 的页面地址由右栏自己写成 `sidebar://<kind>`（`packages/client/ui-sidebar-right/src/client/contract/seed.ts`），调用方从不自己拼。
 
 两个 open 都按同样的步骤执行并记成一条历史：认领 → 已有同 `(kind, address)` 的 tab 则聚焦 → 否则落一个新 tab → 展开列。用户看不见的内容不会被打开，所以折叠状态会在同一步展开。`openResource` 对非 `dsh-resource://` 地址或无人认领的地址抛错，`openTab` 对没有注册的 kind 抛错。
 
@@ -65,7 +65,7 @@ body、title 与 guide 替换都能拿到框架注入的 `useTabInfo()`，返回
 | `text` | `fallback`，`dsh-resource://file/**`，只认领 Session 地址 | Document Preview 的所有者：用 `useResource<'file'>` 观察元数据，用 Remote 回调读内容，自己拥有渲染器选择、工具栏、per-tab 刷新、滚动与源码导航 |
 | `files` | `builtin` | `openTab('files')` 打开；工作区目录树，懒加载 `list`，点文件用 `tab.actions.openResource(fileAddressFor(sessionId, root, path))` 开进自己的 pane |
 
-`text` tab 是共享的 Document Preview owner：它的 root 注册声明 `sidebar.right.tab.document` 并提供 `ctx.documentPreviews`，渲染器在自己的 effect 里注册 `DocumentPreviewDefinition`（唯一 `id`、`extensions`、本地化 `title()`、`loading`、可选 `priority`、可选 `wrap`），再 keyed 到 document slot（内置包含 `text` / `markdown` / `html` / `image` / `pdf` / `office` / `excel` / `code`，见 `packages/client/ui-sidebar-documentpreview/src/client/index.ts:124-131`；其中 `office` 走 `loading: 'renderer'` 请求 Host 渲染 PDF，见 `docs/subsystems/sidebar-right.md:126`）。渲染器注册表**保留所有**实现（与 tab kind 的接管相反），工具栏列出匹配的备选并按 tab 记住选择；未知扩展名走纯文本。内容按页读 `remote.workspaceFiles.read`（`packages/client/ui-sidebar-documentpreview/src/client/rpc.ts:81` 的分页绑定）、整读走无 `range` 的 `readBytes`（`packages/client/ui-sidebar-documentpreview/src/client/index.ts:100`），HTML 的关联文件读走 `baseFile` 形态的 `readBytes`（`packages/client/ui-sidebar-documentpreview/src/client/html/index.ts:36`），Host 侧解析路径。
+`text` tab 是共享的 Document Preview owner：它的 root 注册声明 `sidebar.right.tab.document` 并提供 `ctx.documentPreviews`，渲染器在自己的 effect 里注册 `DocumentPreviewDefinition`（唯一 `id`、`extensions`、本地化 `title()`、`loading`、可选 `priority`、可选 `wrap`），再 keyed 到 document slot（内置包含 `text` / `markdown` / `html` / `image` / `pdf` / `office` / `excel` / `code`，见 `packages/client/ui-sidebar-documentpreview/src/client/index.ts`；其中 `office` 走 `loading: 'renderer'` 请求 Host 渲染 PDF，见 `docs/subsystems/sidebar-right.md:126`）。渲染器注册表**保留所有**实现（与 tab kind 的接管相反），工具栏列出匹配的备选并按 tab 记住选择；未知扩展名走纯文本。内容按页读 `remote.workspaceFiles.read`（`packages/client/ui-sidebar-documentpreview/src/client/rpc.ts:81` 的分页绑定）、整读走无 `range` 的 `readBytes`（`packages/client/ui-sidebar-documentpreview/src/client/index.ts:100`），HTML 的关联文件读走 `baseFile` 形态的 `readBytes`（`packages/client/ui-sidebar-documentpreview/src/client/html/index.ts:36`），Host 侧解析路径。
 
 文件操作拒绝最终符号链接并强制传输上限，`read` 另要求 UTF-8 文本；失败用 `workspace-file/*` 码。`dsh-api-workspace-files` 同时是双面包：Host 服务 + Client `file` provider，它的 `dsh.client.inject` 列 `api-gateway` 与 `client-resources`（`packages/api/workspace-files/package.json:43-47`）。Session 地址带上授权的 Session 与相对/绝对路径原样交给 Host；裸 `absolute` 地址没有可授权 Session，失败于 `workspace-file/unknown-workspace`，不借用当前或 Tab Session。任何 UI（包括 Global 组件）读同一个完整地址就共享同一条观察流。
 

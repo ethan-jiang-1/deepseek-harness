@@ -10,7 +10,7 @@
 
 CI mode（`scripts/run-gates.ts` 的 Mode 联合，逐个如下）：`ci-primary`、`ci-linux-primary`、`ci-static`、`ci-lint-contracts-ready`、`ci-coverage`、`ci-coverage-shard`、`ci-unit`、`ci-bench`、`ci-bench-prebuilt`、`ci-snapshot`、`ci-artifacts`、`ci-consumers`、`ci-build`、`ci-consumers-prebuilt`、`ci-web-snapshot-prebuilt`、`ci-windows-blocking`、`ci-windows-complete`、`ci-windows-observational-ready`、`node-compat`、`check-all`、`hygiene`、`doc-sync`、`doc-quick`、`i18n`。`doc-quick`（无构建）与 `doc-sync`（全部文档门禁）是文档侧的两个聚合入口；`i18n` 归集包国际化检查；Windows 三档与 `node-compat` 覆盖跨平台面。
 
-`pnpm run build` 是 `scripts/build.ts` 的单依赖图：`build:artifacts` 产出 `lib/types`、tsdown 运行时包与 Web 产物，`build:check` 用**当前**构建产物类型检查聚合的 tests/scripts；host-check/client-check 只 `needs` 本面的 `-src` 编译，与剩余 artifact 步骤重叠，不是「先全部 artifacts 再 check」的硬顺序（`scripts/build.ts:107-119`，头注释也写明 aggregate checks overlap the remaining artifact steps）。
+`pnpm run build` 是 `scripts/build.ts` 的单依赖图：`build:artifacts` 产出 `lib/types`、tsdown 运行时包与 Web 产物，`build:check` 用**当前**构建产物类型检查聚合的 tests/scripts；host-check/client-check 只 `needs` 本面的 `-src` 编译，与剩余 artifact 步骤重叠，不是「先全部 artifacts 再 check」的硬顺序（`scripts/build.ts`，头注释也写明 aggregate checks overlap the remaining artifact steps）。
 
 ## leaf 家族
 

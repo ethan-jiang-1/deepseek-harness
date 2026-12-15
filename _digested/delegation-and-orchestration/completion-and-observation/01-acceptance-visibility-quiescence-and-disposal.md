@@ -38,7 +38,7 @@
 
 one-shot subagent 的 `start` 接受后，run 句柄由持有者负责处置；provider 卸载不会撤销已接受的 run。`run.result` 表示 child run 的结算结果，`run.dispose()` 负责生命周期收尾，二者不是同一事件（`packages/subagent/subagent/src/index.ts`；专题 [`primitives/02`](../delegation-primitives/02-bounded-delegation-with-fresh-and-forked-subagents.md)）。
 
-workflow 运行在 PTC 受管进程中。`result` 按 `completed`、`cancelled` 或 `error` 结算；`workflow/*` 是运行时事件，`tool-workflow/*` 才是写入父会话的观察记录——两者都不是可恢复执行 checkpoint。工具 recorder 在记录 append 失败后停止继续记录，但不会把记录故障升级为 workflow 执行失败（`packages/workflow/tool-workflow/src/index.ts:89`-`:149`）。
+workflow 运行在 PTC 受管进程中。`result` 按 `completed`、`cancelled` 或 `error` 结算；`workflow/*` 是运行时事件，`tool-workflow/*` 才是写入父会话的观察记录——两者都不是可恢复执行 checkpoint。工具 recorder 在记录 append 失败后停止继续记录，但不会把记录故障升级为 workflow 执行失败（`packages/workflow/tool-workflow/src/index.ts`-`:149`）。
 
 ### Continuable subagent
 
@@ -46,21 +46,21 @@ continuable start 返回的是初始 inbox 接受的 `childId` 与 `messageId`�
 
 ### Goal
 
-goal round 需要先通过 idle、竞争输入、目标 phase、activation 和 revision 等准入检查。需要 checkpoint 时，driver 先 await Session flush，再重新检查是否仍可保留下一轮；flush 抛错会 disarm。`complete` 或 `blocked` 是目标状态变更，随后还会注入 wrapup；wrapup 禁止继续调用工具，因此目标结算和最终用户消息之间仍然存在一个收尾步骤（`packages/goal/goal-round-driver/src/index.ts:102`-`:205`；专题 [`primitives/04`](../delegation-primitives/04-cross-round-goals-and-the-round-driver.md)）。
+goal round 需要先通过 idle、竞争输入、目标 phase、activation 和 revision 等准入检查。需要 checkpoint 时，driver 先 await Session flush，再重新检查是否仍可保留下一轮；flush 抛错会 disarm。`complete` 或 `blocked` 是目标状态变更，随后还会注入 wrapup；wrapup 禁止继续调用工具，因此目标结算和最终用户消息之间仍然存在一个收尾步骤（`packages/goal/goal-round-driver/src/index.ts`-`:205`；专题 [`primitives/04`](../delegation-primitives/04-cross-round-goals-and-the-round-driver.md)）。
 
 ### Jobs
 
-Job producer 负责执行资源，JobRegistry 负责 id、状态、输出 ring、读取游标和通知。`running → stopping` 不是资源已经停止；`JobHooks.done` 只有在 producer 释放资源后才应 resolve。`job_output` 的 `result` 只在结算后的第一次消费性读取中返回；`readAt` 是非消费读取，供观察者使用。settled 事件的 `awaited` 字段说明是否已有 waiter 收集结算，不说明模型已经读取结果（`packages/jobs/jobs/src/types.ts:158`-`:171`、`:215`-`:225`、`:261`-`:273`）。
+Job producer 负责执行资源，JobRegistry 负责 id、状态、输出 ring、读取游标和通知。`running → stopping` 不是资源已经停止；`JobHooks.done` 只有在 producer 释放资源后才应 resolve。`job_output` 的 `result` 只在结算后的第一次消费性读取中返回；`readAt` 是非消费读取，供观察者使用。settled 事件的 `awaited` 字段说明是否已有 waiter 收集结算，不说明模型已经读取结果（`packages/jobs/jobs/src/types.ts`-`:171`、`:215`-`:225`、`:261`-`:273`）。
 
 ### Agent Teams 状态与消息
 
-Agent Teams 已统一到标准 subagent 树：**成员间消息直接复用统一 `send_message` 与 Agent inbox 投递**（返回被接纳的 inbox `MessageId` 或抛错，`agent-message` source 承载 sender 归属），接纳遵循普通 Agent 持久化——不代表模型已读，也不以任务变更结束 `wait_agent`。`team/mode` 与 `team/task` 持久事实活在 Lead Session 日志；历史 `team/member` 与 `team/message/*` 记录保留解码兼容以重放旧日志，但 Team 不再写入或确认它们（`packages/team/agent-team/src/projection.ts:107`-`124`、`:190`-`195`）。
+Agent Teams 已统一到标准 subagent 树：**成员间消息直接复用统一 `send_message` 与 Agent inbox 投递**（返回被接纳的 inbox `MessageId` 或抛错，`agent-message` source 承载 sender 归属），接纳遵循普通 Agent 持久化——不代表模型已读，也不以任务变更结束 `wait_agent`。`team/mode` 与 `team/task` 持久事实活在 Lead Session 日志；历史 `team/member` 与 `team/message/*` 记录保留解码兼容以重放旧日志，但 Team 不再写入或确认它们（`packages/team/agent-team/src/projection.ts`、`:190`-`195`）。
 
 任务 `completed` 只表示任务板上的 owner 完成了状态转换。它不自动证明 Agent settle，也不回滚已经运行的后继任务；`ready` 是当前 claim/reassign 的准入条件，不是持续锁（专题 [`perspectives/01`](../design-perspectives/01-graph-computation-essence-invariant-derivation-and-execution.md)）。
 
 ### Schedule
 
-schedule 的到期流程先恢复目标 Session，再把 `schedule` follow-up 放入 inbox，flush 成功后才 retire one-shot task 或推进 recurring task。两套存储更新不是原子操作：崩溃可能造成重复投递；失败会保留任务并记录告警，不等于模型已经完成提醒内容（`packages/schedule/schedule/src/runtime.ts:85`-`:165`；`packages/schedule/AGENTS.md`）。
+schedule 的到期流程先恢复目标 Session，再把 `schedule` follow-up 放入 inbox，flush 成功后才 retire one-shot task 或推进 recurring task。两套存储更新不是原子操作：崩溃可能造成重复投递；失败会保留任务并记录告警，不等于模型已经完成提醒内容（`packages/schedule/schedule/src/runtime.ts`-`:165`；`packages/schedule/AGENTS.md`）。
 
 ## 崩溃窗口
 
@@ -88,9 +88,9 @@ schedule 的到期流程先恢复目标 Session，再把 `schedule` follow-up �
 
 | 路径 | 关注点 |
 |------|--------|
-| `packages/jobs/jobs/src/types.ts:158`-`:273` | `JobHooks.done`、消费读取 `result` 与 settled `awaited` |
-| `packages/team/agent-team/src/projection.ts:107`-`124`、`packages/subagent/subagent/src/manager.ts:567`-`583` | `team/mode` / `team/task` 折叠（历史 `team/member` / `team/message/*` 不再写入）与 `sendMessage` 直投 inbox |
-| `packages/schedule/schedule/src/runtime.ts:85`-`:165` | Session flush 与任务 retire/advance 的非原子窗口 |
-| `packages/workflow/tool-workflow/src/index.ts:89`-`:149` | workflow 观察记录不影响执行结算 |
-| `packages/goal/goal-round-driver/src/index.ts:102`-`:205` | quiescence、checkpoint、round reservation |
+| `packages/jobs/jobs/src/types.ts`-`:273` | `JobHooks.done`、消费读取 `result` 与 settled `awaited` |
+| `packages/team/agent-team/src/projection.ts`、`packages/subagent/subagent/src/manager.ts:567`-`583` | `team/mode` / `team/task` 折叠（历史 `team/member` / `team/message/*` 不再写入）与 `sendMessage` 直投 inbox |
+| `packages/schedule/schedule/src/runtime.ts`-`:165` | Session flush 与任务 retire/advance 的非原子窗口 |
+| `packages/workflow/tool-workflow/src/index.ts`-`:149` | workflow 观察记录不影响执行结算 |
+| `packages/goal/goal-round-driver/src/index.ts`-`:205` | quiescence、checkpoint、round reservation |
 | `packages/subagent/subagent/src/manager.ts` | durable child、Activation 与冷恢复 |

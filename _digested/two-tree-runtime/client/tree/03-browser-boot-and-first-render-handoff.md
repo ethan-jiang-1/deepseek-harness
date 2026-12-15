@@ -11,7 +11,7 @@
 | 步 | 谁做 | 事实 |
 |----|------|------|
 | ① 注入 | Host webserver | 写 `window.__DSH_BOOT__`（组合出的 `WebBootGraph`）、装 `__ModuleLoader__` facade，并在 body 末尾放一条把 `__DSH_BOOT_READY__` resolve 掉的脚本（`packages/host/webserver/src/injections.ts:86`、`:104`）；注入发生在 parser-preloaded script 执行之前（`docs/subsystems/web-client.md:24`） |
-| ② 等就绪 | `AppWebEntry.run` | `await __DSH_BOOT_READY__?.promise`；没有 facade 直接抛 `web boot: window.__ModuleLoader__ bootstrap facade is missing`（`packages/client/web/src/boot.ts:59`、`:62-64`） |
+| ② 等就绪 | `AppWebEntry.run` | `await __DSH_BOOT_READY__?.promise`；没有 facade 直接抛 `web boot: window.__ModuleLoader__ bootstrap facade is missing`（`packages/client/web/src/boot.ts`、`:62-64`） |
 | ③ 建模块系统 | boot kernel | `moduleLoader.create({ boot: win.__DSH_BOOT__, staticModules: getStaticModules(), loadBundle?, resolveAsset? })`；静态表恰好覆盖 `PLATFORM_MODULES` 的 11 个词（`boot.ts:73-79`、`packages/client/web/src/seed.ts`；`create` 还合并 `__DSH_TRANSPORT__.loadBundle` 与 `resolveAsset`，worker 预览页走这条分支） |
 | ④ 预取 | boot kernel | 只预取 `immediately` 行；预取失败被吞掉，因为「预取只是提前启动 transport，Loader 的导入会重试并报这个 bundle 的错」（`boot.ts:82`、`:120-126`） |
 | ⑤ 挂 Loader、建 entry | `bootClient` | `ctx.plugin(Loader)` → `loader.internal = modules` → 每行 `entries.start` → `loader.await()` → `assertEntriesActive`（`packages/client/web/src/boot-client.ts:57-78`） |

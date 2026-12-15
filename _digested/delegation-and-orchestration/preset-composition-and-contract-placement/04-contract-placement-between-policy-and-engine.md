@@ -37,10 +37,10 @@
 
 - `systemPrompt.section()` 是**按 scope 注册的常驻段**：同名 scoped section 会遮蔽 global；注册/释放会发 `system-prompt/change`；顺序由中心表给出（`packages/core/system-prompt/src/index.ts:471`-`495`）。
 - 工具插件的做法是**工具自己注册自己的策略段**：`tool-workflow` 在注册工具的同时 `ctx.systemPrompt.section({ name: \`tool:${toolName}\`, ... })`，注释写明 “Usage policy ships with the tool (the master convention: tool guidance lives in tool plugins as prompt sections, not in the deployment persona)”（`packages/workflow/tool-workflow/src/index.ts:324`-`333`）。
-- skill 目录由 `skill-filesystem` 的 `customSkillDirs` 追加（`packages/skill/skill-filesystem/src/index.ts:58`、`:80`）——所以“共享合同 skill”在机制上可行：多个 preset 挂同一个目录即可。
+- skill 目录由 `skill-filesystem` 的 `customSkillDirs` 追加（`packages/skill/skill-filesystem/src/index.ts`、`:80`）——所以“共享合同 skill”在机制上可行：多个 preset 挂同一个目录即可。
 - skill 有模型工具调用和用户显式调用两条入口：前者返回工具结果，后者把正文注入本步指令上下文，并检查用户调用权限；两者均按调用 Agent 的作用域查找。目录与正文更新、历史保留见[skill 输入生命周期](../../tools-prompt-llm/07-skill-input-lifecycle.md)。
 - 模型调用产生的 skill 工具结果属于 pruner 的候选。base 配置 `thresholdChars: 8192`、head 4096、tail 1024；**只有压缩压力或溢出触发条件成立才运行裁剪**，未达压力时超长结果也不会仅因长度立即被裁。阈值按文本 Unicode 码点计数；原始结果仍留在日志，后续请求使用替换后的内容。触发与保留规则由 [tool-result pruner](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/compaction/compaction-tool-result-pruner/README.md#when-trimming-runs)拥有；用户显式注入不是这类工具结果。
-- 包 README 是**部署者视角的转述**，不进模型上下文（见 [`selection/01`](../primitive-selection/01-per-primitive-usage-sentences-from-tool-descriptions.md) 的同一结论）。DSH 里**自动**把文件送进模型上下文的只有两类：工作区指令（`AGENTS.md` / `CLAUDE.md`，由 agent-instructions 加载）与 skill 的 `SKILL.md`；`docs/` 与包 README 不会被运行时自动注入，但模型可以用 `read` 主动读取——shipped 的 `dsh-doc` skill 即明确要求先读包 README 与参考手册（`packages/context/agent-instructions/src/config.ts:12`、`packages/skill/skill-filesystem/src/index.ts:735`-`736`、`packages/preset/agent-preset/README.md:50`）。
+- 包 README 是**部署者视角的转述**，不进模型上下文（见 [`selection/01`](../primitive-selection/01-per-primitive-usage-sentences-from-tool-descriptions.md) 的同一结论）。DSH 里**自动**把文件送进模型上下文的只有两类：工作区指令（`AGENTS.md` / `CLAUDE.md`，由 agent-instructions 加载）与 skill 的 `SKILL.md`；`docs/` 与包 README 不会被运行时自动注入，但模型可以用 `read` 主动读取——shipped 的 `dsh-doc` skill 即明确要求先读包 README 与参考手册（`packages/context/agent-instructions/src/config.ts:12`、`packages/skill/skill-filesystem/src/index.ts`、`packages/preset/agent-preset/README.md:50`）。
 
 ## 为什么必须分两层
 
@@ -57,7 +57,7 @@
 
 正确的形状是**按能力存在性注入**：
 
-- 有 `workflow` 工具行的 preset 才需要 workflow 的引擎段；没有该工具时，那段文字是纯 token 税，还会诱导模型调用不存在的工具。DSH 已有这种形状：`tool-fs` 的读段在工具缺席时返回空串（空串不进 prompt），`tool-subagent` 的并发提示也只在 delegation 工具可见时非空（`packages/fs/tool-fs/src/read.ts:72`-`73`、`packages/subagent/tool-subagent/src/index.ts:365`-`378`）。
+- 有 `workflow` 工具行的 preset 才需要 workflow 的引擎段；没有该工具时，那段文字是纯 token 税，还会诱导模型调用不存在的工具。DSH 已有这种形状：`tool-fs` 的读段在工具缺席时返回空串（空串不进 prompt），`tool-subagent` 的并发提示也只在 delegation 工具可见时非空（`packages/fs/tool-fs/src/read.ts`、`packages/subagent/tool-subagent/src/index.ts`）。
 - 有委派能力的角色才需要委派政策；leaf worker 不需要“如何升级到 orchestrator”的段落。
 - 同一份政策被多个角色使用时应挂同一个 skill 目录（或由同一个 host 插件注入同一段），而不是在每个角色的 skill 里复制一份。
 
@@ -99,7 +99,7 @@
 |------|--------|
 | `packages/core/system-prompt/src/index.ts:471`-`495` | `section()` 的 scope、遮蔽、disposer 与顺序；空文本被丢弃 |
 | `packages/workflow/tool-workflow/src/index.ts:324`-`333` | master convention 与工具自带 section |
-| `packages/skill/skill-filesystem/src/index.ts:58`、`:80`、`:735`-`:736` | `customSkillDirs` 配置与默认值；`SKILL.md` 发现路径 |
+| `packages/skill/skill-filesystem/src/index.ts`、`:80`、`:735`-`:736` | `customSkillDirs` 配置与默认值；`SKILL.md` 发现路径 |
 | `packages/bundle/base/cordis.patch.yml:425`-`430` | `tool-result-pruner` 的 8192 / 4096 / 1024 |
 | [tool-skill 加载入口](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/tool-skill/src/index.ts#L128-L205) | 模型调用返回工具结果；用户显式调用注入指令上下文 |
 | [tool-result pruner README](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/compaction/compaction-tool-result-pruner/README.md#when-trimming-runs) | 只有压力或溢出触发条件成立才运行裁剪 |

@@ -45,7 +45,7 @@ Web 的 follow adapter 订阅这些 frame 做打字机效果，重建时用 `exp
 
 ## consumer 合同
 
-`dsh-token-meter` 直接通过 `assembleAssistantStream(event.data.stream).blocks()` 从 settlement 的内嵌 `stream` 重组 blocks（`packages/llm/token-meter/src/measurement-projection.ts:3`、`:70`）。
+`dsh-token-meter` 直接通过 `assembleAssistantStream(event.data.stream).blocks()` 从 settlement 的内嵌 `stream` 重组 blocks（`packages/llm/token-meter/src/measurement-projection.ts`、`:70`）。
 
 ## 与 session 格式迁移的边界
 
