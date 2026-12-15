@@ -83,7 +83,7 @@ web 与 desktop 的「两棵树」形状（host 半边 + 浏览器半边）归 [
 | `packages/util/official-bundles/src/bundles.ts` | `PROFILE_TEMPLATES` 与官方 bundle 清单 |
 | `packages/boot/app-boot/src/profile.ts` | `initProfile`、`loadProfile`、`loadProfileDirectory` |
 | `packages/bundle/base/cordis.patch.yml` | base-backed 组合共享的核心插件清单 |
-| `packages/bundle/{web-app,headless,sdk-app,sdk-minimal,acp-app}/cordis.patch.yml` | 各 profile 特有层 |
+| `packages/bundle/{web-app,headless,sdk-app,sdk-preset,sdk-minimal,acp-app}/cordis.patch.yml`（`cua-mcp` 用自己的 `@deepseek-ai/dsh-cua-mcp` bundle） | 各 profile 特有层 |
 | `packages/util/http-proxy/` | launcher 在任何行 mount 之前装的进程级出网代理（机制见 [`capability-seams/integration/01-egress-proxy.md`](../capability-seams/integration/01-egress-proxy.md)） |
 
 > 承重词按 [`canon/GLOSSARY.md`](../canon/GLOSSARY.md) 的 DSH 原文用；本页自己的分类与指标不是 DSH 的词。

@@ -79,7 +79,7 @@ dsh --profile web --patch my.yml       # 叠加 patch
 - `ui-settings-web-search`：官方配置页 companion 行，按 host-plane namespace 各注册一页进 Plugins 页
 - `entry-customization`：左栏 / Conversation View / 右栏 guide 三处 More 菜单的 browse 与 Creator 草稿入口
 
-**Layer 4 — Agent Presets**：`agent-preset` preset patch（默认 `standard`，可选 `ptc` / `minimal` / `cordis`；`cordis` 的显示名是 Creator mode / 创造模式），shipped preset 声明以 `presets/*.patch.yml` 随 bundle 携带；preset 选择注册表由 `agent-preset-registry` 行承载（`default: standard`）。preset 机制归 [`../plugin-system/composition/`](../plugin-system/composition/00-map.md)。
+**Layer 4 — Agent Presets**：`agent-preset` preset patch（默认 `standard`，可选 `ptc` / `minimal` / `cordis` / `chat`（0.3.0 新增）；`cordis` 的显示名是 Creator mode / 创造模式），shipped preset 声明以 `presets/*.patch.yml` 随 bundle 携带；preset 选择注册表由 `agent-preset-registry` 行承载（`default: standard`）。preset 机制归 [`../plugin-system/composition/`](../plugin-system/composition/00-map.md)。
 
 ## 进程模型
 

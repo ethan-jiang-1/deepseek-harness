@@ -25,7 +25,7 @@ Web 界面下拉框里的 **Standard / PTC / Minimal / Creator / Chat** 并不�
 | **终端执行形态** | 单次独立进程（`tool-bash` / `pwsh`） | 同 Standard（经 `tools.bash` 调用） | **跨步保持目录与环境变量的持久 PTY 终端**（`isolate: terminals`） | 同 Standard |
 | **长任务推进与压缩** | 目标 `/goal`、计划 `/plan`、待办 `todo_write`、定时调度、压缩与长输出裁剪全齐 | 同 Standard | **仅保留基础上下文压缩**（自动触发 + `/compact`），无目标/计划/待办/提问 | 同 Standard |
 | **委派与工作流编排** | `subagent`×2 + 控制工具 + `workflow` | `subagent`×2 保留，**显式禁用 `workflow`**（避免与 `run_code` 重叠） | 无 | 同 Standard（`workflow` 可用） |
-| **技能（Skills）** | 项目与个人目录按需加载，并**追加内置指南技能 `dsh-doc`** | 项目与个人目录按需加载（不挂 `dsh-doc`） | 无 | 同 Standard（追加内置统一创作技能 **`dsh-doc`** + 16 篇 `references/`） |
+| **技能（Skills）** | 项目与个人目录按需加载，并**追加内置指南技能 `dsh-doc`** | 项目与个人目录按需加载（不挂 `dsh-doc`） | 无 | 同 Standard（追加内置统一创作技能 **`dsh-doc`** + 17 篇 `references/`） |
 
 ---
 

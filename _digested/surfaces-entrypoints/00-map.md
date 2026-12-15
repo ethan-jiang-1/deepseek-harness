@@ -19,7 +19,7 @@ CLI、headless、Web、ACP、JSON-RPC 与桌面复用同一套 runtime spine、`
 | **JSON-RPC SDK** | 进程外协议、TS client、树上的 server 插件 | `dsh --profile sdk` 或 `sdk-minimal` |
 | **Desktop** | Electron 壳 + 私有 host 子进程，复用 Web 的 client 产物与完整 web 应用（webserver 以 `--host 127.0.0.1 --port 0` 启动、端口由 OS 分配，认证 URL 交给窗口） | `dsh-base` + `dsh-web-app`（经 desktop-host 的 `runProfile`，无应用私有覆盖层） |
 
-**产品入口是 6 个，`dsh` launcher profile 仍是 5 个**（`web` / `headless` / `sdk` / `sdk-minimal` / `acp`；模板清单与各 profile 差异的家在 [`../runtime-profiles/00-map.md`](../runtime-profiles/00-map.md)），两组不一一对应：CLI 是 bin 不是 profile，Desktop 是应用不是 profile，而 Headless 同时是入口和 profile。headless 的 profile 组合与一次性语义见 [`../runtime-profiles/02-headless.md`](../runtime-profiles/02-headless.md)，桌面见 [`03-desktop-electron-shell-and-private-host.md`](./03-desktop-electron-shell-and-private-host.md)。
+**产品入口是 6 个，`dsh` launcher profile 是 7 个**（`web` / `headless` / `sdk` / `sdk-preset` / `sdk-minimal` / `acp` / `cua-mcp`；0.3.0 新增 `sdk-preset` 与 `cua-mcp`；模板清单与各 profile 差异的家在 [`../runtime-profiles/00-map.md`](../runtime-profiles/00-map.md)），两组不一一对应：CLI 是 bin 不是 profile，Desktop 是应用不是 profile，而 Headless 同时是入口和 profile。headless 的 profile 组合与一次性语义见 [`../runtime-profiles/02-headless.md`](../runtime-profiles/02-headless.md)，桌面见 [`03-desktop-electron-shell-and-private-host.md`](./03-desktop-electron-shell-and-private-host.md)。
 
 ![入口与 launcher profile 是两套计数](./figures/entry-surfaces-count.svg)
 

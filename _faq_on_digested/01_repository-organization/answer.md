@@ -63,7 +63,7 @@ DSH 没有采用传统的 `controllers / services / utils` 技术分层目录，
 
 1. **Host Cordis 树（Node 进程）**：挂载会话日志存储（`ctx.sessions`）、主循环（`ctx.agents`）、文件系统/沙箱/模型等进程级底座服务，以及 HTTP 与 RPC 网关。
 2. **Client Cordis 树（浏览器页面）**：`apps/web` 启动 `@deepseek-ai/dsh-client-web` 后，按 Host 推过来的客户端入口图在浏览器里再建一棵独立的 Cordis 树，让 `packages/client/ui-*` 往界面槽位（slots）和客户端资源模型（`ctx.resources` / `useResource`）注册组件。前后端通过类型化 Remote 与事件流对话，不共享 JS 内存。
-3. **Per-Agent 作用域（`scope` / `isolate`）**：同一个 Host 进程里可以同时开出 `standard`、`ptc`、`minimal`、`cordis` 等不同模式的会话。进程级 Provider 在根树共享；而“当前会话能用哪些工具、拼哪几段系统提示词、持有哪些会话私有状态”则由 [`packages/preset/`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/README.md) 隔离在各自的 agent scope 与 `isolate` 作用域里，互不串台。
+3. **Per-Agent 作用域（`scope` / `isolate`）**：同一个 Host 进程里可以同时开出 `standard`、`ptc`、`minimal`、`cordis`、`chat` 等不同模式的会话。进程级 Provider 在根树共享；而“当前会话能用哪些工具、拼哪几段系统提示词、持有哪些会话私有状态”则由 [`packages/preset/`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/README.md) 隔离在各自的 agent scope 与 `isolate` 作用域里，互不串台。
 
 ---
 

@@ -54,7 +54,7 @@
 
 生命周期不是 profile 无关的。同一套七段，三个面各有分叉：
 
-| 维度 | web 与 base-backed 自定义 profile | desktop | 一次性表面（headless / sdk / acp） |
+| 维度 | web 与 base-backed 自定义 profile | desktop | 一次性表面（headless / sdk / sdk-preset / acp / cua-mcp） |
 |------|-----------------------------------|---------|-------------------------------------|
 | profile 归属 | CLI 与 Plugins 页都能管 | Electron 独占写事务（常规 CLI 拒绝；Desktop 自带 CLI 在已初始化 `package.json` 后可 `dsh plugin --profile desktop` 管理） | CLI 可管 |
 | 首次创建 | shipped 名自动初始化；自定义名走 `--from-default-profile` 或 `dsh plugin` | 壳在 Host 启动前准备，不改已装包、不跑 pnpm | 同左列 |

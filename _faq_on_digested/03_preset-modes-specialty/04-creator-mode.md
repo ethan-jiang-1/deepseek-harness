@@ -40,10 +40,10 @@ Creator 模式在配置文件里的预设 ID 是 `cordis`，界面展示名为�
 
 ### 3. 按需加载、不烧常驻上下文的说明书：统一内置技能 `dsh-doc`
 
-Creator（与 Standard）在 `skill-filesystem` 上通过 `customSkillDirs` 把 `@deepseek-ai/dsh-agent-preset/skills` 目录**追加**到了技能搜索路径中（追加而非覆盖，项目与个人目录技能照常可用）。原有四个独立创作技能已合并为唯一的统一技能 **`dsh-doc`**，按“总览入口 → 16 篇按需参考页 → 脚手架模板”分层组织：
+Creator（与 Standard）在 `skill-filesystem` 上通过 `customSkillDirs` 把 `@deepseek-ai/dsh-agent-preset/skills` 目录**追加**到了技能搜索路径中（追加而非覆盖，项目与个人目录技能照常可用）。原有四个独立创作技能已合并为唯一的统一技能 **`dsh-doc`**，按“总览入口 → 17 篇按需参考页 → 脚手架模板”分层组织：
 
 - **入口 [`dsh-doc/SKILL.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/SKILL.md)**：约 4.6KB（远低于工具结果裁剪线 8,192 字符），先要求按 `cordis_inspect` 确认现行配置，再指路到对应主题；
-- **16 篇参考页（`references/*.md`）与 `templates/`**：涵盖插件全流程（`plugin-development.md`、`host-plugin.md`、`ui-plugin.md`、`mcp-bundle.md`）、预设与补丁语法（`compositions.md`、`composition-reference.md`、`configuration.md`、`user-actions.md`）、工具体验与视觉规范（`tool-design.md`、`artwork.md`、`plugin-details.md`）以及文档检索、升级与验证（`locate-docs.md`、`packages.md`、`practices.md`、`upgrading.md`、`verification.md`）。
+- **17 篇参考页（`references/*.md`）与 `templates/`**：涵盖插件全流程（`plugin-development.md`、`host-plugin.md`、`ui-plugin.md`、`mcp-bundle.md`）、预设与补丁语法（`compositions.md`、`composition-reference.md`、`configuration.md`、`user-actions.md`）、工具体验与视觉规范（`tool-design.md`、`artwork.md`、`plugin-details.md`）以及文档检索、升级与验证（`locate-docs.md`、`packages.md`、`practices.md`、`upgrading.md`、`verification.md`、`dsh-version.md`）。
 
 为什么不把这些开发规范直接塞进系统提示词？[技能渐进披露记录](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-21-creator-skills-progressive-disclosure.md) 算过这笔账：塞进系统提示词等于每一轮对话都要重复计费；做成单技能渐进披露后，常驻上下文只挂一行简短目录，触发时只读约 4.6KB `SKILL.md` 并按需加读 `references/`，要求 Agent 按 **“先跑 `cordis_inspect` → 再读包 `README` → 最后查声明文件或源码”** 的顺序获取准确接口。
 

@@ -11,7 +11,7 @@
 1. **为什么不用写几套 Agent 循环？** 底层不改一行核心调度代码，只靠几份几十行的 `*.patch.yml` 补丁，是怎么在同一进程里拼出多种截然不同的工作方式、而且不同会话之间还不串台的？
 2. **平时干活到底该选哪一个？** 默认的 Standard 给了哪些常规能力、又刻意把哪些高危工具挡在门外？遇到什么任务切到 PTC 真能省往返和上下文，什么情况完全没必要换？
 3. **Minimal 砍掉了什么，又保留了什么？** 把系统提示词压成一句话、工具收窄到持久终端之后，隐藏在代码循环里的权限沙箱与长任务的上下文压缩还在不在？
-4. **Creator 靠什么让 Agent 安全地扩展 DSH 自身？** 它多出来的宿主探查工具、`plugin_manager` 动态条件开关和四个创作技能怎么配合？此外，`preset` 与 `profile`、`minimal` 与 `sdk-minimal`、`Creator` 与 `cordis` 这些容易看串的名字各指什么？
+4. **Creator 靠什么让 Agent 安全地扩展 DSH 自身？** 它多出来的 `plugin_market`、`plugin_manager` 动态条件开关和统一创作技能 `dsh-doc` 怎么配合？此外，`preset` 与 `profile`、`minimal` 与 `sdk-minimal`、`Creator` 与 `cordis` 这些容易看串的名字各指什么？
 
 ---
 

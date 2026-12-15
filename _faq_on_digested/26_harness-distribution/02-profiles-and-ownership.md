@@ -10,7 +10,7 @@
 
 | Profile 类型 | 代表名称 | 谁负责创建与维护 | CLI 能否启动或装卸插件？ | 适用定位 |
 |---|---|---|---|---|
-| **官方出厂 CLI 模板** | `web`、`headless`、`sdk`、`sdk-minimal`、`acp` | 首次运行对应 `dsh` 命令时由启动器按内置模板自动初始化 | **完全支持**（如 `dsh web`、`dsh plugin --profile web add`） | 用户日常默认环境；若直接往 `web` 装包，会与用户自己的日常 Web 环境共用同一个 Profile |
+| **官方出厂 CLI 模板** | `web`、`headless`、`sdk`、`sdk-preset`、`sdk-minimal`、`acp`、`cua-mcp` | 首次运行对应 `dsh` 命令时由启动器按内置模板自动初始化 | **完全支持**（如 `dsh web`、`dsh plugin --profile web add`） | 用户日常默认环境；若直接往 `web` 装包，会与用户自己的日常 Web 环境共用同一个 Profile |
 | **派生自命名 Profile** | 任意合规自定义名（如 `kanban`、`team-advisor`） | 发行方引导脚本或用户通过 `--from-default-profile <template>` 初始化 | **完全支持**（如 `dsh --profile kanban`、`dsh plugin --profile kanban add`） | **CLI / Web 定制工作台首选**；拥有独立的 `bundles` 列表与独立的 Profile 级 `cordis.patch.yml` |
 | **桌面应用独占 Profile** | `desktop` | 由 Electron 桌面应用自身创建并管理生命周期 | **CLI 明确拒绝**（`dsh --profile desktop` 与 `dsh plugin --profile desktop ...` 均直接报错拦截） | 仅由桌面壳内部进程和桌面端界面内的 **Plugins** 页操作，外部脚本不得接管 |
 
