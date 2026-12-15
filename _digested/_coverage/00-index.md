@@ -400,7 +400,7 @@
 
 | 未覆盖项 | 权威入口 | 为什么不在本语料 |
 |----------|----------|------------------|
-| 门禁系统自身的 mode 分类与阻断语义（`scripts/run-gates.ts` 的 19 个 mode，含 `i18n` 与 `ci-unit`、`allowFailure`/`quick`） | `scripts/run-gates.ts`、`scripts/AGENTS.md`；聚合清单与调度语义已由 `test-strategy/execution/07-dsh-ci-gates-and-reliability.md` 承载，机制级概述见 `system-overview/03-quality-gates-and-performance-benchmarks.md` | 逐 mode 的完整语义仍以 `run-gates.ts` 为权威，语料不逐条展开 |
+| 门禁系统自身的 mode 分类与阻断语义（`scripts/run-gates.ts` 的 24 个 mode，含 `i18n` 与 `ci-unit`、`allowFailure`/`quick`） | `scripts/run-gates.ts`、`scripts/AGENTS.md`；聚合清单与调度语义已由 `test-strategy/execution/07-dsh-ci-gates-and-reliability.md` 承载，机制级概述见 `system-overview/03-quality-gates-and-performance-benchmarks.md` | 逐 mode 的完整语义仍以 `run-gates.ts` 为权威，语料不逐条展开 |
 | 录制会话快照的所有权与规范化规则 | `snapshots/AGENTS.md`；所有权七条与规范化机制已由 `test-strategy/execution/06-dsh-testing-rules-ownership.md`、`test-strategy/mechanisms/10-dsh-snapshot-machinery.md` 承载 | 原登记撤销：义务已由 test-strategy 专题成页 |
 | Python 发行物（SDK / runtime 拆分、单文件可执行、wheel 的发行机制） | `python/README.md`、`python/development.md` | 测试面（pytest、单 exe 快照、installed-wheel 黑盒 CI）已由 `test-strategy/execution/09-dsh-testing-infrastructure.md` 承载；发行物拆分与打包机制仍未覆盖 |
 | PR 历史的当前契约（官方 stack 对象、`gh stack merge`、lease 重写） | `AGENTS.md` 的「Choose PR history deliberately」、`dsh-merging-stacked-prs` skill | `_faq_on_digested/11` 记的是历史观察，非当前契约 |

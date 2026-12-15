@@ -52,7 +52,7 @@ CI mode（`scripts/run-gates.ts` 的 Mode 联合，逐个如下）：`ci-primary
 | 路径 | 角色 |
 |------|------|
 | [`scripts/run-gates.ts`](../../scripts/run-gates.ts) | 聚合器：leaf 注册、mode 组合、本地子集选择 |
-| `scripts/verify-*.ts` | 各 leaf 的实现（`run-gates.ts` 三类注册器 `pnpmScript` / `pnpmExec` / `ciBuildGate` 合计 94 个 leaf id（按 24 个 mode 去重，含 build）） |
+| `scripts/verify-*.ts` | 各 leaf 的实现（`run-gates.ts` 三类注册器 `pnpmScript` / `pnpmExec` / `ciBuildGate` 按 24 个 mode 去重，含 build） |
 | [`scripts/build.ts`](../../scripts/build.ts) | `build:artifacts` / `build:check` 两个 scope 的实现 |
 | [`benchmarks/`](../../benchmarks/) | 仓库级性能门禁与七条被测用户路径（[`AGENTS.md`](../../benchmarks/AGENTS.md) 是它的规则） |
 | [`vitest.bench.config.ts`](../../vitest.bench.config.ts) | 基准运行配置：单文件串行（`fileParallelism: false`、`maxWorkers: 1`） |
