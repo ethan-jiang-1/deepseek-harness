@@ -71,8 +71,8 @@ dsh --profile kanban --dump-config
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.1.0",
-    "@deepseek-ai/dsh-agent-preset": "^0.2.0",
-    "@deepseek-ai/dsh-tool-present": "^0.2.0"
+    "@deepseek-ai/dsh-agent-preset": "^0.3.0",
+    "@deepseek-ai/dsh-tool-present": "^0.3.0"
   },
   "dsh": {
     "bundle": {
@@ -84,7 +84,7 @@ dsh --profile kanban --dump-config
     }
   },
   "engines": {
-    "dsh": ">=0.2.0 <0.3.0"
+    "dsh": ">=0.3.0 <0.4.0"
   }
 }
 ```

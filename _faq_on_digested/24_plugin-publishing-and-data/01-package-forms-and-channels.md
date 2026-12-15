@@ -32,12 +32,12 @@
     }
   },
   "engines": {
-    "dsh": ">=0.2.0 <0.3.0",
+    "dsh": ">=0.3.0 <0.4.0",
     "node": "^24.22.3 || >=26.13.1"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.1.0",
-    "@deepseek-ai/dsh-tools": "^0.2.0"
+    "@deepseek-ai/dsh-tools": "^0.3.0"
   }
 }
 ```
@@ -49,7 +49,7 @@
    - 应用内或工具层的 `install_bundle` 会把刚装上的依赖回滚掉，并返回 `not-bundle`。
 2. **`dsh.client`（可选，前端界面扩展）**：声明 `platform`（如 `"web"`）、可选的 `inject` 客户端服务依赖、`immediately` 和 `external`，并把构建好的前端入口导出在 `./client`。注意一个极易踩的坑：**前端模块扫描器只扫描当前 Profile 中“已被 Host 插件行启用”的包**。如果你的包只出现在某个 `agent-preset` 的子插件列表里，或者只有 `dsh.client` 却没在 `cordis.patch.yml` 里挂一条 Host 行，前端根本不会加载 `./client`。
 3. **`engines.dsh` 与 `peerDependencies`（版本兼容门禁）**：由 [`plugin-compatibility.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/app-boot/src/plugin-compatibility.ts) 统一判定：
-   - **只要写了 `engines.dsh`，就只校验 `engines.dsh`**（开启 `includePrerelease: true`，因此 `>=0.2.0 <0.3.0` 能匹配 `0.2.1-rc.3`；若残留未替换的 `workspace:*` 则直接判为不兼容），此时 `peerDependencies` 里的范围不会参与门禁；
+   - **只要写了 `engines.dsh`，就只校验 `engines.dsh`**（开启 `includePrerelease: true`，因此 `>=0.3.0 <0.4.0` 能匹配 `0.3.0-rc.1`；若残留未替换的 `workspace:*` 则直接判为不兼容），此时 `peerDependencies` 里的范围不会参与门禁；
    - **只有在没写 `engines.dsh` 时**，系统才会回退检查所有 `@deepseek-ai/dsh` 与 `@deepseek-ai/dsh-*` 的 `peerDependencies` 必须全部满足；
    - `@deepseek-ai/cordis` 不参与上述兼容门禁计算，但**所有要与宿主共享单例或服务的包（含 `@deepseek-ai/cordis` 和各 `@deepseek-ai/dsh-*` 服务定义包）都必须写进 `peerDependencies` 并在开发期写进 `devDependencies`**，切勿只塞进 `dependencies` 导致装出双份实例。
 4. **哪些字段没有读取方或不属于插件作者**：

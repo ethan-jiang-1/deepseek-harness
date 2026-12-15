@@ -37,11 +37,11 @@ DSH 在 `docs/` 下自动生成工具 Schema 目录（`tool-catalog.md`）、配
 
 当系统已经在运行（例如长驻守护进程、Web 前后端双树或动态插件宿主），agent 最需要的是像数据库查系统表一样**只读查询当前活进程里的服务、监听器和界面槽位状态**，同时绝不能因为“查状态”误触业务副作用。
 
-DSH 通过按需启用的 `@deepseek-ai/dsh-tool-cordis` 给出了极干净的只读自省范式——只注册两个纯粹的发现与查询工具（`cordis_inspect_list` 与 `cordis_inspect_query`）：
+DSH 通过按需启用的 `@deepseek-ai/dsh-tool-cordis` 给出了极干净的只读自省范式——0.3.0 起只注册一个三合一的发现与查询工具（`cordis_inspect`，旧 `cordis_inspect_list` + `cordis_inspect_query` 已合并）：
 
-> List every Cordis Inspect Provider currently known to the Host [...]. Call this Tool before writing or configuring a plugin, then select the provider and method for cordis_inspect_query from its result. Do not guess names or treat an Inspect method as a business Service that Plugin code can call. [...] Run a read-only query declared by an Inspect Provider. [...] This Tool cannot invoke business Service methods or modify the runtime.
+> Inspect runtime APIs before writing or configuring plugins. Omit query to discover providers, methods, and input schemas; then query an exact entry from that directory. Read-only: cannot invoke business Service methods or modify the runtime. Client queries require a connected page.
 >
-> — DSH [`tool-cordis` source 的两个工具 description](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/extensions/tool-cordis/src/index.ts)。该包不塞入任何额外的常驻 system prompt，直接用工具描述教会模型两步自省纪律：先调 `list` 发现当前宿主与前端已注册的 Inspect Provider 及其方法签名，再按声明的参数 Schema 调 `query` 读取活状态，严禁盲猜名称或把自省接口当成业务 RPC 调用。
+> — DSH [`tool-cordis` source 的 `cordis_inspect` description](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/extensions/tool-cordis/src/index.ts)。该包不塞入任何额外的常驻 system prompt，直接用工具描述教会模型两步自省纪律：省略 `query` 发现当前宿主与前端已注册的 Inspect Provider 及其方法签名，再带 `{ platform, provider, method, input? }` 的 `query` 读取活状态，严禁盲猜名称或把自省接口当成业务 RPC 调用。
 
 在为任何系统设计这类运行时自省与动态试验能力时，必须严格守住两条物理边界：
 

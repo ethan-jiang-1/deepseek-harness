@@ -27,7 +27,7 @@
   "main": "index.js",
   "files": ["index.js", "cordis.patch.yml"],
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
-  "engines": { "dsh": ">=0.2.0 <0.3.0" }
+  "engines": { "dsh": ">=0.3.0 <0.4.0" }
 }
 ```
 

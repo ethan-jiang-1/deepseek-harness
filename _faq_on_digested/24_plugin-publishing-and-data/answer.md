@@ -18,7 +18,7 @@
      "name": "@acme/dsh-expert-pack",
      "type": "module",
      "dsh": { "bundle": { "patch": ["./cordis.patch.yml"] } },
-     "engines": { "dsh": ">=0.2.0 <0.3.0" }
+     "engines": { "dsh": ">=0.3.0 <0.4.0" }
    }
    ```
    没有 `dsh.bundle` 的普通 npm 包在 `dsh plugin add` 下只会被写进 `dependencies` 而不启用；在应用内 `install_bundle` 下则会直接回滚并报 `not-bundle`。

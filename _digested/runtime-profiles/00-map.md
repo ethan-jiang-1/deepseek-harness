@@ -43,7 +43,7 @@ cua-mcp:      ['@deepseek-ai/dsh-cua-mcp']
 
 三条轴解释这些形态为什么不同：
 
-1. **进程生命周期**：web 常驻等浏览器；headless 回答一条任务即退出；sdk / sdk-minimal / acp 是常驻 stdio 协议服务，`shutdown` 请求或 stdin end 才退出。
+1. **进程生命周期**：web 常驻等浏览器；headless 回答一条任务即退出；sdk / sdk-preset / sdk-minimal / acp / cua-mcp 是常驻 stdio 协议服务，`shutdown` 请求或 stdin end 才退出。
 2. **stdout 的归属**：headless / sdk / sdk-preset / sdk-minimal / acp / cua-mcp 的 stdout 是**纯数据管道**（最终回复或协议帧），不能装 stdout logger，否则污染输出；web 的 stdout 给用户，可以装。
 3. **运行时 patch 重载（HMR）**：web 支持（自定义 launcher profile 默认同样开启）；headless / sdk / sdk-preset / sdk-minimal / acp / cua-mcp 显式禁用——一次性任务与已开始的协议不支持中途重组。监视与串行重组见 [`../plugin-system/composition/03-user-patch-hmr.md`](../plugin-system/composition/03-user-patch-hmr.md)；是否应用新代与失败后状态取决于失败发生阶段。
 
