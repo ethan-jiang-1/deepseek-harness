@@ -34,4 +34,4 @@ node _misc/verify.mjs
 
 最小卫生检查：严格 UTF-8、LF 与单个结尾换行、相对链接与锚点可解析（允许爬出到兄弟语料目录）。`_scratch/` 不检查；`_references/` 是冻结存档，只做卫生检查、内容不改。
 
-宿主门禁的预期红：仓库根的 `verify-repository-references` 拒绝维护文件里出现真实 commit 标识符，而 `_references/` 的冻结副本与相邻语料按各自引用规范保留提交号，因此该门禁对本目录预期为红；本目录的权威校验器是上面的 `verify.mjs`。
+宿主门禁的预期红：`verify-doc-budgets` 在 0.3.0 起会全仓扫描 `AGENTS.md`，本地语料自带的 `_digested/AGENTS.md` 与 `_dsh_plugin_agent_ready_development/AGENTS.md` 不在上游 manifest 里，因此 `pnpm run test:docs` 的 doc budgets 一项对本地语料预期为红（产品树 `scripts/` 属 6 项例外之外，不能加 manifest entry）。另有仓库根的 `verify-repository-references` 拒绝维护文件里出现真实 commit 标识符，而 `_references/` 的冻结副本与相邻语料按各自引用规范保留提交号，因此该门禁对本目录预期为红；本目录的权威校验器是上面的 `verify.mjs`。
