@@ -22,7 +22,7 @@ Definition 是 `McpResourceRuntime`（`packages/mcp/mcp-resources/src/index.ts`�
 
 ## Remote 服务样本：officeKit
 
-Definition 即实现：`OfficeKit` 继承 `TypertRemoteService`（`packages/document/office-kit/src/index.ts:127,147`，`ctx.officeKit`；原 `office-to-pdf` 与 `apps/desktop-host/src/office*.ts` 已移除）——它仍是 （[`02-new-seams-remote.md`](../core/02-new-seams-remote.md)「非三角色 seam：API Remote」形状的样本，不是三角色 seam）。机制：按声明的原生目标引擎（否则回落 Node WASM）在 Host 上转换、重算与渲染 PDF/图像，`ConversionQueue` 按并发/队列/字节上限收纳转换任务，`OutputStore` 按 `session/disposed` 释放临时输出；无可用原生 kit 时仍正常注册，只在调用转换时返回 `OfficeKitError('unavailable')`。配合 `packages/document/tool-office/`（`office_convert`、`office_recalculate`、`office_render`）与 `packages/skill/skill-office/`；Client 侧 `ui-sidebar-documentpreview`（`packages/client/ui-sidebar-documentpreview/src/client/office/index.ts`）注入 `'remote.officeKit'` 调用，该 Remote 随 `packages/api/remotes/src/client/index.ts` 清单挂载。
+Definition 即实现：`OfficeKit` 继承 `TypertRemoteService`（`packages/document/office-kit/src/index.ts:127,147`，`ctx.officeKit`；原 `office-to-pdf` 与 `apps/desktop-host/src/office*.ts` 已移除）——它仍是 （[`02-new-seams-remote.md`](../core/02-new-seams-remote.md)「非三角色 seam：API Remote」形状的样本，不是三角色 seam）。机制：按声明的原生目标引擎（否则回落 Node WASM）在 Host 上转换、重算与渲染 PDF/图像，`ConversionQueue` 按并发/队列/字节上限收纳转换任务，`OutputStore` 按 `session/disposed` 释放临时输出；无可用原生 kit 时仍正常注册，只在调用转换时返回 `OfficeKitError('unavailable')`。配合 `packages/document/tool-document/`（`document_convert`、`document_recalculate`、`document_render`）与 `packages/skill/skill-office/`；Client 侧 `ui-sidebar-documentpreview`（`packages/client/ui-sidebar-documentpreview/src/client/office/index.ts`）注入 `'remote.officeKit'` 调用，该 Remote 随 `packages/api/remotes/src/client/index.ts` 清单挂载。
 
 ## 交付物：present 工具 + workspace/changes 事件族
 

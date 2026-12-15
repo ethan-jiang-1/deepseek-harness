@@ -38,7 +38,7 @@ Remote 请求由 `packages/api/remotes/` + `packages/typert/` 组成的 **Remote
 
 ## 实时拦截与 loop 例外
 
-实时拦截使用事件声明指定的派发模式。`agent/pre-step`、`agent/request-error`（以及保留兼容但已 `@deprecated` 的 `agent/request`）、`llm/stream` 与四条 `tools/*` waterfall（`pre-execute` / `execute` / `post-execute` 在 `dsh-tools` 调用管道上，`ptc-dispatch-log` 声明在 `dsh-tool-executor-ptc` 观察 PTC 子调度；`tools/result` 是同步通知，不是 waterfall）是 waterfall；`agent/turn-stopping` 是 serial，监听器可用 `agent.steer()` 提交续跑工作，驱动在关闭 turn 前重读 inbox。具体模式见 [`../two-tree-runtime/framework/02-waterfall-delegation-and-event-dispatch.md`](../two-tree-runtime/framework/02-waterfall-delegation-and-event-dispatch.md)。
+实时拦截使用事件声明指定的派发模式。`agent/pre-step`、`agent/request-error`（以及保留兼容但已 `@deprecated` 的 `agent/request`）、`llm/stream` 与四条 `tools/*` waterfall（`pre-execute` / `execute` / `post-execute` 在 `dsh-tools` 调用管道上，`ptc-dispatch-log` 声明在 `dsh-tool-registry-ptc` 观察 PTC 子调度；`tools/result` 是同步通知，不是 waterfall）是 waterfall；`agent/turn-stopping` 是 serial，监听器可用 `agent.steer()` 提交续跑工作，驱动在关闭 turn 前重读 inbox。具体模式见 [`../two-tree-runtime/framework/02-waterfall-delegation-and-event-dispatch.md`](../two-tree-runtime/framework/02-waterfall-delegation-and-event-dispatch.md)。
 
 `ctx.agents` 拥有公开的 `Agent` / `AgentFactory` 接口；默认 `dsh-agent-loop` 只是其中一个 factory provider。只有改变 turn 开闭、inbox 语义或必写 session 事件等驱动合同，才需要修改 loop，并同步更新 architecture 地图；替换默认驱动的义务见 [`../session-and-loop/03-agent-loop-replacement-and-compatibility.md`](../session-and-loop/03-agent-loop-replacement-and-compatibility.md)。
 

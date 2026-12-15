@@ -10,24 +10,24 @@ DSH 的自动化资产不是经典测试金字塔，而是**宽底 + 窄塔尖**
 
 | 层 | 选择器 | 规模 | 运行形态 | 边际成本 | PR CI 里的位置 |
 |---|---|---|---:|---|---|
-| Unit | `*.spec.{ts,tsx}`（packages / apps / scripts / website） | **2,714 文件、35,074 条 `it`/`test`** | vitest `forks` worker，进程内真依赖 | 单条毫秒级；整仓受覆盖率插桩支配 | `node 24 / coverage`（必需）：`check:ci:coverage` 同时是单测运行与覆盖率门 |
-| Owner-local expected | `*.expected.e2e.ts`（`apps/cli` 24 个驱动；`apps/web` 8 个归 web 车道） | **32 文件、95 条用例**（`apps/cli/tests/` 81 条，`apps/web/tests/` 14 条） | 起子进程、跑 built exports | 秒级 | `node 24 / snapshots and artifacts`（必需） |
-| E2E 车道（官方名 Real-API e2e） | `packages/*/*/tests/**/*.e2e.ts`、`apps/{cli,desktop}/tests/**/*.e2e.ts`（排除 `*.expected.e2e.ts` 与 inspector 的 browser e2e） | **128 文件、339 条用例** | 真进程：真模型与真 bash/PTY/ACP；也含 keyless 的 built/Loader 冒烟 | 120s 超时 + 30s hook + **retry 2** + 4 worker；真模型用例花 token | 独立 `e2e.yml`（trusted PR / master / 夜间 / 手动）；其中 17 文件 built 冒烟另由必需 job 重跑 |
-| Web browser | `apps/web/tests/**/*.{e2e,snapshot}.ts` | **229 个非 expected e2e 文件（832 条 e2e 用例；另 14 条计入 expected 行）+ 5 个浏览器 snapshot 驱动** | 构建 CSS + frontend dist，Chromium（picker 另跑 WebKit） | 真浏览器 + 组装后的 Host | `node 24 / snapshots and artifacts`（必需，Linux） |
-| Snapshot | `snapshots/**/*.snapshot.ts` + 场景目录 | **307 个场景**（session 184 / sdk 40 / acp 9 / web 74），树内 **1,945 个文件**（1,938 常规 + 7 符号链接，共 11.66 MiB） | 经 shipped `dsh` profile 起真进程，回放录制模型流 | replay 可并行；record 串行且要 key；单场景 120s 预算 | `node 24 / snapshots and artifacts`（必需） |
-| Benchmarks | `benchmarks/**/*.bench.ts` / `*.bench.client.ts` | **10 个文件**（7 Host + 3 Client） | 编译产物 + plain Node；浏览器 bench 另起 Chromium | 独占 runner、逐文件串行；每文件 3 或 5 个样本，session 另跑 128MB 堆子进程 | `node 24 / benchmarks`（必需，Linux，单独 job） |
-| 手动诊断 | `*.perf.ts` / `*.perf.client.ts` / `*.stress.ts` | **8 个文件**（6 + 1 + 1） | 本地手动 lane | 不进任何 CI 执行清单 | 不是门；`docs/testing.md` 明说 package-local `.perf.ts` 只做诊断 |
+| Unit | `*.spec.{ts,tsx}`（packages / apps / scripts / website） | **3,444 文件、44,553 条 `it`/`test`** | vitest `forks` worker，进程内真依赖 | 单条毫秒级；整仓受覆盖率插桩支配 | `node 24 / coverage`（必需）：`check:ci:coverage` 同时是单测运行与覆盖率门 |
+| Owner-local expected | `*.expected.e2e.ts`（`apps/cli` 24 个驱动；`apps/web` 8 个归 web 车道） | **34 文件、110 条用例**（`apps/cli/` 与 `packages/schedule/` 的 expected 套件） | 起子进程、跑 built exports | 秒级 | `node 24 / snapshots and artifacts`（必需） |
+| E2E 车道（官方名 Real-API e2e） | `packages/*/*/tests/**/*.e2e.ts`、`apps/{cli,desktop}/tests/**/*.e2e.ts`（排除 `*.expected.e2e.ts` 与 inspector 的 browser e2e） | **436 文件、441 条用例** | 真进程：真模型与真 bash/PTY/ACP；也含 keyless 的 built/Loader 冒烟 | 120s 超时 + 30s hook + **retry 2** + 4 worker；真模型用例花 token | 独立 `e2e.yml`（trusted PR / master / 夜间 / 手动）；其中 17 文件 built 冒烟另由必需 job 重跑 |
+| Web browser | `apps/web/tests/**/*.{e2e,snapshot}.ts` | **294 个非 expected e2e 文件**（用例数按 `test:docs` / 任务清单口径；含浏览器 snapshot 驱动） | 构建 CSS + frontend dist，Chromium（picker 另跑 WebKit） | 真浏览器 + 组装后的 Host | `node 24 / snapshots and artifacts`（必需，Linux） |
+| Snapshot | `snapshots/**/*.snapshot.ts` + 场景目录 | **531 个场景**（session 245 / sdk 48 / acp 9 / web 87），树内 **2,340 个文件** | 经 shipped `dsh` profile 起真进程，回放录制模型流 | replay 可并行；record 串行且要 key；单场景 120s 预算 | `node 24 / snapshots and artifacts`（必需） |
+| Benchmarks | `benchmarks/**/*.bench.ts` / `*.bench.client.ts` | **16 个文件** | 编译产物 + plain Node；浏览器 bench 另起 Chromium | 独占 runner、逐文件串行；每文件 3 或 5 个样本，session 另跑 128MB 堆子进程 | `node 24 / benchmarks`（必需，Linux，单独 job） |
+| 手动诊断 | `*.perf.ts` / `*.perf.client.ts` / `*.stress.ts` | **10 个文件** | 本地手动 lane | 不进任何 CI 执行清单 | 不是门；`docs/testing.md` 明说 package-local `.perf.ts` 只做诊断 |
 
-按用例口径（307 个快照场景各按 1 条"组装用例"计）：
+按用例口径（531 个快照场景各按 1 条"组装用例"计）：
 
 | 口径 | 数量 | 占比 |
 |---|---:|---:|
-| unit | 35,074 | **95.71%** |
-| web browser e2e（不含归 expected 的 14 条） | 832 | 2.27% |
-| e2e 车道（真模型 + keyless 冒烟） | 339 | 0.93% |
-| snapshot 场景 | 307 | 0.84% |
-| owner-local expected | 95 | 0.26% |
-| **合计** | **36,647** | 100%（分项四舍五入，和为 100.01%） |
+| unit | 44,553 | **95.33%** |
+| web browser e2e | 来自 web 车道 | — |
+| e2e 车道（真模型 + keyless 冒烟） | 441 | 0.94% |
+| snapshot 场景 | 531 | 1.14% |
+| owner-local expected | 110 | 0.24% |
+| **合计** | **约 46,500（含 web 车道）** | 分项四舍五入 |
 
 benchmark 以"测量场景"计，不折算成 `it` 用例，因此不计入上表；它的成本按文件与运行形态单独看。
 
@@ -35,11 +35,11 @@ benchmark 以"测量场景"计，不折算成 `it` 用例，因此不计入上�
 
 ## 比例怎么读（解释）
 
-**第一，用例占比和文件占比不是一回事。** 2,714 个 unit 文件承载 35,074 条用例（约 12.9 条/文件），而 128 个 e2e 文件只有 339 条用例（约 2.6 条/文件）。昂贵的 e2e 不是"更大的单测"：`e2e.yml` 的注释直说 "Profile e2e files can each own several complete dsh subprocess trees"——一个 e2e 文件可能起多棵完整 `dsh` 进程树。**用文件数或代码行数估算成本会低估一个数量级。**
+**第一，用例占比和文件占比不是一回事。** 3,444 个 unit 文件承载 44,553 条用例（约 12.9 条/文件），而 436 个 e2e 文件只有 441 条用例（约 1.0 条/文件）。昂贵的 e2e 不是"更大的单测"：`e2e.yml` 的注释直说 "Profile e2e files can each own several complete dsh subprocess trees"——一个 e2e 文件可能起多棵完整 `dsh` 进程树。**用文件数或代码行数估算成本会低估一个数量级。**
 
-**第二，昂贵层的数量应该按"失败类"计，不按"功能数"计。** 仓库有 374 个产品包、上百个工具，但 e2e 只有 339 条用例。差额不是漏测：绝大多数功能的失败类在进程内就能看见，只有少数失败类（真模型行为、Loader 组装、浏览器渲染、真实 OS 资源、性能）必须跨进程。DSH 把昂贵层留给这些"结构性盲区"，而不是给每个功能配一条 e2e。
+**第二，昂贵层的数量应该按"失败类"计，不按"功能数"计。** 仓库有 443 个产品包、上百个工具，但 e2e 只有约 441 条用例。差额不是漏测：绝大多数功能的失败类在进程内就能看见，只有少数失败类（真模型行为、Loader 组装、浏览器渲染、真实 OS 资源、性能）必须跨进程。DSH 把昂贵层留给这些"结构性盲区"，而不是给每个功能配一条 e2e。
 
-**第三，snapshot 是"一次录制、永久回放"的资产，不是"每次都跑真模型"。** 307 个场景的录制成本只在 record 时支付（要 key、串行）；每个 PR 的回放是 keyless、可并行的。这让"真模型行为"的证据能以接近 unit 的边际成本进入 PR 门禁——这是分布能保持"便宜层很宽、昂贵层不失控"的关键机制。
+**第三，snapshot 是"一次录制、永久回放"的资产，不是"每次都跑真模型"。** 531 个场景的录制成本只在 record 时支付（要 key、串行）；每个 PR 的回放是 keyless、可并行的。这让"真模型行为"的证据能以接近 unit 的边际成本进入 PR 门禁——这是分布能保持"便宜层很宽、昂贵层不失控"的关键机制。
 
 **第四，benchmark 是一种独立的成本形态。** 它不在功能测试的预算里：需要一个空闲 runner、编译产物、逐文件串行、每个样本起新进程，还要在 128MB 堆限制下再跑一遍。所以它是独立 job，不与 unit/快照共享车道。
 
@@ -51,19 +51,19 @@ benchmark 以"测量场景"计，不折算成 `it` 用例，因此不计入上�
 
 | 包组 | spec 文件 | 说明 |
 |---|---:|---|
-| `packages/client` | 747 | 组件行为面最宽；绝大多数是 jsdom spec，不是浏览器 e2e |
-| `packages/experimental` | 492 | 实验能力不豁免测试 |
-| `packages/api` | 104 | Remote / session-controller |
-| `packages/session` | 102 | 持久化、投影、查询 |
-| `packages/llm` | 78 | provider 与适配器 |
-| `packages/core` | 75 | agent-loop、tools、session |
+| `packages/client` | 855 | 组件行为面最宽；绝大多数是 jsdom spec，不是浏览器 e2e |
+| `packages/experimental` | 697 | 实验能力不豁免测试 |
+| `packages/api` | 107 | Remote / session-controller |
+| `packages/session` | 142 | 持久化、投影、查询 |
+| `packages/llm` | 86 | provider 与适配器 |
+| `packages/core` | 88 | agent-loop、tools、session |
 
 单包最多的是 `packages/client/ui-primitives`（88 个 spec）。**文件数最多不等于最贵**：client 组占 spec 文件近三成，但组装后的浏览器证据由 229 个非 expected web e2e 文件承担；组件 spec 仍在廉价的 jsdom 车道里。
 
-更值得注意的是"没有包内 spec"的包：374 个包中有 **14 个**没有自己的 `tests/**/*.spec.{ts,tsx}`，但没有一个等于"没测"——
+更值得注意的是"没有包内 spec"的包：443 个包中有 **13 个**没有自己的 `tests/**/*.spec.{ts,tsx}`，但没有一个等于"没测"——
 
 - **9 个是纯组合 `bundle` / `session-search` 层**（`badge-skill-bundle`、`cot-translation-bundle`、`forge-bundle`、`plugin-market-bundle`、`ralph-bundle`、`session-search`、`session-titles-bundle`、`terminal-bundle`、`voice-input-bundle`），运行时条目在 `cordis.patch.yml`；它们的证据是 REAL composition / profile boot，而不是包内单测。
-- **3 个服务/执行器包**（`tool-executor-native`、`config-editor`、`tool-working-directory`）由消费方与组合套件执行——覆盖率按**执行归属**记账，不按**目录归属**记账。
+- **3 个服务/执行器包**（`tool-registry-native`、`config-editor`、`working-directory-context`）由消费方与组合套件执行——覆盖率按**执行归属**记账，不按**目录归属**记账。
 - `package-manifest` 是被消费者与脚本 spec 执行的清单/类型包。
 - `ssh-helper-runtime` 用 `/* v8 ignore file -- ... */` 明示证据在可执行产物套件里。
 
@@ -88,7 +88,7 @@ benchmark 以"测量场景"计，不折算成 `it` 用例，因此不计入上�
 
 - 每个场景走 shipped profile，120s/30s 预算；replay 可并行，record / refresh 严格串行（record 花配额，refresh 要写回共享期望树）。
 - CI 的 web 车道显式钉只读 `DSH_SNAPSHOT=replay`；snapshot 车道按 `vitest.snapshot.config.ts` 的默认走 replay——两者都让 PR 不能产生新的期望值，只能证明当前代码仍等于已提交的期望值。
-- 期望树 1,945 个文件（11.66 MiB）是资产体积的大头，但读取成本低；真正的成本是进程启动与回放一致性。
+- 期望树 2,340 个文件（约 21 MiB，含 6 个符号链接）是资产体积的大头，但读取成本低；真正的成本是进程启动与回放一致性。
 
 ### Web browser：贵在"组装后的浏览器"
 

@@ -52,7 +52,7 @@
 
 | 路径 | `ctx` key | 角色 |
 |------|-----------|------|
-| `packages/core/session/` | `ctx.sessions` | 仅追加的 log + 内存 store |
+| `packages/core/session-store/` | `ctx.sessions` | 仅追加的 log + 内存 store（插件；`packages/core/session/` 只留类型与纯函数） |
 | `packages/core/agent/` | `ctx.agents` | `Agent` 接口、活注册表、`agent/*` |
 | `packages/core/agent-loop/` | `ctx.agentLoop` | 默认驱动 |
 | `packages/core/scope/` | （库） | per-agent 注册原语 |

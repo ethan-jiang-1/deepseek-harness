@@ -7,26 +7,26 @@
 
 | 需求侧面 | 索引节 |
 |---|---|
-| 核心 `ctx` 服务 | 3.1 节（110 条，权威清单见 `docs/capability-seams.md`） |
-| 模型工具暴露面 | 3.2 节（37 个工具包，权威清单见 `docs/tool-catalog.md`） |
+| 核心 `ctx` 服务 | 3.1 节（139 条，权威清单见 `docs/capability-seams.md`） |
+| 模型工具暴露面 | 3.2 节（39 个工具包，权威清单见 `docs/tool-catalog.md`） |
 | Bundle 清单 | 3.3 节（`packages/util/official-bundles/src/bundles.ts`） |
 | Preset 模式与技能组件 | 3.4 节（四个预设 `standard` / `ptc` / `minimal` / `cordis` 与自带技能） |
 
 ## 3.1 ctx 服务清单 (Watchpoints)
 
-*   **[Watchpoint]**：全仓共 110 个核心/扩展 `ctx` 成员（核对见 `claims.json` 与 `docs/capability-seams.md`）；若 P:C 比率异常或 P=0，检查是否缺少 Provider 注册、走事件 waterfall，或该服务仅用于占位。
+*   **[Watchpoint]**：全仓共 139 个核心/扩展 `ctx` 成员（核对见 `claims.json` 与 `docs/capability-seams.md`）；若 P:C 比率异常或 P=0，检查是否缺少 Provider 注册、走事件 waterfall，或该服务仅用于占位。
 
 ## 3.2 模型工具可见性
 
-不同 `profile` 暴露的工具集差异（37 个工具包映射见 `docs/tool-catalog.md`）：
-*   **base / headless / sdk / acp**：在 host 平面默认挂载全套基础工具（`tool-bash`/`pwsh`、`tool-fs` 等；`sdk-app` 另开启 `tool-plugin-manager`、`tool-office`、`tool-schedule`、`tool-ask-user` 与 `present`）。
+不同 `profile` 暴露的工具集差异（39 个工具包映射见 `docs/tool-catalog.md`）：
+*   **base / headless / sdk / acp**：在 host 平面默认挂载全套基础工具（`tool-bash`/`pwsh`、`tool-fs` 等；`sdk-app` 另开启 `tool-plugin-manager`、`tool-document`、`tool-schedule`、`tool-ask-user` 与 `present`）。
 *   **web / desktop**：在 host 平面关闭由 preset 接管的工具行，按会话选中的 Preset 重新编排。
-*   **sdk-minimal**：独立窄树，只暴露持久 shell + `read_image` + `working_directory`（不叠 `dsh-base`）。
+*   **sdk-minimal**：独立窄树，只暴露持久 shell + `read_image` + `working_directory`（不叠 `dsh-base`；`working_directory` 工具在 0.3.0 已删除，改由 `working-directory-context` 提供 cwd 行）。
 
 ## 3.3 交付单元 (Bundle)
 
 *   **shipped profile bundles**：`dsh-base`、`dsh-web-app`、`dsh-headless`、`dsh-sdk-app`、`dsh-acp-app`、`dsh-sdk-minimal`。
-*   **可选 / 按需 / 退役清单**：`OPTIONAL_BUNDLES`（16 条，随安装出货、默认关）、`ON_DEMAND_BUNDLES`（2 条：`claude-code`、`codex`）、`RETIRED_BUNDLES`（2 条），定义单点在 `packages/util/official-bundles/src/bundles.ts`。
+*   **可选 / 按需 / 连接器 / 退役清单**：`OPTIONAL_BUNDLES`（19 条，随安装出货、默认关）、`ON_DEMAND_BUNDLES`（2 条：`claude-code`、`codex`）、`CONNECTOR_BUNDLES`（7 条：飞书 / 企微 / 钉钉 / Tencent Meetings / Notion / Tencent Docs / Linear）、`RETIRED_BUNDLES`（4 条），定义单点在 `packages/util/official-bundles/src/bundles.ts`。
 
 ## 3.4 Preset 模式与随包技能
 

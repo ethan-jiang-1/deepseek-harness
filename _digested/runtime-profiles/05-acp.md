@@ -54,7 +54,7 @@ dsh --profile acp
 
 ## 与 SDK 的核心差异
 
-- **与 SDK 的核心差异**：面向调用方的差异（prompt 返回、线上内容、取消、审批、图像）见 [`../surfaces-entrypoints/02-acp-and-jsonrpc-protocol-guarantees.md`](../surfaces-entrypoints/02-acp-and-jsonrpc-protocol-guarantees.md) 的正文与对照表；本页只记组合后果：两者都是 `dsh-base` 上的薄协议层，都 override `system-prompt` 的 `personaPrefix` 并关掉 `session-title-llm`。`dsh-acp-app` 另硬编码默认 model（`deepseek-official` / `deepseek-v4-flash`），`dsh-sdk-app` 另开启 `tool-plugin-manager` 并插装 Office（`office-kit`、`tool-office`、`workspace-dependencies`、`skill-office`）及桌面同款工具与通信行。
+- **与 SDK 的核心差异**：面向调用方的差异（prompt 返回、线上内容、取消、审批、图像）见 [`../surfaces-entrypoints/02-acp-and-jsonrpc-protocol-guarantees.md`](../surfaces-entrypoints/02-acp-and-jsonrpc-protocol-guarantees.md) 的正文与对照表；本页只记组合后果：两者都是 `dsh-base` 上的薄协议层，都 override `system-prompt` 的 `personaPrefix` 并关掉 `session-title-llm`。`dsh-acp-app` 另硬编码默认 model（`deepseek-official` / `deepseek-v4-flash`），`dsh-sdk-app` 另开启 `tool-plugin-manager` 并插装 Office（`office-kit`、`tool-document`、`workspace-dependencies`、`skill-office`）及桌面同款工具与通信行。
 
 ## 独特之处
 
