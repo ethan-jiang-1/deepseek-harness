@@ -77,7 +77,7 @@
 不把话说满，下面四笔账是在 DSH 里干活实打实会碰到的摩擦：
 
 1. **本地钩子比 CI 快得多，但绝不是“零延迟”**
-   `pre-commit` 跑 lint 和空白检查确实很快，但每次 `git push` 触发的 `pnpm run typecheck` 实际上会跑完整的宿主侧构建与客户端类型检查（[`lefthook.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/lefthook.yml) + `package.json`）。在 53 组、374 个工作区包的大型仓里，冷缓存跑一次要几十秒到一两分钟，仓库自己的归档记录也明确拒绝承诺固定耗时。
+   `pre-commit` 跑 lint 和空白检查确实很快，但每次 `git push` 触发的 `pnpm run typecheck` 实际上会跑完整的宿主侧构建与客户端类型检查（[`lefthook.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/lefthook.yml) + `package.json`）。在 56 组、443 个工作区包的大型仓里，冷缓存跑一次要几十秒到一两分钟，仓库自己的归档记录也明确拒绝承诺固定耗时。
 2. **门禁只能替你记“死规矩”，记不住“软判断”**
    机器能抓类型错、格式错、覆盖率掉线，但抓不住“这笔改动到底该不该写 Agent Note”“你的切片是不是塞进了两件不相关的事”“注释是不是在复述代码”。这一半负担依然压在 `dsh-*` 技能阅读和人工/Agent Code Review 肩上。
 3. **真模型测试并不便宜，“不设配额”是为了防偷懒**

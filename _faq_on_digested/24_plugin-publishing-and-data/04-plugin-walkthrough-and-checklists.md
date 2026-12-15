@@ -74,7 +74,7 @@ acme-dsh-expert-pack/
   },
   "engines": {
     "dsh": ">=0.2.0 <0.3.0",
-    "node": ">=24.9.0"
+    "node": "^24.22.3 || >=26.13.1"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.1.0",

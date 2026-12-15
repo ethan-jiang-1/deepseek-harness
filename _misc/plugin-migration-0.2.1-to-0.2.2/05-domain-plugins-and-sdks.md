@@ -87,6 +87,6 @@
   - Web Search & Server：[子系统 web.zh.md](../../docs/subsystems/web.zh.md) · [子系统 web-server.zh.md](../../docs/subsystems/web-server.zh.md)
   - Office：[packages/document/office-kit/README.zh.md](../../packages/document/office-kit/README.zh.md) · [子系统 office-kit.zh.md](../../docs/subsystems/office-kit.zh.md)
   - Schedule：[packages/schedule/schedule/README.zh.md](../../packages/schedule/schedule/README.zh.md) · [子系统 schedule.zh.md](../../docs/subsystems/schedule.zh.md)
-  - Account：[packages/credentials/deepseek-account/README.zh.md](../../packages/credentials/deepseek-account/README.zh.md) · [子系统 credentials.zh.md](../../docs/subsystems/credentials.zh.md)
+  - Account：[packages/account/deepseek-account/README.zh.md](../../packages/account/deepseek-account/README.zh.md)（0.3.0 迁入 account/） · [子系统 credentials.zh.md](../../docs/subsystems/credentials.zh.md)
   - Forge & Worktrees：[子系统 forge.zh.md](../../docs/subsystems/forge.zh.md) · [子系统 worktrees.zh.md](../../docs/subsystems/worktrees.zh.md)
   - CUA / Terminal / Sandbox：[子系统 computer-use.zh.md](../../docs/subsystems/computer-use.zh.md) · [子系统 terminal.zh.md](../../docs/subsystems/terminal.zh.md) · [子系统 sandbox.zh.md](../../docs/subsystems/sandbox.zh.md)

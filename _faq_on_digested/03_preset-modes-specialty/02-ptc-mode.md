@@ -31,11 +31,11 @@ return { checked: paths.length, missing }
 对比 `standard.patch.yml`，[`ptc.patch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/presets/ptc.patch.yml) 真正改变调用形态的核心配置其实只有一行执行器替换：
 
 ```yaml
-- id: tool-executor-ptc
-  name: '@deepseek-ai/dsh-tool-executor-ptc'
+- id: tool-registry-ptc
+  name: '@deepseek-ai/dsh-tool-registry-ptc'
 ```
 
-Tools 服务已将工具执行层拆分为独立的执行器包（默认由 `@deepseek-ai/dsh-tool-executor-native` 处理原生并发调 tool；早先负责切换呈现模式的 `dsh-agent-tool-presentation` 已废弃）。在当前预设 `scope` 上挂载 `@deepseek-ai/dsh-tool-executor-ptc`（见 [`tool-executor-ptc` README](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/tool-executor-ptc/README.md)）后，带来四点立竿见影的变化：
+0.3.0 起，工具执行器包改名为**根工具注册表**（root tool registry）：默认由 `@deepseek-ai/dsh-tool-registry-native` 处理原生并发调 tool，`ctx.tools` 路由到它们（旧名 `tool-executor-native` / `tool-executor-ptc`）。在当前预设 `scope` 上挂载 `@deepseek-ai/dsh-tool-registry-ptc`（见 [`tool-registry-ptc` README](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/tool-registry-ptc/README.md)）后，带来四点立竿见影的变化：
 
 1. **发给模型的工具列表只剩 1 个 `run_code`**：必填参数是 `{ code, description }`。`run_code` 位于工具过滤层之外，任何权限或裁剪规则都不会误删这唯一的调用入口。
 2. **其余工具变成系统提示词里的 `.d.ts` SDK**：原本的 `read`、`edit`、`glob`、`bash`、`subagent`、`web_search`、`todo_write` 等工具在当前会话里一个没少，只是不再逐个发送 JSON Schema，而是按**字典序稳定排列**生成一份 TypeScript `tools.*` 类型声明与并发调用约定，确保提示词前缀字节稳定以命中模型缓存。

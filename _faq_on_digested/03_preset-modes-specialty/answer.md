@@ -7,7 +7,7 @@ Web 界面下拉框里的 **Standard / PTC / Minimal / Creator** 并不是四套
 - **Standard（标准模式，日常主力）**：在具完整 `profileContext` 与默认 `base` 底座的 Web 组装下给齐 **40 个原生工具 Schema**（含文件/终端/搜索、Goal/Plan/Todo、`subagent` + 队伍任务 `team_task_*` + `workflow`、`office_*`、`web_*`、技能/提问/交付及条件启用的 `plugin_manager`）、完整身份提示词、`dsh-doc` 内置指南与仓库 `AGENTS.md`，同时刻意收起 `cordis_inspect_*`、`mcp_*`、`plugin_market` 与 `ralph` 等高危或自治循环。日常编码、查资料、Office 转换甚至写脚本批量处理文件，直接用它就够。
 - **PTC（程序化工具调用，批量聚合利器）**：把一摞工具折叠进唯一的 **`run_code`** 代码沙盒，模型写一段 TypeScript 循环调工具并做筛选统计，**只有最终 `print` / `return` 的精炼汇总才回传上下文**；而脚本里的每次子调用依然逐个走完完整的权限审批与审计日志管道。
 - **Minimal（极简模式，模型裸测基线）**：用 `complete: true` 清空预设指令栈，只留一句系统提示词、**持久终端（`bash`/`pwsh`）+ `read_image` + `working_directory`** 以及基础上下文压缩（`/compact`），专门用来固定变量做“纯模型 + 终端”与完整 Harness 的 A/B 对照测试。
-- **Creator（创造模式，自扩展工坊）**：预设 ID 为 `cordis`，在标准工具基础上追加宿主自定义身份句、只读宿主探查（`cordis_inspect_*`）、按宿主环境条件启用的 `plugin_manager` / `plugin_market` 与统一内置指南技能 **`dsh-doc`**（跳过 `tool-office`），让 Agent 通过对话直接给 DSH 写插件或拼出你的“第 5 种模式”。
+- **Creator（创造模式，自扩展工坊）**：预设 ID 为 `cordis`，在标准工具基础上追加宿主自定义身份句、只读宿主探查（`cordis_inspect_*`）、按宿主环境条件启用的 `plugin_manager` / `plugin_market` 与统一内置指南技能 **`dsh-doc`**（跳过 `tool-document`），让 Agent 通过对话直接给 DSH 写插件或拼出你的“第 5 种模式”。
 
 ![四个内置模式总览：共享同一套宿主底座，四份声明式补丁在不同维度组装单个会话](./figures/four-modes-overview.svg)
 
@@ -82,7 +82,7 @@ Web 界面下拉框里的 **Standard / PTC / Minimal / Creator** 并不是四套
 | 你想细看哪个模式 | 去哪篇看 |
 |---|---|
 | Standard 的 40 个工具 Schema 怎么分组？为什么 `cordis_*`、`mcp_*`、`ralph` 被刻意挡在门外，而 `web_fetch` 却能进？ | [`01-standard-mode.md`](./01-standard-mode.md) |
-| PTC 怎么靠 `tool-executor-ptc` 把几十次工具往返压成 1 次？躲在代码里的子调用怎么过审批和记日志？ | [`02-ptc-mode.md`](./02-ptc-mode.md) |
+| PTC 怎么靠 `tool-registry-ptc` 把几十次工具往返压成 1 次？躲在代码里的子调用怎么过审批和记日志？ | [`02-ptc-mode.md`](./02-ptc-mode.md) |
 | Minimal 的 `complete: true` 屏蔽了多彻底？持久终端怎么接管跨步状态？怎么做公平的 A/B 对照？ | [`03-minimal-mode.md`](./03-minimal-mode.md) |
 | Creator 多出来的 `cordis_inspect_*`、`!ctx.get('profileContext')` 条件开关与统一指南技能 `dsh-doc` 怎么跑通自扩展闭环？ | [`04-creator-mode.md`](./04-creator-mode.md) |
 | 四份预设补丁、核心实现包、锁死契约的 e2e/快照测试路径与本地对比命令汇总 | [`reference.md`](./reference.md) |

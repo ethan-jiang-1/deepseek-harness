@@ -2,7 +2,7 @@
 
 Creator 模式在配置文件里的预设 ID 是 `cordis`，界面展示名为「创造模式 / Creator mode」。
 
-前三个模式不管怎么换工具呈现或删减提示词，Agent 的工作对象始终是**你项目仓库里的代码和文件**；而 Creator 模式（不含 `tool-office`）在身份提示词中追加 `"You help the user customize DeepSeek Harness itself."`，并把只读宿主探查、`plugin_market`、条件 `plugin_manager` 与统一指南技能 `dsh-doc` 组成自扩展闭环，把 **DSH 宿主自身** 变成了对话即可修改的工作对象。
+前三个模式不管怎么换工具呈现或删减提示词，Agent 的工作对象始终是**你项目仓库里的代码和文件**；而 Creator 模式（不含 `tool-document`）在身份提示词中追加 `"You help the user customize DeepSeek Harness itself."`，并把只读宿主探查、`plugin_market`、条件 `plugin_manager` 与统一指南技能 `dsh-doc` 组成自扩展闭环，把 **DSH 宿主自身** 变成了对话即可修改的工作对象。
 
 ![Creator 模式让 Agent 探查、编写、审批安装并验证 DSH 扩展的四步闭环](./figures/creator-loop.svg)
 
@@ -23,7 +23,7 @@ Creator 模式在配置文件里的预设 ID 是 `cordis`，界面展示名为�
 
 ### 2. 随宿主环境自动伸缩的安装手：`plugin_manager` 与 `plugin_market`
 
-在 `cordis.patch.yml` 末尾，`plugin_manager` 与 `plugin_market` 均挂上动态判断表达式（`standard.patch.yml` 只对 `tool-plugin-manager` 启用同一条件并写死 `tool-plugin-market` 为 `disabled: true`；Creator 另省略了 `tool-office`）：
+在 `cordis.patch.yml` 末尾，`plugin_manager` 与 `plugin_market` 均挂上动态判断表达式（`standard.patch.yml` 只对 `tool-plugin-manager` 启用同一条件并写死 `tool-plugin-market` 为 `disabled: true`；Creator 另省略了 `tool-document`）：
 
 ```yaml
 - id: tool-plugin-manager

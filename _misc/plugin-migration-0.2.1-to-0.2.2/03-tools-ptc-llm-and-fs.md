@@ -83,7 +83,7 @@
 
 - **工具、执行器与测试包**：
   - [packages/core/tools/README.zh.md](../../packages/core/tools/README.zh.md) · [子系统 tools.zh.md](../../docs/subsystems/tools.zh.md) · [tool-catalog.zh.md](../../docs/tool-catalog.zh.md)
-  - [packages/core/tool-executor-native/README.zh.md](../../packages/core/tool-executor-native/README.zh.md) · [packages/core/tool-executor-ptc/README.zh.md](../../packages/core/tool-executor-ptc/README.zh.md) · [子系统 ptc-runtime.zh.md](../../docs/subsystems/ptc-runtime.zh.md)
+  - [packages/core/tool-registry-native/README.zh.md](../../packages/core/tool-registry-native/README.zh.md) · [packages/core/tool-registry-ptc/README.zh.md](../../packages/core/tool-registry-ptc/README.zh.md)（0.3.0 改名） · [子系统 ptc-runtime.zh.md](../../docs/subsystems/ptc-runtime.zh.md)
   - [packages/core/agent-loop/README.zh.md](../../packages/core/agent-loop/README.zh.md)
 - **LLM、FS、附件与审批**：
   - [子系统 llm-streaming.zh.md](../../docs/subsystems/llm-streaming.zh.md) · [子系统 filesystem.zh.md](../../docs/subsystems/filesystem.zh.md) · [子系统 attachment.zh.md](../../docs/subsystems/attachment.zh.md) · [子系统 approval.zh.md](../../docs/subsystems/approval.zh.md)

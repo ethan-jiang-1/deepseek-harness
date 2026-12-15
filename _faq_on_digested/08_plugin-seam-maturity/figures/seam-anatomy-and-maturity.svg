@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 660" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" role="img" aria-labelledby="title desc">
-  <title id="title">DSH 插件接缝全景：三角色 Capability Seam 契约与 35 条接缝四档成熟度</title>
-  <desc id="desc">左侧展示一条完整 capability seam 的 Service Definition、Provider、Consumer 三角色解耦关系（以 ctx.fs 为例）；右侧展示全仓 110 个 ctx 服务收敛到 35 条可替换 seam 后的四档成熟度（16、8、8、3）及高优外部生态缺口。</desc>
+  <title id="title">DSH 插件接缝全景：三角色 Capability Seam 契约与 41 条接缝四档成熟度</title>
+  <desc id="desc">左侧展示一条完整 capability seam 的 Service Definition、Provider、Consumer 三角色解耦关系（以 ctx.fs 为例）；右侧展示全仓 139 个 ctx 服务收敛到 41 条可替换 seam 后的四档成熟度（18、9、10、4）及高优外部生态缺口。</desc>
   <defs>
     <marker id="arrowBlue" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
       <path d="M0,0 L9,3.5 L0,7 Z" fill="#2563eb"/>
@@ -11,8 +11,8 @@
   </defs>
 
   <rect width="1180" height="660" rx="8" fill="#f8fafc"/>
-  <text x="590" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">DSH 插件接缝全景：三角色契约与 35 条 Seam 四档成熟度</text>
-  <text x="590" y="62" text-anchor="middle" font-size="12.5" fill="#475569">单个插件不叫 seam；左看“定义 + 实现 + 消费”解耦结构，右看全仓 110 个 ctx 服务的收敛漏斗与生态缺口</text>
+  <text x="590" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">DSH 插件接缝全景：三角色契约与 41 条 Seam 四档成熟度</text>
+  <text x="590" y="62" text-anchor="middle" font-size="12.5" fill="#475569">单个插件不叫 seam；左看“定义 + 实现 + 消费”解耦结构，右看全仓 139 个 ctx 服务的收敛漏斗与生态缺口</text>
 
   <!-- Left Half: 3-Role Seam Anatomy -->
   <rect x="36" y="88" width="520" height="446" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
@@ -55,37 +55,37 @@
 
   <!-- Right Half: Funnel & 4 Maturity Tiers -->
   <rect x="580" y="88" width="564" height="446" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
-  <text x="600" y="116" font-size="15" font-weight="700" fill="#1e3a8a">全仓收敛漏斗与 35 条 Seam 四档分布</text>
+  <text x="600" y="116" font-size="15" font-weight="700" fill="#1e3a8a">全仓收敛漏斗与 41 条 Seam 四档分布</text>
 
   <!-- Funnel Box -->
   <rect x="600" y="130" width="524" height="58" rx="8" fill="#eef2ff" stroke="#818cf8"/>
-  <text x="862" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#312e81">全仓 110 个 ctx 服务 = 62 core + 35 seam + 12 service + 1 bundle</text>
-  <text x="862" y="175" text-anchor="middle" font-size="11.5" fill="#4338ca">筛除内部主干与独立服务后，设计用来插拔替换的 capability seam 共 35 条</text>
+  <text x="862" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#312e81">全仓 139 个 ctx 服务 = 67 core + 41 seam + 30 service + 1 bundle</text>
+  <text x="862" y="175" text-anchor="middle" font-size="11.5" fill="#4338ca">筛除内部主干与独立服务后，设计用来插拔替换的 capability seam 共 41 条</text>
 
   <line x1="862" y1="188" x2="862" y2="210" stroke="#64748b" stroke-width="2" marker-end="url(#arrowSlate)"/>
 
   <!-- Tier 1 -->
   <rect x="600" y="214" width="524" height="68" rx="8" fill="#f0fdf4" stroke="#86efac"/>
-  <text x="618" y="238" font-size="13" font-weight="700" fill="#166534">1. 多实现已跑通（P ≥ 2）：16 条（占 45.7%，底层已饱和）</text>
+  <text x="618" y="238" font-size="13" font-weight="700" fill="#166534">1. 多实现已跑通（P ≥ 2）：18 条（占 43.9%，底层已饱和）</text>
   <text x="618" y="262" font-size="11.5" fill="#334155">shell · fs · subprocess · sandbox · terminals(2) · subagents(6) · llm · web(3)</text>
 
   <!-- Tier 2 -->
   <rect x="600" y="290" width="524" height="68" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
-  <text x="618" y="314" font-size="13" font-weight="700" fill="#1e40af">2. 单实现挑大梁的核心底座（P = 1, C ≥ 2）：8 条</text>
+  <text x="618" y="314" font-size="13" font-weight="700" fill="#1e40af">2. 单实现挑大梁的核心底座（P = 1, C ≥ 2）：9 条</text>
   <text x="618" y="338" font-size="11.5" fill="#334155">sessionPersistence(1/7) · workingDirectory(1/6) · jobs(1/5)</text>
 
   <!-- Tier 3 -->
   <rect x="600" y="366" width="524" height="68" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
-  <text x="618" y="390" font-size="13" font-weight="700" fill="#92400e">3. 单点能力或演进中的单实现（P = 1, C ≤ 1）：8 条</text>
+  <text x="618" y="390" font-size="13" font-weight="700" fill="#92400e">3. 单点能力或演进中的单实现（P = 1, C ≤ 1）：10 条</text>
   <text x="618" y="414" font-size="11.5" fill="#334155">lsp · spillStore · compaction（同包自消费）· worktrees · sessionTelemetry</text>
 
   <!-- Tier 4 -->
   <rect x="600" y="442" width="524" height="68" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
-  <text x="618" y="466" font-size="13" font-weight="700" fill="#334155">4. 零 Provider 特殊位（P = 0）：3 条</text>
-  <text x="618" y="490" font-size="11.5" fill="#475569">approval（走 waterfall 监听）· userQuestions（前端）· authorization</text>
+  <text x="618" y="466" font-size="13" font-weight="700" fill="#334155">4. 零 Provider 特殊位（P = 0）：4 条</text>
+  <text x="618" y="490" font-size="11.5" fill="#475569">approval（走 waterfall 监听）· userQuestions（前端）· authorization · sharedTexture</text>
 
   <!-- Bottom Strip: Ecosystem Gaps -->
   <rect x="36" y="552" width="1108" height="84" rx="10" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
   <text x="56" y="580" font-size="14" font-weight="700" fill="#9a3412">生态判断：底层执行与模型路由重造收益极低，真正的高价值缺口在外围连接与上层治理</text>
-  <text x="56" y="608" font-size="12" fill="#7c2d12">优先切入：① IM 与消息通知渠道（缺整条官方 seam） · ② 面向模型的长期记忆 · ③ 多渠道结构化审批流 · ④ 跨会话持久工作流</text>
+  <text x="56" y="608" font-size="12" fill="#7c2d12">优先切入：① IM 与消息通知渠道（已有 service 位未成 seam） · ② 面向模型的长期记忆 · ③ 多渠道结构化审批流 · ④ 跨会话持久工作流</text>
 </svg>

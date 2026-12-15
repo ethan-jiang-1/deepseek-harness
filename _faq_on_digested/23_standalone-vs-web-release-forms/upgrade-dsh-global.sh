@@ -16,7 +16,7 @@ PKG="@deepseek-ai/dsh"
 TAG="latest"
 # 发布到 npm 的包 metadata 如缺少 engines.node（2026-09-30 观测），npm 不会替我们拦
 # node 版本；缺失时用现行仓库根 package.json 的 engines.node 兜底。
-DEFAULT_ENG_RANGE='>=24.9.0'
+DEFAULT_ENG_RANGE='^24.22.3 || >=26.13.1'
 
 YES=0
 DRY_RUN=0
