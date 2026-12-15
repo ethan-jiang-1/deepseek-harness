@@ -1,4 +1,4 @@
-# Answer 03 · 四个内置模式：不改一行 Agent 循环，靠四份声明式补丁拼出四种性格
+# Answer 03 · 五个内置模式：不改一行 Agent 循环，靠五份声明式补丁拼出五种性格
 
 ## 一句话结论
 
@@ -9,7 +9,7 @@ Web 界面下拉框里的 **Standard / PTC / Minimal / Creator / Chat** 并不�
 - **Minimal（极简模式，模型裸测基线）**：用 `complete: true` 清空预设指令栈，只留一句系统提示词、**持久终端（`bash`/`pwsh`）+ `read_image`**（0.3.0 起 `working_directory` 工具删除）以及基础上下文压缩（`/compact`），专门用来固定变量做“纯模型 + 终端”与完整 Harness 的 A/B 对照测试。
 - **Creator（创造模式，自扩展工坊）**：预设 ID 为 `cordis`，在标准工具基础上追加宿主自定义身份句、只读宿主探查（`cordis_inspect_*`）、按宿主环境条件启用的 `plugin_manager` / `plugin_market` 与统一内置指南技能 **`dsh-doc`**（跳过 `tool-document`），让 Agent 通过对话直接给 DSH 写插件或拼出你的“第 5 种模式”。
 
-![四个内置模式总览：共享同一套宿主底座，四份声明式补丁在不同维度组装单个会话](./figures/four-modes-overview.svg)
+![五个内置模式总览：共享同一套宿主底座，五份声明式补丁在不同维度组装单个会话](./figures/four-modes-overview.svg)
 
 ---
 
@@ -36,7 +36,7 @@ Web 界面下拉框里的 **Standard / PTC / Minimal / Creator / Chat** 并不�
 1. **预设只是普通的会话级插件组，不是进程级开关**
    每份模式在配置里只是一行 `@deepseek-ai/dsh-agent-preset` 插件声明，内部挂着自己的 `plugins` 子列表。新建任务时，注册表为该会话单独创建一个 Cordis `scope` 挂载对应预设，派生的子智能体自动继承同一修订版；而底层的模型连接、权限审批、会话落盘依然共享宿主服务。因此同一个 Web 进程里完全可以一边跑着 Standard 改业务代码，另一边开着 PTC 扫日志、开着 Creator 写插件，彼此工具表和提示词互不干扰。
 2. **`isolate` 给有状态服务加了“独立房间锁”**
-   四份补丁里反复出现的 `cordis:group` + `isolate: { planMode | compaction | workflowEngine | terminals }`，作用是给组内服务换上局部作用域标签（见 [`packages/core/scope/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/scope/README.md)）：组内插件正常协作，跨组彼此隐身。这保证了切进 `/plan` 计划模式、触发上下文压缩或改持久终端目录时，状态严格关在当前预设作用域里。
+   五份补丁里反复出现的 `cordis:group` + `isolate: { planMode | compaction | workflowEngine | terminals }`，作用是给组内服务换上局部作用域标签（见 [`packages/core/scope/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/scope/README.md)）：组内插件正常协作，跨组彼此隐身。这保证了切进 `/plan` 计划模式、触发上下文压缩或改持久终端目录时，状态严格关在当前预设作用域里。
 3. **界面显隐分层控制，自定义“第 5 种模式”只是一段普通 YAML**
    新任务页的模式选择胶囊受设置里的 **Developer tools（开发者工具）** 控制（关闭时自动清空未发出的暂存模式选择）；而通用设置里的 **Coding Tools** 关闭时，菜单会自动隐藏偏硬核的 `PTC` 与 `Minimal`，回退到 `Standard`。如果你想做一套自己的“只读代码审查模式”，不需要改任何宿主源码——往当前 profile 装一份声明了 `@deepseek-ai/dsh-agent-preset` 的补丁包即可（也可以直接在设置页点「让 Agent 帮我创建预设模式」拉起 Creator 会话代劳）：
 
@@ -85,6 +85,6 @@ Web 界面下拉框里的 **Standard / PTC / Minimal / Creator / Chat** 并不�
 | PTC 怎么靠 `tool-registry-ptc` 把几十次工具往返压成 1 次？躲在代码里的子调用怎么过审批和记日志？ | [`02-ptc-mode.md`](./02-ptc-mode.md) |
 | Minimal 的 `complete: true` 屏蔽了多彻底？持久终端怎么接管跨步状态？怎么做公平的 A/B 对照？ | [`03-minimal-mode.md`](./03-minimal-mode.md) |
 | Creator 多出来的 `cordis_inspect_*`、`!ctx.get('profileContext')` 条件开关与统一指南技能 `dsh-doc` 怎么跑通自扩展闭环？ | [`04-creator-mode.md`](./04-creator-mode.md) |
-| 四份预设补丁、核心实现包、锁死契约的 e2e/快照测试路径与本地对比命令汇总 | [`reference.md`](./reference.md) |
+| 五份预设补丁、核心实现包、锁死契约的 e2e/快照测试路径与本地对比命令汇总 | [`reference.md`](./reference.md) |
 
 > 核验状态见 [核验基线登记](../00-baseline.md)。

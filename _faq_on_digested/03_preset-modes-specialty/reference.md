@@ -1,6 +1,6 @@
 # Reference 03 · 权威源码入口与本地核验命令
 
-本页集中汇总四个内置模式（Standard / PTC / Minimal / Creator）涉及的声明补丁、核心机制包、架构决策记录（Agent Notes）以及端到端与快照测试入口。核验状态见 [核验基线登记](../00-baseline.md)。
+本页集中汇总五个内置模式（Standard / PTC / Minimal / Creator / Chat，0.3.0 新增 chat）涉及的声明补丁、核心机制包、架构决策记录（Agent Notes）以及端到端与快照测试入口。核验状态见 [核验基线登记](../00-baseline.md)。
 
 ---
 

@@ -53,7 +53,7 @@ preset 不是一份能力清单，而是**一株静态、自包含、eager 加�
 | 递归预算 | 每个 delegation 行自己的 `maxDepth` | 逐行看，链的总预算没有单点声明 |
 | 模型与 persona | 组合行里的 model / persona 段 | 读行配置与注入文本 |
 
-这个形状的后果是：**「这个 preset 能干什么」是一个需要计算的结论**，不是一个可查询的字段。把 shipped 的四份 preset（`packages/bundle/web-app/presets/` 的 cordis/minimal/ptc/standard）并排读，你能看出哪些行共有、哪些是 delta，但看不出“它是否允许三层委派”——那要沿 delegation 行、bundle 组合与深度默认值一起推。
+这个形状的后果是：**「这个 preset 能干什么」是一个需要计算的结论**，不是一个可查询的字段。把 shipped 的五份 preset（`packages/bundle/web-app/presets/` 的 chat/cordis/minimal/ptc/standard）并排读，你能看出哪些行共有、哪些是 delta，但看不出“它是否允许三层委派”——那要沿 delegation 行、bundle 组合与深度默认值一起推。
 
 ## 一个 shipped preset 里通常有什么
 
