@@ -142,15 +142,6 @@ describe('maintained repository reference policy', () => {
     }
   })
 
-  it('permits only the independent kit repository and its source URLs', () => {
-    for (const suffix of ['', '.git', '/tree/main/packages/entry']) {
-      expect(findRepositoryReferences('package.json', `${organizationUrl}/libreoffice-kit${suffix}`, new Set())).toEqual([])
-    }
-    for (const suffix of ['-other', '.example', 's']) {
-      expect(findRepositoryReferences('package.json', `${organizationUrl}/libreoffice-kit${suffix}`, new Set())).toHaveLength(1)
-    }
-  })
-
   it('skips commit identifiers in research corpora but still checks organization URLs', () => {
     const commit = 'a'.repeat(40)
     const commits = new Set([commit])
@@ -170,6 +161,15 @@ describe('maintained repository reference policy', () => {
       { file: 'docs/note.md', line: 1, kind: 'organization-url' },
       { file: 'docs/note.md', line: 2, kind: 'commit-hash' },
     ])
+  })
+
+  it('permits only the independent kit repository and its source URLs', () => {
+    for (const suffix of ['', '.git', '/tree/main/packages/entry']) {
+      expect(findRepositoryReferences('package.json', `${organizationUrl}/libreoffice-kit${suffix}`, new Set())).toEqual([])
+    }
+    for (const suffix of ['-other', '.example', 's']) {
+      expect(findRepositoryReferences('package.json', `${organizationUrl}/libreoffice-kit${suffix}`, new Set())).toHaveLength(1)
+    }
   })
 
   it('rejects complete and abbreviated commit identifiers in tracked, staged, and new files', (test) => {
