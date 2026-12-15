@@ -13,8 +13,8 @@
 1. **全量预检汇总报告（先查完所有坑，再决定是否动文件）**：
    - `--dry-run` 严格只读（不在 `$DSH_HOME/backups` 创建任何目录或锁），一次跑完所有检查并输出 **通过 / 警告（WARN）/ 阻断（BLOCK）** 汇总清单与逐项修复建议；存在阻断项时返回非零退出码。
    - 正式升级也会先跑完阶段 0 全量预检，零阻断并经二次确认后才开始写备份与停机。
-2. **Node `>= 24.9.0`、物理前缀与写权限守卫**：
-   - 同时校验 `node -v >= 24.9.0`、全局 `dsh` 与 `$(npm prefix -g)/bin` 物理路径一致、以及全局 `npm root -g` / profile / 备份目录可写，防止切完 nvm 后装错前缀或停机后撞权限错。
+2. **Node `^24.22.3 || >=26.13.1`、物理前缀与写权限守卫**：
+   - 同时校验 `node -v` 满足 `^24.22.3 || >=26.13.1`（24 线 24.22.3+；26 线 26.13.1+）、全局 `dsh` 与 `$(npm prefix -g)/bin` 物理路径一致、以及全局 `npm root -g` / profile / 备份目录可写，防止切完 nvm 后装错前缀或停机后撞权限错。
    - 阶段 0.4 始终向 npm registry 实查 `@deepseek-ai/dsh@<目标>` 存在性与 `engines.node` 要求（以及可选 `--market` 目标版本的存在性与对目标 DSH 的 SemVer 兼容性）。
 3. **与 `app-boot` 同源的精确 SemVer 插件预检 + `compatibility.json` 保护**：
    - 复用全局 `dsh` / `npm` 携带的真实 `semver` 模块，按 `packages/boot/app-boot/src/plugin-compatibility.ts` 的相同规则逐个评估已装插件的 `engines.dsh` / `@deepseek-ai/dsh*` peer 声明与 `compatibility.json` 精确豁免，提前标出 `[OK]` / `[EXEMPT]` / `[INCOMPAT]`。
@@ -36,9 +36,9 @@
 ## 二、标准执行步骤
 
 ```sh
-# 1. 在独立终端先切换到 Node >= 24.9.0，并确认全局 npm 前缀一致
+# 1. 在独立终端先切换到 Node ^24.22.3 || >=26.13.1，并确认全局 npm 前缀一致
 nvm use 24
-node -v                      # 期望 >= v24.9.0
+node -v                      # 期望 v24.22.3+ 或 v26.13.1+
 which dsh                    # 须与 $(npm prefix -g)/bin/dsh 一致
 
 # 2. 先只读全量预检（零文件写入，输出通过/警告/阻断汇总）

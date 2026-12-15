@@ -10,7 +10,7 @@
 
 ## 1. 核心公理：`session log` 是唯一真源，模型可见面只是纯函数投影
 
-在 DSH 中，单次会话发生过的一切事实只有唯一一处权威记录：**仅追加的会话事件日志（append-only `session log`，由 `@deepseek-ai/dsh-session` 管理）**。每一步发给大模型的 `Message[]` 历史并非单独维护的可变数组，而是通过 `session.deriveMessages()` 从会话日志按序折叠派生出来的**模型可见面（surface）**。
+在 DSH 中，单次会话发生过的一切事实只有唯一一处权威记录：**仅追加的会话事件日志（append-only `session log`，由 `@deepseek-ai/dsh-session-store` 管理；`@deepseek-ai/dsh-session` 只留类型与纯函数）**。每一步发给大模型的 `Message[]` 历史并非单独维护的可变数组，而是通过 `session.deriveMessages()` 从会话日志按序折叠派生出来的**模型可见面（surface）**。
 
 这条架构铁律直接推出了所有插件都不得违背的 **`Model-visible ⟺ logged`（模型可见即已记录）** 不变量（一手原文归属见 [Agent 契约证据](../03-dsh-sdlc-reference/12-agent-contract-evidence.md#看见的请求)）：
 

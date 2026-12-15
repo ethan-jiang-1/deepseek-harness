@@ -1,6 +1,6 @@
 # `_dsh_plugin_agent_ready_development` 语料证据与维护说明
 
-> 复核日期：2026-12-06。现行源码与文档核验基线：release tag `dsh-v0.2.2-rc.5`（tag commit `9c2670d3bce5275e0d1610272958121af87787bb`）。本页记录核验范围、结构约束和重审路径，不复制教学正文。核验基线只标明本轮对着哪个版本核实，不代表永久兼容承诺。
+> 复核日期：2026-12-15。现行源码与文档核验基线：release tag `dsh-v0.3.0-rc.2`（tag commit `3c8592f5417a5cb74e52832ac656260f3a3b58ee`）。本页记录核验范围、结构约束和重审路径，不复制教学正文。核验基线只标明本轮对着哪个版本核实，不代表永久兼容承诺。
 
 当前引用政策：**链接不带版本**。目录外引用一律指向 DSH 仓库的 `master` 分支，使一条引用在各轮同步之间保持同一 URL，版本升级不产生语料 diff；核验版本记在本页与 [`00-index.md`](../00-index.md)，不写进每条 URL。历史证据用 release tag、PR、日期与准确提交标题定位，不在维护文件中写 Git commit 标识。这一政策在 0013 轮生效：此前链接钉在 release tag 上，每轮同步产生约 320 行纯 URL 替换，而那些目标文件在相邻 tag 之间多数逐字节相同，版本号在链接里不承载信息。配对清单仍证明 DSH 主仓的发现与排除机制，但本地新增排除项不是发布版本事实。语料自身不继承 DSH 主仓的配对制度。
 
@@ -436,3 +436,11 @@ re-pin 轮之后另做一轮**按维度**的独立反查（全量引用反查、
 4. **SDLC、Plan Mode、PR 模板、CI 与 Desktop 发布工作流（`03/02`–`06`、`03/09`–`11`、`evidence-routing.svg`、`github-event-flow.svg`）**：更新 `dsh-plan-mode` 必选 `ctx.sessionProjections` 与 `exit_plan_mode` `{ when }` 渐进披露；更新 `.github/pull_request_template.md` 为含 `AI Usage` 的四节模板；更新 `ci.yml`（6 job → `all checks passed`）、`ci-python.yml`（`python checks passed`）与 `ci-windows.yml`（`windows checks passed`）三分架构及 `Policy` 三件套（`pr-check-*.yml`），并同步重绘两张流程图；修正 `weighted-approval.yml#L33` 行锚、`release-publish.yml` 默认 tag 校验参数与 Desktop 五条手动 GitHub Actions 打包发布工作流。
 
 验证：`node _dsh_plugin_agent_ready_development/verify.mjs`、`node --test _dsh_plugin_agent_ready_development/verify.test.mjs`、修改 SVG `rsvg-convert` 渲染看图验收及全量外链锚点核对全部通过。
+
+## 2026-12-15 的 `dsh-v0.3.0-rc.2` 同步对齐
+
+固定源码核验基线从 `dsh-v0.2.2-rc.5` 推进至 `dsh-v0.3.0-rc.2`（tag commit `3c8592f5417a5cb74e52832ac656260f3a3b58ee`）：
+
+1. **运行要求与 Node 下限（`00-index.md`、`03/04`）**：Node 运行要求更新为 `^24.22.3 || >=26.13.1`（24 线抬到 24.22.3、26 线要求 26.13.1）；`node-compat` 兼容矩阵基线同步。
+2. **Session 拆包与工具注册表改名（`02/03`、`02/06`、`02/07`）**：`@deepseek-ai/dsh-session` 不再提供 `ctx.sessions`（改由 `@deepseek-ai/dsh-session-store` 提供），文中「由 `@deepseek-ai/dsh-session` 管理」改指 `-store`，示例里 `SessionStore` 改从 `-store` 导入、`SessionId` 仍从 `-session` 作类型导入；`dsh-tool-executor-native` 改名 `dsh-tool-registry-native`（root tool registry），示例与依赖范围同步。
+3. **验证**：`node _dsh_plugin_agent_ready_development/verify.mjs`（46 Markdown、2 scripts、37 SVG）通过；`verify.test.mjs` 通过。

@@ -6,19 +6,21 @@
 
 | 版本线 | 专用脚本 | 配套手册与文档 | 核心适用范围 |
 |---|---|---|---|
-| **`0.2.2` 系列（当前）** | [`dsh-upgrade-0.2.2.sh`](./dsh-upgrade-0.2.2.sh) | [04 · `0.2.2` 执行与验收手册](./04-runbook-0.2.2.md) · [插件破坏性变更手册](../plugin-migration-0.2.1-to-0.2.2/00-index.md) | `0.2.1 → 0.2.2-rc.5` / `0.2.2+`（强制 `Node >= 24.9.0`、前缀检查、patch 废弃项扫描、`RETIRED_BUNDLES` 放行、`--backup-sessions`） |
+| **`0.2.2` 系列（当前）** | [`dsh-upgrade-0.2.2.sh`](./dsh-upgrade-0.2.2.sh) | [04 · `0.2.2` 执行与验收手册](./04-runbook-0.2.2.md) · [插件破坏性变更手册](../plugin-migration-0.2.1-to-0.2.2/00-index.md) | `0.2.1 → 0.2.2-rc.5` / `0.2.2+`（强制 `Node ^24.22.3 \|\| >=26.13.1`、前缀检查、patch 废弃项扫描、`RETIRED_BUNDLES` 放行、`--backup-sessions`） |
 | **`0.2.1` 系列（历史归档）** | [`dsh-upgrade-0.2.1.sh`](./dsh-upgrade-0.2.1.sh) | [01 · 执行手册](./01-runbook.md) · [02 · 验收清单](./02-acceptance.md) · [03 · 证据附录](./03-evidence.md) | 保留 2026-10-25 `0.2.1-rc.2 → 0.2.1-rc.3` 实测快照与 Node 22 时期原版脚本 |
 | **兼容路由入口** | [`dsh-upgrade.sh`](./dsh-upgrade.sh) | — | 保留向后兼容路径：按 `--to` / `--rollback` 的 `meta.txt` 自动路由到 `0.2.1` 或 `0.2.2` 脚本（默认走 `0.2.2`） |
 
 ## 快速开始（升级到 `0.2.2-rc.5`）
 
 ```sh
-nvm use 24                        # 必须 Node >= 24.9.0 且 dsh 在当前前缀下
+nvm use 24                        # 必须 Node ^24.22.3 || >=26.13.1 且 dsh 在当前前缀下
 cd /Users/bowhead/deepseek-harness/_misc/dsh-global-upgrade
 ./dsh-upgrade-0.2.2.sh --dry-run --to 0.2.2-rc.5              # 只读预检（含 patch 废弃项与插件声明）
 ./dsh-upgrade-0.2.2.sh --to 0.2.2-rc.5 --backup-sessions      # 执行升级（推荐备份 sessions）
 ./dsh-upgrade-0.2.2.sh --rollback                             # 回滚到最近一次升级前
 ```
+
+> **升级到 `0.3.0-rc.2` 时**：Node 门槛再抬到 `^24.22.3 || >=26.13.1`，且 0.3.0 有 `@deepseek-ai/dsh-session` 拆包、工具注册表改名、React 19、`ui-slots/ui-primitives/ui-dockkit` 动态化等破坏性变更。插件兼容性核查与本机执行步骤见 [`../plugin-migration-0.2.2-to-0.3.0/07-local-plugin-compatibility.md`](../plugin-migration-0.2.2-to-0.3.0/07-local-plugin-compatibility.md) 与 [`08-upgrade-plan.md`](../plugin-migration-0.2.2-to-0.3.0/08-upgrade-plan.md)。
 
 ---
 

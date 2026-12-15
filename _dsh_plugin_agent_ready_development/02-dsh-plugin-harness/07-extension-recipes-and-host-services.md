@@ -25,7 +25,7 @@
 | **`ctx.jobs`** | `@deepseek-ai/dsh-jobs` | 将长耗时命令或后台流注册为宿主受管后台任务（自动对接 `job_list` / `job_read` / `job_kill` 与会话销毁清理） |
 | **`ctx.approval`** + **`ctx.userQuestions`** | `@deepseek-ai/dsh-user-approval`、`@deepseek-ai/dsh-user-questions` | `ctx.approval` 在无回答器时默认安全拒绝（fail-closed）地请求高危动作单次放行；`ctx.userQuestions` 在各端界面挂起等待人类结构化回答 |
 | **`ctx.credentials`** | `@deepseek-ai/dsh-credentials` | 配置文件只存凭据引用，每次操作按需解析最新密钥值（密钥轮换无需重启，且图形设置页读取自动脱敏） |
-| **`ctx.sessions`** + **`ctx.sessionProjections`** | `@deepseek-ai/dsh-session`、`@deepseek-ai/dsh-session-projection` | 访问仅追加会话事件流，或注册按水位线增量折叠并由宿主自动缓存快照的每会话派生状态 |
+| **`ctx.sessions`** + **`ctx.sessionProjections`** | `@deepseek-ai/dsh-session-store`（0.3.0 起提供 `ctx.sessions`）、`@deepseek-ai/dsh-session-projection` | 访问仅追加会话事件流，或注册按水位线增量折叠并由宿主自动缓存快照的每会话派生状态 |
 | **`ctx.storageDomain`** | `@deepseek-ai/dsh-storage-domain` | 存储**跨会话或非会话级**的类型化持久业务数据（如插件自有索引或工作区级元数据），避免污染单次会话 JSONL 日志 |
 | **`ctx.agents`** + **`ctx.subagents`** | `@deepseek-ai/dsh-agent`、`@deepseek-ai/dsh-subagent` | `ctx.agents` 管理顶层会话 Agent 句柄与消息入队；`ctx.subagents` 统一调度进程内 `fork`/`spawn` 或进程外子代理后端 |
 | **`ctx.llm`** | `@deepseek-ai/dsh-llm` | 注册新的大模型供应商流式适配器（`LlmAdapter`），或发起与具体供应商解耦的模型流式请求 |

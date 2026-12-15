@@ -544,7 +544,7 @@ for (const base of searchPaths) {
 ' "$DSH_BIN" "$(npm root -g 2>/dev/null || true)" "$(command -v npm 2>/dev/null || true)" 2>/dev/null || true
 }
 
-# 检查 Node >= 24.9.0 与 dsh/npm 全局前缀物理路径一致性（防 nvm 跨大版本装错前缀）
+# 检查 Node >= 24.22.3（或 26.13.1+）与 dsh/npm 全局前缀物理路径一致性（防 nvm 跨大版本装错前缀）
 check_node_and_prefix() {
 	local require_node24="${1:-1}"
 	local node_ver npm_prefix npm_bin_real dsh_dir_real
@@ -553,11 +553,11 @@ check_node_and_prefix() {
 		if ! node -e '
 const [cur] = process.argv.slice(1);
 const [m, n, p] = cur.replace(/^v/, "").split("-")[0].split(".").map(Number);
-const ok = m > 24 || (m === 24 && (n > 9 || (n === 9 && p >= 0)));
+const ok = m === 24 ? (n > 22 || (n === 22 && p >= 3)) : m >= 26 && (m > 26 || n > 13 || (n === 13 && p >= 1));
 if (!ok) process.exit(10);
 ' "$node_ver" 2>/dev/null; then
-			add_blocker "0.2.2 系列要求 Node >= 24.9.0，当前为 ${node_ver}" \
-				"先用 nvm 切到 >=24.9.0（如 nvm use 24），并确保当前前缀下存在全局 dsh。"
+			add_blocker "0.3.0 系列要求 Node ^24.22.3 || >=26.13.1，当前为 ${node_ver}" \
+				"先用 nvm 切到 24.22.3+（如 nvm install 24 && nvm use 24）或 26.13.1+，并确保当前前缀下存在全局 dsh。"
 		fi
 	fi
 
