@@ -25,7 +25,7 @@ DSH 把全仓的服务、工具和配置都做成了门禁自动刷新的目录�
 
 1. **全环境底座**：[`packages/bundle/base/cordis.patch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/base/cordis.patch.yml)（所有普通会话共享）。
 2. **应用层开关**：[`packages/bundle/web-app/cordis.patch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/cordis.patch.yml)（Web 端在这里启用或关闭一批插件）。
-3. **会话模式（Preset）**：[`packages/bundle/web-app/presets/`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/presets) 下的四份 `*.patch.yml`（Standard / PTC / Minimal / Creator 各自决定暴露哪些工具，详见 [FAQ 03](../03_preset-modes-specialty/answer.md)）。
+3. **会话模式（Preset）**：[`packages/bundle/web-app/presets/`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/presets) 下的五份 `*.patch.yml`（Standard / PTC / Minimal / Creator / Chat 各自决定暴露哪些工具，详见 [FAQ 03](../03_preset-modes-specialty/answer.md)）。
 4. **默认关闭或未挂载现货**：比如 `session-query-sqlite` 出厂配置是 `openAt: never`，看起来像“没有全文搜索”，其实改一行配置就能开；又如 `tool-str-replace-editor` 包还在仓库里，只是从默认组装里下线了，需要时显式 `insert` 即可。
 
 ### 第 4 步：按成本从低到高选接法

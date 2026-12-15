@@ -44,7 +44,7 @@
 | **1. 定制业务项目目录** | 定制工作台插件 / 用户 | 比如你的工作台配置里记录的看板文件夹路径；DSH 内核对它一无所知，需你主动传给 Workspace 或 Session 接口 |
 | **2. DSH 工作区登记项（`WorkspaceId`）** | `ctx.workspaceRegistry`（`$DSH_HOME`） | 仅用于在左侧边栏展示项目分组并归拢关联会话（UUID 标识）；**不拥有磁盘文件，也不提供模型读写工具** |
 | **3. 会话初始目录（`header.cwd`）** | 会话持久化头（不可变） | 创建 Session 时固化在日志头部，决定会话日志分桶目录名与默认沙箱写根；**一旦创建终身不可修改，换项目等于新建 Session** |
-| **4. 会话当前工作目录** | `ctx.workingDirectory`（随事件演进） | 模型在对话中途调用 `working_directory` 工具切换后的当前目录；影响后续内置文件/终端工具的相对路径，但**不改变 `header.cwd` 和初始沙箱根** |
+| **4. 会话当前工作目录** | `ctx.workingDirectory`（随事件演进） | 会话的当前工作目录（0.3.0 起 `working_directory` 工具已删除，改由 `working-directory-context` 提供 cwd 行）；影响后续内置文件/终端工具的相对路径，但**不改变 `header.cwd` 和初始沙箱根** |
 
 在出厂默认 Web 首启流程中，若用户尚未登记任何工作区且满足首次使用条件，前端会引导或回退使用宿主默认工作目录（通常位于用户文稿目录下的 `Documents/deepseek-harness/default-workspace`）。同时注意目录选择器的环境差异（[`directory-picker-auto`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/host/directory-picker-auto/README.md)）：本机桌面/本地浏览器可调起操作系统原生文件夹选择框（`pick`），而远程/容器 Web 或自动化测试场景则需切换为网页内目录浏览选择器（`list` / `createDirectory`）。
 

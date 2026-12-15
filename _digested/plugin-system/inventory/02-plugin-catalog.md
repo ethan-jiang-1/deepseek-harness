@@ -20,6 +20,9 @@
 *   **shell / subprocess / ssh / terminal / ptc-runtime / sandbox**: 命令执行、SSH、终端、PTC 运行时与沙箱（分布在这些一级域目录中）。
 *   **subagent/**: 委派编排。
 *   **team/**: 团队协作与共享任务（`agent-team`、`tool-agent-team`）。
+*   **account/**: DeepSeek 账号族（浏览器登录、账号授权、请求认证 `ctx.deepseekAuth`、官网对话导入）。
+*   **connector/**: 第三方服务连接器插件（飞书、钉钉、企微、Notion、Linear、Tencent Docs、Tencent Meetings 等）与共享的 CLI 账号 / upstream skills 服务。
+*   **shared-texture/**: 共享纹理 seam（Host `ctx.sharedTexture` 抽象服务、Client 渲染桥与共享类型）。
 *   **host/**: WebServer 与静态资源服务。
 *   **client/**: 浏览器端 UI 与插件。
 

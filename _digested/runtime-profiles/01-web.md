@@ -32,7 +32,7 @@ dsh --profile web --patch my.yml       # 叠加 patch
 |----|---------|
 | `system-prompt` | 设 persona prefix：`personaPrefix`（`You are a coding agent powered by the {{model}} model.`，`:17-20`）。shipped 组合不设 `personaSuffix`；执行目录由 `ctx.workingDirectory` 供给 |
 | `session-query-sqlite` | 设 `:memory:` + `openAt: never`（按需才开 SQLite） |
-| `tool-bash`, `tool-pwsh`, `tool-fs`, `tool-skill`, `tool-goal` 等 | **disable** 由会话级 preset 接管的 model-facing 工具行（由 bundle 携带的 preset patch 承担）；`working_directory` 是例外——base 的 `tool-working-directory` 行保留在 host 平面。base 分别挂出 `search` 与 `fetch` 后，`tool-web` 的 host 行整行 disable、由 preset 按档位组合两工具（base patch 注释与行，`packages/bundle/base/cordis.patch.yml:464-508`，`tool-web` 在 `:504-508`）；shipped 各 preset 的 `tool-web` 均 `fetch: true`，可作对照 |
+| `tool-bash`, `tool-pwsh`, `tool-fs`, `tool-skill`, `tool-goal` 等 | **disable** 由会话级 preset 接管的 model-facing 工具行（由 bundle 携带的 preset patch 承担）；（0.3.0 起 `working_directory` 工具已删除，host 平面不再有对应行，cwd 由 `working-directory-context` 提供。）base 分别挂出 `search` 与 `fetch` 后，`tool-web` 的 host 行整行 disable、由 preset 按档位组合两工具（base patch 注释与行，`packages/bundle/base/cordis.patch.yml:464-508`，`tool-web` 在 `:504-508`）；shipped 各 preset 的 `tool-web` 均 `fetch: true`，可作对照 |
 
 `tool-str-replace-editor` 不在 `web-app` 的 disable 名单中（它与 `base` 均不挂载该插件）。
 
@@ -98,7 +98,7 @@ dsh --profile web
 
 - **shipped CLI 模板中唯一默认开启运行时 patch 重载的 Profile**：`hmr` 串行协调 patch 与 bundle 清单变化；应用前可拒绝候选并恢复预先停止的条目，应用后的激活失败报错但不全局回滚，详见[用户 patch 的 HMR](../plugin-system/composition/03-user-patch-hmr.md)。自定义 launcher profile 默认同样开启，desktop 的配置见[对应页面](./06-desktop.md)。
 - **CLI launcher profile 中唯一有 browser 侧的 Profile**：browser 半边（`packages/client/`）通过 `window.__DSH_BOOT__` 初始化，经 `dsh.client` 插件罗盘构造核。Electron desktop 复用**同一套** web 组合与匹配的 client 图（desktop-host 经 `runProfile` 起 `desktop` profile），但它不是 CLI launcher profile（[`06-desktop.md`](./06-desktop.md)）。
-- **CLI launcher profile 中唯一使用会话级 preset 的 Profile**：session 级别选择 standard / ptc / minimal / cordis，host 平面除 `working_directory` 外不直接挂 model-facing 工具。（desktop 共享同一 `dsh-web-app` 层携带的 `presets/*.patch.yml` 并经 `agent-preset-registry` 按会话挂载，host 只经 `loadProfileDirectory` 装载 profile 本身的 bundle 与 `cordis.patch.yml`，不额外改写根配置。）
+- **CLI launcher profile 中唯一使用会话级 preset 的 Profile**：session 级别选择 standard / ptc / minimal / cordis / chat（0.3.0 新增 `chat`），host 平面不直接挂 model-facing 工具（`working_directory` 工具在 0.3.0 已删除，改由 `working-directory-context` 提供 cwd 行）。（desktop 共享同一 `dsh-web-app` 层携带的 `presets/*.patch.yml` 并经 `agent-preset-registry` 按会话挂载，host 只经 `loadProfileDirectory` 装载 profile 本身的 bundle 与 `cordis.patch.yml`，不额外改写根配置。）
 - **stdout 给用户**：可以装 logger、打印 URL、输出诊断信息。
 
 ## 源码入口

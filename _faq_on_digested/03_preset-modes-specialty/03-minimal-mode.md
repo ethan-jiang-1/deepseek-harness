@@ -38,7 +38,7 @@ Minimal 最核心的机制不在删工具，而在 `dsh-persona` 那三行配置
 2. **不挂载 `agent-instructions`，仓库 `AGENTS.md` 不进上下文**
    即便当前工作区根目录躺着写满规矩的 `AGENTS.md`，Minimal 模式也不会自动去读它，模型要了解项目规范只能自己跑命令去看。
 3. **`includeRuntimeContext: false` 屏蔽可选动态环境快照**
-   它会调用 `ctx.systemPrompt.suppressRuntimeContext()`（见 [`system-prompt` README](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/system-prompt/README.md)），关掉平台、系统等所有可选的动态环境信息；只有标记为 `required` 的当前工作目录（`Current working directory: "..."`，由 `working-directory-context` 提供；0.3.0 已删除 `working_directory` 工具）仍作为最小必需消息保留。注意工具的 JSON Schema 独立于提示词段落，保留的 3 个工具定义照常发给模型。
+   它会调用 `ctx.systemPrompt.suppressRuntimeContext()`（见 [`system-prompt` README](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/system-prompt/README.md)），关掉平台、系统等所有可选的动态环境信息；只有标记为 `required` 的当前工作目录（`Current working directory: "..."`，由 `working-directory-context` 提供；0.3.0 已删除 `working_directory` 工具）仍作为最小必需消息保留。注意工具的 JSON Schema 独立于提示词段落，保留的 2 个工具定义照常发给模型。
 
 ---
 

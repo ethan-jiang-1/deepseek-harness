@@ -73,7 +73,7 @@ packages/<group>/<pkg>/
 
 - **`packages/core/` vs `packages/session/` vs `packages/session-query/`**：
   - `core/` 是主干契约层（`scope` 作用域原语、内存活会话 `session`、提示词组装 `system-prompt`、工具管道 `tools`、`agent` 接口与默认驱动 `agent-loop`）。
-  - `core/session` 只管内存里的追加日志与 `deriveMessages()` 消息历史投影；至于“怎么存盘”，交给了隔壁 `packages/session/`（由 `session-persistence-jsonl` 按不可变世代文件落盘，配齐 `v0→v1→v2→v3→v4` 相邻迁移包，外加增量状态投影 `ctx.sessionProjections`、标题生成与遥测）。而跨会话全文搜索需要建 SQLite FTS5 索引，消费者完全不同，所以又独立成 `packages/session-query/`（注意：非会话类的通用键值/表存储则在 `packages/storage/`，那里仍有 `storage-sqlite` 后端）。
+  - `core/session-store` 管内存里的追加日志（提供 `ctx.sessions`）与 `deriveMessages()` 消息历史投影（0.3.0 起 `core/session` 只是类型与纯函数库，`session-store` 是插件）；至于“怎么存盘”，交给了隔壁 `packages/session/`（由 `session-persistence-jsonl` 按不可变世代文件落盘，配齐 `v0→v1→v2→v3→v4` 相邻迁移包，外加增量状态投影 `ctx.sessionProjections`、标题生成与遥测）。而跨会话全文搜索需要建 SQLite FTS5 索引，消费者完全不同，所以又独立成 `packages/session-query/`（注意：非会话类的通用键值/表存储则在 `packages/storage/`，那里仍有 `storage-sqlite` 后端）。
 - **Web 前后端的四组拍档（`host/` · `client/` · `api/` · `typert/`）**：
   DSH 没有搞一个笼统的 `frontend/` 和 `backend/`，而是把职责拆成四组：`host/` 管 Node 侧 HTTP 静态服务、原生目录选择器和本机打开应用；`client/` 管浏览器侧 Cordis 壳、连接、资源模型（`ctx.resources`）和几十个 `ui-*` 界面插件；`api/` 管前后端共用的网关与会话/工作区/设置等业务控制器；`typert/` 管跨端类型反射生成。客户端从服务端拿状态固定走两条路：**会话历史与流式输出走 `api/session-controller` 的 `follow` 流；其余宿主事件走 `api/remotes` 明确白名单化的 `API_REMOTE_FORWARDED_EVENTS`**。
 

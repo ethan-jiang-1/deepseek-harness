@@ -10,7 +10,7 @@
 | 核心 `ctx` 服务 | 3.1 节（139 条，权威清单见 `docs/capability-seams.md`） |
 | 模型工具暴露面 | 3.2 节（39 个工具包，权威清单见 `docs/tool-catalog.md`） |
 | Bundle 清单 | 3.3 节（`packages/util/official-bundles/src/bundles.ts`） |
-| Preset 模式与技能组件 | 3.4 节（四个预设 `standard` / `ptc` / `minimal` / `cordis` 与自带技能） |
+| Preset 模式与技能组件 | 3.4 节（五个预设 `standard` / `ptc` / `minimal` / `cordis` / `chat` 与自带技能） |
 
 ## 3.1 ctx 服务清单 (Watchpoints)
 
@@ -25,13 +25,13 @@
 
 ## 3.3 交付单元 (Bundle)
 
-*   **shipped profile bundles**：`dsh-base`、`dsh-web-app`、`dsh-headless`、`dsh-sdk-app`、`dsh-acp-app`、`dsh-sdk-minimal`。
+*   **shipped profile templates**：`acp`、`web`、`headless`、`sdk`、`sdk-preset`、`sdk-minimal`（`PROFILE_TEMPLATES`）；对应 bundle：`dsh-base`、`dsh-web-app`、`dsh-headless`、`dsh-sdk-app`、`dsh-sdk-preset`、`dsh-acp-app`、`dsh-sdk-minimal`。
 *   **可选 / 按需 / 连接器 / 退役清单**：`OPTIONAL_BUNDLES`（19 条，随安装出货、默认关）、`ON_DEMAND_BUNDLES`（2 条：`claude-code`、`codex`）、`CONNECTOR_BUNDLES`（7 条：飞书 / 企微 / 钉钉 / Tencent Meetings / Notion / Tencent Docs / Linear）、`RETIRED_BUNDLES`（4 条），定义单点在 `packages/util/official-bundles/src/bundles.ts`。
 
 ## 3.4 Preset 模式与随包技能
 
-*   **四个 shipped preset**：`standard` / `ptc` / `minimal` / `cordis`（Creator mode），定义在 `packages/bundle/web-app/presets/*.patch.yml`（机制归 [`../../delegation-and-orchestration/preset-composition-and-contract-placement/`](../../delegation-and-orchestration/preset-composition-and-contract-placement/00-map.md)）。
-*   **随包创作技能**：`@deepseek-ai/dsh-agent-preset` 携带统一技能包 `skills/dsh-doc/`（另与仓内 `.agents/skills/` 中 22 个开发工作流技能分工）。
+*   **五个 shipped preset**：`standard` / `ptc` / `minimal` / `cordis`（Creator mode）/ `chat`（0.3.0 新增），定义在 `packages/bundle/web-app/presets/*.patch.yml`（机制归 [`../../delegation-and-orchestration/preset-composition-and-contract-placement/`](../../delegation-and-orchestration/preset-composition-and-contract-placement/00-map.md)）。
+*   **随包创作技能**：`@deepseek-ai/dsh-agent-preset` 携带统一技能包 `skills/dsh-doc/`（另与仓内 `.agents/skills/` 中 23 个开发工作流技能分工）。
 
 > [!NOTE]
 > 查看 `catalog.json` 获取最新的包数与覆盖状态。

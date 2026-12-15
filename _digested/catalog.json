@@ -357,7 +357,7 @@
     {
       "dir": "runtime-profiles",
       "title": "运行时配置",
-      "intent": "一次启动装入什么：五个 launcher profile 与 desktop 应用自有 profile 的组合、差异与装载路径。",
+      "intent": "一次启动装入什么：七个 launcher profile（web / headless / sdk / sdk-preset / sdk-minimal / acp / cua-mcp）与 desktop 应用自有 profile 的组合、差异与装载路径。",
       "kind": "topic",
       "map": "00-map.md",
       "pages": [

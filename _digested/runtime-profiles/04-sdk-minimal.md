@@ -2,9 +2,9 @@
 
 ## 一句话
 
-`sdk-minimal` 是 SDK 的极简版本，工具面大幅收窄，由 Python SDK 的极简示例与 sdk-minimal smoke 场景显式选用（**SDK 的默认 profile 仍是 `sdk`**，`dsh --profile sdk-minimal`）。模型看到的工具面收窄到一个由平台选定的持久 shell（非 win32 → `persistent-bash`；win32 → `persistent-pwsh`）加 `read_image` 与 `working_directory`，以 [`scripts/snapshots/python-sdk-single-exe/minimal/`](../../scripts/snapshots/python-sdk-single-exe/minimal/) 的 model-visible 快照为准；没有 subagent、skill、todo、web search。
+`sdk-minimal` 是 SDK 的极简版本，工具面大幅收窄，由 Python SDK 的极简示例与 sdk-minimal smoke 场景显式选用（**SDK 的默认 profile 仍是 `sdk`**，`dsh --profile sdk-minimal`）。模型看到的工具面收窄到一个由平台选定的持久 shell（非 win32 → `persistent-bash`；win32 → `persistent-pwsh`）加 `read_image`（0.3.0 起 `working_directory` 工具已删除，cwd 由 `working-directory-context` 提供），以 [`scripts/snapshots/python-sdk-single-exe/minimal/`](../../scripts/snapshots/python-sdk-single-exe/minimal/) 的 model-visible 快照为准；没有 subagent、skill、todo、web search。
 
-**为什么单独设这一形态**：其它四个 CLI profile 全都从 `dsh-base` 继承几十条默认插件行再做局部开关；当外挂场景或轻量运行时只想验证「持久 shell + 最小上下文」而不想把整套工具/检索/委派生态都背上时，靠在 `base` 上逐行写 `disabled` 会既脆弱又难审计。`sdk-minimal` 是全仓唯一**不叠 `dsh-base`、独立从零 insert 一棵窄树**的示例，也是理解「如何脱离默认大套件单独配小运行时」的最佳对照。
+**为什么单独设这一形态**：其它 CLI profile 全都从 `dsh-base` 继承几十条默认插件行再做局部开关；当外挂场景或轻量运行时只想验证「持久 shell + 最小上下文」而不想把整套工具/检索/委派生态都背上时，靠在 `base` 上逐行写 `disabled` 会既脆弱又难审计。`sdk-minimal` 是全仓唯一**不叠 `dsh-base`、独立从零 insert 一棵窄树**的示例，也是理解「如何脱离默认大套件单独配小运行时」的最佳对照。
 
 ## 怎么跑
 
@@ -53,7 +53,7 @@ dsh --profile sdk-minimal
 |------|-----|-------------|
 | `maxTokensAsSuccess` | `true`（环境变量控制） | `false` |
 | `tool-bash` | 普通 foreground bash | 平台选定的持久 shell（PTY，5 分钟） |
-| 模型可见工具面 | base 的完整工具面 | 平台选定的持久 shell + `read_image` + `working_directory`（以 model-visible 快照为准） |
+| 模型可见工具面 | base 的完整工具面 | 平台选定的持久 shell + `read_image`（以 model-visible 快照为准） |
 | `tool-fs` | `read` / `write` / `edit` 完整工具 + `tool-fs-search` | 有行但只开 `readImage`（`read` / `write` / `edit` 均为 `false`），即只暴露 `read_image`；文本读写一律走 shell |
 | `str_replace_editor` | **无**（不在 shipped 组合；要它必须显式 `insert`） | **无**（同上） |
 | 文件系统服务 | 有（base 的 `fs-sandbox`、`fs-observation-policy`） | 有 `filesystem`（`fs-local`）与 `attachment-local`，但没有 `fs-sandbox` / `fs-observation-policy` 这两层策略 |
@@ -69,8 +69,8 @@ dsh --profile sdk-minimal
 
 ## 独特之处
 
-- **Python SDK 极简示例与 sdk-minimal smoke 显式选用的组合**：`scripts/smoke-python-runtime.py` 的 `sdk-minimal` 场景把 model-visible 输出钉在 `scripts/snapshots/python-sdk-single-exe/minimal/model-visible.json`（win32 对应 `minimal/win-x64/model-visible.json`）。当前 Linux/macOS 的请求各广告 `bash`、`read_image`、`working_directory`，win-x64 各广告 `pwsh`、`read_image`、`working_directory`；系统段仍只有 `You are a helpful software engineer assistant.`。SDK 的默认 profile 不是它，而是 `sdk`（`python/sdk` 的默认值；`sdk-minimal` 由示例与 smoke 显式选择）。
-- **工具面最窄的 Profile**：模型只看到一个平台选定的持久 shell，加上 `read_image` 与 `working_directory` 两个不带文件改写权的工具。
+- **Python SDK 极简示例与 sdk-minimal smoke 显式选用的组合**：`scripts/smoke-python-runtime.py` 的 `sdk-minimal` 场景把 model-visible 输出钉在 `scripts/snapshots/python-sdk-single-exe/minimal/model-visible.json`（win32 对应 `minimal/win-x64/model-visible.json`）。当前 Linux/macOS 的请求各广告 `bash`、`read_image`，win-x64 各广告 `pwsh`、`read_image`；系统段仍只有 `You are a helpful software engineer assistant.`。SDK 的默认 profile 不是它，而是 `sdk`（`python/sdk` 的默认值；`sdk-minimal` 由示例与 smoke 显式选择）。
+- **工具面最窄的 Profile**：模型只看到一个平台选定的持久 shell，加上 `read_image` 一个不带文件改写权的工具。
 - **`danger-full-access`**：没有沙箱保护，仅用于 disposable checkout 或容器。`workspaceRoot: !!js process.cwd()` 仍成立——它只是 sandbox-policy 的根；`filesystem`（`fs-local`）在树里，但仍没有文件改写工具，也没有 `fs-sandbox` / `fs-observation-policy` 策略层。
 - **持久 PTY**：bash / pwsh 状态跨命令保持（`cd` 后 pwd 仍在新目录），5 分钟 timeout。
 - **`maxTokensAsSuccess: false`**：token 限制的 turn 报错而不软成功。

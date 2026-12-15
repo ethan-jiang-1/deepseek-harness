@@ -8,7 +8,7 @@
 
 由 `scripts/experimental-package-policy.ts` 拥有：
 
-- **默认命名政策（`EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS` 与旧前缀清单）**：为避免毕业后改写依赖与用户升级路径，新进实验包改由 `EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS` 直接使用无前缀 `@deepseek-ai/dsh-*` 包名（共 21 个，包括 `cua`、`cua-bundle`、`action-cards` 推荐族、终端工具与 `hooks-*`/`webhook*`/`deepseek-chat-import` 等）；其余 42 个历史实验包暂留 `@deepseek-ai/dsh-experimental-` 前缀于 `LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES`，规则明确禁止该旧前缀列表继续增长。
+- **默认命名政策（`EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS` 与旧前缀清单）**：为避免毕业后改写依赖与用户升级路径，新进实验包改由 `EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS` 直接使用无前缀 `@deepseek-ai/dsh-*` 包名（共 41 个，包括 `exec-host` 族、`timeline`、`office-frame-forwarding-bundle`、推荐族、终端工具与 `hooks-*`/`webhook*` 等）；其余 40 个历史实验包暂留 `@deepseek-ai/dsh-experimental-` 前缀于 `LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES`，规则明确禁止该旧前缀列表继续增长。
 - **private 名单** `PRIVATE_EXPERIMENTAL_PACKAGE_DIRECTORIES` 是**空数组**：全组 public、加入 dsh release 家族。「实验」不等于「不发布」。
 
 ## 隔离：release 包不得点名实验包

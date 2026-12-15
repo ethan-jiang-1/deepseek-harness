@@ -90,7 +90,7 @@ Loader 从组合声明挂载子插件；描述「当前组合写了什么」的�
 | Agent 实际得到哪些工具 | 挂载后的工具集合、`request/header.tools` | 注册缺失、作用域错误、实际请求差异 |
 | 产品必须保有哪些能力 | 独立维护的精确期望与验收场景 | 声明本身误删或误配了必需能力 |
 
-原生 [Web 组合测试（文件名沿用旧名）](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L288-L306)独立写明 `standard` 的精确工具集合，并排除依赖宿主 ripgrep 的 `glob` / `grep`；[minimal 测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L347-L365)另行固定 prompt、`bash / read_image / working_directory` 与服务位置。必需能力发生有意变化时，声明和验收期望需要分别审查。
+原生 [Web 组合测试（文件名沿用旧名）](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L288-L306)独立写明 `standard` 的精确工具集合，并排除依赖宿主 ripgrep 的 `glob` / `grep`；[minimal 测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L347-L365)另行固定 prompt、`bash / read_image`（`working_directory` 已删除）与服务位置。必需能力发生有意变化时，声明和验收期望需要分别审查。
 
 `--dump-config` 只提供 boot-free 的声明证据；它不证明会话实际取得的工具、模型如何选择工具或成果是否正确。各层证据的区别见 [`observation/07`](../completion-and-observation/07-evidence-layers-declaration-mount-mechanism-behaviour.md)。
 

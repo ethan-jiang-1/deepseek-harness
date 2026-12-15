@@ -31,9 +31,9 @@
 
 仓库组合测试的注释专门点名：下面几组工具在 Standard 里缺席是**刻意的工程取舍（deliberate, not incidental）**，判据只有一条——**默认沙箱与权限管道能不能把它的风险闭环关住**：
 
-1. **`cordis_inspect_*` 与 `plugin_market`（关在门外）**
-   - `cordis_inspect`（0.3.0 起三合一：`cordis_inspect_list` + `cordis_inspect_query` → `cordis_inspect`）会执行模型编写的 JavaScript 来探查宿主内部状态，没有文件或子进程沙箱能约束它；
-   - `plugin_market` 扩展市场检索工具在 `standard.patch.yml` 末尾写死 `disabled: true`，而 `plugin_manager` 本身在正式 `profileContext` 下经 `danger-full-access` 单次审批保护后已允许按条件启用（`disabled: !!js "!ctx.get('profileContext')"`）。自检探查与市场检索只在 [Creator 模式](./04-creator-mode.md) 中同时开放。
+1. **`plugin_market`**（关在门外）
+   - `plugin_market` 扩展市场检索工具在 `standard.patch.yml` 末尾写死 `disabled: true`，而 `plugin_manager` 本身在正式 `profileContext` 下经 `danger-full-access` 单次审批保护后已允许按条件启用（`disabled: !!js "!ctx.get('profileContext')"`）；`plugin_market` 只在 [Creator 模式](./04-creator-mode.md) 中开放。
+   - 注：0.3.0 起 `cordis_inspect`（三合一自 `cordis_inspect_list` + `cordis_inspect_query`）已进入 Standard 工具面（`tool-cordis` 行在 standard 与 creator 两份 preset 中都挂载），不再是 Standard 的门外项。
 2. **`mcp_*` 外部工具（关在门外）**
    外部 MCP Server 在 `ctx.shell` 之外独立拉起子进程，默认终端沙箱覆盖不到它的行为边界，因此必须由用户知情后单独挂载配置。
 3. **`ralph` 无人值守循环（关在门外）**

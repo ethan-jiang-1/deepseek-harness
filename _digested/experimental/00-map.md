@@ -17,8 +17,8 @@
 ## 三条启用通道
 
 1. **显式组合**：源码 checkout 内 `dsh plugin --profile <name> add ./packages/experimental/<pkg>`，或直接往 `cordis.yml` / patch 里 insert。
-2. **可选 bundle（`OPTIONAL_BUNDLES`）**：随安装出货、默认关，Web 插件页（或 `plugin_manager` 工具）一键开关（清单迁至 `packages/util/official-bundles/src/bundles.ts`）。共 16 个成员：`personalized-recommendations`、`cua-bundle`、`session-search`、`ralph-bundle`、`terminal-bundle`（同时列入 `HIDDEN_BUNDLES`）、`badge-skill-bundle`、`session-titles-bundle`、`voice-input-bundle`、`cot-translation-bundle`、`auto-review`、`inspector-profile`、`liveshare`、`plugin-market-bundle`、`tool-worktree`（同时列入 `HIDDEN_BUNDLES`）、`forge-bundle`、`deepseek-chat-import`。注意 `HIDDEN_BUNDLES`（同组 `plugin-manager.ts`）使 `terminal-bundle` 与 `tool-worktree` 不在 Web 插件管理器页面露出开关；此外 `RETIRED_BUNDLES` 已移除 `schedule-bundle` 与 `agent-team-profile`。
-3. **纯实验 Provider / 模块**：无任何 shipped 挂载，只在显式组合或专用构建里出现（如 `ptc-runtime-python`、`subagent-oar` / `tool-subagent-oar`、`hooks-*`、`webhook*`、`claude-code-mods`、`browser-use` / `computer-use` 各家 driver、`webworker-*`）。
+2. **可选 bundle（`OPTIONAL_BUNDLES`）**：随安装出货、默认关，Web 插件页（或 `plugin_manager` 工具）一键开关（清单迁至 `packages/util/official-bundles/src/bundles.ts`）。共 19 个成员：`timeline`、`office-frame-forwarding-bundle`、`session-search`、`ralph-bundle`、`terminal-bundle`、`badge-skill-bundle`、`session-titles-bundle`、`voice-input-bundle`、`read-aloud-bundle`、`cot-translation-bundle`、`auto-review`、`inspector-profile`、`liveshare`、`plugin-market-bundle`、`tool-worktree`、`forge-bundle`、`session-auto-resume`、`client-ui-connectors`、`client-ui-exec-host`。注意 `HIDDEN_BUNDLES`（`plugin-manager.ts`）包含 `desktop-host`、`cua-mcp`、`tool-worktree`、`client-ui-exec-host` 等，不暴露开关；`RETIRED_BUNDLES` 已退役 `schedule-bundle`、`agent-team-profile`、`personalized-recommendations`、`deepseek-chat-import`（0.3.0 起 web 组合内置），`cua-bundle` 也已退役。
+3. **纯实验 Provider / 模块**：无任何 shipped 挂载，只在显式组合或专用构建里出现（如 `subagent-oar` / `tool-subagent-oar`、`hooks-*`、`webhook*`、`claude-code-mods`、`browser-use` / `computer-use` 各家 driver、`webworker-*`；`ptc-runtime-python` 在 0.3.0 已删除）。
 
 注意 `ON_DEMAND_BUNDLES`（同在 `packages/util/official-bundles/src/bundles.ts`，现为 `subagent-claude-code` 与 `subagent-codex`）是**另一个档位**：按需安装的官方 bundle，两个包都在 `packages/subagent/`、不是实验包。
 
@@ -43,8 +43,8 @@
 | 自动审查 | auto-review | opt |
 | 外部 OAR 子智能体 | subagent-oar（`ctx.subagents` provider）、tool-subagent-oar（`ctx.tools`） | 显式组合 |
 | Claude Code mods | claude-code-mods（`ctx.claudeCodeMods`）、client-ui-claude-code-mods | 显式组合 |
-| PTC 后端 | ptc-runtime-python（`ctx.ptcRuntime`） | 显式组合 |
-| 桌面控制 CUA | cua（`ctx.cuaAccess`）、cua-macos（`ctx.computerUse`）、cua-bundle、computer-use-cua-driver-mcp、computer-use-cua-driver-native | opt（`cua-bundle` 挂 `cua-macos` + `cua`）／显式组合（其余 driver） |
+| PTC 后端 | ptc-runtime-node（`ctx.ptcRuntime`；`ptc-runtime-python` 0.3.0 已删除） | 显式组合 |
+| 桌面控制 CUA | cua（`ctx.cuaAccess`）、cua-macos（`ctx.computerUse`）、cua-mcp、app-cast、cua-animations、cua-windows、computer-use-cua-driver-mcp、computer-use-cua-driver-native（CUA 族 0.3.0 迁入 `packages/computer-use/`；`cua-bundle` 退役，CUA 变内置 profile 设置） | 显式组合（`cua-mcp` 是 `HIDDEN_BUNDLES`；其余 driver 显式组合） |
 | 浏览器控制 | browser-use-playwright-mcp、browser-use-chrome-devtools-mcp、browser-use-stagehand-native、browser-use-runtime | 显式组合 |
 | 工作树与 Forge | worktree（`ctx.worktrees`）、tool-worktree；forge（`ctx.forge`）、forge-github、forge-session（`ctx.forgeSession`）、client-ui-forge（`ctx.forgePanel`）、forge-bundle | opt（`tool-worktree` 为 `HIDDEN_BUNDLES`；`forge-bundle` 一并引入 worktree 与 Forge 全套） |
 | 调试面 | inspector（`ctx.inspector`）、session-inspector、inspector-profile | opt（成员是 `inspector-profile`，一并开启 `session-inspector` 与 `client-ui-stats`；裸 `inspector` 不进 `OPTIONAL_BUNDLES`） |
@@ -59,11 +59,11 @@
 | 面 | 现况 / 预判去向 | 依据 |
 |---|---|---|
 | Agent Teams | **已毕业**：迁入 `packages/team/{agent-team,tool-agent-team}` 与 `packages/client/ui-agent-team`；`agent-team-profile` 已入 `RETIRED_BUNDLES` | 改用标准具名 subagent 委派与控制工具，并入 `dsh-base` / `dsh-web-app` 按每根会话 `team/mode` 启停（见 [`02-agent-teams.md`](./02-agent-teams.md)） |
-| ptc-runtime-python | `packages/ptc-runtime/` 组，与 `ptc-runtime-node` 并列成正式 provider | 该组已是「Definition + node provider」结构，Python 后端只补第二个 provider；`language`/`isolation` 字段本来就是为多后端设计的 |
+| ptc-runtime-python | **已删除**（0.3.0 `python-ptc-removal`）；`packages/ptc-runtime/` 只留 `ptc-runtime` + `ptc-runtime-node` | 本轮移除 Python PTC 运行时 |
 | 会话检索 / 持久终端 / ralph / 徽章 / 标题 | 各自产品组（session-query、terminal、workflow、skill、session） | 它们本来就是围绕这些能力域拆出的实验包，opt bundle 只是启用通道 |
 | hook 桥 / webhook / subagent-oar / claude-code-mods | boot、subagent 或独立产品组 | 桥接面已经有稳定的线协议（`hook-protocol`）或接在现有 seam 上（`subagent-oar` 实现 `ctx.subagents`） |
 | 插件市场 / 推荐与动作卡片 / chat-import / liveshare | `plugin-market-bundle` 随转正退场；其余进入 `client` / `api` / `session` 等产品组 | `util/plugin-market-index`、`boot/plugin-market` 与 `client/ui-plugin-market` 已在各自产品组内；新推荐卡片族包名已预先豁免前缀以保持升级路径 |
-| 桌面 / 浏览器控制 | browser-use / computer-use 组已有产品组壳（driver 与 `cua-bundle` 转正即入对应组） | `cua` 与 `cua-bundle` 包名已走豁免列表、无需改 npm 名 |
+| 桌面 / 浏览器控制 | `computer-use/` 组已有产品组壳（CUA 族 0.3.0 已迁入；`cua-bundle` 退役） | `cua` 等包名已走豁免列表、无需改 npm 名 |
 | worktree / forge | `packages/workspace/` 或独立产品组 | `ctx.worktrees` 与 `ctx.forge` 均为三角色齐备的 seam；`forge-bundle` 把 worktree 与 PR 面板捆在一起分发 |
 | voice-input / auto-review / cot-translation | speech-to-text 定义与 sensevoice provider 分开晋升；auto-review 进 guard/feedback 一侧 | 家族形状与现有产品组的对应关系；无上游时间表 |
 

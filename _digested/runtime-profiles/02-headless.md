@@ -45,7 +45,7 @@ dsh --profile headless --help
 | `headless-startup` | `@deepseek-ai/dsh-headless/startup` | 解析 `"<task>"` 位置参数，提供 `headlessStartup` 服务 |
 | `headless-runner` | `@deepseek-ai/dsh-headless` | 注入 `headlessStartup`，读取 task，创建 Agent，驱动到完成，打印结果（`config.task` / `sessionId` / `json` 取自 provider，patch `:22-25`） |
 
-（`ptc-runtime` 是 **base** 层行（`packages/bundle/base/cordis.patch.yml:407-408`），所有 profile 共享。产品 bin 另把 `@deepseek-ai/dsh-experimental-ptc-runtime-python` 声明为 devDependency（CPython 子进程后端，experimental，`apps/cli/package.json:140`；shipped 组合不挂载它），PTC runtime 呈双 provider 形态（node + 实验性 Python），base 挂载的仍是 node 行。）
+（`ptc-runtime` 是 **base** 层行（`packages/bundle/base/cordis.patch.yml:428`），所有 profile 共享。0.3.0 起 Python PTC 运行时 `dsh-experimental-ptc-runtime-python` 已删除，PTC runtime 只留 `ptc-runtime-node` 一个 provider；base 挂载的是 node 行。）
 
 ## 进程模型
 

@@ -1,4 +1,4 @@
-# 04 · Creator 模式：开放 `cordis_inspect_*`、`plugin_market` 与 `dsh-doc` 指南，让 Agent 扩展 DSH 自身
+# 04 · Creator 模式：开放 `plugin_market` 与 `dsh-doc` 指南（`cordis_inspect` 0.3.0 起也在 Standard），让 Agent 扩展 DSH 自身
 
 Creator 模式在配置文件里的预设 ID 是 `cordis`，界面展示名为「创造模式 / Creator mode」。
 
@@ -12,14 +12,13 @@ Creator 模式在配置文件里的预设 ID 是 `cordis`，界面展示名为�
 
 打开 [`cordis.patch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/presets/cordis.patch.yml) 与 `standard.patch.yml` 逐行比对，核心差异恰好支撑“看清宿主 → 写对代码 → 装进配置”的自扩展闭环：
 
-### 1. 看清活体宿主的独占眼睛：`tool-cordis`（只读运行时探查）
+### 1. 看清活体宿主的眼睛：`tool-cordis`（只读运行时探查）
 
-挂载 `@deepseek-ai/dsh-tool-cordis` 后，模型多了两个只读探查工具（见 [`tool-cordis` README](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/extensions/tool-cordis/README.md)）：
+挂载 `@deepseek-ai/dsh-tool-cordis` 后，模型多了一个只读探查工具（0.3.0 起三合一，旧 `cordis_inspect_list` + `cordis_inspect_query` → **`cordis_inspect`**；见 [`tool-cordis` README](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/extensions/tool-cordis/README.md)）：
 
-- `cordis_inspect_list`：列出当前可查询的运行时数据源；
-- `cordis_inspect_query`：在后端（Host）查询自动生成的服务/事件签名目录，以及当前内存里活着的 Loader 配置树（每个插件行的 ID、启停与配置状态、解析出的磁盘包目录 `packageDir`）；在前端（Client）查询当前已连接浏览器页面的界面插槽与状态。
+- 省略 `query` 时列出当前可查询的 provider / method 目录；带 `query`（`platform`、`provider`、`method`、可选 `input`）时读取 Host 或 Client 侧该方法的精确签名与类型（Host 侧由 `cordis-host-runner` 注册 provider）。
 
-因为这套查询允许执行模型编写的 JavaScript 过滤代码、没有文件或进程沙箱能包裹，所以 [Standard 模式](./01-standard-mode.md) 刻意将它拒之门外，只在专门改造宿主的 Creator 模式中开放。
+0.3.0 起该工具也随 [Standard 模式](./01-standard-mode.md) 与 Desktop 提供。
 
 ### 2. 随宿主环境自动伸缩的安装手：`plugin_manager` 与 `plugin_market`
 
@@ -43,10 +42,10 @@ Creator 模式在配置文件里的预设 ID 是 `cordis`，界面展示名为�
 
 Creator（与 Standard）在 `skill-filesystem` 上通过 `customSkillDirs` 把 `@deepseek-ai/dsh-agent-preset/skills` 目录**追加**到了技能搜索路径中（追加而非覆盖，项目与个人目录技能照常可用）。原有四个独立创作技能已合并为唯一的统一技能 **`dsh-doc`**，按“总览入口 → 16 篇按需参考页 → 脚手架模板”分层组织：
 
-- **入口 [`dsh-doc/SKILL.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/SKILL.md)**：约 4.6KB（远低于工具结果裁剪线 8,192 字符），先要求按 `cordis_inspect_query` 确认现行配置，再指路到对应主题；
+- **入口 [`dsh-doc/SKILL.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/SKILL.md)**：约 4.6KB（远低于工具结果裁剪线 8,192 字符），先要求按 `cordis_inspect` 确认现行配置，再指路到对应主题；
 - **16 篇参考页（`references/*.md`）与 `templates/`**：涵盖插件全流程（`plugin-development.md`、`host-plugin.md`、`ui-plugin.md`、`mcp-bundle.md`）、预设与补丁语法（`compositions.md`、`composition-reference.md`、`configuration.md`、`user-actions.md`）、工具体验与视觉规范（`tool-design.md`、`artwork.md`、`plugin-details.md`）以及文档检索、升级与验证（`locate-docs.md`、`packages.md`、`practices.md`、`upgrading.md`、`verification.md`）。
 
-为什么不把这些开发规范直接塞进系统提示词？[技能渐进披露记录](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-21-creator-skills-progressive-disclosure.md) 算过这笔账：塞进系统提示词等于每一轮对话都要重复计费；做成单技能渐进披露后，常驻上下文只挂一行简短目录，触发时只读约 4.6KB `SKILL.md` 并按需加读 `references/`，要求 Agent 按 **“先跑 `cordis_inspect_query` → 再读包 `README` → 最后查声明文件或源码”** 的顺序获取准确接口。
+为什么不把这些开发规范直接塞进系统提示词？[技能渐进披露记录](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-21-creator-skills-progressive-disclosure.md) 算过这笔账：塞进系统提示词等于每一轮对话都要重复计费；做成单技能渐进披露后，常驻上下文只挂一行简短目录，触发时只读约 4.6KB `SKILL.md` 并按需加读 `references/`，要求 Agent 按 **“先跑 `cordis_inspect` → 再读包 `README` → 最后查声明文件或源码”** 的顺序获取准确接口。
 
 ---
 

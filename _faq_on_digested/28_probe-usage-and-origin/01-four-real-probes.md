@@ -75,7 +75,7 @@ snapshots/web/minimal-preset/
   ```text
   You are a helpful software engineer assistant.
   ```
-- [`tool-schemas.expected.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/snapshots/web/minimal-preset/tool-schemas.expected.json) 里则是极简模式下仅保留的 3 个工具（`bash`、`read_image`、`working_directory`）及其精确参数定义。
+- [`tool-schemas.expected.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/snapshots/web/minimal-preset/tool-schemas.expected.json) 里则是极简模式下仅保留的 2 个工具（`bash`、`read_image`）及其精确参数定义（0.3.0 `working_directory` 已删除）。
 
 再看主仓 [`packages/test-support/session-snapshot/src/suite.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/test-support/session-snapshot/src/suite.ts) 是怎么从原始日志里提取这两样东西的：
 
