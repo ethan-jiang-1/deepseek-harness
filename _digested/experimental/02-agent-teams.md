@@ -59,7 +59,7 @@
 
 `tool-agent-team` 不再做工具集禁用或同名遮蔽（`packages/team/tool-agent-team/src/index.ts:112`-`234`），它只注册 **4 个团队任务工具**与 **1 段条件系统提示**：
 
-- **`team_task_create` / `team_task_list` / `team_task_get` / `team_task_update`**：全部带 `{ when: ({ agent }) => enabled(agent) }` 条件注册——在步准备阶段求值，未开 `team/mode` 的会话（或独立冷恢复导致无可用根的子会话，`UNAUTHORIZED` 时返回 `false`，`:102`-`110`）根本看不见这 4 个工具。
+- **`team_task_create` / `team_task_list` / `team_task_get` / `team_task_update`**：0.3.0 起由 `AgentToolRegistry` 的 `tools.set(agent, enabled(agent) ? TEAM_TOOL_NAMES : [])` 按 Agent 设集（`packages/team/tool-agent-team/src/index.ts:120`；旧 `{ when }` 步骤条件已由 provider 按 Agent 加工具取代）——未开 `team/mode` 的会话（或独立冷恢复导致无可用根的子会话，`UNAUTHORIZED` 时返回 `false`，`:102`-`110`）根本看不见这 4 个工具。
 - **`team:policy`（`SYSTEM_PROMPT` 节）**：同样按 `enabled(agent)` 返回策略文本或空串，明确告知共享工作目录、先 `list`/`get`/`claim`/`complete`、写范围仅为建议，以及**任务变更不唤醒等待、需要人接手必须发 `send_message`**。
 - **不再存在独立互斥 bundle**：`dsh-base` 默认已挂载 `agent-team` 与 `tool-agent-team`（`packages/bundle/base/cordis.patch.yml:366`-`372`）；`dsh-web-app` 默认已挂载 `ui-agent-team`（`packages/bundle/web-app/cordis.patch.yml`），并在标准预设/base 中保留 `tool-subagent`、`tool-subagent-fork`、`tool-subagent-control`；旧 `@deepseek-ai/dsh-experimental-agent-team-profile` 已进入 `RETIRED_BUNDLES`，宿主加载旧 profile 时自动剥离（`packages/util/official-bundles/src/bundles.ts:37`-`42`）。
 
