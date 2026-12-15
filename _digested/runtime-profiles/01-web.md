@@ -71,7 +71,7 @@ dsh --profile web --patch my.yml       # 叠加 patch
 - `ui-sidebar-right` + `ui-sidebar-documentpreview`：右栏停靠面与文档页（有界读 + Markdown/代码/HTML/PDF/Office 渲染）；`office-kit`、`workspace-dependencies`（仅 desktop 且存在非空 `DSH_PRIMARY_RUNTIME` 时启用）、`skill-office` 与 `workspace-changes` 位于罗盘 insert 块中
 - `ui-sidebar-browser`：Web profile 需 opt in、Desktop 保留沙箱 HTTP(S) Browser 标签页，非 desktop 整行 disabled
 - `ui-sidebar-files`：右栏工作区文件树页
-- `ui-plugin-manager`：sidebar Plugins 页，经 `pluginManager` Remote 安装/启用/禁用/移除 profile bundles，无 profile 宿主时自报不可用；`ui-settings-plugin-inventory` 是 Settings 侧的只读补充
+- `ui-plugin-manager`：sidebar Plugins 页，经 `pluginManager` Remote 安装/启用/禁用/移除 profile bundles，无 profile 宿主时自报不可用；`ui-settings-plugin-inventory`（0.3.0 已删除，插件设置页改在 Plugins 页显示）
 - `ui-deliverables` + `deliverable-file-references` + `workspace-changes`：turn 尾部的 changed-files 卡与交付卡、工作区文件引用及按 git working-tree 快照记录每 turn 变更
 - `ui-file-drag` / `message-quotes` / `ui-agent-team`：文件拖拽资源桥、消息引用与 Agent Team 面板/开关（`agent-team` 底座行在 base）
 - `ui-secret-mask`：对已发送用户文本里识别出的凭据做显示掩码，交互消息内可逐值揭示
