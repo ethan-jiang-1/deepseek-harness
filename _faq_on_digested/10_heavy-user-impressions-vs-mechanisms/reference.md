@@ -53,10 +53,10 @@
 - **全仓可替换服务接缝生成目录**：[`docs/capability-seams.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md)
 - **新增工具与纯函数回放卡片规范**：[`docs/cookbook/adding-a-tool.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-tool.md)
 - **相关设计决策记录（Agent Notes）**：
-  - [`2026-07-31-goal-owned-durable-events.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-07-31-goal-owned-durable-events.md)（会话日志作为 `goal` 唯一持久权威）
-  - [`2026-09-04-right-sidebar-docking-infrastructure.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/feature/2026-09-04-right-sidebar-docking-infrastructure.md)（右侧停靠栏与资源路由架构）
-  - [`2026-09-16-browser-excel-preview.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/feature/2026-09-16-browser-excel-preview.md)（浏览器端表格预览与隔离解析）
-  - [`2026-09-15-guided-plugin-installation.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-09-15-guided-plugin-installation.md)（受控插件安装与失败回滚机制）
+  - [`2026-07-31-goal-owned-durable-events.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-07-31-goal-owned-durable-events.md)（会话日志作为 `goal` 唯一持久权威）
+  - [`2026-09-04-right-sidebar-docking-infrastructure.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/feature/2026-09-04-right-sidebar-docking-infrastructure.md)（右侧停靠栏与资源路由架构）
+  - [`2026-09-16-browser-excel-preview.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/feature/2026-09-16-browser-excel-preview.md)（浏览器端表格预览与隔离解析）
+  - [`2026-09-15-guided-plugin-installation.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-15-guided-plugin-installation.md)（受控插件安装与失败回滚机制）
 
 ---
 

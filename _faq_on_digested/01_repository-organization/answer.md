@@ -48,7 +48,7 @@ DSH 没有采用传统的 `controllers / services / utils` 技术分层目录，
   ```
 
   但目录挨着不代表互相调用——同在 `fs/` 组里的 `tool-fs` 绝不会直接 import `fs-local`。
-- **包依赖图（谁认识谁的接口）**：工具消费方（`tool-fs`）和具体实现（`fs-local`、`fs-sandbox`、跨组的 `ssh/fs-ssh`）都只依赖中间的服务定义包（`fs`）。全仓静态依赖由 [`docs/module-graph.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/module-graph.md) 自动生成。
+- **包依赖图（谁认识谁的接口）**：工具消费方（`tool-fs`）和具体实现（`fs-local`、`fs-sandbox`、跨组的 `ssh/fs-ssh`）都只依赖中间的服务定义包（`fs`）。全仓静态依赖由 `scripts/gen-module-graph.ts` 自动生成（0.3.0 起不再落盘为 `docs/module-graph.md`）。
 - **运行时插件树（这次到底挂了谁）**：包躺在磁盘上不代表进程加载了它。实际跑哪些插件，由 `bundle → profile → $DSH_HOME/cordis.patch.yml → --patch` 从空列表逐层合成；敲一行 `pnpm dsh --profile web --dump-config` 就能看到合成后的真实配置。
 
 ### 2. 源码平面 vs 产物平面（附双编译面）

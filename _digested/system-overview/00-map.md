@@ -100,7 +100,7 @@ Cordis 先建立运行时基座；产品能力由插件树组合。
 
 | 包 | 职责 | `ctx` 键 |
 |----|------|----------|
-| `core/session` | 仅追加的 `SessionEvent` 日志 | `ctx.sessions` |
+| `core/session-store` | 仅追加的 `SessionEvent` 日志（`core/session` 是类型与纯函数库） | `ctx.sessions` |
 | `core/system-prompt` | 提示词片段与工具 schema 组装 | `ctx.systemPrompt` |
 | `core/tools` | 作用域工具表 + 带把关的执行管道 | `ctx.tools` |
 | `core/agent` | `Agent` 接口、活注册表、`agent/*` | `ctx.agents` |

@@ -24,7 +24,7 @@
 
 ## 二、支柱一：只追加会话日志底座（`ctx.sessionPersistence`）
 
-翻开 `goal` 子系统自己的架构决策记录（[`2026-07-31-goal-owned-durable-events.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-07-31-goal-owned-durable-events.md)），里面有一句定调的话：**“会话日志始终是唯一的持久权威（The session log remains the only durable authority）。”**
+翻开 `goal` 子系统自己的架构决策记录（[`2026-07-31-goal-owned-durable-events.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-07-31-goal-owned-durable-events.md)），里面有一句定调的话：**“会话日志始终是唯一的持久权威（The session log remains the only durable authority）。”**
 
 在当前架构中，早期并存过的 SQLite 会话持久化已被移除，全系统统一收口到单后端只追加 JSONL 日志（`session-persistence-jsonl`），由它一对多地支撑起 **7 个核心消费方**（见 [FAQ 08](../08_plugin-seam-maturity/answer.md)）：
 

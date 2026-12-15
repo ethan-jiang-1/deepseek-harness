@@ -29,7 +29,7 @@
 
 ### DSH 的具体取舍
 
-[历史配置来源决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-08-04-configuration-source-ownership.md)处理来源与优先级；后来的[profile 配置决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-09-19-profile-owned-live-configuration.md)进一步指出，独立 Settings 注册重复了 schema、默认值、持久化与通知，而且存储设置压过部署 overlay。历史 [#4587](https://github.com/deepseek-ai/deepseek-harness/pull/4587)于是让插件 Config 拥有配置，Settings 只投影可编辑字段并写回 profile，删除另一套 settings 文件实现。
+[历史配置来源决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-08-04-configuration-source-ownership.md)处理来源与优先级；后来的[profile 配置决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-19-profile-owned-live-configuration.md)进一步指出，独立 Settings 注册重复了 schema、默认值、持久化与通知，而且存储设置压过部署 overlay。历史 [#4587](https://github.com/deepseek-ai/deepseek-harness/pull/4587)于是让插件 Config 拥有配置，Settings 只投影可编辑字段并写回 profile，删除另一套 settings 文件实现。
 
 关键不是给两份配置加一个同步器，而是删除第二个业务配置来源。Note 也没有隐去代价：原来的跨 profile 偏好变成 profile 专属；恢复共享偏好需要明确的共享配置层和写入目的地。
 
@@ -43,7 +43,7 @@
 
 ### DSH 的具体取舍
 
-volatile 的历史 [#4579](https://github.com/deepseek-ai/deepseek-harness/pull/4579)合并提交保留了实现迭代说明：曾有独立的 `volatile-hmr` 插件，依赖 app boot 与 HMR 发出“配置已应用”信号，测试也要手工发信号；后来发现各条 Loader entry 配置协调路径本来就经过 `Entry.update`，于是把候选解析、普通有效值比较和引用提交收回该入口，并删除额外插件及通知接线。见[历史提交说明](https://github.com/deepseek-ai/deepseek-harness/commit/3f7016a4226777b2898eb1919f1527ab9915bbcd)及[当前决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-09-18-volatile-config-references.md)。
+volatile 的历史 [#4579](https://github.com/deepseek-ai/deepseek-harness/pull/4579)合并提交保留了实现迭代说明：曾有独立的 `volatile-hmr` 插件，依赖 app boot 与 HMR 发出“配置已应用”信号，测试也要手工发信号；后来发现各条 Loader entry 配置协调路径本来就经过 `Entry.update`，于是把候选解析、普通有效值比较和引用提交收回该入口，并删除额外插件及通知接线。见[历史提交说明](https://github.com/deepseek-ai/deepseek-harness/commit/3f7016a4226777b2898eb1919f1527ab9915bbcd)及[当前决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-18-volatile-config-references.md)。
 
 这是同一合并提交记录的开发过程，不应伪装成多个已独立发布的版本。它支持的结论是：团队最终减少了“每个入口都要记得做一次”的义务。
 
@@ -55,25 +55,25 @@ volatile 的历史 [#4579](https://github.com/deepseek-ai/deepseek-harness/pull/
 
 ## 三、动态字段是生命周期承诺，不能只按 UI 是否方便编辑来决定
 
-[volatile 决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-09-18-volatile-config-references.md)从一个具体问题出发：改参数就替换整个插件，会释放仍然有效的服务和 effects；另加 Settings 订阅又制造第二套动态配置。其选择是稳定引用、不可变快照，消费者按操作读取；普通配置仍沿原生命周期重新挂载。
+[volatile 决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-18-volatile-config-references.md)从一个具体问题出发：改参数就替换整个插件，会释放仍然有效的服务和 effects；另加 Settings 订阅又制造第二套动态配置。其选择是稳定引用、不可变快照，消费者按操作读取；普通配置仍沿原生命周期重新挂载。
 
 因此声明 `.volatile()` 前，要解释哪个资源继续有效、哪次操作开始使用新值，以及进行中的操作是否保留原参数。对超时、输出预算等操作参数可以按操作捕获；连接地址、资源身份或注册结构改变后是否还能复用旧实例，则需要具体判断。
 
 实战验收不能止于 `.get()` 返回新值。至少检查：实例和引用是否保持身份、下一次操作是否用新值、已开始操作是否遵守原语义、非法候选是否保留旧运行值、普通字段变化是否正确走原生命周期。对应真实 Loader 证据见[第三分篇](./03-repo-quality-practices.md)。
 
-这里也应考虑不必要的影响范围。[插件市场决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/feature/2026-10-02-plugin-market-discover.md)解释了为何不把市场字段放到正在管理安装任务的 plugin-manager 上：普通字段编辑会重挂它并中断工作；独立服务用额外包的成本换取配置隔离。这是需要消费路径证据的职责选择，不能简化成“字段越动态越好”或“服务越拆越好”。
+这里也应考虑不必要的影响范围。[插件市场决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/feature/2026-10-02-plugin-market-discover.md)解释了为何不把市场字段放到正在管理安装任务的 plugin-manager 上：普通字段编辑会重挂它并中断工作；独立服务用额外包的成本换取配置隔离。这是需要消费路径证据的职责选择，不能简化成“字段越动态越好”或“服务越拆越好”。
 
 ## 四、先筛选候选，再解析和比较有效值，最后提交
 
 Schemastery 的解析可能运行 transform、回写输入；Loader 还可能求值表达式。因此把“试着解析一次”当作无副作用的差异比较，会让一次配置编辑意外执行额外逻辑。
 
-volatile 的[历史提交](https://github.com/deepseek-ai/deepseek-harness/commit/3f7016a4226777b2898eb1919f1527ab9915bbcd)和[现行 Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-09-18-volatile-config-references.md)区分了两步：先依据 schema 元数据比较 raw 配置；只有符合即时更新条件时，再经过真实配置 hook 和校验，并确认普通有效值仍相同。不能仅因 raw 只改 volatile 字段，就忽略表达式依赖的普通值已变化。
+volatile 的[历史提交](https://github.com/deepseek-ai/deepseek-harness/commit/3f7016a4226777b2898eb1919f1527ab9915bbcd)和[现行 Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-18-volatile-config-references.md)区分了两步：先依据 schema 元数据比较 raw 配置；只有符合即时更新条件时，再经过真实配置 hook 和校验，并确认普通有效值仍相同。不能仅因 raw 只改 volatile 字段，就忽略表达式依赖的普通值已变化。
 
 可迁移的纪律是：**给比较、预览、验证和提交分别定义是否允许执行代码与改变状态。** 不要因为一个 API 名叫 validate、dump 或 diff，就假定它是纯函数。转换函数尽量保持无副作用；需要副作用的业务动作放到有明确所有者的执行阶段。具体解析陷阱见[第一分篇](./01-schema-and-validation.md)。
 
 ## 五、不要让“生成了结果”冒充“结果足以作判断”
 
-JSON Schema 投影的历史 [#4705](https://github.com/deepseek-ai/deepseek-harness/pull/4705)面对的困难不是缺少字段映射，而是原生解析含有静态 schema 无法忠实表达的行为。[决定记录](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/feature/2026-09-20-config-schema-dump-validation-policy.md)拒绝执行 transform 来模拟全部原生行为；选择放宽无法精确表达的部分、记录 limitation，并让不完整投影以非零状态报告。
+JSON Schema 投影的历史 [#4705](https://github.com/deepseek-ai/deepseek-harness/pull/4705)面对的困难不是缺少字段映射，而是原生解析含有静态 schema 无法忠实表达的行为。[决定记录](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/feature/2026-09-20-config-schema-dump-validation-policy.md)拒绝执行 transform 来模拟全部原生行为；选择放宽无法精确表达的部分、记录 limitation，并让不完整投影以非零状态报告。
 
 其根本考虑是编辑器和 Agent 会把机器输出作为后续决策依据。一个合法 JSON 文档不等于完整验证器；仅写一条容易忽略的 warning，可能让调用者把近似结果当成权威。
 
@@ -81,7 +81,7 @@ JSON Schema 投影的历史 [#4705](https://github.com/deepseek-ai/deepseek-harn
 
 ## 六、失败保证要有范围；更强的自动恢复也有长期成本
 
-[非事务 Loader 决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/simplification/2026-09-09-nontransactional-loader.md)记录了一次反向取舍：通用事务重载要长期承担候选导入、生命周期等待、恢复和 Include 序列化等复杂性，因此撤回这套机制，由需要启动成功的消费者在等待结束后明确审计激活结果。见[消费者适配历史提交](https://github.com/deepseek-ai/deepseek-harness/commit/fac0a9181fad869dc5c9b48e1be424f96a6c81ed)。
+[非事务 Loader 决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/simplification/2026-09-09-nontransactional-loader.md)记录了一次反向取舍：通用事务重载要长期承担候选导入、生命周期等待、恢复和 Include 序列化等复杂性，因此撤回这套机制，由需要启动成功的消费者在等待结束后明确审计激活结果。见[消费者适配历史提交](https://github.com/deepseek-ai/deepseek-harness/commit/fac0a9181fad869dc5c9b48e1be424f96a6c81ed)。
 
 这不是“回滚不好”。它说明团队按维护成本收窄了 Loader 的保证，而不是在另一层换名字重建同一套事务；Settings 对自己写入的 patch 做恢复，仍是另一个有明确范围的责任。不能从局部恢复推导整棵树或外部副作用都可回滚。
 
@@ -91,7 +91,7 @@ JSON Schema 投影的历史 [#4705](https://github.com/deepseek-ai/deepseek-harn
 
 ### 具体看一个通知失败：为什么不能把提交和业务完成混为一谈
 
-Loader 的即时更新先校验完整候选、更新所有引用，再发 `loader/volatile-update` 通知。如果监听器失败，[实现](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/loader/src/config/entry.ts#L181)记录错误，不撤销已提交值；[volatile 决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-09-18-volatile-config-references.md)也明确监听器完成不是提交条件。因此某个消费者若想收到通知后重建连接，不能仅凭“收到事件”就报告连接重建完成，更不能假定自己抛错会把所有配置恢复原样。
+Loader 的即时更新先校验完整候选、更新所有引用，再发 `loader/volatile-update` 通知。如果监听器失败，[实现](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/loader/src/config/entry.ts#L181)记录错误，不撤销已提交值；[volatile 决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-18-volatile-config-references.md)也明确监听器完成不是提交条件。因此某个消费者若想收到通知后重建连接，不能仅凭“收到事件”就报告连接重建完成，更不能假定自己抛错会把所有配置恢复原样。
 
 对按操作读取的超时，消费者可以在新操作解析时取得当前值。对需要重建资源的字段，则要先判断它是否适合即时更新；若确需独立重配置操作，负责资源的服务还要定义完成、失败和降级状态。这里吸取的是[错误处理 Skill](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-error-handling/SKILL.md)的判断：捕获异常只限制异常传播，状态是否恢复只能由拥有它的组件确认。不能用“已经 catch 并写日志”代替对运行结果的解释。
 

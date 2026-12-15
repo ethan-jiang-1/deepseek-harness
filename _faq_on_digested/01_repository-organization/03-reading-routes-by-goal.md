@@ -30,7 +30,7 @@
 2. **看主循环核心契约与驱动**：先读 [`packages/core/agent/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/agent/README.md) 认清公共 `Agent` 接口与 `agent/*` 实时事件，再进 [`packages/core/agent-loop/`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/agent-loop/README.md) 对照 `architecture.md` 里的 Turn 流程图：
    - 一轮对话（`turn/start → turn/end`）内含零到多个模型请求步（`step/start → step/end`）；
    - 每一步依次经过 `agent/pre-step`（认领并允许拦截改写输入）→ 组装系统提示词与工具 Schema → `agent/request`（解析路由）→ `llm/stream`（流式请求模型并落定 `assistant/message`）→ `tools/pre-execute → tools/execute → tools/post-execute`（执行工具并记下 `tool/result`）。
-3. **看上下文怎么从日志精确重建**：读 [`packages/core/session/`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/session/README.md) 里的 `SessionEventMap` 与 `deriveMessages()`。记住 `model-visible ⟺ logged` 铁律——模型请求里的每一个字都由会话日志投影而来；想查某个事件由谁写入、被谁消费，直接翻自动生成的 [`docs/event-producer-consumer.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/event-producer-consumer.md) 和 [`docs/persistence-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/persistence-catalog.md)。
+3. **看上下文怎么从日志精确重建**：读 [`packages/core/session/`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/session/README.md) 里的 `SessionEventMap` 与 `deriveMessages()`。记住 `model-visible ⟺ logged` 铁律——模型请求里的每一个字都由会话日志投影而来；想查某个事件由谁写入、被谁消费，直接翻 [`docs/persistence-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/persistence-catalog.md) 与 `pnpm gen-doc-graphs --print=event-producer-consumer` 的输出。
 
 ```sh
 # 查某个会话事件或生命周期事件在全仓的写入点与监听点

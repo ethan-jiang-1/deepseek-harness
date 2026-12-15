@@ -26,11 +26,11 @@
 | 移除冗余 `session.expected.jsonl`，确立单一会话日志同时充当回放输入与期望输出 | [`2026-06-20-remove-redundant-snapshot-log-expected-output.md`（历史归档）](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/testing/2026-06-20-remove-redundant-snapshot-log-expected-output.md) |
 | 用 overlay 补丁取代维护两份近似配置，防止 live 配置与 snapshot 配置静默漂移 | [`2026-07-04-single-source-acp-replay-config.md`（历史归档）](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/testing/2026-07-04-single-source-acp-replay-config.md) |
 | 请求头（系统提示词与工具 Schema）按类提取至可读 sidecar，否决哈希瘦身以保护可重建性 | [`2026-07-06-pin-request-header-content-in-one-scenario.md`（历史归档）](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/testing/2026-07-06-pin-request-header-content-in-one-scenario.md) |
-| Web 浏览器快照车道设计，否决浏览器侧 SSE 拦截与假 `DEEPSEEK_BASE_URL` HTTP 服务 | [`2026-07-24-web-gui-browser-e2e-lane.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/testing/2026-07-24-web-gui-browser-e2e-lane.md) |
+| Web 浏览器快照车道设计，否决浏览器侧 SSE 拦截与假 `DEEPSEEK_BASE_URL` HTTP 服务 | [`2026-07-24-web-gui-browser-e2e-lane.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/testing/2026-07-24-web-gui-browser-e2e-lane.md) |
 | 提交夹具省略顶层 `seq`/`time` 包络、回放时合成，减少插入事件引发的无意义重编号 diff | [`2026-08-18-session-snapshot-envelope-projection.md`（历史归档）](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/testing/2026-08-18-session-snapshot-envelope-projection.md) |
-| 会话快照语料治理，以及“同一份文件两用会一致重现错误模型脚本”的残余风险声明 | [`2026-08-24-session-log-snapshot-corpus.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/testing/2026-08-24-session-log-snapshot-corpus.md) |
+| 会话快照语料治理，以及“同一份文件两用会一致重现错误模型脚本”的残余风险声明 | [`2026-08-24-session-log-snapshot-corpus.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/testing/2026-08-24-session-log-snapshot-corpus.md) |
 | 已发布会话格式的不可变世代与相邻迁移校验 | [`2026-08-31-released-session-format-migrations.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-08-31-released-session-format-migrations.md) · [`docs/session-format-status.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/session-format-status.md) |
-| 真模型 e2e 在无密钥 CI 下自动跳过的策略说明 | [`2026-06-19-real-api-e2e-ci.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/testing/2026-06-19-real-api-e2e-ci.md) |
+| 真模型 e2e 在无密钥 CI 下自动跳过的策略说明 | [`2026-06-19-real-api-e2e-ci.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/testing/2026-06-19-real-api-e2e-ci.md) |
 
 ---
 

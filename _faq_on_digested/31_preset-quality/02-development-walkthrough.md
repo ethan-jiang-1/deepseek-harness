@@ -37,7 +37,7 @@
 
 ### 先分配文字与代码的拥有位置
 
-DSH 对模型指引也划分责任：角色职责属于 persona，单工具的语义和选择条件属于工具描述，跨调用习惯由相应插件贡献提示词段落，当前目录等运行事实由拥有该状态的服务提供。这样卸载工具或更换实现时，不必逐个修补角色文字。`standard` 的 `{{model}}` 也取自实际 Agent 路由，避免手写名称后失真。[指引归属的理由](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-07-05-prompt-variables-and-tool-guidance-ownership.md)、[当前组装实现](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/system-prompt/src/index.ts)。
+DSH 对模型指引也划分责任：角色职责属于 persona，单工具的语义和选择条件属于工具描述，跨调用习惯由相应插件贡献提示词段落，当前目录等运行事实由拥有该状态的服务提供。这样卸载工具或更换实现时，不必逐个修补角色文字。`standard` 的 `{{model}}` 也取自实际 Agent 路由，避免手写名称后失真。[指引归属的理由](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-07-05-prompt-variables-and-tool-guidance-ownership.md)、[当前组装实现](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/system-prompt/src/index.ts)。
 
 对应到开发动作：shell 限制变化，修改工具定义和执行实现，并验收最终说明；角色是否应提交审查报告变化，再改 persona 或方法。不要让角色文字承担所有底层工具的同步义务。
 

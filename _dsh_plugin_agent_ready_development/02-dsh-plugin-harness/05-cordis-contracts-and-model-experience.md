@@ -24,7 +24,7 @@ Coding agent 最顽固的坏习惯是在 `.ts` 文件顶层随手写 `let active
 
 ## 契约三：看清五种事件分发模式，协作式 Waterfall 必须 `return next()`
 
-Cordis 事件并非只有“广播通知”一种语义。插件注册监听器或派发自定义事件前，必须先查清生成的事件目录（[`docs/event-producer-consumer.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/event-producer-consumer.md)）中该事件的 `@mode` 契约：
+Cordis 事件并非只有“广播通知”一种语义。插件注册监听器或派发自定义事件前，必须先查清生成的事件目录（`pnpm gen-doc-graphs --print=event-producer-consumer`）中该事件的 `@mode` 契约：
 
 | 分发模式（`@mode`） | 是否异步等待（Awaited） | 执行顺序与返回值语义 | 插件监听器的核心义务 |
 |---|---|---|---|

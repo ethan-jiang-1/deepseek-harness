@@ -12,7 +12,7 @@
   - 远程控制面与首次启动默认工作区策略：[`packages/api/workspace-controller/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/api/workspace-controller/README.md)
 - **会话工作目录、沙箱边界与持久化布局**
   - 会话有效工作目录子系统（`ctx.workingDirectory`）：[`docs/subsystems/working-directory.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/working-directory.md)
-  - 工作目录服务与模型切换工具：[`packages/session/working-directory/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/session/working-directory/README.md)、[`packages/session/tool-working-directory/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/session/tool-working-directory/README.md)
+  - 工作目录服务与模型切换工具：[`packages/session/working-directory/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/session/working-directory/README.md)、[`packages/context/working-directory-context/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/context/working-directory-context/README.md)（0.3.0：`working_directory` 工具删除，改由 working-directory-context 提供 cwd 行）
   - 文件沙箱策略与 `workspaceRoot` 解析优先级：[`docs/subsystems/sandbox.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/sandbox.md)、[`packages/sandbox/sandbox-policy/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/sandbox/sandbox-policy/README.md)
   - 会话头（`SessionHeader`）、存储域与对话视图装配：[`docs/subsystems/persistence.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/persistence.md)、[`packages/session/session-persistence-jsonl/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/session/session-persistence-jsonl/README.md)、[`docs/subsystems/storage.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/storage.md)、[`docs/subsystems/conversation.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/conversation.md)
 
@@ -38,11 +38,11 @@
 
 ## 三、关键历史决策记录（Agent Notes）与延伸 FAQ
 
-- 为什么把侧栏从早期“按 `cwd` 推导的纯视觉分组”改为独立的存储域实体：[`.agents/notes/proposed/architecture/2026-07-24-domain-kv-storage-and-workspace.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/proposed/architecture/2026-07-24-domain-kv-storage-and-workspace.md)
+- 为什么把侧栏从早期“按 `cwd` 推导的纯视觉分组”改为独立的存储域实体：[`.agents/notes/implemented/architecture/2026-07-24-domain-kv-storage-and-workspace.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-07-24-domain-kv-storage-and-workspace.md)
 - 首次启动历史扫描（`bootstrap`）与 GUI 排序产品流（历史归档记录）：[`.agents/notes/archived/feature/2026-07-25-workspace-ui-product-flow.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/feature/2026-07-25-workspace-ui-product-flow.md)
 - 为什么删除工作区必须是非破坏性的，且启动时不静默清理未引用记录（历史归档记录）：[`.agents/notes/archived/feature/2026-07-27-workspace-registration-deletion.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/feature/2026-07-27-workspace-registration-deletion.md)
 - 首次使用自动初始化 `default-workspace` 的生命周期边界（历史归档记录）：[`.agents/notes/archived/feature/2026-09-20-default-workspace.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/feature/2026-09-20-default-workspace.md)
-- 归档会话前检查并可选停止在途活动任务：[`.agents/notes/implemented/feature/2026-09-21-archive-stops-running-session-work.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/feature/2026-09-21-archive-stops-running-session-work.md)
+- 归档会话前检查并可选停止在途活动任务：[`.agents/notes/archived/feature/2026-09-21-archive-stops-running-session-work.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/feature/2026-09-21-archive-stops-running-session-work.md)
 - 延伸阅读：`$DSH_HOME` 目录结构与测试双环境隔离见 [FAQ 23](../23_standalone-vs-web-release-forms/answer.md)；各 capability seam 角色分工见 [FAQ 08](../08_plugin-seam-maturity/answer.md)。
 
 ---

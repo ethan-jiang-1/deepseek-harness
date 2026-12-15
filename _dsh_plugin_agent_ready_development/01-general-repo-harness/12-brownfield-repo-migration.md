@@ -62,11 +62,11 @@ DSH 主仓在演进过程中同样面对过完全相同的跨数十个包的存�
 >
 > **Allow whole files or a repository-wide count.** Rejected because either permits a new assertion to replace a removed one. The baseline identifies each existing assertion and rejects increased occurrence counts.
 >
-> — DSH [`Prohibit new assertions to unknown` Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/process/2026-09-19-no-unknown-casts.md#alternatives-considered)。这两段否决理由一针见血：**等全仓清零再开检查**会把门禁无限期拖死；而**按全仓总次数设上限（如 `maxWarnings: 180`）或按整文件豁免**则会留下致命的“债务置换漏洞”——Agent 在 A 文件删了 1 个旧违规，转手在 B 文件新写 1 个违规，总计数还是 180，门禁居然绿灯放行！
+> — DSH [`Prohibit new assertions to unknown` Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-09-19-no-unknown-casts.md#alternatives-considered)。这两段否决理由一针见血：**等全仓清零再开检查**会把门禁无限期拖死；而**按全仓总次数设上限（如 `maxWarnings: 180`）或按整文件豁免**则会留下致命的“债务置换漏洞”——Agent 在 A 文件删了 1 个旧违规，转手在 B 文件新写 1 个违规，总计数还是 180，门禁居然绿灯放行！
 
 > Existing assertions have an exact baseline keyed by repository-relative path, a SHA-256 digest of the assertion's syntax tokens, and occurrence count. Baseline edits may only delete entries or decrease counts; reviewers must reject added files, new fingerprints, and increased counts. New or changed assertions outside the baseline and stale baseline entries fail the check; a file-wide allowance or a count budget cannot authorize replacement debt. `--prune` mechanically removes entries or reduces counts and refuses to write while new violations exist. There is no command that adds new exceptions.
 >
-> — DSH [`Prohibit new assertions to unknown` Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/process/2026-09-19-no-unknown-casts.md#decision)。
+> — DSH [`Prohibit new assertions to unknown` Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-09-19-no-unknown-casts.md#decision)。
 
 ### 开箱即用：语言无关的精确指纹单调棘轮脚本（`scripts/ratchet-check.mjs`）
 
@@ -171,6 +171,6 @@ console.log(`Ratchet gate passed (${current.size} legacy fingerprint(s) frozen, 
 
 ## 证据入口
 
-- DSH [`Prohibit new assertions to unknown` Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/process/2026-09-19-no-unknown-casts.md) 与 [`scripts/verify-no-unknown-casts.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-no-unknown-casts.ts)：存量历史债精确语法指纹基线、禁止整文件/总数置换、仅提供 `--prune` 单向收紧而无扩容后门的工业实证。
+- DSH [`Prohibit new assertions to unknown` Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-09-19-no-unknown-casts.md) 与 [`scripts/verify-no-unknown-casts.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-no-unknown-casts.ts)：存量历史债精确语法指纹基线、禁止整文件/总数置换、仅提供 `--prune` 单向收紧而无扩容后门的工业实证。
 - DSH [`Mechanical quality gates over prose guidelines` 已归档 Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-06-11-quality-gates.md) 与 [`docs/testing.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/testing.md)：优先用确定性门禁替代散文劝导、真实入口组装测试与负例控制（Prove-Red）准则。
 - DSH [`docs/architecture.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.md) 与 [`.agents/skills/`](https://github.com/deepseek-ai/deepseek-harness/tree/master/.agents/skills)：“新行为挂在哪里”权威路由表与从高频复杂判断沉淀按需加载工作流的实践样本。

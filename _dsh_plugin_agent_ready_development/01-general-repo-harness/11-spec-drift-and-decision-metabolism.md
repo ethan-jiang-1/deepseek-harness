@@ -76,10 +76,10 @@
 
 | 真实演进场景 | 具体架构转向事件 | 仓库记忆的实际处置方式 |
 |---|---|---|
-| **诱人提案被否决** | 用运行时 Schema 注册表替代编译期类型事件映射的提案经评估被拒 | 迁入 [`rejected/architecture/2026-06-16-typed-event-schemas.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/rejected/architecture/2026-06-16-typed-event-schemas.md)，作为阻止后人重走动态事件老路的长期护栏 |
-| **跨篇部分取代** | 实验包依赖策略仅接管另一篇通用依赖政策中的包选型子条款 | 新篇 [`2026-10-14-experimental-dependency-policy.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/process/2026-10-14-experimental-dependency-policy.md) 头部精确划定取代边界，明确保留原篇其余条款继续生效 |
-| **底层机制整体换代** | CLI 源码直跑方案从 Node 原生 TypeScript 模式切换为 `tsx/esm` 钩子 | 现行篇 [`2026-07-29-dsh-source-launch-tsx-esm.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-07-29-dsh-source-launch-tsx-esm.md) 接管权威叙述，旧篇迁入 [`archived/`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-07-28-dsh-native-typescript-source-launch.md) 互链备查 |
-| **已交付重量级组件退役** | PR #3339（2026-08-31，`refactor(session)!: remove SQLite persistence backend`）彻底移除第一方 SQLite 会话存储后端 | 旧设计记录封存归档；后继篇 [`2026-08-30-jsonl-only-session-persistence.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/simplification/2026-08-30-jsonl-only-session-persistence.md) 完整记录原始动机、放弃的能力与未来重新引入的硬前提 |
+| **诱人提案被否决** | 用运行时 Schema 注册表替代编译期类型事件映射的提案经评估被拒 | 迁入 `rejected/architecture/2026-06-16-typed-event-schemas.md`（0.3.0 已删除，历史见提交 `a7a5be1703`），作为阻止后人重走动态事件老路的长期护栏 |
+| **跨篇部分取代** | 实验包依赖策略仅接管另一篇通用依赖政策中的包选型子条款 | 新篇 [`2026-10-14-experimental-dependency-policy.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-10-14-experimental-dependency-policy.md) 头部精确划定取代边界，明确保留原篇其余条款继续生效 |
+| **底层机制整体换代** | CLI 源码直跑方案从 Node 原生 TypeScript 模式切换为 `tsx/esm` 钩子 | 现行篇 [`2026-07-29-dsh-source-launch-tsx-esm.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-07-29-dsh-source-launch-tsx-esm.md) 接管权威叙述，旧篇迁入 [`archived/`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-07-28-dsh-native-typescript-source-launch.md) 互链备查 |
+| **已交付重量级组件退役** | PR #3339（2026-08-31，`refactor(session)!: remove SQLite persistence backend`）彻底移除第一方 SQLite 会话存储后端 | 旧设计记录封存归档；后继篇 [`2026-08-30-jsonl-only-session-persistence.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/simplification/2026-08-30-jsonl-only-session-persistence.md) 完整记录原始动机、放弃的能力与未来重新引入的硬前提 |
 | **上线特性次日回滚** | PR #3906 引入的性能变更在次日由 PR #4442（2026-09-17）整体回滚 | 随该特性新建的记录与实现代码一并移除，同日将此前被归档的前序记录按原内容恢复回活跃区 |
 
 而在存量控容方面，DSH 在归档轮 PR #3548（2026-09-05 合并，`docs(notes): archive low-future-value Agent Notes`）中执行了一次教科书级的大规模新陈代谢：单次将 **453 组**已完成使命的三件套（逾 41.7 万英文词）迁入冻结归档树、否决 **7 篇**前提已失效的悬空提案、删除 **2 篇**已无警示意义的过时否决记录，仅在活跃区留下真正仍在约束未来架构演进的精干核心。

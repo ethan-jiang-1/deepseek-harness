@@ -51,15 +51,15 @@
 ## 四、真实架构转向案例核验路径与 Git 命令
 
 - **工作树直接可读的转向记录**
-  - 部分取代并保留其余决定：[`.agents/notes/implemented/process/2026-10-14-experimental-dependency-policy.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/process/2026-10-14-experimental-dependency-policy.md)
-  - 启动机制切换互链与幸存条款点名：[`.agents/notes/implemented/architecture/2026-07-29-dsh-source-launch-tsx-esm.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-07-29-dsh-source-launch-tsx-esm.md)、[`.agents/notes/archived/architecture/2026-07-28-dsh-native-typescript-source-launch.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-07-28-dsh-native-typescript-source-launch.md)
+  - 部分取代并保留其余决定：[`.agents/notes/archived/process/2026-10-14-experimental-dependency-policy.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-10-14-experimental-dependency-policy.md)
+  - 启动机制切换互链与幸存条款点名：[`.agents/notes/archived/architecture/2026-07-29-dsh-source-launch-tsx-esm.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-07-29-dsh-source-launch-tsx-esm.md)、[`.agents/notes/archived/architecture/2026-07-28-dsh-native-typescript-source-launch.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-07-28-dsh-native-typescript-source-launch.md)
   - 完全取代合并删除旧篇并继承顺序保证：[`.agents/notes/implemented/architecture/2026-08-27-adjacent-agent-steer-messaging.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-08-27-adjacent-agent-steer-messaging.md)
   - 砍掉整条产品支线、删提案并写明重议条件：[`.agents/notes/archived/simplification/2026-08-11-remove-sdk-project-toolchain.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/simplification/2026-08-11-remove-sdk-project-toolchain.md)
 
 ```sh
 # 1. 移除第一方 SQLite 持久化后端：旧 Note 归档、新篇接管并写明代价与重开条件
 git show --stat 4553c9d957
-git show 4553c9d957 -- .agents/notes/implemented/simplification/2026-08-30-jsonl-only-session-persistence.md
+git show 4553c9d957 -- .agents/notes/archived/simplification/2026-08-30-jsonl-only-session-persistence.md
 
 # 2. 提案挂起 11 周后否决（进 rejected/），并一次性归档 453 组已完成三件套
 git log -1 a7a5be1703

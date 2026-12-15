@@ -38,7 +38,7 @@
    - 顶层 `docs/architecture.md`、`packages/README.md` 与 `tsconfig` / `knip` 工程配置；
    - 把提案从 `proposed/` 移入 `implemented/`。
 3. **后续随制度演进保持现行态**
-   当时早期 RFC 移入 `implemented/` 时还没强制改写章节标题；后来仓库统一格式门禁（[`e6fad266a6`](https://github.com/deepseek-ai/deepseek-harness/commit/e6fad266a6)）把它改写成现在式的 `Decision / Consequences`，再经 [`e8eddc7ef8`](https://github.com/deepseek-ai/deepseek-harness/commit/e8eddc7ef8) 迁入如今的 [`.agents/notes/implemented/architecture/2026-06-24-web-capability-seam.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-06-24-web-capability-seam.md)，至今仍是 `ctx.web` 架构取舍的活档案。
+   当时早期 RFC 移入 `implemented/` 时还没强制改写章节标题；后来仓库统一格式门禁（[`e6fad266a6`](https://github.com/deepseek-ai/deepseek-harness/commit/e6fad266a6)）把它改写成现在式的 `Decision / Consequences`，再经 [`e8eddc7ef8`](https://github.com/deepseek-ai/deepseek-harness/commit/e8eddc7ef8) 迁入如今的 [`.agents/notes/archived/architecture/2026-06-24-web-capability-seam.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-06-24-web-capability-seam.md)，至今仍是 `ctx.web` 架构取舍的活档案。
 
 （顺带一提：不管是案例一还是案例二，当时的 GitHub Issue 讨论、PR 评审意见以及会话里用没用过 `/plan`，都不存在本地 Git 对象树里——研究仓库历史时，Git 能实锤的是提交切片本身，远端协作页的细节必须查 GitHub 记录，不能硬猜。）
 

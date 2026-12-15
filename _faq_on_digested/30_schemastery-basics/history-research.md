@@ -10,25 +10,25 @@
 
 ## 演进链一：Settings 从独立配置来源，变成 profile 的编辑投影
 
-**问题。** 冻结的 [user-settings seam Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-07-28-user-settings-seam.md#L10-L29) 记录了早期动机：个人偏好缺少统一写入者，构造时读取的插件也无法从普通更新中得到实时值，因此设置服务单独负责存储、校验和传播。它当时明确否决“直接写 Include”作为用户层，理由是用户偏好应该跨组合存续。后来的 [configuration source ownership Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-08-04-configuration-source-ownership.md#L21-L32) 却暴露这个选择的代价：Settings 只能看到已合成的 entry config，不能区分 bundle、用户 patch 和命令行 overlay，存储偏好因此压在全部组合输入之上。
+**问题。** 冻结的 [user-settings seam Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-07-28-user-settings-seam.md#L10-L29) 记录了早期动机：个人偏好缺少统一写入者，构造时读取的插件也无法从普通更新中得到实时值，因此设置服务单独负责存储、校验和传播。它当时明确否决“直接写 Include”作为用户层，理由是用户偏好应该跨组合存续。后来的 [configuration source ownership Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-08-04-configuration-source-ownership.md#L21-L32) 却暴露这个选择的代价：Settings 只能看到已合成的 entry config，不能区分 bundle、用户 patch 和命令行 overlay，存储偏好因此压在全部组合输入之上。
 
-**直接记录的决定与取舍。** 历史提交 [601d6761e49b2d93762332cffb832b95bda22f52](https://github.com/deepseek-ai/deepseek-harness/commit/601d6761e49b2d93762332cffb832b95bda22f52)（#4587）删除独立 settings-file provider，让插件 Config 拥有字段类型、默认值和实时性，Settings 只生成可编辑视图，config-editor 写活动 profile，再走普通 Loader 协调。该提交新增的 [profile-owned Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-09-19-profile-owned-live-configuration.md#L7-L23) 明说拒绝“保留第二份存储再加 adapter”：那仍需处理两个持久化文档在并发写入与重启后的胜负。它也明确放弃了原先跨 profile 的全局偏好；共享偏好若再出现，需要显式共享 Cordis 层和写入目标。
+**直接记录的决定与取舍。** 历史提交 [601d6761e49b2d93762332cffb832b95bda22f52](https://github.com/deepseek-ai/deepseek-harness/commit/601d6761e49b2d93762332cffb832b95bda22f52)（#4587）删除独立 settings-file provider，让插件 Config 拥有字段类型、默认值和实时性，Settings 只生成可编辑视图，config-editor 写活动 profile，再走普通 Loader 协调。该提交新增的 [profile-owned Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-19-profile-owned-live-configuration.md#L7-L23) 明说拒绝“保留第二份存储再加 adapter”：那仍需处理两个持久化文档在并发写入与重启后的胜负。它也明确放弃了原先跨 profile 的全局偏好；共享偏好若再出现，需要显式共享 Cordis 层和写入目标。
 
 **可执行保护。** 该提交中的真实 profile 测试同时检查：写入后真实消费者变化且 fiber 身份保持；销毁并重启后恢复相同值；两个实例互不影响；高优先级 home 层会遮蔽修改时拒写且文件不变；两个相同 revision 的并发写只有一个成功；编辑其他字段后原始表达式仍存活。对应断言见 [configuration tests](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/settings/settings/tests/configuration.spec.ts#L9-L76)。执行写入的 [config-editor](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/config-editor/src/index.ts#L87-L153) 在锁内重读、协调、校验，先检查最终合成结果是否等于候选，再持久化。
 
-**限度。** “单一来源”不等于字段级继承完美。Note 明说 patch `config` 替换整个 entry：一次局部编辑会把当时的普通字段和所有 volatile 字段写入 profile，后续 bundle 对这些字段的变更因此被固定，直到移除整个 config override；整个 entry reset 与单字段 reset 的后果不同。见 [完整替换的代价](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-09-19-profile-owned-live-configuration.md#L15-L23)。旧文档的导入策略也选择先改名再写入，拒绝的 section 保留在改名文件中，不能把它理解为所有 section 原子迁移。
+**限度。** “单一来源”不等于字段级继承完美。Note 明说 patch `config` 替换整个 entry：一次局部编辑会把当时的普通字段和所有 volatile 字段写入 profile，后续 bundle 对这些字段的变更因此被固定，直到移除整个 config override；整个 entry reset 与单字段 reset 的后果不同。见 [完整替换的代价](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-19-profile-owned-live-configuration.md#L15-L23)。旧文档的导入策略也选择先改名再写入，拒绝的 section 保留在改名文件中，不能把它理解为所有 section 原子迁移。
 
 **推断与可迁移实践。** 新插件先定义“哪份文档拥有这个值、谁有权写、哪一层可以盖过它”，再做设置页。优先把表单设计为已有配置的编辑者，而非增加第二个业务配置服务；若确需全局偏好，明确为独立共享层。测试必须同时覆盖保存、运行中消费与重启，且至少给出一个“保存会无效，所以拒写”的反例。选择整对象覆盖时，把继承被固定的代价视为产品行为。
 
 ## 演进链二：volatile 从额外 watcher 协议，收敛到 Entry.update 的提交点
 
-**问题。** 改操作期参数若必须替换插件，会销毁仍有效的服务和 effects；另造 settings 订阅 API 又迫使每个消费者接入第二套实时配置语义。见 [volatile Note 的问题与替代方案](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-09-18-volatile-config-references.md#L7-L25)。
+**问题。** 改操作期参数若必须替换插件，会销毁仍有效的服务和 effects；另造 settings 订阅 API 又迫使每个消费者接入第二套实时配置语义。见 [volatile Note 的问题与替代方案](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-18-volatile-config-references.md#L7-L25)。
 
 **直接记录的决定与演进。** 历史提交 [3f7016a4226777b2898eb1919f1527ab9915bbcd](https://github.com/deepseek-ai/deepseek-harness/commit/3f7016a4226777b2898eb1919f1527ab9915bbcd)（#4579）的 squash 正文保留了关键中间方案：先做 opt-in volatile-hmr 插件，再删除它。正文给出的原因很具体：独立插件需要“配置已应用”信号，app-boot 与 HMR 各发一次，测试还要手动发；各条 Loader entry 配置协调路径本已经过 `Entry.update`，提交应放在那里；直接 `fiber.update()` 仍保留不同语义。最终把原始差异比较与真正解析分开：比较只读 schema 元数据；候选通过 `internal/config` 和完整校验后，普通有效值仍相等才提交引用，再通知所属 fiber。不能仅靠原始普通字段未改就断定实例可以保持，因为表达式外部依赖可能已变。
 
 **可执行保护。** [Loader 生命周期测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/loader-volatile-update.spec.ts#L56-L107) 检查引用身份、另一实例不变、所有引用在一次事件前已提交、非法候选不改运行值、混合更新销毁旧实例。更关键的是 [无 HMR 的 profile／Group／Include 路径](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/loader-volatile-update.spec.ts#L420-L471) 也保持实例；[普通表达式有效值变化](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/loader-volatile-update.spec.ts#L510-L560) 则必须重挂。这些断言区分了“实现依赖一个 watcher”与“所有更新入口都遵守同一策略”。
 
-**限度。** 这只是满足条件的配置提交，不是通用热替换或全树事务。非法候选可留在 raw config，运行引用仍保持旧值；后续重新激活会再次面对它。普通字段变化、依赖／隔离替换、直接 `fiber.update()` 保留各自生命周期。通知监听器不是提交成功的参与者，监听失败只记录；普通 transform 每次生成新类实例也可能导致重挂。见 [明确列出的后果](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-09-18-volatile-config-references.md#L27-L33)。
+**限度。** 这只是满足条件的配置提交，不是通用热替换或全树事务。非法候选可留在 raw config，运行引用仍保持旧值；后续重新激活会再次面对它。普通字段变化、依赖／隔离替换、直接 `fiber.update()` 保留各自生命周期。通知监听器不是提交成功的参与者，监听失败只记录；普通 transform 每次生成新类实例也可能导致重挂。见 [明确列出的后果](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-18-volatile-config-references.md#L27-L33)。
 
 **推断与可迁移实践。** 新插件先区分“资源构造参数”与“每次操作读取的参数”，仅后者适合 volatile。可以长期持有引用，值只在一次操作内捕获。审查框架时，数一数有多少调用者需要记得发“更新完成”事件：若它们最终已汇入同一个更新操作，把提交和通知放在那里。保护测试应断言实例／引用身份及通知时序，而不仅断言新值；还要包含相同 raw 表达式得到不同有效值的反例。
 
@@ -36,7 +36,7 @@
 
 **问题。** Schemastery 校验可执行 transform、改写容器输入并传播 lazy 元数据。只看静态声明而生成看似精确的 JSON Schema，可能误拒原生接受的输入，也可能让编辑器／Agent 把不完整结果当成权威。
 
-**直接记录的决定与替代方案。** 历史提交 [8c2ff685d45a06ebddd471f06bce4006d7884ce5](https://github.com/deepseek-ai/deepseek-harness/commit/8c2ff685d45a06ebddd471f06bce4006d7884ce5)（#4705）新增投影器及 [validation-policy Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/feature/2026-09-20-config-schema-dump-validation-policy.md#L7-L27)，提交正文记载对 effectful 校验的修正。Note 明确选择：无法静态模拟的变更机制采用放宽并报告 limitation；部分结果仍输出可用 schema，但 `complete: false` 且退出 1；发现过程覆盖 disabled 声明，而不把“能启动”当“声明完整”。拒绝执行 transform 或模拟其写回次序，因为那会运行插件代码并把 projector 绑到原生内部实现。
+**直接记录的决定与替代方案。** 历史提交 [8c2ff685d45a06ebddd471f06bce4006d7884ce5](https://github.com/deepseek-ai/deepseek-harness/commit/8c2ff685d45a06ebddd471f06bce4006d7884ce5)（#4705）新增投影器及 [validation-policy Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/feature/2026-09-20-config-schema-dump-validation-policy.md#L7-L27)，提交正文记载对 effectful 校验的修正。Note 明确选择：无法静态模拟的变更机制采用放宽并报告 limitation；部分结果仍输出可用 schema，但 `complete: false` 且退出 1；发现过程覆盖 disabled 声明，而不把“能启动”当“声明完整”。拒绝执行 transform 或模拟其写回次序，因为那会运行插件代码并把 projector 绑到原生内部实现。
 
 **可执行保护。** [union 反例测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/app-boot/tests/schemastery-json-schema.spec.ts#L209-L233) 构造第一分支 transform 将字符串改成数字、随后分支失败，第二分支再因这个改写而成功的输入；投影时回调不得执行，结果必须容纳该输入并说明限制。紧邻的普通 default 反例确认没有写回时不应滥用同样的放宽。历史提交还新增 [CLI 真实入口验收](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/dump-config-schema.expected.e2e.ts)：插件 apply／构造器和表达式设为会抛错的探针，验证没有启动插件；用 Ajv 检查输出以及正反配置；对 partial 结果同时断言可解析 stdout、非零退出和诊断。收集器的 [disabled 与不执行校验测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/app-boot/tests/config-schema.spec.ts#L131-L213) 进一步固定发现语义。
 
@@ -50,7 +50,7 @@
 
 **直接记录的决定与替代方案。** 历史提交 [8c146d978fef1874747b03d9580db1b56d09212f](https://github.com/deepseek-ai/deepseek-harness/commit/8c146d978fef1874747b03d9580db1b56d09212f)（#4834）改为遍历 live Loader entries，并复用 app-boot 的单条 projector；理由与被否决的“Host 内重跑 generateConfigSchema”见冻结的 [live-config inspection Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-21-live-config-inspect-provider.md#L8-L26)。提交正文还记录一次实际容量问题：Web profile 全目录超过 50000 字节 spill 上限后，预览不再是 JSON，于是改为分页、限制条数与精确名称过滤。这条理由比“将来可能很大”更强，因为它对应已发生的消费失败。
 
-**可执行保护。** [Config provider 测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/extensions/tool-cordis/tests/config.spec.ts#L65-L126) 区分 Loader id 与树内 patch id、schema／absent／unsupported／inactive／tree 状态，检查分页续点与筛选，禁用后不再给 schema，无 Loader 时明确失败。提交同时修改真实 Web preset e2e，启动后查询 Config provider 并投影 shipped tools 行，避免只证明人工拼装树可用。
+**可执行保护。** [Config provider 测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/extensions/cordis-host-runner/tests/inspect-config.spec.ts) 区分 Loader id 与树内 patch id、schema／absent／unsupported／inactive／tree 状态，检查分页续点与筛选，禁用后不再给 schema，无 Loader 时明确失败。提交同时修改真实 Web preset e2e，启动后查询 Config provider 并投影 shipped tools 行，避免只证明人工拼装树可用。
 
 **限度。** live 查询不是所有可能配置的全集：inactive 项不提供 schema，运行时创建但不在 Loader 下的 Agent preset 树不在目录中。分页保证目录可分段消费，不代表单个 schema 大小天然有上界。归档 Note 的“无输入返回每项”是概要描述，容量细节应以提交差异及测试为证。
 
@@ -58,11 +58,11 @@
 
 ## 演进链五：配置恢复能力的复杂度，要由实际消费者与删除反例共同决定
 
-**问题与历史转向。** 冻结的 [hot-reload resilience Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/bug-fix/2026-07-20-config-hot-reload-resilience.md#L8-L30) 曾选择补偿式配置事务，追求失败后恢复旧插件代际；它当时也承认中间 effects 可见，不能承诺无感原子替换。后来的 [nontransactional-loader Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/simplification/2026-09-09-nontransactional-loader.md#L7-L29) 明确改变取舍：通用 Loader 不再拥有候选导入、全树结算与回滚，启动／编辑消费者自行审计实际 activation 结果。
+**问题与历史转向。** 冻结的 [hot-reload resilience Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/bug-fix/2026-07-20-config-hot-reload-resilience.md#L8-L30) 曾选择补偿式配置事务，追求失败后恢复旧插件代际；它当时也承认中间 effects 可见，不能承诺无感原子替换。后来的 [nontransactional-loader Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/simplification/2026-09-09-nontransactional-loader.md#L7-L29) 明确改变取舍：通用 Loader 不再拥有候选导入、全树结算与回滚，启动／编辑消费者自行审计实际 activation 结果。
 
 **直接记录的改动。** 历史提交 [2abb542a222032b1ad3c5abd7bb65ffffe15b8de](https://github.com/deepseek-ai/deepseek-harness/commit/2abb542a222032b1ad3c5abd7bb65ffffe15b8de) 调整现有消费者，提交 [d225dbba5034298505246fa81625d30e3db994a4](https://github.com/deepseek-ai/deepseek-harness/commit/d225dbba5034298505246fa81625d30e3db994a4) 再删除 update-result 扩展，改用已有 `internal/update` 观察异步重启错误。它没有机械恢复全部 vendor：Note 记录实际删除反例，移除 Schemastery 条件 exports 会在并发 Web preset 启动复现 `ERR_REQUIRE_ESM_RACE_CONDITION`，恢复 Include 原先写读次序会在 missing-file 初始化测试复现 `ENOENT`，所以保留这些独立必要改动。
 
-**可执行保护与限度。** 后一提交实际修改 app-boot、user-patches、Web boot 和 preset mount 测试，保护显式失败报告、启动审计及 teardown；[当前 Note 的证据说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/simplification/2026-09-09-nontransactional-loader.md#L31-L35) 明说插件失败可以留下新 options 与失败 fiber，不能把等待 Loader 工作完成等同 activation 成功。此后链一的 config-editor 仍可对自己拥有的 profile 文件写入做恢复；这不重新赋予整个 Loader 通用事务保证。
+**可执行保护与限度。** 后一提交实际修改 app-boot、user-patches、Web boot 和 preset mount 测试，保护显式失败报告、启动审计及 teardown；[当前 Note 的证据说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/simplification/2026-09-09-nontransactional-loader.md#L31-L35) 明说插件失败可以留下新 options 与失败 fiber，不能把等待 Loader 工作完成等同 activation 成功。此后链一的 config-editor 仍可对自己拥有的 profile 文件写入做恢复；这不重新赋予整个 Loader 通用事务保证。
 
 **推断与可迁移实践。** 开发插件时逐个命名“校验失败后保留什么、激活失败后恢复什么、谁审计最终状态”，不要从 `.volatile()` 或 await 推导不存在的事务。删框架扩展时同时做两个判断：是否有当前消费者依赖，以及删除后哪一个真实入口反例会失败。小的兼容性修补可以保留，而昂贵的通用恢复机制可以撤回；前提是失败责任已有具体消费者接住。
 

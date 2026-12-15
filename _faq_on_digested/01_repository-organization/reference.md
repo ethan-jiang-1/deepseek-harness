@@ -41,11 +41,11 @@
 
 ## 四、自动生成的全局速查目录（只读查表，勿手改）
 
-- [`docs/module-graph.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/module-graph.md) — 全仓包级静态依赖图（由 `pnpm run gen-module-graph` 生成）
+- `scripts/gen-module-graph.ts` / `pnpm gen-doc-graphs` — 全仓包级静态依赖图（0.3.0 起不再落盘为 `docs/module-graph.md`）
 - [`docs/capability-seams.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md) — 全部 `ctx` 服务、Provider 实现方与直接消费方对照表
 - [`docs/tool-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/tool-catalog.md) — 模型可见工具名称、所属包与权限分类总表
 - [`docs/config-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/config-catalog.md) — 各插件 `Config` 可配置字段参考总表
-- [`docs/event-producer-consumer.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/event-producer-consumer.md) — 全仓事件生产者与消费者映射表
+- `pnpm gen-doc-graphs --print=event-producer-consumer` — 全仓事件生产者与消费者映射表（0.3.0 起不再落盘）
 - [`docs/persistence-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/persistence-catalog.md) — 会话持久化事件与存储格式目录
 - [`website/docs.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/website/docs.ts) — 权威 Markdown 文档向文档网站的路由投影清单
 

@@ -42,7 +42,7 @@
 ## 三、架构决策记录与行为测试入口
 
 - **设计取舍记录（Agent Notes）**
-  - 声明式会话预设与非安全边界定位：[`.agents/notes/implemented/architecture/2026-09-18-declarative-agent-presets.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-09-18-declarative-agent-presets.md)
+  - 声明式会话预设与非安全边界定位：[`.agents/notes/archived/architecture/2026-09-18-declarative-agent-presets.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-18-declarative-agent-presets.md)
   - PTC 模式与子调用管道设计：[`.agents/notes/implemented/feature/2026-06-15-ptc.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/feature/2026-06-15-ptc.md)（早先由 `code-mode` 重命名为 `ptc` 见提交 [`3ca9c7d489`](https://github.com/deepseek-ai/deepseek-harness/commit/3ca9c7d489)）
   - Creator 创作技能渐进披露成本核算（历史归档参考）：[`.agents/notes/archived/architecture/2026-09-21-creator-skills-progressive-disclosure.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-21-creator-skills-progressive-disclosure.md)
 - **锁死行为契约的测试与快照**

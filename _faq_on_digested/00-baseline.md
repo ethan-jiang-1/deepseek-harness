@@ -18,29 +18,29 @@
 
 | 篇 | `verifiedAt` 时的基线 | `status` | 说明 |
 |---|---|---|---|
-| 01 目录组织 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 02 hooks 对比 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 03 preset 模式 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 04 根入口文档 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 06 变更落位 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 07 借鉴 DSH | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 08 插件 seam | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 10 重度用户体感 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 11 原生开发闭环 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 13 专家插件仓 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 20 Agent Note 质量 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 21 录制会话快照 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 22 规格漂移 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 23 发布物形态 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 24 插件发布与数据 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 25 Workspace | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 26 定制工作台发行 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 27 运行时编排 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 28 探针工作法 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 29 keyless 边界 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 30 Schemastery 与质量实践 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 31 Preset 长期质量 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
-| 32 质量门禁边界与防绕过 | `dsh-v0.3.0-rc.2` | needs-recheck | 按新基线重核中 |
+| 01 目录组织 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
+| 02 hooks 对比 | `dsh-v0.3.0-rc.2` | carried | 2026-12-15 同步轮：已扫描无 0.3.0 相关命中，未逐条重核 |
+| 03 preset 模式 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
+| 04 根入口文档 | `dsh-v0.3.0-rc.2` | carried | 2026-12-15 同步轮：已扫描无 0.3.0 相关命中，未逐条重核 |
+| 06 变更落位 | `dsh-v0.3.0-rc.2` | carried | 2026-12-15 同步轮：已扫描无 0.3.0 相关命中，未逐条重核 |
+| 07 借鉴 DSH | `dsh-v0.3.0-rc.2` | carried | 2026-12-15 同步轮：已扫描无 0.3.0 相关命中，未逐条重核 |
+| 08 插件 seam | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
+| 10 重度用户体感 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
+| 11 原生开发闭环 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
+| 13 专家插件仓 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
+| 20 Agent Note 质量 | `dsh-v0.3.0-rc.2` | carried | 2026-12-15 同步轮：已扫描无 0.3.0 相关命中，未逐条重核 |
+| 21 录制会话快照 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
+| 22 规格漂移 | `dsh-v0.3.0-rc.2` | carried | 2026-12-15 同步轮：已扫描无 0.3.0 相关命中，未逐条重核 |
+| 23 发布物形态 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
+| 24 插件发布与数据 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
+| 25 Workspace | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
+| 26 定制工作台发行 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
+| 27 运行时编排 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
+| 28 探针工作法 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
+| 29 keyless 边界 | `dsh-v0.3.0-rc.2` | carried | 2026-12-15 同步轮：已扫描无 0.3.0 相关命中，未逐条重核 |
+| 30 Schemastery 与质量实践 | `dsh-v0.3.0-rc.2` | carried | 2026-12-15 同步轮：已扫描无 0.3.0 相关命中，未逐条重核 |
+| 31 Preset 长期质量 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
+| 32 质量门禁边界与防绕过 | `dsh-v0.3.0-rc.2` | carried | 2026-12-15 同步轮：已扫描无 0.3.0 相关命中，未逐条重核 |
 
 ## 版本号能写在哪
 

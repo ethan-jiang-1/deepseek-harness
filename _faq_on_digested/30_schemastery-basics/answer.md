@@ -88,7 +88,7 @@ timeoutMs: z.number().default(120_000).volatile()
 
 因此要同时有声明、更新入口、实际读取和保存机制。只增加 `.volatile()`，或者只在启动时读取一次 `.get()`，都不能兑现这条使用链。普通配置或依赖改变仍可能重挂；失败后保住的状态也随入口而异，详见[第二分篇](./02-dsh-consumers-and-lifecycle.md)。
 
-还有一个容易影响升级的行为：patch 的 `config` 整块替换。设置编辑可能把当时继承来的其他字段也写入覆盖层，固定这些值；单字段恢复当前继承值，与移除整个配置覆盖有不同后果。原仓在[配置归属决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-09-19-profile-owned-live-configuration.md)中明确保留了这个代价。
+还有一个容易影响升级的行为：patch 的 `config` 整块替换。设置编辑可能把当时继承来的其他字段也写入覆盖层，固定这些值；单字段恢复当前继承值，与移除整个配置覆盖有不同后果。原仓在[配置归属决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-19-profile-owned-live-configuration.md)中明确保留了这个代价。
 
 ## 四、声明还被谁读取
 

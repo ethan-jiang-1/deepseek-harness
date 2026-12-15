@@ -49,7 +49,7 @@
 | 主题 | 权威入口 |
 |---|---|
 | Agent Note 的树形状、正文骨架、归档封印 | [`scripts/verify-agent-note-format.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-agent-note-format.ts) · [`scripts/verify-archived-agent-notes.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-archived-agent-notes.ts) · [`.agents/notes/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/README.md) |
-| 文档词数预算与占用处理顺序 | [`scripts/verify-doc-budgets.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-doc-budgets.ts) · [`doc-budgets.manifest.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/doc-budgets.manifest.json) |
+| 文档词数预算与占用处理顺序 | [`scripts/verify-doc-budgets.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-doc-budgets.ts) · [`scripts/doc-budgets.manifest.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/doc-budgets.manifest.json) |
 | 文档代码块参与编译、类型块与源码等价 | `doc-typecheck` 命令 · [`scripts/verify-type-equiv.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-type-equiv.ts) |
 | 模糊术语拦截（具体用词纪律） | [`scripts/verify-concrete-terms.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-concrete-terms.ts) |
 | 界面文案的本地化归属 | [`scripts/verify-client-ui-i18n.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-client-ui-i18n.ts) |

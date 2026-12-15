@@ -49,7 +49,7 @@ Provider（fs-sandbox / fs-ssh） ──实现──→ Definition（fs） ←�
 ```
 
 读一个包的 `package.json` 时，也要区分两种依赖字段的含义：
-- **`peerDependencies`**：声明“我在同一个 Harness 运行时里跟哪些工作区包打交道”（这也是生成 [`docs/module-graph.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/module-graph.md) 的规范信号，每个插件包对 `@deepseek-ai/cordis` 也走 `peerDependencies`）。
+- **`peerDependencies`**：声明“我在同一个 Harness 运行时里跟哪些工作区包打交道”（这也是生成 `scripts/gen-module-graph.ts` 包依赖图的规范信号，每个插件包对 `@deepseek-ai/cordis` 也走 `peerDependencies`）。
 - **`dependencies`**：真正需要随包打进发布闭包的第三方库或直接运行依赖（工作区内互引统一写 `workspace:*`，引用 `vendor/` 或 `native/` 写 `workspace:~`）。
 
 ### 2. 打开任意一个包，按什么顺序读？

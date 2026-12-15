@@ -50,7 +50,7 @@ Inbox → Backlog → Ready → In progress → In review → Done 与 No action
 
 > The Issue lifecycle workflow treats review webhooks as commands.
 >
-> — DSH [event-directed PR review status Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/process/2026-08-10-event-directed-pr-review-status.md#decision)。review 事件是显式命令而非聚合投影：GitHub 聚合状态在作者修复并再次请求 review 后仍可能显示旧的 `CHANGES_REQUESTED`，生命周期需要的是"下一步在谁手里"的交接信号。
+> — DSH [event-directed PR review status Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-08-10-event-directed-pr-review-status.md#decision)。review 事件是显式命令而非聚合投影：GitHub 聚合状态在作者修复并再次请求 review 后仍可能显示旧的 `CHANGES_REQUESTED`，生命周期需要的是"下一步在谁手里"的交接信号。
 
 这套自动化是事件驱动的，不是 reconciler：错过的事件不会被补跑，Project 变更没有 compare-and-swap，Issue 指派变化不触发任何 lifecycle 工作（[`issue-management/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/issue-management/README.md)）。`Backlog`、`Ready` 等状态由项目管理过程手工设置。
 
@@ -84,7 +84,7 @@ Intent 不都长成 Issue。仓库里还有三类被规则认可的载体：
 - DSH [label taxonomy Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/process/2026-08-08-unified-github-label-taxonomy.md)：kind/*、area/*、Issue Type 与 source/* 的分工。
 - DSH [issue-management config](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/issue-management/config.json)、[rules.mjs](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/issue-management/rules.mjs) 与 [README](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/issue-management/README.md)：Project 状态、校验函数与事件语义的真源。
 - DSH [issue-lifecycle workflow](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/issue-lifecycle.yml) 与 [issue-policy workflow](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/issue-policy.yml)：哪些事件进入哪个入口。
-- DSH [event-directed PR review status Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/process/2026-08-10-event-directed-pr-review-status.md)：review webhook 即命令的语义。
+- DSH [event-directed PR review status Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-08-10-event-directed-pr-review-status.md)：review webhook 即命令的语义。
 - DSH [`.agents/notes/AGENTS.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/AGENTS.md) 与 [Agent Note 规则](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/README.md)：proposed Note 的定义与正文骨架。
 - DSH [TODO 标记语义](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/development.md#todo-markers)与 [postmortem 定位](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/postmortem/README.md)：代码内未决意图与事故复盘。
 - DSH [Dependabot 配置](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/dependabot.yml)：自动意图的预置 metadata。

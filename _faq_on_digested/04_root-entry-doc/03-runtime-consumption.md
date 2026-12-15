@@ -46,7 +46,7 @@ DSH 的三个一等文件检索工具在各自的工具描述里直接立下了�
 - 搜内容用 `grep`（不要调 shell `grep` / `rg`），需要看命中行上下文时再配合 `read`；
 - 按路径模式找文件用 `glob`（不要调 shell `find`）。
 
-这样模型去查 `docs/tool-catalog.md` 或 `docs/event-producer-consumer.md` 时，拿到的是有界、结构化的片段，而不是把几千行生成表一口气倒进上下文。
+这样模型去查 `docs/tool-catalog.md` 或 `pnpm gen-doc-graphs --print=event-producer-consumer` 的输出 时，拿到的是有界、结构化的片段，而不是把几千行生成表一口气倒进上下文。
 
 ### 2. 包 `README.md` 靠“注入路由 + 同改规矩”两头牵引
 

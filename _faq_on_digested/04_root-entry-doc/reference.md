@@ -14,7 +14,7 @@
 - **生成式穷举目录代表**：
   - [`docs/tool-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/tool-catalog.md)（由 `scripts/gen-tool-catalog.ts` 生成）
   - [`docs/config-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/config-catalog.md)（由 `scripts/gen-config-catalog.ts` 生成）
-  - [`docs/event-producer-consumer.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/event-producer-consumer.md)（由 `scripts/gen-doc-graphs.ts` 生成）
+  - `pnpm gen-doc-graphs --print=event-producer-consumer` 输出（由 `scripts/gen-doc-graphs.ts` 按需生成；0.3.0 起不再落盘为 `docs/event-producer-consumer.md`）
 
 ## 二、字数预算与文档门禁（对应 [02-budgets-and-gates.md](./02-budgets-and-gates.md)）
 

@@ -65,7 +65,7 @@ Shell 能展示从页面控件到实际请求参数的连接，而不只停留�
 
 修订号（revision）用于发现“我读完页面后配置又被别人改过”的情况。客户端提交它读取时的修订号，Host 对照当前值；不相同就拒绝陈旧写入，让调用者重新读取，而不是静默覆盖别人的修改。秘密脱敏则意味着页面看见的对象可能缺少真实秘密值，因此修改应由 Host 从原始配置合并，不能拿脱敏对象整体替换原配置。
 
-保存还有一个会影响后续升级的实际语义：patch 的 `config` 整块替换该 entry 的配置，不是字段级合并。编辑一个字段也可能把当时的普通字段和其他即时字段写入覆盖层，固定它们的继承结果；以后 bundle 修改这些默认值，不会穿过这份覆盖。单字段 reset 恢复当前继承值，整个 entry reset 才移除其配置覆盖。依据见[配置所有权决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-09-19-profile-owned-live-configuration.md#L15)。因此“保存有效”与“继续继承未来默认值”是两个不同承诺。
+保存还有一个会影响后续升级的实际语义：patch 的 `config` 整块替换该 entry 的配置，不是字段级合并。编辑一个字段也可能把当时的普通字段和其他即时字段写入覆盖层，固定它们的继承结果；以后 bundle 修改这些默认值，不会穿过这份覆盖。单字段 reset 恢复当前继承值，整个 entry reset 才移除其配置覆盖。依据见[配置所有权决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-19-profile-owned-live-configuration.md#L15)。因此“保存有效”与“继续继承未来默认值”是两个不同承诺。
 
 [volatileForm](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/settings/settings/src/schema.ts#L19)沿对象路径保留即时字段，去掉供表单使用时不需要的引用标记，并处理 secret 默认值。[describe](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/settings/settings/src/index.ts#L302)输出原生 schema、有效值、继承值、用户值和修订号；远程响应由[settings-controller](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/api/settings-controller/src/index.ts#L97)要求脱敏。
 
@@ -84,7 +84,7 @@ Client 的 [SettingsSchemaService](https://github.com/deepseek-ai/deepseek-harne
 | Settings 保存前校验失败，或写入会被高层遮蔽 | 不提交这次设置修改 | 拒绝持久化该候选 |
 | Settings 写 patch 后应用失败 | ConfigEditor 尝试恢复旧 patch 并重新协调 | 这是该写入操作的局部恢复；恢复本身仍可能失败 |
 
-依据是[volatile 更新决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-09-18-volatile-config-references.md#L31)、[非事务 Loader 决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/simplification/2026-09-09-nontransactional-loader.md#L15)与[ConfigEditor 写入实现](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/config-editor/src/index.ts#L87)。这也解释了为什么只等待加载结束，不足以证明所有插件成功激活；具体应用还需检查它依赖的实例与服务。
+依据是[volatile 更新决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-18-volatile-config-references.md#L31)、[非事务 Loader 决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/simplification/2026-09-09-nontransactional-loader.md#L15)与[ConfigEditor 写入实现](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/config-editor/src/index.ts#L87)。这也解释了为什么只等待加载结束，不足以证明所有插件成功激活；具体应用还需检查它依赖的实例与服务。
 
 ## 三种常被混淆的输出
 
@@ -106,7 +106,7 @@ dump 指把组合配置或声明导出为可查看的文本；Inspect 是 DSH �
 
 - [配置 dump](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/src/dump-config.ts#L1)组合并打印配置树，不启动插件、不求值 `!!js`，不能证明插件 Config 已通过验证。
 - [schema dump](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/src/dump-config-schema.ts#L15)收集并投影声明，不执行插件启动、原生转换回调或配置表达式。导入模块、读取 Config、执行 lazy builder 仍可能执行可信 JavaScript，不能称为绝无副作用的纯数据扫描。
-- [live config Inspect](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/extensions/tool-cordis/src/config.ts#L84)检查当前 Loader 实例的声明，并使用相同投影器。其观察范围与不挂载插件的声明收集不同，也不靠读取当前秘密配置值来解释规则。
+- [live config Inspect](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/extensions/cordis-host-runner/src/inspect-config.ts)检查当前 Loader 实例的声明，并使用相同投影器。其观察范围与不挂载插件的声明收集不同，也不靠读取当前秘密配置值来解释规则。
 
 这些工具改善可发现性，实际依赖、表达式结果和业务启动检查仍需要运行时验证。
 

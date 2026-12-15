@@ -31,7 +31,7 @@ Web 界面下拉框里的 **Standard / PTC / Minimal / Creator / Chat** 并不�
 
 ## 二、为什么五份 YAML 就能同进程并存还不串台？
 
-之所以不需要在 Agent 循环里写满 `if (mode === 'ptc')`，靠的是 [`dsh-agent-preset-registry`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset-registry/README.md) 与 Cordis 作用域机制的三层配合（设计取舍详见 [声明式预设架构记录](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-09-18-declarative-agent-presets.md)）：
+之所以不需要在 Agent 循环里写满 `if (mode === 'ptc')`，靠的是 [`dsh-agent-preset-registry`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset-registry/README.md) 与 Cordis 作用域机制的三层配合（设计取舍详见 [声明式预设架构记录](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-18-declarative-agent-presets.md)）：
 
 1. **预设只是普通的会话级插件组，不是进程级开关**
    每份模式在配置里只是一行 `@deepseek-ai/dsh-agent-preset` 插件声明，内部挂着自己的 `plugins` 子列表。新建任务时，注册表为该会话单独创建一个 Cordis `scope` 挂载对应预设，派生的子智能体自动继承同一修订版；而底层的模型连接、权限审批、会话落盘依然共享宿主服务。因此同一个 Web 进程里完全可以一边跑着 Standard 改业务代码，另一边开着 PTC 扫日志、开着 Creator 写插件，彼此工具表和提示词互不干扰。
