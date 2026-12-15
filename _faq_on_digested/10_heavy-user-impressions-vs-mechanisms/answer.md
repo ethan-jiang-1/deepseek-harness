@@ -54,7 +54,7 @@
 
 ### 3. 声明式分层组装（Bundle → Profile Patch → Preset → CLI `--patch`）
 
-DSH 严守“新能力走插件，不改 `agent-loop` 内核”。所谓“开箱即有”，只是官方在基础 Bundle 与 Web Preset 里预先替你勾好了一张高配插件单（四大预设模式对比见 [FAQ 03](../03_preset-modes-specialty/answer.md)）；不顺手的地方随时用一层 YAML 覆写或装入新包，无需分叉改内核。
+DSH 严守“新能力走插件，不改 `agent-loop` 内核”。所谓“开箱即有”，只是官方在基础 Bundle 与 Web Preset 里预先替你勾好了一张高配插件单（五大预设模式对比见 [FAQ 03](../03_preset-modes-specialty/answer.md)）；不顺手的地方随时用一层 YAML 覆写或装入新包，无需分叉改内核。
 
 ---
 

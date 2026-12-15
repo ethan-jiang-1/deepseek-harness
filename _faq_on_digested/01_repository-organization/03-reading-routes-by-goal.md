@@ -47,7 +47,7 @@ rg -n "turn/stopping|agent/pre-step|tools/pre-execute" packages/
 
 1. **先查全局工具表定位归属包**：不确定工具名叫什么包时，直接打开自动生成的 [`docs/tool-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/tool-catalog.md)，一秒查到工具名对应的包路径。
 2. **在领域组内按“定义 → 消费 → 策略 → 实现”横向读**：打开该组的 `packages/<group>/README.md` 看清组内角色分工，依次读 Definition 的接口类型、Consumer（`tool-*`）的参数校验与呈现逻辑、Policy 的事件监听器，最后看具体 Provider（如 `-local` / `-sandbox` / `-ssh`）怎么干活。
-3. **追配置与挂载开关**：DSH 严禁在执行函数内部藏匿硬编码的部署阈值（`?? default`），所有可调参数都显式声明在插件的 `Config` Schema 里并汇总进 [`docs/config-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/config-catalog.md)。想看工具在哪个模式里开启，去翻 `packages/bundle/base/cordis.patch.yml` 和 Web 四大预设 `packages/bundle/web-app/presets/{standard,ptc,minimal,cordis}.patch.yml`（模式差异详见 [FAQ 03](../03_preset-modes-specialty/answer.md)）。
+3. **追配置与挂载开关**：DSH 严禁在执行函数内部藏匿硬编码的部署阈值（`?? default`），所有可调参数都显式声明在插件的 `Config` Schema 里并汇总进 [`docs/config-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/config-catalog.md)。想看工具在哪个模式里开启，去翻 `packages/bundle/base/cordis.patch.yml` 和 Web 五大预设 `packages/bundle/web-app/presets/{standard,ptc,minimal,cordis,chat}.patch.yml`（模式差异详见 [FAQ 03](../03_preset-modes-specialty/answer.md)）。
 
 ```sh
 # 1. 查谁在提供某个 ctx 服务（以 ctx.fs 为例）
