@@ -86,6 +86,6 @@ harness 的职责 = 让「正确参与」不依赖参与者的背景知识。做
 - [`docs/cordis-primer.md`](../../docs/cordis-primer.md)（五条原语）
 - [`docs/glossary.md`](../../docs/glossary.md)（第 5 行；一词一义）
 - [`../../AGENTS.md`](../../AGENTS.md)（standing orders：面向 agent 的规则本身）
-- [`docs/event-producer-consumer.md`](../../docs/event-producer-consumer.md)（事件 dispatcher / listener 矩阵）
+- [`docs/architecture.md`](../../docs/architecture.md#events) 的 `Event matrix` 行（`pnpm gen-doc-graphs --print=event-producer-consumer` 按需生成事件 dispatcher / listener 矩阵）
 - [`../../scripts/run-gates.ts`](../../scripts/run-gates.ts)（门禁聚合器）
 - [`docs/upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.md`](../../docs/upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.md)（运行时 invariant 机制整族退役的权威记录；原 `packages/core/agent-loop/src/invariant.ts` 实例随之删除，无继任）

@@ -84,7 +84,7 @@ dsh 把「人的反馈」按目的地拆成三条互不混流的通道（three-w
 
 dsh 没有任何「模型从历史会话学习」的机制：跨会话持久的只有会话日志本身（fork/resume 原样重放），没有从中提炼并回注 prompt 的记忆系统 `[源码]`（负证据：全 `packages/` 无 memory/recall 包、无 MemoryService 类件；feedback 包已排除）。它把慢反馈整个外置到仓库层——失败经五条形态回写成系统的一部分 `[源码]`：
 
-- **改规则**：`2026-09-19-no-unknown-casts` note（生产代码借 `unknown` 断言绕类型检查）→ `AGENTS.md:148` 一条 standing order；
+- **改规则**：`2026-09-19-no-unknown-casts` note（生产代码借 `unknown` 断言绕类型检查）→ `AGENTS.md` 一条 standing order；
 - **造门禁**：同 note → `verify-no-unknown-casts` 门禁（`scripts/run-gates.ts:426`）；UI 混语言 → `verify-client-ui-i18n`（`:422`）；持久化类型漂移 → `verify-persistence-changes`（`:871`）；
 - **写决策理由**：Agent Note 同 PR 写入，「Alternatives considered」强制——「A decision recorded without what it beat invites re-litigation」（`.agents/notes/README.md:46,111`）；
 - **外置判断为 skill**：COT 泄漏、CI flake 诊断都从踩坑变成可复用的诊断流程（`.agents/skills/dsh-trim-cot-leakage/SKILL.md:8`、`dsh-ci-test-reliability`）；

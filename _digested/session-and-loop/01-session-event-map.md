@@ -32,13 +32,13 @@
 | `workspace/changes` | 否（log-only；非 loop 写——turn 结束时的 git 快照对比：每文件行数摘要 + per-file 对比，payload `{ turn }`；写者 `packages/deliverables/workspace-changes/src/recorder.ts:351`，投影经 `registerMessageProjection` 挂 summary；无 git 或工作目录在仓库外时退化为文件工具改动清单） |
 | `image/offload` | 否（log-only 的表面修复决策；非 loop 写——路由以 `IMAGE_OFFLOAD_REQUIRED` 拒绝请求时选中最旧的保留图片出现并重试，不占重试预算，payload `{ targets }`；写者 `packages/compaction/compaction-image-offload/src/image-offload.ts:44`，后续请求对这些出现发占位文本） |
 | `developer/message` | 是（surface；第五类：于指定 turn/step 准入的增量会话变化消息，如工具增删，空节点保留位置不产生模型消息） |
-| `session/end-seed` | 否（种子与 live 的分界；非 loop 写——合法写者 = Session 构造器 + `buildForkSeed`（fork seed 可自带 tagged end-seed marker 与 child-owned synthetic closers，marker 不必在 `firstLiveSeq`，`packages/core/session/src/types.ts:412-435`）；appender `packages/core/session/src/index.ts:728-732`） |
+| `session/end-seed` | 否（种子与 live 的分界；非 loop 写——合法写者 = Session 构造器 + `buildForkSeed`（fork seed 可自带 tagged end-seed marker 与 child-owned synthetic closers，marker 不必在 `firstLiveSeq`，`packages/core/session/src/types.ts:412-435`）；appender `packages/core/session/src/index.ts`） |
 
 `SurfaceEventType` 有五类：`system/message`、`user/message`、`assistant/message`、`tool/result`、`developer/message`（闭集，`packages/core/session/src/types.ts`）。只有它们可以带 `surfaceOp`；`assistant/message` **独占禁止** `sourceEventSeqs`，其余四类可引用非空、唯一、严格更早的 seq 集合。编译器在 `Session.append` 调用点强制：log-only 事件不许带 surface 字段。
 
 `surfaceOp`：`'append'` 接到尾巴；`{ op: 'replace', startSeq, endSeq }` 换掉一段有序 surface（compaction 与 system 节点改写用）。端点按**当前 surface 顺序**、含端点解释，不是数值 seq 顺序；replace 节点的 `sourceEventSeqs` 必须覆盖被挡住的每一个 surface 节点。
 
-下图并列展示原始日志与当前节点：四条事件都是 `user/message`，`[2, 1]` 可以按当前顺序整体替换为 `[3]`；系统头保护单独标注（[折叠实现](../../packages/core/session/src/surface.ts)、[范围测试](../../packages/core/session/tests/surface.spec.ts)）。
+下图并列展示原始日志与当前节点：四条事件都是 `user/message`，`[2, 1]` 可以按当前顺序整体替换为 `[3]`；系统头保护单独标注（[折叠实现](../../packages/core/session/src/surface.ts)、[范围测试](../../packages/core/session-store/tests/surface.spec.ts)）。
 
 ![原始日志、当前 surface 与替换范围](./figures/surface-replacement-trace.svg)
 

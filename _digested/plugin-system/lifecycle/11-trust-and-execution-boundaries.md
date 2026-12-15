@@ -39,7 +39,7 @@
 
 ### B4 · 对外暴露靠 token 与 cookie，宿主不替你加固反代
 
-首屏与 API 的入口由 `connection` 的浏览器认证把守：token 换 cookie（`packages/client/connection/src/browser-auth.ts:263`），此后每个请求都要带 cookie。远程部署时：
+首屏与 API 的入口由 `connection` 的浏览器认证把守：token 换 cookie（`packages/host/authentication-token/src/browser-auth.ts:263`），此后每个请求都要带 cookie。远程部署时：
 
 - `--public-url` 只做**广告**，不授予信任；
 - `--trusted-host` 才决定代理的 authority 被不被接受；

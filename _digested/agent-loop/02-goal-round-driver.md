@@ -120,7 +120,7 @@ goal round N
   │
   ├─ 9. 场景 A/B：模型标记完成/阻塞（tool-goal/src/index.ts:281 起的 authority 检查、:294-311 的 complete/block 与 wrapup）
   │      │
-  │      ├─ completionAuthority() 检查（`packages/goal/tool-goal/src/authority.ts:110-117`）
+  │      ├─ completionAuthority() 检查（`packages/goal/tool-goal/src/authority.ts`）
   │      │   ├─ direct human input？→ 允许
   │      │   └─ goal round？→ 检查 isMatchingGoalRound
   │      │      → 当前 turn 中有带 correct goalId/revision/round 的 goal 消息

@@ -13,9 +13,9 @@
 | `plugin` | **原文**「plugins contribute services, typed events, and reversible effects to a shared context」（[architecture](../../docs/architecture.md)） | 向 Cordis 上下文贡献能力的模块；一个实例在配置里是一行 | 「插件包」「插件组件」 |
 | `bundle`／组合包 | **原文**「Cordis 配置项及其挂载代码的分发格式」（[architecture.zh](../../docs/architecture.zh.md)） | 声明 `dsh.bundle.patch` 的可安装发布单位 | 「插件集」「扩展包」 |
 | `profile` | **原文**「…is a named composition stored in the Harness home. It lists the bundles it stacks…」（[architecture](../../docs/architecture.md)） | 一次启动的具名组合：**launcher profile** 住在 `$DSH_HOME/profiles/<name>` 并由 CLI 发现；**应用自有 profile**（现仅 Electron 的 `desktop`）同路径但由应用用 `loadProfileDirectory` 直装、CLI 不可达 | 「入口 profile」；「应用 profile」只在确指应用自有 profile 时用 |
-| `preset` | **原文**「A `preset` patch applies these operations inside that declaration’s `config.plugins`, with the same layer precedence」（[architecture](../../docs/architecture.md)） | 会话级声明；shipped 四个 id 是 `standard` / `ptc` / `minimal` / `cordis`（`cordis` 的显示名是 Creator mode / 创造模式） | 「模式」「mode」 |
+| `preset` | **原文**「The effective tree is composed over an empty root by applying, in order: each bundle patch named in the profile manifest's `dsh.profile.bundles` list, the profile's own `cordis.patch.yml`, the home-level `$DSH_HOME/cordis.patch.yml` (machine-local preferences shared by every profile, so it outranks the per-profile layer), and each `--patch <path>` overlay in argv order」（[cli reference](../../apps/cli/reference/README.md)） | 会话级声明；shipped 四个 id 是 `standard` / `ptc` / `minimal` / `cordis`（`cordis` 的显示名是 Creator mode / 创造模式） | 「模式」「mode」 |
 | `composition` | **原文**「`--dump-config` reports the configured composition」（[app-boot](../../packages/boot/app-boot/README.md)） | 有序层叠算出来的配置集合 | 「配置树」「完整 cordis.yml」 |
-| `patch`／`row` | **原文**「A patch targets a row by id and replaces its whole config, or inserts new rows」（[architecture](../../docs/architecture.md)） | 按 id 定位并整份替换，或插入新行 | 「深合并」「字段覆盖」 |
+| `patch`／`row` | **原文**「Later layers win per row; a patch replaces the targeted row's complete `config` value rather than deep-merging keys, and may insert new rows」（[cli reference](../../apps/cli/reference/README.md)） | 按 id 定位并整份替换，或插入新行 | 「深合并」「字段覆盖」 |
 | roster | **原文**「它列出自己叠放的组合包」（[architecture.zh](../../docs/architecture.zh.md)）；字段 `dsh.profile.bundles` | 「装进去了」的可读回证据 | 把 `node_modules` 叫 roster——那是依赖 |
 
 ## 时间与状态
@@ -29,7 +29,7 @@
 | `goal`／Goal Round | **原文**「附着在现有会话上的单个持久完成目标……为当前目标接纳的一次续行周期」（[glossary.zh](../../docs/glossary.zh.md)） | 持久目标与其续行 | 「任务」「计划」 |
 | `human command`／人类命令 | **原文**「以斜杠开头的指令，由面向人类的适配器通过 `ctx.commands` 解释并执行，不会成为模型消息」（[glossary.zh](../../docs/glossary.zh.md)） | 人与模型的另一条入口 | 「命令工具」「斜杠工具」 |
 | session log／会话日志 | **原文**「the session log remains its source of truth」（[glossary](../../docs/glossary.md)） | 会话日志是唯一真相源头；追加写的持久事实 | 「聊天记录」「transcript」 |
-| projection／投影 | **原文**「registered units fold committed events; carriers read selected client views through `snapshot()`」（[architecture](../../docs/architecture.md)） | 由日志折叠出的当前值，可重建 | 「摘要」「缓存」 |
+| projection／投影 | **原文**「registered units fold committed events; carriers read selected client views through `getProjections()`」（[architecture](../../docs/architecture.md)） | 由日志折叠出的当前值，可重建 | 「摘要」「缓存」 |
 | storage domain | **原文**「the Consumer data form … the backend contract's only Consumer and the typed API everything else uses」（[storage](../../docs/subsystems/storage.md)） | 三层分工里的中间层：hub（`ctx.storage`）选后端，data form（`ctx.storageDomain`）拥有语义，插件只碰 data form | 「数据库」（那是后端 json/sqlite）「插件数据根」 |
 
 ## 运行时与扩展
@@ -41,8 +41,8 @@
 | Service Provider | **原文**「one or more **Service Providers**」（[glossary](../../docs/glossary.md)） | 提供方，按包计 | 「后端」——除非确指网络后端 |
 | Consumer | **原文**「one or more **Consumers** that inject the service」（[glossary](../../docs/glossary.md)） | 注入该服务的插件 | 「客户端」——`client` 在本卷专指浏览器那棵树 |
 | `scope`／scope key | **原文**「按 agent（智能体）划分的注册单位……一个活跃的 agent 就是其自身 scope 的 key」（[glossary.zh](../../docs/glossary.zh.md)） | 注册的**归属**只有扁平两层：每项贡献要么*全局*，要么*带作用域*（恰好属于一个 scope key）。**但查找会沿 scope parent chain 从最远祖先读到当前 agent**（preset 是显式祖先层）——扁平指归属，不指查找路径。机制见 [`../session-and-loop/00-map.md`](../session-and-loop/00-map.md) 的 scope chain 节 | 「租户」「权限域」「继承树」（归属不是树） |
-| `slot` | **原文**「`ctx.slots.register({ name, children?, store?, inject? }, Component)` for a parent-owned extension position」（[client AGENTS](../../packages/client/AGENTS.md)） | UI 上的命名插槽 | 「组件位置」「容器」 |
-| `waterfall` | **原文**「**Waterfall listeners MUST call `next()`** to delegate; returning without it short-circuits the chain」（[AGENTS](../../AGENTS.md)） | 事件委托链 | 「钩子链」 |
+| `slot` | **原文**「`ctx.slots.register({ name, children?, store?, inject? }, Component)` for extension positions」（[client AGENTS](../../packages/client/AGENTS.md)） | UI 上的命名插槽 | 「组件位置」「容器」 |
+| `waterfall` | **原文**「**Waterfall listeners MUST call `next()`** to delegate」（[AGENTS](../../AGENTS.md)） | 事件委托链 | 「钩子链」 |
 | surface | **原文**「Every surface event requires `surfaceOp`; known log-only events forbid both surface metadata fields.」（[session](../../docs/subsystems/session.md)） | 能进入模型消息投影的五类事件（system / user / assistant / tool-result / developer message）构成的有序集合；其余事件是 log-only 的持久事实 | 「聊天记录里的消息」「UI 事件」 |
 | `followup` / `steer` / `inject` | **原文**「The unified `send` method exposes target and wakeup routing directly; `followup`, `steer`, and `inject` are fixed-preset aliases.」（[core](../../docs/subsystems/core.md)） | inbox 三入口：followup 开新 turn、steer 插到下一步、inject 塞材料不唤醒 | 「异步调用」「回调」 |
 | initiator | **原文**「Ambient presence is neither liveness proof nor authorization;」（[core](../../docs/subsystems/core.md)） | 因果归属边界：`currentInitiator()` 只回答这段操作继承自哪个 Agent，不是存活证明也不是授权 | 「当前用户」「调用者」 |
@@ -54,7 +54,7 @@
 |---|---|---|---|
 | Harness home | **原文**「stored in the Harness home」（[architecture](../../docs/architecture.md)） | 机器本地的状态根 `$DSH_HOME` | 「数据目录」「安装目录」 |
 | `workspace` | **原文**「A workspace is the persistent record of a directory the user works in: a stable id over a canonical path, a display title, and the ordered account of sessions that belong to it」（[workspace](../../docs/subsystems/workspace.md)） | 导航与分组用的登记 | 「项目」「工作目录」 |
-| `app surface` | **原文**「A profile is how one dsh installation ships different app surfaces」（[app-boot](../../packages/boot/app-boot/README.md)） | profile 决定起哪个面 | 「应用面」「入口面」 |
+| `app surface` | **原文**「A profile is how one dsh installation ships distinct compositions from the same launcher」（[app-boot](../../packages/boot/app-boot/README.md)） | profile 决定起哪个面 | 「应用面」「入口面」 |
 | `product` | **原文**「Every part of the product is a plugin」（[architecture](../../docs/architecture.md)） | 整台运行中的 dsh；只作整体名词或形容词 | 「产品型 X」「产品 profile」 |
 | `quality gate`／门禁 | **原文**「quality gate」与「质量门禁」（[i18n/terminology](../../docs/i18n/terminology.md) 英中对照行） | 可机械失败的检查脚本 | 泛指一切「拦住」；`docs/AGENTS.md` 要求写具体检查名 |
 

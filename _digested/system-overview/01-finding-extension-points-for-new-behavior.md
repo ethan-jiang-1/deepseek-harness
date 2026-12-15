@@ -4,7 +4,7 @@
 >
 > 常规登记点以 [`docs/architecture.md`](../../docs/architecture.md#where-new-behavior-goes) 和对应 package README 为准；同目录另有单点指南（如 [settings 卡片](../../docs/cookbook/adding-a-settings-card.md)），但 [`extension-cookbook.md`](../../docs/cookbook/extension-cookbook.md) 的索引表并不包含它。
 >
-> 源码核验入口：[`packages/preset/agent-preset/`](../../packages/preset/agent-preset/)、[`packages/client/ui-conversation/`](../../packages/client/ui-conversation/)、[`packages/client/ui-settings-plugins/`](../../packages/client/ui-settings-plugins/)、[`packages/core/session/src/known-event-types.ts`](../../packages/core/session/src/known-event-types.ts)、[`packages/core/agent/`](../../packages/core/agent/)、[`packages/core/agent-loop/`](../../packages/core/agent-loop/)。
+> 源码核验入口：[`packages/preset/agent-preset/`](../../packages/preset/agent-preset/)、[`packages/client/ui-conversation/`](../../packages/client/ui-conversation/)、[`packages/client/ui-settings/`](../../packages/client/ui-settings/)、[`packages/core/session/src/known-event-types.ts`](../../packages/core/session/src/known-event-types.ts)、[`packages/core/agent/`](../../packages/core/agent/)、[`packages/core/agent-loop/`](../../packages/core/agent-loop/)。
 
 ## 每个 session 的能力组合
 

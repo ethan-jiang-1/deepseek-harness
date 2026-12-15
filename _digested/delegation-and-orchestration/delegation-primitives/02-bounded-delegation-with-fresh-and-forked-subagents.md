@@ -32,7 +32,7 @@ seam 的角色分工、`SubagentStartRequest` 的五个能力旗标、provider �
 
 fork 种子的构造（`packages/subagent/subagent-fork-in-process/src/index.ts:39`-`55`）：`parent.session.snapshotEvents()` → `findLast(e => e.type === 'turn/end')` → `slice(0, lastEnd.seq + 1)`——**到含最后一个 `turn/end` 的全量事件前缀**（不是消息投影），seq 即数组下标（append contract）保证从 seq 0 起合法。三个边界事实：
 
-1. **无已完成 turn → 种子为 `[]`**，child 等价 fresh spawn（`prepareContinuable` 只在 `seed.length > 0` 时传 seed，`packages/subagent/subagent-fork-in-process/src/index.ts:72`-`78`）；
+1. **无已完成 turn → 种子为 `[]`**，child 等价 fresh spawn（`prepareContinuable` 只在 `seed.length > 0` 时传 seed，`packages/subagent/subagent-fork-in-process/src/index.ts`-`78`）；
 2. **in-flight turn 被排除**因为它 unbalanced、无法作为合法子会话重放（模块头注释 `:1`-`8`；`docs/subsystems/subagent.md:168` 的 seed 合同只接受 contiguous from seq 0、lossless JSON、balanced 的前缀）；
 3. **快照是一次性的**：continuable 的 `prepareContinuable()` 在创建时固化前缀——「The fork prefix is captured ONCE, at creation: it becomes part of the child's own durable transcript, so a later cold resume replays that prefix instead of re-forking the parent's newer history」（`:73`-`75`）；父的后续 turn 不进种子；新消息仍可经 `send_message` 到达 child（没有 live context sharing）。
 

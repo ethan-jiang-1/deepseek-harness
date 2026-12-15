@@ -74,8 +74,8 @@ llm.stream / preparedCall.stream（整个 for-await 包在 try/catch）
 
 ## `system/message` 与请求上下文
 
-system prompt 承载在 surface 事件 `system/message { turn, step, message }`（`packages/core/session/src/types.ts:338`）中。每个会话的第一条 `system/message` 成为受保护的 surface 节点 0；`request/header` 不含 `system`，`headerEquals` 只比 config、adapterDefaults 与 tools（`packages/core/session/src/request-header.ts:21-30,43-52`）。
+system prompt 承载在 surface 事件 `system/message { turn, step, message }`（`packages/core/session/src/types.ts:338`）中。每个会话的第一条 `system/message` 成为受保护的 surface 节点 0；`request/header` 不含 `system`，`headerEquals` 只比 config、adapterDefaults 与 tools（`packages/core/session-store/src/request-header.ts:21-30,43-52`）。
 
-`SystemPromptProjection.project()` 有三条路由（`packages/core/agent-loop/src/runtime-context.ts:99-114`）：没有任何 system 节点 → append 一条；route 不具备 in-history 能力、开了新 series、或渲染为空 → 归一化（清空后续非空节点，必要时改写头部）；具备 in-history 能力的 route → 内容变化时 append 一条新节点。`request/context.systemPromptUpdate`（`packages/core/session/src/types.ts:268`）记录 route 能力：`'in-history'` 表示该 route 把任意位置的最后一条 `system` 消息当作有效 system prompt。
+`SystemPromptProjection.project()` 有三条路由（`packages/core/agent-loop/src/runtime-context.ts`）：没有任何 system 节点 → append 一条；route 不具备 in-history 能力、开了新 series、或渲染为空 → 归一化（清空后续非空节点，必要时改写头部）；具备 in-history 能力的 route → 内容变化时 append 一条新节点。`request/context.systemPromptUpdate`（`packages/core/session/src/types.ts:268`）记录 route 能力：`'in-history'` 表示该 route 把任意位置的最后一条 `system` 消息当作有效 system prompt。
 
 `turn()` 第一步先从 `next-turn` claim 一条排队消息并同步抽空 `next-step`（inject 的材料若此前已入 `next-step`，会和该条 `followup` 在**同一 step** 进入模型）；后续 step 只 claim `next-step`。

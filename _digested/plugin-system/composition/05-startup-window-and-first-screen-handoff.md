@@ -49,8 +49,8 @@
 | 步 | 谁做 | 机制 | 失败信号 |
 |---|---|---|---|
 | 1 打印入口 | web app | `authenticatedUrl` 把 launch token 拼进 URL（`packages/bundle/web-app/src/index.ts:228`） | 没有 token 的请求下面一步就 401 |
-| 2 token 换 cookie | `connection` 的 `authorizeIndex` | 单 token、GET、路径 `/`、authority 合法 → **303 + `set-cookie: dsh-auth-<authority>`**（`packages/client/connection/src/browser-auth.ts:263`–`:288`） | token 错/多值 → 401（`:299-303`） |
-| 3 发 HTML | `frontend-static` + `webserver` | HTTP 回退路由先过 `connection` 认证（`packages/host/frontend-static/src/index.ts:139-165`），再经 `renderIndex`：先渲染结构化注入行，再跑原始 tap（`packages/host/webserver/src/index.ts:738`） | 缺路径 404、越界 403、非 GET/HEAD 405 |
+| 2 token 换 cookie | `connection` 的 `authorizeIndex` | 单 token、GET、路径 `/`、authority 合法 → **303 + `set-cookie: dsh-auth-<authority>`**（`packages/host/authentication-token/src/browser-auth.ts:263`–`:288`） | token 错/多值 → 401（`:299-303`） |
+| 3 发 HTML | `frontend-static` + `webserver` | HTTP 回退路由先过 `connection` 认证（`packages/host/frontend-static/src/index.ts`），再经 `renderIndex`：先渲染结构化注入行，再跑原始 tap（`packages/host/webserver/src/index.ts:738`） | 缺路径 404、越界 403、非 GET/HEAD 405 |
 | 4 注入启动图 | `client-modules` | `bootInjections`（`packages/client/modules/src/index.ts:602`）把 entry 图写成 `global` 注入行 `globalThis.__DSH_BOOT__`（`:635`；行种类见 `packages/host/webserver/src/injections.ts:17`） | client 侧直接报 `window.__DSH_BOOT__ is missing or not an object` |
 | 5 client 两段式启动 | `dsh-client-web` | `run()`（`packages/client/web/src/boot.ts:51`、`moduleLoader.create` 在 `:73`）：模块段 → 插件段 → **每个 entry 激活后**才把 DOM 交给 UI 渲染器（`packages/client/web/README.md:38`、`:73`）；浏览器侧的六步与失败面见 [`../../two-tree-runtime/client/tree/03-browser-boot-and-first-render-handoff.md`](../../two-tree-runtime/client/tree/03-browser-boot-and-first-render-handoff.md) | 任一 entry 导入失败或停在非活跃态 → 聚合错误，**整页停在 boot page** |
 

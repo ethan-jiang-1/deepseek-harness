@@ -44,7 +44,7 @@ dsh 的更强版本是：不只让正确路径好走，还让**路径本身可�
 
 > **Registrations are effects**: every contribution goes through `ctx.effect()` / `ctx.on()`; a registry's `register()` returns the disposer.
 >
-> —— `AGENTS.md:134`（当时核验 `9c2670d3bc…`）
+> —— `AGENTS.md`（当时核验 `9c2670d3bc…`）
 
 对比：如果一个系统里「正式注册」和「临时挂上去」是两种写法，读者每次都要判断该用哪种——判断就是犯错点。
 
@@ -71,7 +71,7 @@ agent 的工作方式是「写 → 跑 → 读错误 → 改」。这个循环�
 
 > **Waterfall listeners MUST call `next()`** to delegate; returning without it short-circuits the chain.
 >
-> —— `AGENTS.md:137`（当时核验 `9c2670d3bc…`）
+> —— `AGENTS.md`（当时核验 `9c2670d3bc…`）
 
 ## 机制六：规则约束落于静态门禁与类型投影
 
@@ -81,7 +81,7 @@ dsh **不**维护独立的运行时 invariant 断言层：仓库中不存在 `@d
 
 - `SessionEventMap` 的 required-on-read 类型纪律；
 - `deriveMessages()` 从 session log 到模型消息的纯函数投影；
-- 根 [`AGENTS.md:138`](../../AGENTS.md) 常驻条令与静态检查（具体退场背景见升级指南 [`docs/upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.md`](../../docs/upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.md)）。
+- 根 [`AGENTS.md`](../../AGENTS.md) 常驻条令与静态检查（具体退场背景见升级指南 [`docs/upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.md`](../../docs/upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.md)）。
 
 对 harness 设计而言，这条约束的落点很明确：可机械执行的保证尽量前移到**提交前门禁、类型系统与纯投影**，而不是依赖运行期额外的比对层。
 

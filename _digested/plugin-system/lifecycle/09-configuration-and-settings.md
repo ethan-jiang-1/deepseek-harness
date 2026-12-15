@@ -92,4 +92,4 @@ Settings 的整表 reset 保留普通配置；普通字段本身仍偏离 inheri
 | [真实配置测试](../../../packages/settings/settings/tests/configuration.spec.ts) | 消费者身份、磁盘与重启、冲突、密钥和表达式保留 |
 | [Loader 更新测试](../../../scripts/loader-volatile-update.spec.ts) | 实例与引用、无效候选、普通字段变化和 Group/Include 更新 |
 | [volatile 比较测试](../../../scripts/loader-config-diff.spec.ts) | schema 默认值、原始表达式与普通字段比较 |
-| [配置归属决策](../../../.agents/notes/implemented/architecture/2026-09-19-profile-owned-live-configuration.md) | profile 保存、默认值固定和重置的设计取舍 |
+| [配置归属决策](../../../.agents/notes/archived/architecture/2026-09-19-profile-owned-live-configuration.md) | profile 保存、默认值固定和重置的设计取舍 |

@@ -2,7 +2,7 @@
 
 > **为什么单独有这一页**：多数 harness 把 system prompt 当成每个请求的隐式前缀参数或 header 字段，不进对话历史。但在 DSH 里，随着会话中途技能切换或工具更新，system prompt 自己也在演化；如果不把生效的 system prompt 写进事件日志，回放历史请求或审计「当时模型究竟看到了哪一版系统提示」时就会丢失证据。本页说明 system prompt 为什么被提升为一等 surface 事件（node 0 的 `system/message`），以及它怎样和 `request/header` 分工，做到**既完整可重建，又不破坏旧对话历史**。
 >
-> 源码核验入口：`packages/core/session/src/types.ts` 的事件定义、`packages/core/session/src/request-header.ts`、`packages/core/agent-loop/src/runtime-context.ts`、`packages/core/agent-loop/src/agent.ts` 的 `buildRequest`。
+> 源码核验入口：`packages/core/session/src/types.ts` 的事件定义、`packages/core/session-store/src/request-header.ts`、`packages/core/agent-loop/src/runtime-context.ts`、`packages/core/agent-loop/src/agent.ts` 的 `buildRequest`。
 
 本篇说明渲染后的 system prompt 如何作为一条普通 surface 会话事件 `system/message` 存进日志并占据 surface node 0，以及对应的投影路由与前缀稳定性。
 
@@ -18,7 +18,7 @@ surface 事件类型共五种：`system/message`、`developer/message`（动态�
 
 ## `EpochHeader` 没有 `system` 字段
 
-`canonicalHeader` 只规范化 `config` / `adapterDefaults` / `tools`（`packages/core/session/src/request-header.ts:21-30`），`headerEquals` 也只逐字段比这三样（`:43-52`）。任何试图读取 `header.system` 的消费者在**编译期就失败**。
+`canonicalHeader` 只规范化 `config` / `adapterDefaults` / `tools`（`packages/core/session-store/src/request-header.ts:21-30`），`headerEquals` 也只逐字段比这三样（`:43-52`）。任何试图读取 `header.system` 的消费者在**编译期就失败**。
 
 `RequestHeaderReason` 是 `'initial' | 'resume' | 'change' | 'series'`（`packages/core/session/src/types.ts`）；`change` 只意味着 **config 或 tools** 变了——prompt 变化不写 `change`，它走自己的 `system/message` 节点。
 
@@ -36,7 +36,7 @@ wire 请求层面：DeepSeek 序列化器把历史里的 `role: 'system'` 消息
 
 ## node 0 保护
 
-`assertSystemHeadRewrite`（`packages/core/session/src/surface.ts:491-504`）规定：替换范围覆盖 surface node 0、而 node 0 是 `system/message` 时，除非替换者本身也是恰好覆盖该节点的 `system/message`，否则拒绝。
+`assertSystemHeadRewrite`（`packages/core/session/src/surface.ts`）规定：替换范围覆盖 surface node 0、而 node 0 是 `system/message` 时，除非替换者本身也是恰好覆盖该节点的 `system/message`，否则拒绝。
 
 后面的 system node 没有这层保护，compaction 可以遮蔽它们。`compaction-basic` 的 `selectCompactableRange` 锚在第一个非 system 节点（`packages/compaction/compaction-basic/src/region.ts:131`，`systemHead` 判定后跳过 node 0），所以 node 0 永不被 compaction 遮蔽，摘要输入仍以有效 prompt 开头。
 

@@ -21,12 +21,12 @@ Context 上**没有**反向的 `ctx.agent` 属性；身份只在拥有它的地�
 
 Context 与 Agent 回答两个不同的问题：Context 是注册与生命周期所有者，Agent 是这次操作的身份（选哪个 Session、谁是运行时属主、事件主体是谁、权限归谁、wire 身份是谁）。反向属性（任何拿到 Context 的代码都能反查 Agent）会把两者混为一谈，并逼出补偿机制——Host Remote 转发从路由 subject 反查、创建路径从调用方 Context 推断父属、适配器维护反向身份扫描。
 
-因此身份只按显式解析：Typert 的 lookup 与 host context provider 都以 wire 字段 `agentId` 为输入，`resolve: sessionId => this.get(sessionId)`（`packages/core/agent/src/index.ts`；session-controller 有异步版本）。`agent.ctx` 仍是注册与生命周期所有者，但不暴露任何反向 Agent 属性。决策记录：[`2026-08-31-explicit-agent-runtime-identity`](../../.agents/notes/implemented/architecture/2026-08-31-explicit-agent-runtime-identity.md)（显式身份传递）与 [`2026-07-15-agent-initiator-scope`](../../.agents/notes/implemented/architecture/2026-07-15-agent-initiator-scope.md)（注册作用域与 initiator 私有链，独立成立）。
+因此身份只按显式解析：Typert 的 lookup 与 host context provider 都以 wire 字段 `agentId` 为输入，`resolve: sessionId => this.get(sessionId)`（`packages/core/agent/src/index.ts`；session-controller 有异步版本）。`agent.ctx` 仍是注册与生命周期所有者，但不暴露任何反向 Agent 属性。决策记录：[`2026-08-31-explicit-agent-runtime-identity`](../../.agents/notes/archived/architecture/2026-08-31-explicit-agent-runtime-identity.md)（显式身份传递）与 [`2026-07-15-agent-initiator-scope`](../../.agents/notes/implemented/architecture/2026-07-15-agent-initiator-scope.md)（注册作用域与 initiator 私有链，独立成立）。
 
 ## 身份显式传递
 
 - `AgentSetup` 的签名是 `(agentCtx: Context, agent: Agent)`（`packages/core/agent/src/index.ts:54`）：setup 回调同时拿到「注册落在哪个 Context」与「这次操作属于哪个 Agent」，无需从前者推后者。父创建子时，setup 回调的 Agent 参数是**子**，因果父由 initiator 边界或子代理运行时目录显式关联。
-- `AgentRegistry` 本身保持扁平的实时注册表：`AgentRegistry.register()` 与 loop 侧 `create`/`resume` 都统一通过单参 `enter(agent)`（`packages/core/agent/src/index.ts:457,474`、`packages/core/agent-loop/src/index.ts:637`）把 Agent 放进注册表，不再在 `CreateAgentOptions`、`ResumeAgentOptions` 或 `AgentRegistry` 上携带 `parentAgent`、`roots()` 或 `isOwnedBy()`。
+- `AgentRegistry` 本身保持扁平的实时注册表：`AgentRegistry.register()` 与 loop 侧 `create`/`resume` 都统一通过单参 `enter(agent)`（`packages/core/agent/src/index.ts:457,474`、`packages/core/agent-loop/src/index.ts`）把 Agent 放进注册表，不再在 `CreateAgentOptions`、`ResumeAgentOptions` 或 `AgentRegistry` 上携带 `parentAgent`、`roots()` 或 `isOwnedBy()`。
 - **subagent 归属不靠 live registry 继承**：`SubagentActivationManager` 通过 `this.ownerCtx.agents.resume`/`create` 创建或恢复成员时不再传递 `parentAgent`（`packages/subagent/subagent/src/manager.ts:850-865`），子代理树系与激活关系由 `SubagentRuntime`（`subagent/catalog` 与 activation tree）显式持有，而非从 `Context` 或 `AgentRegistry` 反推。
 
 ### 对 subagent 的直接后果

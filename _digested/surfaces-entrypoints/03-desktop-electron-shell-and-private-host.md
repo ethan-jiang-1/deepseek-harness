@@ -24,7 +24,7 @@ profile 归属、`loadProfileDirectory` + `runProfile` 装载方式、runtime �
 
 - 同一套 bundle：desktop profile 的组合与归属见 [`../runtime-profiles/06-desktop.md`](../runtime-profiles/06-desktop.md)；用户插件经共享 Web Plugin Manager 或 bundled CLI `dsh plugin --profile desktop` 追加（`apps/desktop/README.md:175`、`:138`）。
 - 同一份前端产物：壳把 `resources.dsh/node_modules/@deepseek-ai/dsh-web-frontend/dist` 的静态文件挂在 `dsh-app://app` 下发出，并给 index 注入 `__DSH_BOOT_READY__` 等待 Host 的启动注入（`apps/desktop/src/main.ts:802-806`；`apps/desktop/src/web-document.ts:18-36`）。
-- 同一套 HTTP 处理：`connection.createSharedFetchHandler('/api')`（`packages/client/connection/src/index.ts:146`），经 webserver 的 `/api` 路由服务。
+- 同一套 HTTP 处理：`connection.createSharedFetchHandler('/api')`（`packages/client/connection/src/index.ts`），经 webserver 的 `/api` 路由服务。
 - 同一套 client 模块分发：`/plugins/` 前缀由 host 的 modules 行经 webserver 发出，壳转发并改 `no-store`（`apps/desktop/src/web-document.ts:85,97-113`）。
 
 与 web 的可见差异只在壳侧适配与条件启用的行：
@@ -44,7 +44,7 @@ profile 归属、`loadProfileDirectory` + `runProfile` 装载方式、runtime �
 
 `dsh-app` 在 `apps/desktop/src/main.ts:189-199` 注册为 privileged scheme（常量在 `apps/desktop/src/ipc.ts:114`），带 `standard` / `secure` / `supportFetchAPI` / `corsEnabled` / `stream` / `codeCache`。`protocol.handle`（`apps/desktop/src/main.ts:797-813`）分两类：`dsh-app://shell` 的更新对话框与强制更新页是壳自有文档，从应用包的 `renderer/` 目录直读、不经过 Host（`apps/desktop/src/update-dialog.ts:43`、`apps/desktop/src/mandatory-update-window.ts:47`）；`dsh-app://app` 的静态资源直读打包 dist，其余请求转发到认证 Host。
 
-认证就是 web 的 process-token + HMAC cookie：host 把 `ctx.connection.authenticatedUrl('http://127.0.0.1:<port>')` 报回壳（`apps/desktop-host/src/index.ts:135-136`），壳对它发一次 `GET` 完成 token 换 cookie（`apps/desktop/src/web-document.ts:43-50`），此后所有转发请求只附壳自己持有的 cookie；`set-cookie` 与连接级响应头不透传给页面（`apps/desktop/src/web-document.ts:78-82,110`）。秘钥持久化在凭据库的 `client-connection/browser-session` 记录（`packages/client/connection/src/browser-auth.ts:14`），cookie 载荷绑定 authority、默认 30 天（`cookieMaxAgeDays`，`packages/client/connection/src/index.ts:115`、`:130`）、属性串 `HttpOnly; SameSite=Strict` 在 `packages/client/connection/src/browser-auth.ts:138`，签发在 `:283`、`:343`。`/api` 准入先过 401/403（`packages/client/connection/src/index.ts:150-156`）。
+认证就是 web 的 process-token + HMAC cookie：host 把 `ctx.connection.authenticatedUrl('http://127.0.0.1:<port>')` 报回壳（`apps/desktop-host/src/index.ts:135-136`），壳对它发一次 `GET` 完成 token 换 cookie（`apps/desktop/src/web-document.ts:43-50`），此后所有转发请求只附壳自己持有的 cookie；`set-cookie` 与连接级响应头不透传给页面（`apps/desktop/src/web-document.ts:78-82,110`）。秘钥持久化在凭据库的 `client-connection/browser-session` 记录（`packages/host/authentication-token/src/browser-auth.ts:14`），cookie 载荷绑定 authority、默认 30 天（`cookieMaxAgeDays`，`packages/client/connection/src/index.ts:115`、`:130`）、属性串 `HttpOnly; SameSite=Strict` 在 `packages/host/authentication-token/src/browser-auth.ts:138`，签发在 `:283`、`:343`。`/api` 准入先过 401/403（`packages/client/connection/src/index.ts`）。
 
 渲染端经 `dsh-app://app` 走认证 HTTP/SSE/WebSocket，Gateway 走标准 `/api` 路径；Node IPC 只承载生命周期与控制（fatal 诊断截到 64×1024 字符，`apps/desktop-host/src/index.ts`；壳侧关闭升级是 10 s SIGTERM、再 5 s SIGKILL，`apps/desktop/src/host-process.ts`）。普通退出入口还先经 `quit-inspection` 问 Host 会不会打断工作（active tasks + 已排期提醒），会打断才弹退出确认（Host 侧 `apps/desktop-host/src/quit-inspection.ts`，壳侧确认框 `apps/desktop/src/quit-confirmation.ts`；请求侧 `apps/desktop/src/host-process.ts:289-293`）；macOS 关窗即隐藏、Windows 首次隐藏前需确认（`apps/desktop/README.md:74`、`:78`）。
 

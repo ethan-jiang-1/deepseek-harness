@@ -6,9 +6,9 @@
 
 ![slot 声明、授权与 props 派生](../figures/slot-props.svg)
 
-组合只有 `ctx.slots` 一个入口：`register`（父位声明）与 `registerFactory`（独立复用渲染）两种声明形式，没有独立的 slot 定义调用、没有 whitelist face 对象、没有 face-minting helper；`'root'` 只由 shell 渲染（`packages/client/AGENTS.md:11`、`docs/subsystems/slots.md:21`）。
+组合只有 `ctx.slots` 一个入口：`register`（父位声明）与 `registerFactory`（独立复用渲染）两种声明形式，没有独立的 slot 定义调用、没有 whitelist face 对象、没有 face-minting helper；`'root'` 只由 shell 渲染（`packages/client/AGENTS.md`、`docs/subsystems/slots.md:21`）。
 
-`children` = 声明 + 授权：组件能渲染的 slot 恰好是 register 调用 `children` 对象的 key（spec 值为 `kind`/`scope`），渲染未声明的 slot 或声明别人已声明的 slot 在 load 时失败；slot 名镜像组合路径 `<domain>.<entry>.<hole>`，例如 `'tool.call.toolview'`（`packages/client/AGENTS.md:12`）。声明 `root` 以外的子 slot 只在拥有并渲染该位置的组件里做，其他包用 `ctx.slots.inject(key, callback)` 等待声明后 `ctx.slots.register()` 贡献；owner 折叠时贡献递归移除，owner 重新挂载时 callback 重跑（`docs/subsystems/slots.md:15`、`docs/subsystems/slots.md:21`）。注册进别人的 slot 时 apply 顺序不受约束，用 `ctx.slots.inject(name, () => ctx.slots.register(...))`，多个贡献要原子安装与回滚时返回 generator（`packages/client/AGENTS.md:149`）。
+`children` = 声明 + 授权：组件能渲染的 slot 恰好是 register 调用 `children` 对象的 key（spec 值为 `kind`/`scope`），渲染未声明的 slot 或声明别人已声明的 slot 在 load 时失败；slot 名镜像组合路径 `<domain>.<entry>.<hole>`，例如 `'tool.call.toolview'`（`packages/client/AGENTS.md:12`）。声明 `root` 以外的子 slot 只在拥有并渲染该位置的组件里做，其他包用 `ctx.slots.inject(key, callback)` 等待声明后 `ctx.slots.register()` 贡献；owner 折叠时贡献递归移除，owner 重新挂载时 callback 重跑（`docs/subsystems/slots.md:15`、`docs/subsystems/slots.md:21`）。注册进别人的 slot 时 apply 顺序不受约束，用 `ctx.slots.inject(name, () => ctx.slots.register(...))`，多个贡献要原子安装与回滚时返回 generator（`packages/client/AGENTS.md`）。
 
 组件 props 是**五个 share，全部派生**（含 Factory 组件的第五个）：`PropsRuntime<K>`（SlotMap：owner params + session scope 的 `useSession`/`sessionId` + 全局 `useSessions`/`useWorkspaces`）、`PropsRenderSlots<S>`（children key）、`PropsRenderFactories`（`renderFactorySlot`，Factory children）、`PropsStore<H>`（store factory）、以及 inject face；已由 share 派生的成员不得手写，share 不得在本地重新 `type`（`packages/client/AGENTS.md:13`）。`docs/subsystems/slots.md:85-97` 是这几项加 `PropsLocale<N>` 与 chain `matched` 的来源表。
 

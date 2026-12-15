@@ -788,7 +788,7 @@ function computeClaimMetric(metric) {
     const rest = source.slice(start + 1)
     const next = rest.indexOf('\n## ', 1)
     const section = next === -1 ? rest : rest.slice(0, next)
-    return section.split(/\r?\n/).filter(line => /^(?:\d+\.\s|- \*\*V\d+\b)/.test(line)).length
+    return section.split(/\r?\n/).filter(line => /^(?:\d+\.\s|- \*\*[BUPV]\d+\b)/.test(line)).length
   }
   if (metric === 'testing-doc-lines') {
     const source = gitOutput(['show', `${baselineCommit}:docs/testing.md`])

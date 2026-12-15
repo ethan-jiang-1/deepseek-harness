@@ -35,7 +35,7 @@ TypeScript、ESM、pnpm、vitest、lefthook、oxlint，都是 coding agent 最�
 
 > **Typed events use declaration merging** and merge-extensible maps.
 >
-> —— `AGENTS.md:134`（当时核验 `687f282e86…`）
+> —— `AGENTS.md`（当时核验 `687f282e86…`）
 
 ## 第三层：低密度但承重的技术，本地化或生成化
 
@@ -48,7 +48,7 @@ dsh 不是只用主流技术。真正承重但不在 LLM 先验高密度区的�
 > —— `.agents/notes/archived/process/2026-06-11-vendor-cordis-as-source.md:10`（已归档，历史快照；当时核验 `687f282e86…`）
 2. **生成合同面**：把源码事实变成 freshness-gated 的 catalog（[`02`](./02-legibility.md) 机制五）。agent 不需要懂全部 Cordis 或全部包，只需要查生成的 API、事件、配置与模块图。
 
-`[推断]` native Landlock、Python SDK 等边界在仓库布局中同样显式分层：TS 控制平面之外的东西放在独立发行物或 seam 之后，不混进插件模型。仓库侧可见的是 `native/`、`python/` 顶层边界，以及 vendor / npm 依赖的分离（[`vendor/README.md`](../../vendor/README.md)）。代表实例是 [`packages/experimental/ptc-runtime-python`](../../packages/experimental/ptc-runtime-python/README.md)：Python 子进程后端实现 PTC runtime seam，把 TS 控制平面之外的执行世界放进独立包边界——experimental 分组的私有原型，不进默认组合。
+`[推断]` native Landlock、Python SDK 等边界在仓库布局中同样显式分层：TS 控制平面之外的东西放在独立发行物或 seam 之后，不混进插件模型。仓库侧可见的是 `native/`、`python/` 顶层边界，以及 vendor / npm 依赖的分离（[`vendor/README.md`](../../vendor/README.md)）。代表实例是 Python PTC runtime（`packages/experimental/ptc-runtime-python`）：Python 子进程后端实现 PTC runtime seam，把 TS 控制平面之外的执行世界放进独立包边界——experimental 分组的私有原型，不进默认组合。该包在 0.3.0 已删除，Python PTC 随之移除，只保留 TS PTC（`packages/ptc-runtime/ptc-runtime-node`）。
 
 ## 三层的合成判断
 

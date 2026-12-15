@@ -68,7 +68,7 @@
 
 - [`docs/architecture.md`](../../docs/architecture.md)（第 130 行；model-visible ⟺ logged）
 - [`docs/config-catalog.md`](../../docs/config-catalog.md) / [`docs/tool-catalog.md`](../../docs/tool-catalog.md) / [`docs/persistence-catalog.md`](../../docs/persistence-catalog.md)（生成目录实例）
-- [`docs/event-producer-consumer.md`](../../docs/event-producer-consumer.md)（事件索引）
+- `pnpm gen-doc-graphs --print=event-producer-consumer`（事件索引）
 - [`2026-07-08-self-referential-cordis-toolset`](../../.agents/notes/archived/feature/2026-07-08-self-referential-cordis-toolset.md)（已归档，历史快照；第 12-18 行；inspect 两工具、runner 生命周期与进程内存语义）
 - [`../../packages/extensions/tool-cordis/README.md`](../../packages/extensions/tool-cordis/README.md)（工具包合同）
 - [`docs/tool-execution-pipeline.md`](../../docs/tool-execution-pipeline.md)（工具执行管道）

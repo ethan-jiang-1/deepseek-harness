@@ -28,7 +28,7 @@ coding agent 与人类读者的关键差别，不是「完全不能问」——d
 
 > **Typed events use declaration merging** and merge-extensible maps. … `SessionEventMap` members are required-on-read unless the envelope carries `ignorable: true`. Bump `SESSION_FORMAT_VERSION` only when existing discriminators cannot prevent unsafe interpretation; same-version changes require safe reader behavior.
 >
-> —— `AGENTS.md:135`（当时核验 `9c2670d3bc…`）
+> —— `AGENTS.md`（当时核验 `9c2670d3bc…`）
 
 ## 机制三：合同外显为类型
 
@@ -43,7 +43,7 @@ coding agent 与人类读者的关键差别，不是「完全不能问」——d
 agent 在陌生代码库里最贵的操作是回答「**这段代码放哪**」和「**这段代码有什么控制权**」。dsh 用两张表显式回答：
 
 - [`docs/architecture.md`](../../docs/architecture.md#where-new-behavior-goes) 的扩展表：「目标 → 机制」（行数见 [`claims.json`](./claims.json) 的 N3；加模型提供方 → 在 `ctx.llm` 注册 adapter；加人类命令 → 在 `ctx.commands` 注册……）。更细的 feature → mechanism 表在 [`docs/cookbook/extension-cookbook.md`](../../docs/cookbook/extension-cookbook.md)。
-- [`docs/event-producer-consumer.md`](../../docs/event-producer-consumer.md) 把每个事件的 dispatcher / listener 列成矩阵，并带分发模式。
+- `pnpm gen-doc-graphs --print=event-producer-consumer` 按需把每个事件的 dispatcher / listener 列成矩阵，并带分发模式（[`docs/architecture.md`](../../docs/architecture.md#events)）。
 
 「放哪」从猜测题变成查表题。分发模式本身也是合同的一部分：事件名说「发生什么」，`waterfall` / `serial` / `parallel` / `emit` / `bail` 说「插件拥有什么控制权」——`bail` 在第一个返回值的监听器处短路，结果归它。读者不需要从调用栈反推自己能不能截断这条链（[`docs/cordis-primer.md`](../../docs/cordis-primer.md#cordis-waterfall-semantics)）。
 
@@ -110,7 +110,7 @@ dsh 不简单：机制多、包多、事件多。但「可读」来自组织，�
 
 - [`docs/glossary.md`](../../docs/glossary.md)（第 5 行；一词一义）
 - [`docs/architecture.md`](../../docs/architecture.md)（第 69、142 行；事件域、扩展表）
-- [`docs/event-producer-consumer.md`](../../docs/event-producer-consumer.md)（事件矩阵与分发模式）
+- `pnpm gen-doc-graphs --print=event-producer-consumer`（事件矩阵与分发模式）
 - [`../../AGENTS.md`](../../AGENTS.md)（第 135 行；required-on-read 与 standing orders）
 - [`docs/AGENTS.md`](../../docs/AGENTS.md)（第 15、19-33、40、45 行；tier taxonomy 与一个事实一个家、当前状态散文、字数预算）
 - [`2026-06-11-quality-gates`](../../.agents/notes/archived/process/2026-06-11-quality-gates.md)（已归档，历史快照；第 12 行；读者模型的因果来源）

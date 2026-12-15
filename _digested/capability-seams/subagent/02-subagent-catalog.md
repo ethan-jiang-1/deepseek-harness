@@ -33,4 +33,4 @@
 | `packages/subagent/subagent/src/index.ts` | `SubagentRuntime` 与 `@Remote('prompt')` 宿主交付入口 |
 
 > [!NOTE]
-> 目录决策原文：[`2026-09-01-parent-owned-subagent-catalog`](../../../.agents/notes/implemented/architecture/2026-09-01-parent-owned-subagent-catalog.md)。
+> 目录决策原文：[`2026-09-01-parent-owned-subagent-catalog`](../../../.agents/notes/archived/architecture/2026-09-01-parent-owned-subagent-catalog.md)。

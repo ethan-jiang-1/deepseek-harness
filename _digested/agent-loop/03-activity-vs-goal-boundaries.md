@@ -50,7 +50,7 @@ DSH 把一层层边界分开，每一层由不同的组件负责，终结条件�
 
 ## turn/end 的 reason 对照
 
-`turn/end` 的 `reason` 字段记录这一轮为什么结束，各方据此决定下一步行动。loop 只会写下表这五种 reason；`{ kind: 'interrupted' }` 不是 loop 发的，而是由 `interruptedTurnClosers` 在 agent-loop resume（`packages/core/agent-loop/src/index.ts:803-804`）与 session-query 冷读（`packages/core/session/src/repair.ts:209-211`）两处补写：
+`turn/end` 的 `reason` 字段记录这一轮为什么结束，各方据此决定下一步行动。loop 只会写下表这五种 reason；`{ kind: 'interrupted' }` 不是 loop 发的，而是由 `interruptedTurnClosers` 在 agent-loop resume（`packages/core/agent-loop/src/index.ts`）与 session-query 冷读（`packages/core/session/src/repair.ts:209-211`）两处补写：
 
 | reason | 含义 | round-driver 反应 | user 看到 |
 |--------|------|-------------------|-----------|
@@ -74,7 +74,7 @@ turn/start (turn=5)
 turn/end (turn=5, reason={ kind: 'interrupted' })  ← 之后补的
 ```
 
-- **agent-loop 的 resume** 打开写句柄、读完已存日志后，把这些 closer **追加写回**（`packages/core/agent-loop/src/index.ts:803-804`）——这是唯一落盘的一侧，不是 loop 运行时发的。
+- **agent-loop 的 resume** 打开写句柄、读完已存日志后，把这些 closer **追加写回**（`packages/core/agent-loop/src/index.ts`）——这是唯一落盘的一侧，不是 loop 运行时发的。
 - **session-query 的冷读**在只读句柄上为读取视图合成同一组 closer，不写回存储（`packages/session-query/session-query/src/cold-read.ts:55`）。
 
 `turn/end` 的 `interrupted` 只用于恢复。不要和 `assistant/message.interrupted` 混——那是 loop 取消时主动写的前缀定稿。

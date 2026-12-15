@@ -32,7 +32,7 @@
 
 ## 5. waterfall 必须委托
 
-**它怎么说**：「**Waterfall listeners MUST call `next()`** to delegate; returning without it short-circuits the chain」（[AGENTS](../../AGENTS.md)）
+**它怎么说**：「**Waterfall listeners MUST call `next()`** to delegate」（[AGENTS](../../AGENTS.md)）
 
 **因此怎么写**：描述监听行为时必须说清它是否短路；「加了监听器」不等于「链路照常」。
 

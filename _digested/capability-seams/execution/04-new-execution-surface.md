@@ -14,7 +14,7 @@ provider 全部住在 `packages/experimental/`（npm 前缀 `dsh-experimental-*`
 
 ## 账号登录态：deepseekAccount
 
-Definition 与实现收拢于具体服务 `DeepSeekAccount extends TypertRemoteService`（`packages/credentials/deepseek-account/src/index.ts:106`；原抽象分离包 `deepseek-account-platform` 与 `api/account-controller` 已撤除）：登录授权、`getPlatformSession`、账号态直接经 `@deepseek-ai/dsh-deepseek-account/remote` 暴露给 Web 与桌面 UI；推理解析侧 `llm-deepseek-account` 每次请求调共享解析器 `resolveDeepSeekAccountToken(ctx, connection.baseURL)`（`packages/llm/llm-deepseek-account/src/index.ts:35,53`），取不到即抛 `ACCOUNT_SIGN_IN_REQUIRED`、不落回 key；裸 key 仍走 `llm-deepseek-api-key` 独立行。listing 请求、缓存与 listed-catalog 解析仍在共享传输（`packages/llm/llm-deepseek/src/listing.ts`、`listing-cache.ts`、`listed-catalog.ts`）。`apps/desktop-host/src/platform-session.ts` 消费 `getPlatformSession`。
+Definition 与实现收拢于具体服务 `DeepSeekAccount extends TypertRemoteService`（`packages/account/deepseek-account/src/index.ts:106`；原抽象分离包 `deepseek-account-platform` 与 `api/account-controller` 已撤除）：登录授权、`getPlatformSession`、账号态直接经 `@deepseek-ai/dsh-deepseek-account/remote` 暴露给 Web 与桌面 UI；推理解析侧 `llm-deepseek-account` 每次请求调共享解析器 `resolveDeepSeekAccountToken(ctx, connection.baseURL)`（`packages/llm/llm-deepseek-account/src/index.ts:35,53`），取不到即抛 `ACCOUNT_SIGN_IN_REQUIRED`、不落回 key；裸 key 仍走 `llm-deepseek-api-key` 独立行。listing 请求、缓存与 listed-catalog 解析仍在共享传输（`packages/llm/llm-deepseek/src/listing.ts`、`listing-cache.ts`、`listed-catalog.ts`）。`apps/desktop-host/src/platform-session.ts` 消费 `getPlatformSession`。
 
 ## MCP resources 的独立面：mcpResources
 
@@ -69,7 +69,7 @@ Definition 即实现：`OfficeKit` 继承 `TypertRemoteService`（`packages/docu
 | `packages/experimental/browser-use-runtime/src/mcp.ts` | 两个 MCP 浏览器 driver 共享的 per-Session 挂载 |
 | `packages/experimental/speech-to-text/src/index.ts` | `ctx.speechToText` 注册表：具名 provider、写回 profile 的选择 |
 | `packages/experimental/api-speech-to-text/src/index.ts` | `ctx.speechController` Remote 出口 |
-| `packages/credentials/deepseek-account/src/index.ts` | `ctx.deepseekAccount` 具体 `TypertRemoteService`（直接暴露账号 Remote） |
+| `packages/account/deepseek-account/src/index.ts` | `ctx.deepseekAccount` 具体 `TypertRemoteService`（直接暴露账号 Remote） |
 | `packages/mcp/mcp-resources/src/index.ts` | `ctx.mcpResources` scope 注册 + 三个共享 tools |
 | `packages/document/office-kit/src/index.ts` | `ctx.officeKit` Remote 服务、转换队列与输出缓存 |
 | `packages/deliverables/workspace-changes/src/recorder.ts` | `workspace/changes` 事件的发射点 |

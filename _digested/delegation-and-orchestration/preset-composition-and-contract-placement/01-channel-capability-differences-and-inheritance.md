@@ -35,7 +35,7 @@
 
 矩阵里每一格都能回到源码：
 
-- spawn 的 provider 声明 `agentPreset: true`、`inheritsParentContext = false`（`packages/subagent/subagent-spawn-in-process/src/index.ts:38`-`46`）；fork 声明 `agentPreset: false`、`inheritsParentContext = true`（`packages/subagent/subagent-fork-in-process/src/index.ts:60`-`68`）。
+- spawn 的 provider 声明 `agentPreset: true`、`inheritsParentContext = false`（`packages/subagent/subagent-spawn-in-process/src/index.ts:38`-`46`）；fork 声明 `agentPreset: false`、`inheritsParentContext = true`（`packages/subagent/subagent-fork-in-process/src/index.ts`-`68`）。
 - 工具在挂载时直接拒绝不满足条件的 provider：`if (this.configured && (!provider.capabilities.agentPreset || provider.inheritsParentContext)) throw`（`packages/subagent/tool-subagent/src/preset-selection.ts:52`-`56`）；服务侧在 `startActivation` 前再拒一次（`packages/subagent/subagent/src/index.ts:580`-`596`）。
 - workflow 的合法选项是一个闭合集合：`const SUPPORTED_AGENT_OPTIONS = new Set(['label', 'phase', 'schema', 'provider', 'model'])`，其他键抛 `UNSUPPORTED_OPTION`（`packages/workflow/workflow-ptc/src/runtime.ts:33`、`:253`-`257`）。
 - team 不再自带独立创建原语：成员即标准 `subagent`/`subagent_fork`（`packages/subagent/tool-subagent/src/index.ts:229`-`233`），Team 仅提供会话级 `team/mode` 与共享任务板（`packages/team/agent-team/README.md:63`-`69`）。

@@ -114,6 +114,6 @@
 | workflow 前台 / 后台两种返回物 | `packages/workflow/tool-workflow/src/index.ts:315`、`:463` |
 | workflow 只把最终值还给父、子代理失败变 `null` | `packages/workflow/tool-workflow/README.md:38`、`packages/workflow/tool-workflow/src/index.ts:158`-`170` |
 | goal 的创建语义、resume/fork 后 disarm | `packages/goal/tool-goal/src/index.ts:51`-`54`、`:117` |
-| `blocked` 的轮次门槛默认 3，且只在 goal-round 授权下检查 | `packages/goal/tool-goal/src/index.ts:39`、`:305`-`312`、`packages/goal/tool-goal/src/authority.ts:105`-`116` |
+| `blocked` 的轮次门槛默认 3，且只在 goal-round 授权下检查 | `packages/goal/tool-goal/src/index.ts:39`、`:305`-`312`、`packages/goal/tool-goal/src/authority.ts`-`116` |
 | Team 的任务上限与默认开关 | `packages/team/agent-team/src/index.ts:49`-`52`、`packages/bundle/base/cordis.patch.yml:366`-`373` |
 | Team 就绪不派发、任务变更不唤醒 `wait_agent`、Lead 必须等齐 | `packages/team/tool-agent-team/src/index.ts:31`-`33` |

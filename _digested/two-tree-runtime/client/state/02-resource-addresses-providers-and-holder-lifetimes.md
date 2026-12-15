@@ -8,7 +8,7 @@
 
 ## 资源地址
 
-一个资源地址是 `dsh-resource://<type>/…` 形式的 URL（`packages/client/resources/src/client/resources.ts:46` 的 `RESOURCE_SCHEME = 'dsh-resource'`）。host 段是协议键，必须是 `ResourceProtocolMap` 的成员（该 map 由 `packages/client/ui-slots/src/index.ts:47` 声明，各 provider 包用声明合并扩充）；host 之后是协议自己的 path，由协议所有者逐段百分号编码。
+一个资源地址是 `dsh-resource://<type>/…` 形式的 URL（`packages/client/resources/src/client/resources.ts:46` 的 `RESOURCE_SCHEME = 'dsh-resource'`）。host 段是协议键，必须是 `ResourceProtocolMap` 的成员（该 map 由 `packages/client/ui-slots/src/client/index.ts:47` 声明，各 provider 包用声明合并扩充）；host 之后是协议自己的 path，由协议所有者逐段百分号编码。
 
 模型只读 scheme 与 host：`protocolOf(address)` 返回 `dsh-resource://` URL 的小写 host，其它一律 `undefined`。所以 `sidebar://guide` 这类**导航地址**不指向任何资源，读作 `none`；拼错的协议与畸形地址同样静默读作 `none`（`docs/subsystems/client-resources.md:90-92`）。
 

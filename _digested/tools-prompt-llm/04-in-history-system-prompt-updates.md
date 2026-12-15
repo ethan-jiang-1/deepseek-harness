@@ -2,7 +2,7 @@
 
 > **为什么单独有这一页**：会中一旦改了 system prompt（例如切换模式或加载指令），最直接的做法是回到消息列表第 0 条原地覆盖——但原地改写 message 0 会直接打穿整个对话的前缀缓存，导致此前几万 token 的历史全部重算。不同 LLM route 对「历史消息里再出现一条 system 消息」能力不同：有的能直接认最后一条，有的只能读开头第 0 条。如果上层不区分模型能力直接硬追或硬改，就会出现行为错乱或白丢缓存。本页把这条**按 `systemPromptUpdate` 能力分路**的逻辑讲清楚，让你知道什么时候会改重写头、什么时候只追加尾巴。
 >
-> 源码核验入口：`packages/llm/llm/src/types.ts`、`packages/llm/llm/src/index.ts` 的 `normalizeModelInfo`、`packages/llm/llm-deepseek/src/models.ts` 的 catalog、`packages/core/agent-loop/src/runtime-context.ts:99-114`。
+> 源码核验入口：`packages/llm/llm/src/types.ts`、`packages/llm/llm/src/index.ts` 的 `normalizeModelInfo`、`packages/llm/llm-deepseek/src/models.ts` 的 catalog、`packages/core/agent-loop/src/runtime-context.ts`。
 
 本篇写一条**按模型能力分路**的替换语义：同一次 prompt 变化，不 capable 的 route 要重写 message 0，capable 的 route 可以把新 prompt 追加在已缓存历史之后。
 
@@ -24,7 +24,7 @@
 
 ## decision rule
 
-`SystemPromptProjection.project()` 的四条决策（与 note `.agents/notes/implemented/feature/2026-09-02-in-history-system-prompt-replacement.md` 的表、以及源码 `packages/core/agent-loop/src/runtime-context.ts:99-114` 对齐）：
+`SystemPromptProjection.project()` 的四条决策（与 note `.agents/notes/implemented/feature/2026-09-02-in-history-system-prompt-replacement.md` 的表、以及源码 `packages/core/agent-loop/src/runtime-context.ts` 对齐）：
 
 | route 能力 | 前缀状态 | 操作 |
 |---|---|---|
