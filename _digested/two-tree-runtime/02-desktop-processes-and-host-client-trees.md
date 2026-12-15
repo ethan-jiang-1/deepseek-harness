@@ -22,7 +22,7 @@
 
 ## 插件作者视角
 
-- **桌面专属行是合法的**：例如 `browser` tab 是多实例 `builtin`（`docs/subsystems/sidebar-right.md:147`），其 web-app 行用 `disabled: !!js "ctx.get('profileContext')?.name !== 'desktop'"` 只在 desktop 挂载（`packages/bundle/web-app/cordis.patch.yml:319-321`）。写这类行时要在键里说明「桌面才有」。
+- **桌面专属行是合法的**：例如 `browser` tab 是多实例 `builtin`（`docs/subsystems/sidebar-right.md`），其 web-app 行用 `disabled: !!js "ctx.get('profileContext')?.name !== 'desktop'"` 只在 desktop 挂载（`packages/bundle/web-app/cordis.patch.yml:357`）。写这类行时要在键里说明「桌面才有」。
 - **不要在插件里假设端口**：桌面默认由 OS 分配，profile 配置可覆盖；拿 `ctx.connection.authenticatedUrl` 而不是拼 `127.0.0.1:19387`。
 - **失败呈现可能被 carrier 接管**：桌面提供 `onFailure` 时不画失败页、保留 boot/loading 页，错误交给 carrier 呈现（`packages/client/web/src/boot.ts:48`、`:104-105`，`packages/client/web/README.md:30`）；去桌面进程的日志里找。
 - **插件装在哪**：桌面用自己 profile 下的安装闭包；npm CLI 管 CLI 侧，Desktop bundled CLI 以 `manageDesktopProfile` 管理 desktop profile，两边的包与激活仍分开（`docs/architecture.md:51`、`apps/cli/src/args.ts:199`）。

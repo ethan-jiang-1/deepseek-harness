@@ -12,7 +12,7 @@
 
 `FileBlock` 是内容块的一种，`type: 'file'`，载荷是一个 `FileAttachmentRef`（`packages/llm/llm/src/types.ts:105-109`）。`FileAttachmentRef` 是内容寻址的耐久引用：`attachmentId` 是逐字节存储内容的 sha256，另有清洗过的显示名与精确字节数；它**不是**文件系统路径，也不是 bearer URL（`packages/attachment/attachment/src/types.ts:39-45`）。本地 provider 把逐字节副本存在 attachment store 里，并用 `fileHostPath` 暴露宿主路径（`packages/attachment/attachment-local/src/index.ts:248`）。
 
-**文件从不原生发给任何 provider。** `projectFilesToText`（`packages/llm/llm/src/content.ts:186-200`）在每次 dispatch 前**无条件**把扁平消息 `content` 数组中的 file block 替换成确定性 handle 文本。dispatch 边界的调用在 `packages/llm/llm/src/index.ts:1115`-`:1127`，注释写明「Files are never dispatched natively: every route receives handle text」（`:1115`）；同一边界还接了工具面投影 `projectToolUpdates`（`:1126`-`:1127`，机制见 [`02-tool-pipeline-approval-and-timeouts.md`](./02-tool-pipeline-approval-and-timeouts.md) 的「会话中途的工具面更新」一节）。
+**文件从不原生发给任何 provider。** `projectFilesToText`（`packages/llm/llm/src/content.ts:186-200`）在每次 dispatch 前**无条件**把扁平消息 `content` 数组中的 file block 替换成确定性 handle 文本。dispatch 边界的调用在 `packages/llm/llm/src/index.ts:1095`-`:1107`，注释写明「Files are never dispatched natively: every route receives handle text」（`:1095`）；同一边界还接了工具面投影 `projectToolUpdates`（`:1126`-`:1127`，机制见 [`02-tool-pipeline-approval-and-timeouts.md`](./02-tool-pipeline-approval-and-timeouts.md) 的「会话中途的工具面更新」一节）。
 
 ## handle 文本的两条分支
 

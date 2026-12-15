@@ -34,7 +34,8 @@
 - [`0014-delegation-corpus-onboarding.md`](./0014-delegation-corpus-onboarding.md)——同基线内容修订（委派专题新增入门三页、28 页统一骨架、10 张新图；跨语料对齐 FAQ 27 的委派深度口径与基线，FAQ 22 引文锚点）
 - [`0015-test-strategy-corpus-reorg.md`](./0015-test-strategy-corpus-reorg.md)——同基线内容修订（测试专题 13 页重排为 16 页：新增资产账本、防漏机制、决策程序三页，重写插件契约页；新增 2 张图；计数收拢到 03）
 - [`0016-0.2.1-rc.5-to-0.2.2-rc.5.md`](./0016-0.2.1-rc.5-to-0.2.2-rc.5.md)——第十四次同步（`0.2.1-rc.5` → `0.2.2-rc.5`，4,210 commits；包 343→374、`ctx` 99→110、Agent Teams 毕业并合并具名 subagent 控制面、`tool-executor-*` 与 `official-bundles` 拆分、Node `>= 24.9.0`、Cordis `4.0.0-rc.11`；执行计划见 [`0016-0.2.1-rc.5-to-0.2.2-rc.5-plan.md`](./0016-0.2.1-rc.5-to-0.2.2-rc.5-plan.md)）
-- [`0017-0.2.2-rc.5-to-0.3.0-rc.2-plan.md`](./0017-0.2.2-rc.5-to-0.3.0-rc.2-plan.md)——第十五次同步的**执行计划**（`0.2.2-rc.5` → `0.3.0-rc.2`，5,068 commits；包 374→443、`ctx` 110→139、`dsh-session` 拆包、工具执行器改名、React 18→19、Node `^24.22.3 || >=26.13.1`、Cordis `4.0.0-rc.12`；计划稿，收口记录待执行后补）
+- [`0017-0.2.2-rc.5-to-0.3.0-rc.2-plan.md`](./0017-0.2.2-rc.5-to-0.3.0-rc.2-plan.md)——第十五次同步的**执行计划**（`0.2.2-rc.5` → `0.3.0-rc.2`，5,068 commits；包 374→443、`ctx` 110→139、`dsh-session` 拆包、工具执行器改名、React 18→19、Node `^24.22.3 || >=26.13.1`、Cordis `4.0.0-rc.12`）
+- [`0017-0.2.2-rc.5-to-0.3.0-rc.2.md`](./0017-0.2.2-rc.5-to-0.3.0-rc.2.md)——第十五次同步的收口记录（四语料吸纳、终验范围）
 
 > **分工**：本目录只收**产品源码同步**记录（upstream release tag 对齐、跨度审计与修复）。语料自身的维护轮次（读者反馈驱动的重写、redesign 波次、门禁新增）记在 [`../_coverage/00-corpus-maintenance.md`](../_coverage/00-corpus-maintenance.md)，与本目录互不混写。
 
