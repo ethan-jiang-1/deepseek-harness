@@ -35,6 +35,10 @@
   3. 造会话走 `ctx.sessionData`（`create` / `open` / `fork`）；旧的 `SessionStore` 创建/fork 重载删除。
   4. 声明 `@deepseek-ai/dsh-session-store` / `-data` 到 `package.json`（与 `dsh-session` 同一节）。
 - **持久化数据不变**（`SESSION_FORMAT_VERSION` 仍 4）。
+- **组合必须新增的 provider**：`@deepseek-ai/dsh-session-data-persisted`（或实现 `ctx.sessionData` 的 provider）。`agent-loop` 现在注入 `sessionData`；没有它，AgentLoop 不发布工厂，创建 Agent 直接失败。`@deepseek-ai/dsh-session-store` 本身可在无 `sessionData` 时加载，但不会注册 request/header 等 kernel state。
+- **不是“改个 import”的其余服务删除**：`ctx.agentLoop.createAgent/resume/createFromData` 改为私有（用 `ctx.agents.*`）；自定义 `AgentFactory` 必须新增 `createFromData(ownerCtx, data, options)`；`SessionObservation` 必须带 `data`；`ctx.sessionQuery.inspectSession` 删除（用 `observeSession`）；`ctx.sessionProjections` 的 `snapshot/checkpoint/hydrate/restore/restoreFloor/viewCheckpoint` 与 `ctx.sessionProjectionCache` 的 `cachedSnapshot/cachedPredecessorTitle/hydratePrepared/coldSnapshot` 全部删除（用 `getProjections()` / `getProjectionsFromCache()`）。
+- **Session data 的生命周期**：`ArraySessionData` / `ReadonlyArraySessionData` 的构造函数现在需要第二个 `service` 参数；service 卸载或重启后，它的 data 上的 `create/open/fork` 抛 `SESSION_DATA_SERVICE_UNAVAILABLE`。不要跨 provider reload 保留/复用旧 data。
+- **空 seed 语义**：`seed: []` 且无 fork 血缘时不再写 `session/end-seed`；后续事件 `seq` 少 1，`permission-presets` 会把它当新会话套 `defaultPreset`。
 
 ---
 
@@ -72,6 +76,7 @@
 
 - **变化**（见 `docs/upgrade-guide/v0.2.3-alpha.2/bundle-row-package-selection/guide.md`）：profile 里安装的同名包**不再替换** bundle 插入的同名行。bundle 行加载的是 **bundle 自己**（在其 `dependencies`/`optionalDependencies` 中声明时）的包；多个 bundle 插入同名时按 `dsh.profile.bundles` 顺序决定。
 - **迁移**：要替换 bundle 行，在 profile 的 `cordis.patch.yml` 里**禁用该行并插入按路径指向你副本的新行**；要把行保持在 dsh 自带的包上，把 bundle `package.json` 里的该依赖从 `dependencies` 移到 `peerDependencies` + `devDependencies`。验证：`dsh --profile <name> --dump-config` 找行 id，启动输出无 `disabling profile plugin row`。
+- **验证方法**：只在 profile `node_modules` 里放一个改了 `description`/行为的同名包不会生效；要抓实际模型请求/实际 `require.resolve` 的路径，或按指南 disable 原行再按路径插入。这个行为变化对“我装个新版 dsh-tool-* 覆盖官方行”的旧做法影响最大。
 
 ---
 
@@ -93,6 +98,9 @@
 - **`sqlite` 存储**：opt-in 的 SQLite Session store 现在**一行一个事件**，`frameEvents` 设置删除；旧数据库首次打开即升级，**之后旧版本打不开**（`docs/upgrade-guide/v0.2.3-alpha.2/sqlite-event-rows/guide.md`）。
 - `session-construction-data`：会话构造改为消费可写的 Session 数据；静态工厂与 `SessionStore` 的创建/fork 重载删除（`docs/upgrade-guide/v0.2.3-alpha.3/session-construction-data/guide.md`）。
 - `session-empty-seed`：空 seed 且无 fork 血缘时不再追加 `session/end-seed`。
+- **旧目录事件的解释变化**：新版只从 `workspace-root/change` 恢复目录，`working-directory/change` 被忽略；旧 Session 会回到原项目/最后一次 `workspace-root/change`，而不是模型最后 `cd` 的目录。`working_directory` 工具调用仍留在历史中，但重新调用是 `unknown tool`；模型请求中的目录文本改由新的 `@deepseek-ai/dsh-working-directory-context` 提供。
+- **新写入不可被旧进程安全读取**：`workspace-root/change` 等新事件没有 `ignorable` 标记，rc.5 的 reader 遇到会拒绝整条日志；opt-in SQLite 存储升级后旧版打不开。共享 Session 目录的进程必须同步升级；回滚前先备份并以隔离目录测试。
+- **system prompt 的日志语义**：后续 `system/message` 是 section 增量（`source.sections` 带 `state/order/contentIndex/noticeIndex`），旧 consumer 不能把每条 system/message 当完整提示；旧的无 attribution 消息仍可读，下一次模型尝试会重建并在之后清掉。详见 [02 §3.2](./02-tools-ptc-llm-and-exec-host.md) 与 [09 §4.3](./09-source-diff-audit.md#43-systemmessage-的日志语义变化)。
 
 ---
 
@@ -101,6 +109,9 @@
 - `ctx.sessionData` 承接已注册的 Session 状态；`evaluateState`、投影 checkpoint 方法与投影缓存读立面删除（`docs/upgrade-guide/v0.2.3-alpha.4/session-state-map/guide.md`）。
 - 投影变更流每驱动事件发一帧、带 log watermark、首帧客户端可见；`ProjectionSnapshot` 新增 `meta`/`error`，某 unit 的 `apply` 抛错后停在被接受的最后事件（`docs/upgrade-guide/v0.2.3-alpha.4/session-projection-publication/guide.md`、`docs/upgrade-guide/v0.2.3-alpha.4/session-projection-stopped-units/guide.md`）。
 - `ctx.sessionProjectionCache.cachedPredecessorTitle` 删除，改用 `ctx.sessionProjections.getProjectionsFromCache(header, keys, { acceptLowerFormatVersion: true })`。
+- `ctx.sessionProjectionCache` 其余旧方法（`cachedSnapshot`/`hydratePrepared`/`coldSnapshot`）同样删除；`ctx.sessionProjections` 的 `snapshot/checkpoint/restore/restoreFloor/viewCheckpoint/restore/hydrate` 也没有了。新 API 是 `ctx.sessionProjections.getProjections()` / `getProjectionsFromCache()`，checkpoint 行的类型与生成方式改为 `checkpointRowsFor/checkpointRowsForHeader`。
+- `system-prompt`、`plan-mode`、`compaction-basic`、`message-feedback` 等现在注入 `sessionProjections`；`system-prompt` 还要求 `assemble()` 返回的 `PromptAssembly.systemUpdates(retry)` 被调用，否则增量/压缩重建不会写进 Session。缺少 `sessionProjections` 时插件停在 pending，而不是报错。
+- `PromptSection` 同名不再抛错：同一 scope 内后注册者覆盖先注册者，释放后回退；`renderPrompt()` 会对 section/notice trim；`PromptSection` 新增 `replacement`、`retirement`、`complete` 的 notice 语义；`AssembleContext.toolSet` 改为 `toolStep`、新增 `session`。
 
 ---
 
@@ -108,6 +119,10 @@
 
 - `ctx.debounce`/`throttle` 语义未再变；`ctx.effect` 与 `ctx.inject` 签名未变。
 - `hooks` 的 `agent-loop` 部分：`@deepseek-ai/dsh-agent-loop` 不再接受 `config.agents`、不再发 `agent-loop/config-start-failed`；创建/恢复 Agent 走 `ctx.agents`（`docs/upgrade-guide/v0.2.3-alpha.4/declarative-agent-config/guide.md`、`docs/upgrade-guide/v0.2.3-alpha.4/agent-creation-registry/guide.md`）。
+- `agent-loop` 的 `agents` 配置仍可被写入，但被忽略（空/falsy 静默，其他值每次加载警告）；启动时不再自动创建 Agent。`maxParallelToolCalls` 仍是 volatile 配置，`ctx.tools.execute`/root registry 以它为准。
+- `agent-preset-registry.default` 变可选；没有默认 preset 时 `resolve()` 抛 `agent-preset/no-default`；headless `--session-id` 必须挂 `agentPresets`（`docs/upgrade-guide/v0.2.3-alpha.2/headless-session-preset/guide.md`）。
+- `ctx.configEditor.configuration()` 的条目新增 `inserted` 字段，并新增 `editRow/insert/remove`；依赖旧返回对象精确形状的配置编辑插件要检查。
 - `working_directory` 工具与其包删除；模型请求的 cwd 行改由 `@deepseek-ai/dsh-working-directory-context` 提供（`docs/upgrade-guide/v0.2.2-rc.3/working-directory-tool-removed/guide.md`、`docs/upgrade-guide/v0.2.3-alpha.4/working-directory-context-plugin/guide.md`）。
 - `profile-context` 把解析好的 overlay 换成 overlay 路径，每次组合重读（`docs/upgrade-guide/v0.2.2-rc.3/profile-context-overlay-paths/guide.md`）。
 - `upstream-skills`、`latest-reminder` 等新包见 04。
+- **服务/方法完整性**：从生成 API 对比得到的移除/改签名清单（`ctx.sessionFileReferences`、`ctx.connection` 旧方法、`ctx.deepseekAccount.resolveToken/rejectToken`、`ctx.sessionController.workspaceDesktop`、工具注册表相关方法等）见 [09 §2.1](./09-source-diff-audit.md#21-已删除的服务方法来源docssubsystems-md-生成的-cordis-api-逐-tag-对比)。

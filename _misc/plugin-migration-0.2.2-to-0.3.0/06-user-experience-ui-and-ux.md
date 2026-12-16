@@ -82,6 +82,13 @@
 14. **pi-ai 目录删了 310 + 22 个 model ID**：某些模型不再可选。
 15. **Node 24.22.3 / 26.13.1 以下起不来**。
 16. **设置页 / 插件页 / 聊天 / 面板的 DOM 结构变了**：自定义 CSS 或选择器插件可能错位（见 03 §5）。
+17. **推荐卡片默认开启**（原 Personalized recommendations bundle 已退役）：Web/SDK 默认挂载 `action-cards` 等六行；回答可能多出 `action-card` 卡片，Settings → General 的开关控制 `action-cards.enabled`。旧 `propose_action` 卡片只作为普通工具行显示。
+18. **工具目录变化**：Web `standard` 默认多出 `cordis_inspect`（`tool-cordis`）、`apply_patch`（follow edit）；PTC 默认变成 persistent/scoped REPL 且 `run_code` 说明大改；`run_code` 输出来自 `inspect` 而非返回值。
+19. **会话面板换承载**：Session header entries 移入 Session panel；`session-panel-indicator` 槽删除，指示器由插件自绘；活动 API `sessionActivities` → `sessionPanelActivities`。
+20. **插件页/设置页**：Built-in plugins 章节和 `settings.plugins.tab` 删除；插件设置出现在 Plugins 页的 bundle/row 页面；General 设置按 group 重排（Display/Interaction/Notifications/Data/Updates）。
+21. **登录与 Cookie**：旧 `connection.config.cookieMaxAgeDays` 不再生效；Cookie 由新的 authentication-token 管理；v2 Cookie 可认证页面；所有 Web 路由默认要求认证，自定义公开资源需显式匿名声明。登录页、`/connect`、设备/远程登录流程都应重新验收。
+22. **插件事件流/HMR**：匿名 `/plugins/events` 删除，改为认证的 `pluginEvents/follow`；无权限的 Peer（viewer）不会自动收到插件更新；切换 Host release 后页面只提示不热替换，需要刷新。
+23. **`ui-react`/React 19**：自定义 Web 组合缺 `ui-react` 会白屏/模块表报错；页面不再自带 React 副本；旧 React 18 插件可能仍显示但交互/渲染异常。
 
 ---
 

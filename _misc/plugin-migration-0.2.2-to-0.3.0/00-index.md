@@ -10,7 +10,10 @@
 - 先读 [§零](#零值不值得升架构收益改造成本与存储单向性) 评估要不要升；
 - 再读 [§一](#一按插件类型快速分诊先看你会撞到哪几章) 定位自己会撞到哪几章；
 - 你只做本机插件（非开源仓库）时，直接跳到 [07 · 本机已装插件兼容性核查](./07-local-plugin-compatibility.md)；
-- 执行顺序与回滚见 [08 · 升级执行计划](./08-upgrade-plan.md)。
+- 执行顺序与回滚见 [08 · 升级执行计划](./08-upgrade-plan.md)；
+- 已经“升完且大体能用”时，**不要只做冒烟测试**：先读 [09 · 源码级差异审计](./09-source-diff-audit.md)，再按 [10 · 迁移质量验证手册](./10-migration-test-playbook.md) 逐层验收。
+
+> 00–08 原稿引用了 135 篇新增指南中的 93 篇；本轮补充后覆盖 95 篇；原先未引用的 42 篇仍在 [09 §九](./09-source-diff-audit.md#九42-篇未在原目录出现的升级指南) 中保留完整索引（含可能影响外部插件的那几篇）。09 还包含从源码/生成目录/配置目录/槽定义里直接比对出的、指南没有逐符号列出的变化。
 
 ---
 
@@ -38,6 +41,7 @@
 | **终端用户 / 产品体验评估** | [06 · 用户视角：UI 与 UX 升级全景](./06-user-experience-ui-and-ux.md) | 开箱即得的新能力（连接器、IM、语音、sidechat、exec-host）与设置页改版 |
 | **本机已装第三方插件** | [07 · 本机已装插件兼容性核查](./07-local-plugin-compatibility.md) | `dsh-better-sidebar`/`dshmarket`/`dsh-client-auto-continue`/`dsh-agy-link`/`dsh-bundle-cursor-acp` 哪些会被拦、哪些会静默降级、哪些有新版 |
 | **要动手升级** | [08 · 升级执行计划](./08-upgrade-plan.md) | 备份 → 升级插件 → 启动预检 → 验证 → 回滚 |
+| **升级后验证是否“真的没坏”** | [09 · 源码级差异审计](./09-source-diff-audit.md) / [10 · 迁移质量验证手册](./10-migration-test-playbook.md) | `ctx.tools.register` 的 `{when}` 被忽略；缺 root/serverProjections 时插件 pending；自定义 Web 路由默认 `auth: required`；旧目录事件被忽略；Client 同步配置/React 19/槽删除 |
 
 ---
 
@@ -75,19 +79,30 @@ rg -n "\"@deepseek-ai/dsh|engines|\"dsh\"\s*:" package.json
    - 导入 `@deepseek-ai/dsh-session/surface`、`/fork`、`/locale/*.json` 会报 `ERR_PACKAGE_PATH_NOT_EXPORTED`；从 `dsh-session` 导入 `Session`/`SessionStore` 作值会报 `does not provide an export named`。
    - 导入 `@deepseek-ai/dsh-tool-executor-*`、`dsh-tool-office`、`dsh-tool-working-directory`、`dsh-experimental-*` 的旧包路径 → 解析失败。
    - Client 插件若打包了 React 18 副本，在 React 19 下元素不渲染；`ReactDOM.render`/`findDOMNode` 等运行时直接抛错。
-   - 自定义 Web 组合没有列 `ui-slots`/`ui-primitives`/`ui-dockkit` 行 → 这些包在浏览器里不存在。
+   - 自定义 Web 组合没有列 `ui-slots`/`ui-primitives`/`ui-dockkit` 行 → 这些包在浏览器里不存在；没有 `ui-react` 行 → 页面报 `require("react/jsx-runtime") missed the module table`；没有 `ui-responsive`/`ui-session-status`/`authentication-token` 等 provider → 对应插件停在 pending 或请求 401/503。
+   - 自定义组合没有 root tool registry（`tool-registry-native`/`tool-registry-ptc`），或 `system-prompt`/`agent-loop` 缺新注入（`sessionProjections`/`sessionData`）→ 插件不报启动错但停在 pending，模型没有工具/提示词。
 2. **P1 · 不报错但静默失效 / 逻辑错误（最危险）**
    - `ctx.sessions` 的 `Session` 值导入换成 interface 后仍能编译但不能再 `instanceof` / `ctx.plugin(SessionStore)`。
    - `settings.plugins.tab` 槽被删：`slots.register` 到它不再显示任何内容。
    - `ui-slots`/`ui-primitives`/`ui-dockkit` 从包根导入的值：Node 侧现在是空 Host 入口；浏览器兼容承诺仍在，但**建议切 `<pkg>/client`**。
+   - `ctx.tools.register(tool, { when })` 的第二个参数被忽略，条件工具变成永远可见；旧 `definitions()/schemas()/executable()/resolve()/setExecutor()` 也已删除。
+   - 自定义 Web 路由/Fallback/Upgrade 不带 `auth` → 新默认 `required`，本地测试用已登录 Cookie 时可能“看起来正常”，未登录/匿名资源请求实际 401/503；`cookieMaxAgeDays` 放在 `connection.config` 不生效也不报错。
+   - 旧 Session 的 `working-directory/change` 被忽略，会回到原项目/最后 `workspace-root/change`，而不是模型最后切到的目录。
+   - Client 插件的 `apply` 现在可能收到空的 `SyncedConfig`（不再是 `undefined`）；Client 导出 `Config` schema 与 Host `Volatile` 字段共存会激活失败。
+   - `dsh.client.inject` 引用已删包被静默跳过；`dsh.client.external`/自打包 React 在页面里可能是两个 React 实例。
+   - 文件工具的 `guidance` 随工具可见性消失；自定义 `systemPrompt.section()` 注册的文本却不会随工具限制消失。
+   - `agent-loop` 的 `agents` 配置被忽略；`dsh-tool-skill` 按 preset 排除/新增技能；`standard`/PTC/SDK 默认工具集变了。
+   - `apply_patch` 默认跟随 `edit`，`--dump-config` 看不到派生值。
    - `system-prompt` 集成变化（`v0.2.2-rc.5` 的 `system-prompt-integrations` 指南至今有效）：section 更新要累计、notice 要识别来源。
    - `dsh-agy-link` 的 `appendPluginRecord` 从 `dsh-session` 改为 `dsh-session-store`，找不到时静默降级（见 07）。
-   - 工具 `apply_patch` 默认值变了（`tool-fs.applyPatch` 默认 = 编辑值）；旧 profile 的 `applyPatch: false` 可能被覆盖。
    - `pi-ai` 模型目录删除 310 个 model ID；provider 默认值与 413 分类变化。
+   - PTC 默认从 `per-call` 改为 `persistent-in-memory` + scoped REPL；`return`/最终表达式不再输出，必须 `inspect`；scoped REPL 只支持顶层声明/await，不支持顶层 `return`。
 3. **P2 · 仅影响部分测试夹具 / 可选 UI / 特定领域包（按需处理）**
    - 快照/回放夹具文本格式变化（时间上下文加 `system-reminder` 包裹、`list_agents` 返回对象而非数组、`office` 技能改名）。
    - `workspace-changes.timeoutMs` 默认 3000（原 30000）。
    - Node 运行时环境（`^24.22.3 || >=26.13.1`）。
+   - 自定义命令/插件页/会话面板的槽与 DOM 结构变化（见 03、09 §五）。
+   - 新 API/服务（`exec-host`、`connectors`、`im`、`deepseekAuth`、`sessionData`、`sessionProjections` 等）需要按 09 §2 的组合要求重新检查。
 
 ---
 
@@ -103,6 +118,6 @@ rg -n "\"@deepseek-ai/dsh|engines|\"dsh\"\s*:" package.json
 - 兼容性判定实现：`packages/boot/app-boot/src/plugin-compatibility.ts`、`compatibility-preflight.ts`
 - 兼容性豁免：`dsh plugin --profile <p> version-exemptions` / `allow-version`
 
-> 说明：本目录的「基线」只在 `00-index.md` 登记一次（见本页顶部），章节页不写当前基线 release tag，也不写 URL 里的 tag/SHA；指向 DSH 仓库内容的链接一律用 `blob/master/`。
+> 说明：本目录的「基线」只在 `00-index.md` 登记一次（见本页顶部），01–08 章节页不写当前基线 release tag，也不写 URL 里的 tag/SHA；09/10 为源码审计与测试页，需要对照 tag 时直接写明 `dsh-v0.2.2-rc.5` / `dsh-v0.3.0-rc.2`。指向 DSH 仓库内容的链接一律用 `blob/master/`。
 >
-> 本轮新增的 135 篇升级指南在**目标 tag 才存在**，当前工作树（同基线）没有，所以正文用**行内代码路径**（如 `docs/upgrade-guide/v0.2.3-alpha.3/session-store-package/guide.md`）引用；产品树切到目标 tag 后可直接检索该路径，也可再统一改成相对链接。
+> 原稿写作时工作树还在 rc.5 线，新增的 135 篇升级指南只在目标 tag 存在；**当前工作树已对齐 `dsh-v0.3.0-rc.2`**，正文中的行内代码路径（如 `docs/upgrade-guide/v0.2.3-alpha.3/session-store-package/guide.md`）现在可直接检索，后续也可统一改成相对链接。

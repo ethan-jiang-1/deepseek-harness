@@ -5,6 +5,8 @@
 > 原则：**先读后动；每一步有可检查的成功判据与回滚点；不跨步推进。**
 > 目标版本：`dsh-v0.3.0-rc.2`（`3c8592f5417a5cb74e52832ac656260f3a3b58ee`）；起点：`dsh-v0.2.2-rc.5`（`9c2670d3bce5275e0d1610272958121af87787bb`）。
 
+> **2026-12-16 复扫注**：本机全局 DSH 与 web profile 已经升级到 `0.3.0-rc.2`（见 [07](./07-local-plugin-compatibility.md)）。本页 A 部分保留为“从 0.2.2 起步/回滚/另一台机器”的可执行顺序；**已升级环境不要重新执行 A1–A5**，直接按 [10 · 迁移质量验证手册](./10-migration-test-playbook.md) 验收，并用 [09](./09-source-diff-audit.md) 解释发现的差异。
+
 ---
 
 ## A. 本机全局 DSH（`~/.dsh`）
@@ -101,6 +103,17 @@ grep -n "disabling profile plugin row" /tmp/dsh-web-030.log || echo "no row disa
 
 - [ ] 任一项丢失：先查 stderr 与浏览器控制台，再回 07 §3 的判定；**不要**同时改多个插件排障。
 
+### A6.5 迁移后深度验收（已升级环境从这里开始）
+
+按 [10](./10-migration-test-playbook.md) 的六层清单执行：包/清单/静态 → 启动/装配 → 服务/API 行为 → 模型可见行为 → Session/持久化 → Web/Client/UI；再跑 [10 §五](./10-migration-test-playbook.md#五本机-profile-的专项核对2026-12-16-快照) 的本地插件专项。重点至少覆盖：
+
+- [ ] 自定义 Web 路由/Fallback/Upgrade 的 `auth` 与 Cookie 迁移；
+- [ ] `ctx.tools.register` 不再传 `{ when }`、`ctx.tools` 有可用 root；
+- [ ] system-prompt 累计更新、`PromptAssembly.systemUpdates`、旧 Session 的 `working-directory/change`；
+- [ ] PTC 默认 persistent/scoped REPL 与 `inspect` 输出；
+- [ ] 旧 Session 打开/继续/压缩/fork，以及新事件被旧 reader 拒绝的行为；
+- [ ] `compatibility.json` 中的豁免（cursor-acp）与残留静默降级（agy-link 写记录、旧 `dsh.client.inject`）。
+
 ### A7. 失败回滚（整体）
 
 ```sh
@@ -111,7 +124,7 @@ cp -a "$BK/deckline/"* ~/.dsh/profiles/deckline/
 cd ~/.dsh/profiles/web && pnpm install   # 或本机既有安装方式
 ```
 
-> 数据风险：0.3.0 写入的新事件（16 份 ack）**旧 0.2.2 读不了**。升级后如果又回滚，**升级期间产生的新会话**可能不可读；回滚前先备份 `~/.dsh/sessions/`。共享 Session 目录的多个进程不要混跑 `0.2.2` 与 `0.3.0`。
+> 数据风险：0.3.0 写入的新事件（16 份 ack）**旧 0.2.2 读不了**，尤其是没有 `ignorable` 标记的 `workspace-root/change`。升级后如果又回滚，**升级期间产生的新会话**可能不可读；回滚前先备份 `~/.dsh/sessions/`。共享 Session 目录的多个进程不要混跑 `0.2.2` 与 `0.3.0`；opt-in SQLite 存储升级后旧版打不开。
 
 ---
 
