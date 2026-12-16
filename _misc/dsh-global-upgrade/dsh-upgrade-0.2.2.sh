@@ -1178,7 +1178,10 @@ verify_dump_config() {
 	lines="$(wc -l <"$yml" | tr -d ' ')"
 	say "dsh --profile $PROFILE_NAME --dump-config  exit=$status  yaml_lines=$lines"
 	if [ "$status" -ne 0 ]; then
-		[ -s "$err" ] && { err_msg "stderr 内容："; tail -n 25 "$err" >&2; }
+		[ -s "$err" ] && {
+			err_msg "stderr 内容："
+			tail -n 25 "$err" >&2
+		}
 		fail "--dump-config 退出码 ${status}（${tag}）" "详见 ${err}；建议检查配置或先回滚。"
 	fi
 	if [ ! -s "$yml" ]; then
