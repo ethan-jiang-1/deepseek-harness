@@ -11,12 +11,24 @@ import type { PiImageRequestBudget } from './context.ts'
  * @param model - selected pi-ai catalog model.
  * @param profile - validated route with optional overrides.
  * @returns resize limits shared by request serialization and screenshot coordinates.
+ * @throws {@link LlmError} with code `INVALID_CONFIG` when an allocation input is not a
+ * positive safe integer, which means the route profile bypassed `resolveProfiles()`.
  */
 export function resolveImageRequestBudget(
   model: Pick<Model<Api>, 'inputLimits'>,
   profile: Pick<ResolvedPiAiProviderProfile,
     'requestImagePixelBudget' | 'requestImageMaxDimension' | 'maxImageBytes' | 'maxRequestImageBytes' | 'requestImageBudgetCount'>,
 ): PiImageRequestBudget {
+  for (const field of ['requestImagePixelBudget', 'maxRequestImageBytes', 'requestImageBudgetCount'] as const) {
+    const value = profile[field]
+    if (!Number.isSafeInteger(value) || value <= 0) {
+      throw new LlmError(
+        `pi-ai image budget field "${field}" must be a positive safe integer; resolve provider profiles`
+        + ' through resolveProfiles() before handing them to the adapter',
+        'INVALID_CONFIG',
+      )
+    }
+  }
   const resize = model.inputLimits?.images?.resize
   const maxWidth = profile.requestImageMaxDimension ?? resize?.maxWidth
   const maxHeight = profile.requestImageMaxDimension ?? resize?.maxHeight

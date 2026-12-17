@@ -57,4 +57,18 @@ describe('pi-ai hard image budget', () => {
     expect(() => resolveImageRequestBudget({ inputLimits: { images: { resize: { maxBytes: 3 } } } }, profile))
       .toThrow(/cannot encode a nonempty base64 image/)
   })
+
+  it('refuses a route profile that skipped resolution and lacks the allocation count', () => {
+    // A provider plugin built before request-image budgets moved to resolveProfiles() hands
+    // the adapter a raw profile without the field; the static type cannot express its
+    // absence, so the fixture drops the key through destructuring.
+    const { requestImageBudgetCount: _omitted, ...unresolved } = profile
+    expect(() => resolveImageRequestBudget(model, unresolved as typeof profile))
+      .toThrow(/requestImageBudgetCount/)
+  })
+
+  it.each(['maxRequestImageBytes', 'requestImageBudgetCount', 'requestImagePixelBudget'] as const)('refuses a non-finite %s instead of computing NaN budgets', (field) => {
+    expect(() => resolveImageRequestBudget(model, { ...profile, [field]: Number.NaN }))
+      .toThrow(`field "${field}" must be a positive safe integer`)
+  })
 })
