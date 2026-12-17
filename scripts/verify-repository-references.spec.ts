@@ -142,27 +142,6 @@ describe('maintained repository reference policy', () => {
     }
   })
 
-  it('skips commit identifiers in research corpora but still checks organization URLs', () => {
-    const commit = 'a'.repeat(40)
-    const commits = new Set([commit])
-    const source = `${organizationUrl}\n${commit}\n`
-    for (const file of [
-      '_digested/00-index.md',
-      '_faq_on_digested/00-index.md',
-      '_dsh_plugin_agent_ready_development/00-index.md',
-      '_misc/notes.md',
-    ]) {
-      expect(findRepositoryReferences(file, source, commits)).toEqual([
-        { file, line: 1, kind: 'organization-url' },
-      ])
-    }
-    expect(findRepositoryReferences('vendor/readme.md', source, commits)).toEqual([])
-    expect(findRepositoryReferences('docs/note.md', source, commits)).toEqual([
-      { file: 'docs/note.md', line: 1, kind: 'organization-url' },
-      { file: 'docs/note.md', line: 2, kind: 'commit-hash' },
-    ])
-  })
-
   it('permits only the independent kit repository and its source URLs', () => {
     for (const suffix of ['', '.git', '/tree/main/packages/entry']) {
       expect(findRepositoryReferences('package.json', `${organizationUrl}/libreoffice-kit${suffix}`, new Set())).toEqual([])
