@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "baseline": {
-    "tag": "dsh-v0.3.0-rc.2",
-    "commit": "3c8592f5417a5cb74e52832ac656260f3a3b58ee"
+    "tag": "dsh-v0.3.0-rc.4",
+    "commit": "22a53e17f6b4c38096bfa655da76c46f2f9887b3"
   },
   "topics": [
     {
@@ -122,7 +122,7 @@
           "file": "04-vendored-framework-modifications-and-product-dependencies.md",
           "title": "vendor 本地修改：产品踩在哪些补丁上",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "matrix"
         },
@@ -1178,7 +1178,7 @@
           "file": "03-reference-lists.md",
           "title": "03 · 五张横切清单：按「要什么」查",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "matrix"
         },
@@ -1447,7 +1447,7 @@
           "file": "execution/03-dsh-testing-asset-census.md",
           "title": "03 — 资产账本：自动化测试资产的分布与成本",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },

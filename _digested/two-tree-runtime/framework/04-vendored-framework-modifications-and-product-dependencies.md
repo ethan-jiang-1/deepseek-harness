@@ -56,7 +56,7 @@ rc.11/rc.12 Core 持有原始 `Fiber.config`、`internal/config`、`internal/com
 
 ## vendor 版本、Resolver 适配与本地修改索引
 
-`vendor/cordis` 基于上游 **`4.0.0-rc.12`**，`vendor/loader` 基于 **`1.0.0-rc.9`**，`vendor/include` 基于 **`1.2.0`**，`vendor/timer` 基于 **`1.1.4`**，`vendor/http` 基于 `1.6.0`（源码 pin 在上游 `v4.0.0-rc.13` tag，即 **P17**），`vendor/fetch-file` 基于 `1.0.3`，`vendor/element` 基于 `0.3.0`；各包发布版本以 [`vendor/README.md`](../../../vendor/README.md) 与各 `vendor/*/package.json` 为准。现行条目：**B1–B8**（构建类）、**U1–U4**（上游补丁）、**P1–P18**（自有补丁），共 30 条。
+`vendor/cordis` 基于上游 **`4.2.1`**，`vendor/loader` 基于 **`1.2.1`**，`vendor/include` 基于 **`1.2.1`**，`vendor/timer` 基于 **`1.3.1`**，`vendor/http` 基于 `1.6.2`（源码 pin 在上游 `v4.0.0-rc.13` tag，即 **P17**），`vendor/fetch-file` 基于 `1.0.5`，`vendor/element` 基于 `0.3.2`；各包发布版本以 [`vendor/README.md`](../../../vendor/README.md) 与各 `vendor/*/package.json` 为准。现行条目：**B1–B8**（构建类）、**U1–U4**（上游补丁）、**P1–P18**（自有补丁），共 30 条。
 
 - **B1–B8**：重新生成的 `package.json`（B1）与 `tsconfig.json`（B2）、显式 `.ts` 内部 specifier（B3）、tsdown 构建形态（B4）、Node 兼容 TypeScript 标记（B5）、`cordis/package.json` 发布 `src`（B6）、`@deepseek-ai` 作用域重命名（B7，对应 `docs/rescope.md` 与 `pnpm run rescope-vendor --apply`）、`timer` locale 元数据（B8）。
 - **P1 / P3**：去除 HMR YAML locale hook；全量 JSDoc 补全（仅注释）。

@@ -7,14 +7,14 @@
 
 | 需求侧面 | 索引节 |
 |---|---|
-| 核心 `ctx` 服务 | 3.1 节（139 条，权威清单见 `docs/capability-seams.md`） |
+| 核心 `ctx` 服务 | 3.1 节（140 条，权威清单见 `docs/capability-seams.md`） |
 | 模型工具暴露面 | 3.2 节（39 个工具包，权威清单见 `docs/tool-catalog.md`） |
 | Bundle 清单 | 3.3 节（`packages/util/official-bundles/src/bundles.ts`） |
 | Preset 模式与技能组件 | 3.4 节（五个预设 `standard` / `ptc` / `minimal` / `cordis` / `chat` 与自带技能） |
 
 ## 3.1 ctx 服务清单 (Watchpoints)
 
-*   **[Watchpoint]**：全仓共 139 个核心/扩展 `ctx` 成员（核对见 `claims.json` 与 `docs/capability-seams.md`）；若 P:C 比率异常或 P=0，检查是否缺少 Provider 注册、走事件 waterfall，或该服务仅用于占位。
+*   **[Watchpoint]**：全仓共 140 个核心/扩展 `ctx` 成员（核对见 `claims.json` 与 `docs/capability-seams.md`）；若 P:C 比率异常或 P=0，检查是否缺少 Provider 注册、走事件 waterfall，或该服务仅用于占位。
 
 ## 3.2 模型工具可见性
 

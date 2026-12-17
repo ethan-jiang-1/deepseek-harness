@@ -1,16 +1,16 @@
-# Answer 08 · 插件生态成熟度：43.9% 的可替换率、三个常见误判与真实缺口清单
+# Answer 08 · 插件生态成熟度：42.9% 的可替换率、三个常见误判与真实缺口清单
 
 ## 一句话结论
 
-打开由源码自动生成的 [`docs/capability-seams.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md)，当前 DSH 一共有 **139 个 `ctx` 服务**（`67 core + 41 seam + 30 service + 1 bundle`）。其中真正按“服务定义 + 实现方 + 消费方”三角色拆开、设计用来替换的 **capability seam 共 41 条**：
+打开由源码自动生成的 [`docs/capability-seams.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md)，当前 DSH 一共有 **140 个 `ctx` 服务**（`67 core + 42 seam + 30 service + 1 bundle`）。其中真正按“服务定义 + 实现方 + 消费方”三角色拆开、设计用来替换的 **capability seam 共 42 条**：
 
-- **18 条（43.9%）已有 2 个及以上 Provider**：集中分布在底层执行环境（shell / 文件系统 / 子进程 / 沙箱 / 终端）、模型与搜索接入、子智能体委派和基础存储。这些底座再从头重造几乎没有收益。
-- **9 条只有单个 Provider 且 `C ≥ 2`，10 条 `P = 1, C ≤ 1`，另有 4 条在生成表里显示为 0 Provider**。
+- **18 条（42.9%）已有 2 个及以上 Provider**：集中分布在底层执行环境（shell / 文件系统 / 子进程 / 沙箱 / 终端）、模型与搜索接入、子智能体委派和基础存储。这些底座再从头重造几乎没有收益。
+- **9 条只有单个 Provider 且 `C ≥ 2`，11 条 `P = 1, C ≤ 1`，另有 4 条在生成表里显示为 0 Provider**。
 - **真正的外部生态缺口不在底层执行，而在外围连接与上层治理**：IM 与通知渠道（本轮新增 `ctx.im`、`ctx.imConnector` 等 service 位 —— 连接器与 IM 已进入产品面，但仍是 `service` 角色而非 seam）、面向模型的长期记忆、丰富的人类审批交互与多方会签，以及跨会话可恢复的持久工作流。
 
 下面先把这笔账摊开算清楚，再讲哪些直觉容易看走眼、哪些方向值得投入。如果想直接查“怎么在仓库里找现成能力”，可以直接跳读 [`01-finding-existing-capabilities.md`](./01-finding-existing-capabilities.md)。
 
-![DSH 插件接缝全景：三角色契约与 41 条 Seam 四档成熟度](./figures/seam-anatomy-and-maturity.svg)
+![DSH 插件接缝全景：三角色契约与 42 条 Seam 四档成熟度](./figures/seam-anatomy-and-maturity.svg)
 
 ---
 
@@ -27,9 +27,9 @@
 
 ---
 
-## 二、41 条 seam 全景：按成熟度分四档看
+## 二、42 条 seam 全景：按成熟度分四档看
 
-下面按生成表的 `implementations`（记为 `P`）和 `direct consumers`（记为 `C`）把 41 条 seam 分成四档，一眼就能看出官方把精力砸在了哪里。
+下面按生成表的 `implementations`（记为 `P`）和 `direct consumers`（记为 `C`）把 42 条 seam 分成四档，一眼就能看出官方把精力砸在了哪里。
 
 ### 1. 多实现已跑通（`P ≥ 2`，共 18 条）
 
@@ -48,9 +48,9 @@
 - **会话与目录核心**：`ctx.sessionPersistence`（1/8）、`ctx.sessionData`（1/5，新增的会话数据 seam）、`ctx.workingDirectory`（1/16，统一管理会话有效工作目录，供 fs/bash/pwsh/subagent/SDK 消费）、`ctx.sessionQuery`（1/2，SQLite 全文检索与浏览索引）。
 - **任务、附件与构筑**：`ctx.jobs`（1/5，后台任务管理）、`ctx.attachments`（1/4，二进制附件）、`ctx.credentials`（1/3，凭据管理）、`ctx.workflowEngine`（1/2，基于 worker thread 的编排引擎）、`ctx.ptcRuntime`（1/2，PTC 运行时，Python 后端已移除）。
 
-### 3. 单点或演进中的单实现（`P = 1, C ≤ 1`，共 10 条）
+### 3. 单点或演进中的单实现（`P = 1, C ≤ 1`，共 11 条）
 
-- **稳定单点能力**：`ctx.fileReferences`（1/0）、`ctx.spillStore`（1/1，超长输出落盘）、`ctx.lsp`（1/1，语言服务器宿主）、`ctx.mcpResources`（1/1，按需发现与读取 MCP 资源）、`ctx.speechToText`（1/1，语音转写）、`ctx.textToSpeech`（1/1，语音合成）、`ctx.cuaCompanionLauncher`（1/1）。
+- **稳定单点能力**：`ctx.fileReferences`（1/0）、`ctx.spillStore`（1/1，超长输出落盘）、`ctx.lsp`（1/1，语言服务器宿主）、`ctx.mcpResources`（1/1，按需发现与读取 MCP 资源）、`ctx.speechToText`（1/1，语音转写）、`ctx.textToSpeech`（1/1，语音合成）、`ctx.cuaCompanionLauncher`（1/1）、`ctx.appCastOverlays`（1/1，应用预览 overlay 快照面，动画器供指针运动）。
 - **尚在演进或特殊出口**：`ctx.worktrees`（1/1，目前仅 experimental 的 `worktree` 包自产自销）、`ctx.compaction`（1/1，自消费）、`ctx.sessionTelemetry`（1/0，进程外遥测出口）。
 
 ### 4. 零 Provider 特殊位（`P = 0`，共 4 条）
@@ -62,9 +62,9 @@
 
 ---
 
-## 三、别被 43.9% 骗了：“能换”和“换了有差异”是两码事
+## 三、别被 42.9% 骗了：“能换”和“换了有差异”是两码事
 
-`18 / 41 = 43.9%` 只说明这 18 条接缝在架构上验证过“插拔替换不断裂”，但如果问“换个 Provider 能不能带来产品体验上的实质差异”，水分必须挤掉：
+`18 / 42 = 42.9%` 只说明这 18 条接缝在架构上验证过“插拔替换不断裂”，但如果问“换个 Provider 能不能带来产品体验上的实质差异”，水分必须挤掉：
 
 1. **`ctx.llm` 的 3 个实现里含 1 个测试桩**：`llm-replay` 是给无密钥录制回放测试用的（见 [FAQ 29](../29_keyless-meaning-boundaries/answer.md)），真正面向生产的只有官方 `llm-deepseek` 和多模型聚合器 `llm-pi-ai`。
 2. **`ctx.web` 的 3 个实现高度同质**：Search 与 HTTP Fetch 后端喂给同一个 `tool-web`，挂掉的原因也高度一致（上游 API 超时或限流）。
@@ -98,7 +98,7 @@
 
 ## 六、怎么查“现成能力”
 
-- 全局 `ctx` 服务：`docs/capability-seams.md`（139 条，角色分 core / seam / service / bundle）
+- 全局 `ctx` 服务：`docs/capability-seams.md`（140 条，角色分 core / seam / service / bundle）
 - 逐包图鉴：`_digested/plugin-system/inventory/02-plugin-catalog.md`
 - 工具能力映射：`docs/tool-catalog.md`（39 个工具包）
 - 完整清单：`_digested/plugin-system/inventory/03-reference-lists.md`

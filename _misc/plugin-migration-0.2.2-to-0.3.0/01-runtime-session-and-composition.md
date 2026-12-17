@@ -125,4 +125,4 @@
 - `working_directory` 工具与其包删除；模型请求的 cwd 行改由 `@deepseek-ai/dsh-working-directory-context` 提供（`docs/upgrade-guide/v0.2.2-rc.3/working-directory-tool-removed/guide.md`、`docs/upgrade-guide/v0.2.3-alpha.4/working-directory-context-plugin/guide.md`）。
 - `profile-context` 把解析好的 overlay 换成 overlay 路径，每次组合重读（`docs/upgrade-guide/v0.2.2-rc.3/profile-context-overlay-paths/guide.md`）。
 - `upstream-skills`、`latest-reminder` 等新包见 04。
-- **服务/方法完整性**：从生成 API 对比得到的移除/改签名清单（`ctx.sessionFileReferences`、`ctx.connection` 旧方法、`ctx.deepseekAccount.resolveToken/rejectToken`、`ctx.sessionController.workspaceDesktop`、工具注册表相关方法等）见 [09 §2.1](./09-source-diff-audit.md#21-已删除的服务方法来源docssubsystems-md-生成的-cordis-api-逐-tag-对比)。
+- **服务/方法完整性**：从生成 API 对比得到的移除/改签名清单（`ctx.sessionFileReferences`、`ctx.connection` 旧方法、`ctx.deepseekAccount.resolveToken/rejectToken`、`ctx.sessionController.workspaceDesktop`、工具注册表相关方法等）见 [09 §2.1](./09-source-diff-audit.md#21-已删除的服务方法来源docssubsystemsmd-生成的-cordis-api-逐-tag-对比)。

@@ -137,13 +137,13 @@
       "id": "N1",
       "description": "baseline 下 .agents/notes 的 .md 文件总数",
       "metric": "notes-md-total",
-      "expected": 2952
+      "expected": 2956
     },
     {
       "id": "N2",
       "description": "baseline 下 .agents/notes/implemented 的 .md 文件数",
       "metric": "notes-implemented-md",
-      "expected": 190
+      "expected": 194
     },
     {
       "id": "N3",
@@ -203,7 +203,7 @@
       "id": "N12",
       "description": "baseline 下 docs/capability-seams.md 的 ctx 服务表行数",
       "metric": "ctx-service-count",
-      "expected": 139
+      "expected": 140
     },
     {
       "id": "N13",

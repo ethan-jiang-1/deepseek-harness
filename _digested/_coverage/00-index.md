@@ -3,7 +3,7 @@
 本页记录 `_digested` 明确回答了哪些问题、结论住在哪篇机制参考、最后对哪个产品源码 commit 复核。它不按篇数估算“完成度”，也不承诺覆盖未列出的包或行为；完整包组清单由 [`packages/README.md`](../../packages/README.md) 维护。
 
 <!-- catalog:coverage:start -->
-产品源码基线：`3c8592f5417a5cb74e52832ac656260f3a3b58ee`（`dsh-v0.3.0-rc.2`）。本块由 [`render-indexes.mjs`](../render-indexes.mjs) 从 [`catalog.json`](../catalog.json) 生成；不要手改。
+产品源码基线：`22a53e17f6b4c38096bfa655da76c46f2f9887b3`（`dsh-v0.3.0-rc.4`）。本块由 [`render-indexes.mjs`](../render-indexes.mjs) 从 [`catalog.json`](../catalog.json) 生成；不要手改。
 
 ## 专题总览
 
@@ -64,7 +64,7 @@
 | [`01-cordis-primitives-and-source-ownership`](../two-tree-runtime/framework/01-cordis-primitives-and-source-ownership.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
 | [`02-waterfall-delegation-and-event-dispatch`](../two-tree-runtime/framework/02-waterfall-delegation-and-event-dispatch.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
 | [`03-loader-include-and-javascript-expression-timing`](../two-tree-runtime/framework/03-loader-include-and-javascript-expression-timing.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`04-vendored-framework-modifications-and-product-dependencies`](../two-tree-runtime/framework/04-vendored-framework-modifications-and-product-dependencies.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
+| [`04-vendored-framework-modifications-and-product-dependencies`](../two-tree-runtime/framework/04-vendored-framework-modifications-and-product-dependencies.md) | mechanism | 已核验 | 22a53e17f6 | 矩阵沿用 |
 | [`05-entry-groups-and-isolated-service-realms`](../two-tree-runtime/framework/05-entry-groups-and-isolated-service-realms.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
 
 ### `two-tree-runtime/client/`
@@ -258,7 +258,7 @@
 | [`00-map`](../plugin-system/inventory/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
 | [`01-capability-tour`](../plugin-system/inventory/01-capability-tour.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
 | [`02-plugin-catalog`](../plugin-system/inventory/02-plugin-catalog.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`03-reference-lists`](../plugin-system/inventory/03-reference-lists.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
+| [`03-reference-lists`](../plugin-system/inventory/03-reference-lists.md) | mechanism | 已核验 | 22a53e17f6 | 矩阵沿用 |
 | [`04-reuse-paths-and-gaps`](../plugin-system/inventory/04-reuse-paths-and-gaps.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
 | [`05-taxonomy-and-design`](../plugin-system/inventory/05-taxonomy-and-design.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
 
@@ -311,7 +311,7 @@
 | [`00-map`](../test-strategy/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
 | [`philosophy/01-dsh-testing-philosophy-and-doctrine`](../test-strategy/philosophy/01-dsh-testing-philosophy-and-doctrine.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
 | [`philosophy/02-dsh-testing-tiers-and-selection`](../test-strategy/philosophy/02-dsh-testing-tiers-and-selection.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`execution/03-dsh-testing-asset-census`](../test-strategy/execution/03-dsh-testing-asset-census.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
+| [`execution/03-dsh-testing-asset-census`](../test-strategy/execution/03-dsh-testing-asset-census.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 | [`execution/04-dsh-testing-anti-omission-mechanisms`](../test-strategy/execution/04-dsh-testing-anti-omission-mechanisms.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
 | [`execution/05-dsh-testing-decision-procedure`](../test-strategy/execution/05-dsh-testing-decision-procedure.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
 | [`execution/06-dsh-testing-rules-ownership`](../test-strategy/execution/06-dsh-testing-rules-ownership.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |

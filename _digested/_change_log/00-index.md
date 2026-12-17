@@ -36,6 +36,7 @@
 - [`0016-0.2.1-rc.5-to-0.2.2-rc.5.md`](./0016-0.2.1-rc.5-to-0.2.2-rc.5.md)——第十四次同步（`0.2.1-rc.5` → `0.2.2-rc.5`，4,210 commits；包 343→374、`ctx` 99→110、Agent Teams 毕业并合并具名 subagent 控制面、`tool-executor-*` 与 `official-bundles` 拆分、Node `>= 24.9.0`、Cordis `4.0.0-rc.11`；执行计划见 [`0016-0.2.1-rc.5-to-0.2.2-rc.5-plan.md`](./0016-0.2.1-rc.5-to-0.2.2-rc.5-plan.md)）
 - [`0017-0.2.2-rc.5-to-0.3.0-rc.2-plan.md`](./0017-0.2.2-rc.5-to-0.3.0-rc.2-plan.md)——第十五次同步的**执行计划**（`0.2.2-rc.5` → `0.3.0-rc.2`，5,068 commits；包 374→443、`ctx` 110→139、`dsh-session` 拆包、工具执行器改名、React 18→19、Node `^24.22.3 || >=26.13.1`、Cordis `4.0.0-rc.12`）
 - [`0017-0.2.2-rc.5-to-0.3.0-rc.2.md`](./0017-0.2.2-rc.5-to-0.3.0-rc.2.md)——第十五次同步的收口记录（四语料吸纳、终验范围）
+- [`0018-0.3.0-rc.2-to-0.3.0-rc.4.md`](./0018-0.3.0-rc.2-to-0.3.0-rc.4.md)——第十六次合入（102 commits；Computer Use 默认开启、user-questions 阻塞超时统一、`ctx.appCastOverlays` 新 seam、Chat 模式工具收窄、vendor 18 包 patch 升版；**同步口径修订：本地独有例外收窄为 4 个下划线语料目录**）
 
 > **分工**：本目录只收**产品源码同步**记录（upstream release tag 对齐、跨度审计与修复）。语料自身的维护轮次（读者反馈驱动的重写、redesign 波次、门禁新增）记在 [`../_coverage/00-corpus-maintenance.md`](../_coverage/00-corpus-maintenance.md)，与本目录互不混写。
 
@@ -45,15 +46,15 @@
 
 **「跟上 master」的正确含义**：取 master 上**已发布版本的内容**，不是 master 分支头。master 可能领先 release tag 很多未发版提交（0012 时是 **1533 个**）；跟分支头会把未发布机制写进语料，也会让「版本」失去意义。tag 就是目标的唯一名字。
 
-**执行口径（0011 定稿、0012 复核、0013 修订）**：**`ethan` = 目标 release tag 的原样 + 6 项本地独有内容**。
+**执行口径（0011 定稿、0012 复核、0013 修订；0018 收窄）**：**`ethan` = 目标 release tag 的原样 + 4 个本地独有语料目录**。
 
 | # | 本地独有内容 | 说明 |
 |---|---|---|
 | 1–4 | `_digested/`、`_faq_on_digested/`、`_dsh_plugin_agent_ready_development/`、`_misc/` | 研究语料。下划线前缀是这几项的辨识特征。`_misc/` 另有不入库的 `_model_vendors/`（多 vendor 研究笔记，高频改动且可能含账号/密钥），忽略规则写在 `_misc/.gitignore`，因此产品树无需改动 |
-| 5 | `.pi/` | 本地工程配置。**没有**下划线，别把它当中性目录冲掉 |
-| 6 | `scripts/verify-repository-references.{ts,spec.ts}` | 产品树单文件例外，让引用门禁跳过语料里的历史 commit 与锁文件，见 0013 |
 
-除这 6 项之外**每一个字节都与该 tag 逐路径相同**，不留任何其他本地源码补丁、配置行或口径行。
+**0018 起口径收窄（2026-12-18 指令）**：旧例外 5（`.pi/`）与例外 6（`scripts/verify-repository-references.{ts,spec.ts}` 语料豁免补丁）退役，`scripts/` 与其余全部内容逐字节取 tag 原样。后果：`.pi/` 本地文件改由不入库的 `.git/info/exclude` 消化；`pnpm run verify-repository-references` 对语料按设计引用的历史 commit hash **预期红**（见「同步后必跑的检查」）。
+
+除这 4 个目录之外**每一个字节都与该 tag 逐路径相同**，不留任何其他本地源码补丁、配置行或口径行。
 
 忽略规则尽量下沉到语料目录自己的 `.gitignore`（如 `_misc/.gitignore` 管住 `_scratch/` 与 `_model_vendors/`），这样根 `.gitignore` 保持与上游一致，也就不必为它增设例外。
 
@@ -70,19 +71,17 @@ git tag -l 'dsh-v*' --sort=creatordate \
 # 2. 备份例外内容（read-tree 会冲掉工作区）
 BK=/tmp/dsh-sync-backup && rm -rf "$BK" && mkdir -p "$BK"
 git archive HEAD _digested _faq_on_digested \
-  _dsh_plugin_agent_ready_development _misc .pi \
-  scripts/verify-repository-references.ts \
-  scripts/verify-repository-references.spec.ts | tar -x -C "$BK"
+  _dsh_plugin_agent_ready_development _misc | tar -x -C "$BK"
 
 # 3. 对齐产品树（换成本轮 tag）
 git read-tree -u --reset dsh-vX.Y.Z-rcN
 
-# 4. 回填 5 个研究/本地目录（第 6 项脚本需在上游新版上重基，不要直接 checkout HEAD 覆盖！）
+# 4. 回填 4 个研究语料目录
 git checkout HEAD -- _digested _faq_on_digested \
-  _dsh_plugin_agent_ready_development _misc .pi
+  _dsh_plugin_agent_ready_development _misc
 
-# 5. 将第 6 项补丁重基到新版 scripts/verify-repository-references.{ts,spec.ts}，并重装工作区依赖
-pnpm run clean && pnpm install
+# 5. 重装工作区依赖
+pnpm install
 ```
 
 **验收用内容比对，不要用路径列表**。`read-tree --reset` 只改写 index，工作区按需更新，所以「路径集合相同」不等于「内容相同」；而 `git diff --name-only <tag>` 看的是工作区与 tag 的路径+内容，可用但不够严格。权威判据是**把 index 写成树，与 tag 树逐条比对**：
@@ -91,15 +90,14 @@ pnpm run clean && pnpm install
 RTREE=$(git rev-parse dsh-vX.Y.Z-rcN^{tree})
 ITREE=$(git write-tree)
 git -c core.quotePath=false diff-tree -r --name-status "$RTREE" "$ITREE" \
-  | grep -vE '(_digested|_faq_on_digested|_dsh_plugin_agent_ready_development|_misc|\.pi)/' \
-  | grep -vE 'scripts/verify-repository-references(\.spec)?\.ts$'
+  | grep -vE '^A\t(_digested|_faq_on_digested|_dsh_plugin_agent_ready_development|_misc)/'
 # 必须为空
 ```
 
 末尾那两条 `grep -v` 就是「6 项例外」的机器可执行形式；改例外集合时同步改这两行。再用一次集合比对兜底（两边都要 `core.quotePath=false`，否则中文路径会一边转义一边不转义，出现假的 65 条差异）：
 
 ```sh
-EXRE='^(_digested|_faq_on_digested|_dsh_plugin_agent_ready_development|_misc|\.pi)/'
+EXRE='^(_digested|_faq_on_digested|_dsh_plugin_agent_ready_development|_misc)/'
 git -c core.quotePath=false ls-tree -r --name-only dsh-vX.Y.Z-rcN | grep -vE "$EXRE" | sort > /tmp/a.txt
 git -c core.quotePath=false ls-files | grep -vE "$EXRE" | sort > /tmp/b.txt
 comm -13 /tmp/a.txt /tmp/b.txt   # 多出，必须为空
@@ -115,16 +113,17 @@ comm -23 /tmp/a.txt /tmp/b.txt   # 缺失，必须为空
 - **把版本号写进链接路径，然后每轮批量替换**（0013）。语料的外部引用曾经固定到 `blob/dsh-v0.2.1-rc.N/...`，结果是「换一个版本核验」变成改 322 行文本。实测 128 个目标路径中 125 个在 rc.2 与 rc.5 之间逐字节相同——版本号在链接里不承载信息。**已改为链接一律指向 `blob/master/`**，核验版本只记在 `catalog.json` 一处；`_digested/verify.mjs` 与 `_dsh_plugin_agent_ready_development/verify.mjs` 的白名单锁死只允许 `master`（`main`、tag、SHA 一律拒）。**同步时不要再改这批链接**；真需要版本的地方只写路径与文字，不写裸 URL。
 - **只看路径不看内容**。`read-tree` 之后的 index 与工作区可能短暂不一致，必须 `git write-tree` 后比 blob，才叫零差异。
 - **中文路径的 `quotePath` 陷阱**。`git ls-tree` 不转义、`git ls-files` 默认转义，混用时会出现约 65 条假差异（正好是语料里带中文的文件数）。两边都加 `-c core.quotePath=false`。
-- **把第 6 项例外当成整文件覆盖、不随上游合并**。上游会演进 `scripts/verify-repository-references.{ts,spec.ts}` 的默认校验逻辑（例如 `0.2.2-rc.5` 新增纯十进制数字跳过与 `uv.lock` 测试），整文件 `checkout HEAD` 会丢掉上游改进与单测；正确做法是在 `read-tree` 后的新版脚本上重基「研究语料前缀跳过 commit-hash」的最小补丁。
+- **例外集合与指令漂移（0018）**：曾按旧 6 项口径恢复 `.pi/.gitignore` 与 scripts 豁免补丁，被「只有 4 个下划线目录」的指令否决后全部退役。教训：例外集合变更必须先改本节过滤两行，再动手同步；动手后跑权威验收确认过滤器与例外集合一致。
 - **未在 Node 24 下跑 `pnpm run clean && pnpm install`**。包增删与引擎升版（`343 → 374`、`node >= 24.9.0`）后若沿用旧全局 Corepack `pnpm` 或旧包残留目录，会触发 `ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING` 或幽灵依赖错误。
 
 ### 同步后必跑的检查
 
 ```sh
 node _digested/verify.mjs                                          # 语料自检
-pnpm run verify-repository-references                              # 验证第 6 项例外仍然生效
-pnpm exec vitest run scripts/verify-repository-references.spec.ts    # 验证上游与语料单测均绿
+pnpm exec vitest run scripts/verify-repository-references.spec.ts    # 上游脚本自带单测（必须绿）
 ```
+
+`pnpm run verify-repository-references` 自 0018 起**预期红**：语料按设计引用历史 commit hash，而上游脚本不再豁免 `_` 语料目录。这是「本地语料 / 上游门禁」的已知口径冲突，不改产品树（同 0017 记录的 `doc budgets` 预期红先例）。
 
 **这条口径是本目录的唯一权威**：同步前先读本节，照「同步操作手册」做一遍即可，不需要再向任何人确认「是全树跟上还是只保留下划线目录」——**答案是：全树跟上目标 tag，只保留上表 6 项**。
 
