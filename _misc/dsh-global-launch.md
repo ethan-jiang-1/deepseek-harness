@@ -1,15 +1,15 @@
 # 启动全局 DSH Web：照抄即可
 
-**用途**：在这个仓库里干活时，要起"平时用的那个 DSH"（全局安装版），而不是仓库源码版。给 Agent 看，也给未来的自己看。
+**用途**：在这个仓库里干活时，要起“平时用的那个 DSH”（全局安装版），而不是仓库源码版。给 Agent 看，也给未来的自己看。
 
-**状态**：启动方法与事实均已核验，核验点见 [`00-index.md`](./00-index.md) 的说明。
+**状态**：启动方法与事实均已核验，核验点见 [`00-index.md`](./00-index.md) 的说明。多客户端稳定性章节（第九节）记录 2026-12-17 假死事故的处置，其中线程池参数在验证中。
 
 ---
 
-## 一、只有一条命令
+## 一、只有一条命令（带一个环境变量）
 
 ```sh
-cd ~ && dsh web
+cd ~ && UV_THREADPOOL_SIZE=64 dsh web
 ```
 
 或者等价地：
@@ -19,6 +19,8 @@ dsh --profile web
 ```
 
 `web` 是 `--profile web` 的简写。在**任意目录**都能跑，不必在仓库里。
+
+`UV_THREADPOOL_SIZE=64` 不是可省的装饰：libuv 线程池默认只有 **4** 个工作线程，而会话读取（zstd 解压 + fs）全部挤在这条队列里。客户端一多（今天实测最多 54 条连接），队列淤到数千个未完成请求（现场实测 `process._getActiveRequests()` = **7689**），堆被等待队列撑满，服务假死——HTTP 超时、日志静默、CPU 反而很低。调大后积压并行消化，内存回落、循环保持响应。代价是并发解压的内存峰值更高，本机 32GB 内存用 64 没问题；详见第九节。
 
 启动后日志末尾会打印一行，**这一行就是你要的 URL**：
 
@@ -47,7 +49,7 @@ dsh web: http://127.0.0.1:3080/?token=<每次都不一样>
 ps -o command= -p <PID>
 ```
 
-- 全局版：`.../lib/node_modules/@deepseek-ai/dsh/lib/bin.js web`
+- 全局版：`.../bin/dsh web`（nvm 全局 bin 垫片；解析后才是 `lib/node_modules/@deepseek-ai/dsh/lib/bin.js`）
 - 源码版：`... --import tsx/esm apps/cli/src/bin.ts web` ← 看到 `tsx/esm` 就说明起错了
 
 源码版和全局版读的是**不同的 profile 组成**：全局版走 `~/.dsh/profiles/web/`（你的 8 个 provider、7 个第三方插件），源码版走仓库里的 bundle。所以起错了会"插件没了、模型少了"，但页面照样能打开——这是它最坑的地方。
@@ -109,9 +111,14 @@ grep -A 20 "^refs:" ~/.dsh/.credentials.yaml   # 看有哪些名字
 ```sh
 lsof -nP -iTCP:3080 -sTCP:LISTEN     # 找到占端口的 PID
 kill <PID>
+cd ~ && UV_THREADPOOL_SIZE=64 dsh web   # 重启必须带环境变量，见第一节和第九节
 ```
 
-端口被占着时新进程起不来，先停再起。源码版和全局版**不要同时跑**（抢 3080，且源码版的 watcher 会反复重写 `lib/` 并把浏览器搞乱）。
+端口被占着时新进程起不来，先停再起。**重启命令丢了 `UV_THREADPOOL_SIZE=64` 就会回到默认 4 线程**，这是多客户端假死的直接放大器。源码版和全局版**不要同时跑**（抢 3080，且源码版的 watcher 会反复重写 `lib/` 并把浏览器搞乱）。验证当前进程带着这个变量：
+
+```sh
+ps -p <PID> -wwE | tr ' ' '\n' | grep -x 'UV_THREADPOOL_SIZE=64'
+```
 
 ---
 
@@ -124,6 +131,7 @@ kill <PID>
 | 页面能开、发消息才报错 | provider 凭据或上游网络，见第五节 |
 | 插件/模型比平时少 | 起成源码版了，见第二节 |
 | 401 打不开页面 | token 抄旧了，见第三节 |
+| 客户端一直转圈、HTTP 超时、日志静默 | 多客户端假死，见第九节 |
 
 ---
 
@@ -132,3 +140,32 @@ kill <PID>
 本页只管**启动**。要**升级**全局安装（换版本、换插件版本、回滚）看 [`dsh-global-upgrade/00-index.md`](./dsh-global-upgrade/00-index.md)，那份执行包里有个带守卫的 `dsh-upgrade.sh`。
 
 两条铁律在那份里，这里只重复一遍**跟启动相关的**：升级命令**不能从这个 Web 会话里跑**——停 `dsh web` 会终止会话。要升级就在独立终端里操作。
+
+---
+
+## 九、多客户端假死：识别、取证与处置（2026-12-17 事故）
+
+**现象两阶段**。早期是洪水：CPU 100–250%、内存单调爬到 2.5–4GB、HTTP 变慢；后期是堵死：CPU 回落到个位数、内存高位持平、HTTP 全部超时、`web.log` 完全静默。两个阶段都叫假死，后者更迷惑——低 CPU 不代表没病。
+
+**根因链**（现场取证，不是猜测）：会话存储树大（63 个项目组 / 2816 个会话目录 / 3.3GB）× `findLog` 每次调用都全树遍历（无索引）× 30–55 条客户端连接持续轮询 × libuv 线程池只有 4 个工作线程 → fs/zstd 读请求淤塞 7689 个 → 堆被等待队列撑到 97% → 假死。VPN 是另一个独立小因素：开启后 `api.deepseek.com` 的模型目录请求贴着 5s 超时线，目录有旧值保底（不致假死），但会拖慢“模型拿起来”的体感。
+
+**处置清单（按顺序）**：
+
+1. 带 `UV_THREADPOOL_SIZE=64` 重启（第一节命令）。重启后 2 分钟内 CPU 应回落到个位数；若 5 分钟后仍 >100%，再查。
+2. 会话树瘦身：`~/.dsh/sessions/` 超过 ~50 个项目组或 ~2000 个会话目录时，把陈旧组/会话 `mv` 进 `~/.dsh/sessions-archive/`（不删数据；组级 MANIFEST 与会话级 MANIFEST-stale-sessions.txt 都在归档目录里，`mv` 回原位即恢复）。30 天内有过写入的一律不动。
+3. 临时插件处置（都带 TEMP 注释在 `~/.dsh/profiles/web/cordis.patch.yml`，可随时还原）：`auto-continue` 禁用（重启后对全部中断会话群发 Continue 会放大负载）；`skill-filesystem` 的 `watch: false`（chokidar 重扫嫌疑；代价是技能变更需重启生效）；dimagent 插件本地补丁 `requestImageBudgetCount: 20`（上游未修，插件升级会覆盖，需重打）。
+
+**现场取证三件**（重启前做，重启就没了）：
+
+```sh
+# 1. 原生采样：主线程卡在 kevent=队列堵死型；在 stat/readdir 回调里=洪水型
+sample <PID> 3 -file /tmp/sample.txt && grep -A 12 "DispatchQueue_1" /tmp/sample.txt | head -20
+
+# 2. 线程池积压（决定性指标）：经 inspector 9230 的 Runtime.evaluate 问进程
+#    process._getActiveRequests().length —— 正常个位数；假死时数千（当时 7689）
+curl -s http://127.0.0.1:9230/json   # 拿 webSocketDebuggerUrl，再用任意 WS 客户端发 Runtime.evaluate
+
+# 3. 事件循环是否活着：web.log 的周期性行（如 model listing）停止写入的时间点 = 淤塞起点
+```
+
+**遗留根治项**（仓库补丁，未落地）：`findLog` 结果缓存/索引化（把每次全树遍历变 O(1)）；会话头读取有界化+并发上限；web 访问 token 持久化跨重启（根治“每次重启全部浏览器 Failed to fetch”）。
