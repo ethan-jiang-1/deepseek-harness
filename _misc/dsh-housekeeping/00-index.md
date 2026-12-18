@@ -21,10 +21,29 @@
 
 当前实例：`@deepseek-ai/dsh@0.3.0-rc.4`，7 个插件全部兼容（cursor-acp 已升 0.1.2），启动命令必须带 `UV_THREADPOOL_SIZE=64`。
 
+## 出了事怎么丢进来
+
+1. 复制 [`incidents/_template.md`](./incidents/_template.md) 为 `incidents/YYYY-MM-DD-<slug>.md`。
+2. 填四节：**现象 / 根因 / 应对 / 状态**。不追求完整——先丢进来，根因可以后补。
+3. 可选：在本文件"事件索引"加一行。命名保持 `YYYY-MM-DD-<slug>.md`，按日期排序即时间线。
+
+## 事件索引
+
+- [`incidents/2026-12-17-web-multi-client-stall.md`](./incidents/2026-12-17-web-multi-client-stall.md)——多客户端假死（洪水 → 堵死；7689 积压）；缓解已常态化，根治方向未落地。
+- [`incidents/2026-12-18-rc4-upgrade-red-lights.md`](./incidents/2026-12-18-rc4-upgrade-red-lights.md)——升级中间态的两类设计性红灯（dump-config 关键字闸、resume 配置比对闸）与处理流程。
+- [`incidents/2026-12-18-session-tree-cleanup.md`](./incidents/2026-12-18-session-tree-cleanup.md)——会话树清扫三轮收口 + 双命名形态漏网教训。
+
 ## 文件导航
 
 - [`01-session-tree-cleanup.md`](./01-session-tree-cleanup.md)——会话树清扫手册：判定规则、双命名形态的坑、命令块、验收与不碰清单。
-- [`02-incidents-and-remedies.md`](./02-incidents-and-remedies.md)——事故与痛点记录：现象、根因、应对方向（已做的与待做的）。
+- `incidents/`——事件投放区（模板 + 按日期一事件一文件）。
+
+## 常见误判（别再犯）
+
+- **把全局版起成源码版**：`pnpm run dev:web` / `start:web` / `pnpm dsh` 都是仓库源码环，会"插件没了、模型少了"但页面照样开。判别法：`ps -o command= -p <PID>` 看到 `tsx/esm` 就是起错了。详见 [`../dsh-global-launch.md`](../dsh-global-launch.md) 第二节。
+- **token 抄旧的**：`?token=` 每次重启必换，从当次启动日志 `grep -o "dsh web: http://[^ ]*" | tail -1` 捞。
+- **把升级脚本的停止当故障**：阶段 2.2 / 3.4 的停止是设计性闸门，先读它打印的变更状态与回滚命令，再决定是修复（停放/升插件）还是回滚；盲目重跑不解决问题（实例见 [`incidents/2026-12-18-rc4-upgrade-red-lights.md`](./incidents/2026-12-18-rc4-upgrade-red-lights.md)）。
+- **在 DSH Web 会话里跑升级**：停 `dsh web` 会终止会话本身；升级放独立终端（脚本自带后代进程检查，会直接拒绝）。
 
 ## 验证
 
