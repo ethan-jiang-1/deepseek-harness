@@ -11,10 +11,10 @@
 
 ## 应对
 
-- 已做：启动永久带 `UV_THREADPOOL_SIZE=64`（12-18 起的重启都带）；会话树按 [`../../01-session-tree-cleanup.md`](../../01-session-tree-cleanup.md) 瘦身（12-18 清到 677 目录/400M）；三个临时插件处置（auto-continue 禁用、skill-filesystem `watch: false`、dimagent `requestImageBudgetCount: 20` 本地补丁）。
+- 已做：启动永久带 `UV_THREADPOOL_SIZE=64`（12-18 起的重启都带）；会话树按 [`../01-session-tree-cleanup.md`](../01-session-tree-cleanup.md) 瘦身（12-18 清到 677 目录/400M）；三个临时插件处置（auto-continue 禁用、skill-filesystem `watch: false`、dimagent `requestImageBudgetCount: 20` 本地补丁）。
 - 方向（根治，上游未落地）：`findLog` 缓存/索引化；会话头读取有界化 + 并发上限；token 跨重启持久化。本地 walk-memo 原型在仓库 `stash@{0}`。
 
 ## 状态
 
 - 缓解（2026-12-18）：清树 + 线程池后未见复发；连接数仍需控制（关闲标签）。
-- 完整取证与处置清单：[`../../../dsh-global-launch.md`](../../../dsh-global-launch.md) 第九节（唯一权威）。
+- 完整取证与处置清单：[`../../dsh-global-launch.md`](../../dsh-global-launch.md) 第九节（唯一权威）。
