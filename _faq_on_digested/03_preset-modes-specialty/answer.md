@@ -15,7 +15,7 @@ Web 界面下拉框里的 **Standard / PTC / Minimal / Creator / Chat** 并不�
 
 ## 一、先对号入座：五个模式怎么选？横向差在哪？
 
-以默认的 `standard` 为基准，直接对比五份 `*.patch.yml` 在各维度的真实差异（`chat` 是 0.3.0 新增的简洁聊天预设，order 2，只有 persona + latest-reminder + tool-web + compaction）：
+以默认的 `standard` 为基准，直接对比五份 `*.patch.yml` 在各维度的真实差异（`chat` 是 0.3.0 新增的简洁聊天预设，order 2；0.3.0-rc.3 起工具收窄：persona + 可选 working-directory-context + latest-reminder + tool-registry-native（仅放行 `web_search` / `web_fetch`）+ tool-web + compaction）：
 
 | 对比维度 | Standard（`standard`） | PTC（`ptc`） | Minimal（`minimal`） | Creator（`cordis`） |
 |---|---|---|---|---|

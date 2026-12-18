@@ -130,7 +130,7 @@ class RecordingAdapter extends LlmAdapter {
 2. 场景 `config:` 覆盖被测插件的参数（`agent-instructions.maxBytes: 65536`、`projectRootMarkers`）；
 3. 基础设施插件经 `!!js` 表达式落位（`session-persistence-jsonl.root: !!js dshHomePath('sessions')`——cordis.yml 允许 `!!js` 于 plugin `config`，[01](../philosophy/01-dsh-testing-philosophy-and-doctrine.md)）。
 
-结果：**真实插件 + 场景配置 + 回放模型流**进 531 个录制场景——插件的 model-visible 面在每个 PR 被无 key 复验。
+结果：**真实插件 + 场景配置 + 回放模型流**进 532 个录制场景——插件的 model-visible 面在每个 PR 被无 key 复验。
 
 ## 为什么这么定（解释）
 
