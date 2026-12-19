@@ -10,14 +10,14 @@ Web 与桌面跑的不是「一个运行时加一个前端」，而是**同一�
 
 ## 为什么合成一个专题
 
-因为分开讲会把同一件事讲成两件：`@deepseek-ai/cordis` 在浏览器侧是 `PLATFORM_MODULES` 里的静态模块（[`client/tree/02`](./client/tree/02-module-identity-external-imports-and-service-activation.md)），在两棵树里是同一份 vendor；`ctx.effect()` 的撤销时序、waterfall 的 `next()` 合同、Loader 的 patch 算法，写两边插件时是同一套（[`framework/`](./framework/00-map.md)）。真正属于某一侧的，是「谁拥有状态」和「模块怎么到」。
+因为分开讲会把同一件事讲成两件：`@deepseek-ai/cordis` 在浏览器侧是 shell 播种进模块表的静态模块（[`client/tree/02`](./client/tree/02-module-identity-external-imports-and-service-activation.md)），在两棵树里是同一份 vendor；`ctx.effect()` 的撤销时序、waterfall 的 `next()` 合同、Loader 的 patch 算法，写两边插件时是同一套（[`framework/`](./framework/00-map.md)）。真正属于某一侧的，是「谁拥有状态」和「模块怎么到」。
 
 同一个问题在两边的答案，是这张表的全部意义：
 
 | 问题 | Host 树（Node） | Client 树（浏览器） |
 |------|-----------------|---------------------|
 | 树从哪来 | Loader 读组合后的行：profile → bundle → patch | Host 写入 `window.__DSH_BOOT__`，壳按 boot graph 建 entry |
-| 模块怎么到 | Node 解析 built `lib/`；源码启动时 tsx 把 workspace 包映射到 `src` | 惰性 CJS 表按 `/plugins/??…&rev=` 取 bundle，`PLATFORM_MODULES` 播种平台库 |
+| 模块怎么到 | Node 解析 built `lib/`；源码启动时 tsx 把 workspace 包映射到 `src` | 惰性 CJS 表按 `/plugins/??…&rev=` 取 bundle，shell 静态种子与 `immediately` 基础设施行共同满足 `PLATFORM_MODULES` 基线 |
 | 谁拥有状态 | service + append-only session log | Client model 的投影与 store 里的视图状态；**没有**第二份 log |
 | 扩展点 | `ctx.<key>` 服务、`ctx.on` 事件 | `ctx.slots.register`、`ctx.remote.<ns>`、资源 provider |
 | 跨边界调用 | 被 `@Remote` 标注的方法 | `ctx.remote.<namespace>.<method>`，`rpcId` 由 Connection 铸 |

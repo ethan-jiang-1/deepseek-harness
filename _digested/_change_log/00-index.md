@@ -42,7 +42,7 @@
 
 编号递增。`0000` 只记录开始消化时的 checkout；同步记录从 `0001` 起。记录里的路径与页面名是**当轮**的样子；页面后来迁移或改名时，现行入口以 [`catalog.json`](../catalog.json) 与 [`_coverage`](../_coverage/00-index.md) 为准，不改写历史记录。
 
-**选基线的口径（0012 定稿）**：只同步**已发布版本的内容**，目标是当前版本的 **release tag**（取 [`../catalog.json`](../catalog.json) 的 `baseline.tag`）。alpha / beta 不追；0.2.1 与 0.2.2 线均尚未 final，所以分别取最后一个 RC（当前目标 `dsh-v0.2.2-rc.5`）。0006 曾按 npm `latest` 选到 `0.1.5-rc.1`，0007 起改成「最后一个 RC」，沿用至今。
+**选基线的口径（0012 定稿）**：只同步**已发布版本的内容**，目标是当前版本的 **release tag**（唯一登记在 [`../catalog.json`](../catalog.json) 的 `baseline.tag`）。alpha / beta 不追；未 final 的版本线取最后一个 RC（当前目标为 `dsh-v0.3.0-rc.4`，具体版本以 `catalog.json` 的 `baseline.tag` 与本目录最新同步记录为准）。0006 曾按 npm `latest` 选到 `0.1.5-rc.1`，0007 起改成「最后一个 RC」，沿用至今。
 
 **「跟上 master」的正确含义**：取 master 上**已发布版本的内容**，不是 master 分支头。master 可能领先 release tag 很多未发版提交（0012 时是 **1533 个**）；跟分支头会把未发布机制写进语料，也会让「版本」失去意义。tag 就是目标的唯一名字。
 
@@ -61,7 +61,7 @@
 ### 同步操作手册（照做即可，无需重新推导口径）
 
 ```sh
-# 1. 确认目标 Node / pnpm 并取上游 tag（0.2.2 起要求 Node >= 24.9.0）
+# 1. 确认目标 Node / pnpm 并取上游 tag（引擎门槛见 package.json 的 engines.node，当前要求 ^24.22.3 || >=26.13.1）
 # 若系统默认 /usr/local/bin/pnpm 指向旧全局 Corepack，先切 nvm Node 24（如 `nvm use 24`）再运行 pnpm
 git fetch upstream --tags
 git tag -l 'dsh-v*' --sort=creatordate \
@@ -94,7 +94,7 @@ git -c core.quotePath=false diff-tree -r --name-status "$RTREE" "$ITREE" \
 # 必须为空
 ```
 
-末尾那两条 `grep -v` 就是「6 项例外」的机器可执行形式；改例外集合时同步改这两行。再用一次集合比对兜底（两边都要 `core.quotePath=false`，否则中文路径会一边转义一边不转义，出现假的 65 条差异）：
+末尾那条 `grep -vE` 就是「4 个研究语料目录例外」的机器可执行形式；改例外集合时同步改这一行与下方 `EXRE`。再用一次集合比对兜底（两边都要 `core.quotePath=false`，否则中文路径会一边转义一边不转义，出现假的 65 条差异）：
 
 ```sh
 EXRE='^(_digested|_faq_on_digested|_dsh_plugin_agent_ready_development|_misc)/'
@@ -125,7 +125,7 @@ pnpm exec vitest run scripts/verify-repository-references.spec.ts    # 上游脚
 
 `pnpm run verify-repository-references` 自 0018 起**预期红**：语料按设计引用历史 commit hash，而上游脚本不再豁免 `_` 语料目录。这是「本地语料 / 上游门禁」的已知口径冲突，不改产品树（同 0017 记录的 `doc budgets` 预期红先例）。
 
-**这条口径是本目录的唯一权威**：同步前先读本节，照「同步操作手册」做一遍即可，不需要再向任何人确认「是全树跟上还是只保留下划线目录」——**答案是：全树跟上目标 tag，只保留上表 6 项**。
+**这条口径是本目录的唯一权威**：同步前先读本节，照「同步操作手册」做一遍即可，不需要再向任何人确认「是全树跟上还是只保留下划线目录」——**答案是：全树跟上目标 tag，只保留上表 4 个研究语料目录**。
 
 ### 语料自身怎么改：读宪章
 
@@ -139,4 +139,4 @@ pnpm exec vitest run scripts/verify-repository-references.spec.ts    # 上游脚
 2. 更新 [`../catalog.json`](../catalog.json) 的 `baseline`（唯一一处）；[`../00-index.md`](../00-index.md) 与 [`../_coverage/00-index.md`](../_coverage/00-index.md) 的渲染行由 `render-indexes.mjs` 更新。
 3. 在 `catalog.json` 把受影响页面的 `status` 标为 `needs-recheck`；完成源码、图与链接审计后写入 `verifiedAt` 与最终状态。
 4. `verify.mjs` 不再维护单独的基线常量，读取 `catalog.json` 的 `baseline`；`claims.json` 不再有 `baseline` 字段。若计数指标（包数、notes 数、服务/工具数）随版本变化，一并改 `claims.json` 的 expected 值。
-5. 运行 `node _digested/render-indexes.mjs`、`node _digested/verify.mjs` 与 `pnpm run verify-repository-references`。
+5. 运行 `node _digested/render-indexes.mjs`、`node _digested/verify.mjs` 与上游单测 `pnpm exec vitest run scripts/verify-repository-references.spec.ts`（必须绿）；`pnpm run verify-repository-references` 对本地语料按设计引用的历史 commit hash 预期红（见上「同步后必跑的检查」）。

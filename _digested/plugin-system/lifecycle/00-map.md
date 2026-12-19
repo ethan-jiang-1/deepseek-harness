@@ -54,15 +54,15 @@
 
 生命周期不是 profile 无关的。同一套七段，三个面各有分叉：
 
-| 维度 | web 与 base-backed 自定义 profile | desktop | 一次性表面（headless / sdk / sdk-preset / acp / cua-mcp） |
+| 维度 | `web`、`sdk-preset` 与 base-backed 自定义 profile | `desktop` | startup-only 表面（`headless` / `sdk` / `acp`） |
 |------|-----------------------------------|---------|-------------------------------------|
-| profile 归属 | CLI 与 Plugins 页都能管 | Electron 独占写事务（常规 CLI 拒绝；Desktop 自带 CLI 在已初始化 `package.json` 后可 `dsh plugin --profile desktop` 管理） | CLI 可管 |
+| profile 归属 | CLI、Plugins 页（Web）与 `plugin_manager` 工具可管 | Electron 独占写事务（常规 CLI 拒绝；Desktop 自带 CLI 在已初始化 `package.json` 后可 `dsh plugin --profile desktop` 管理） | CLI 可管（`sdk` 虽挂载 `plugin_manager` 工具，但无 HMR，保存更改返回 `restart-required`） |
 | 首次创建 | shipped 名自动初始化；自定义名走 `--from-default-profile` 或 `dsh plugin` | 壳在 Host 启动前准备，不改已装包、不跑 pnpm | 同左列 |
-| 运行期变更 | base 的 `hmr` 行默认开配置重载，写盘即时生效 | 同左列，另有原生恢复 | `hmr` 行显式关断，改了要重启 |
+| 运行期变更 | `dsh-base` 的 `hmr` 行（`!ctx.get('profileContext')`）默认开配置重载（`sdk-preset` 在 `dsh-sdk-app` 之上重新恢复该条件，并挂载 5 个 shipped preset），写盘即时生效 | 同左列，另有原生恢复 | `hmr` 行显式关断（`disabled: true`），改了要重启 |
 | 更新 | `updateBundle`（registry / git）与先卸后装（失败时 HMR 尝试回装精确旧版） | 应用整体替换：壳与 dsh 恒为同一精确版本 | 一律重启 |
-| 卸载 | Plugins 页 / `plugin_manager` / `dsh plugin remove <pkg>` | 应用卸载删 Electron 数据，**永不碰 Harness home** | `dsh plugin remove <pkg>`；无进程内管理面 |
+| 卸载 | Plugins 页（Web）/ `plugin_manager` / `dsh plugin remove <pkg>` | 应用卸载删 Electron 数据，**永不碰 Harness home** | `dsh plugin remove <pkg>`；无热重载管理面 |
 
-`sdk-minimal` 是第四种：它不叠 `dsh-base`，于是连 `hmr` 行都没有。
+`sdk-minimal` 与 `cua-mcp` 属于第四类——**独立（standalone）profile**：两者都不叠 `dsh-base`（`sdk-minimal` 仅挂 `@deepseek-ai/dsh-sdk-minimal`，`cua-mcp` 仅挂 `@deepseek-ai/dsh-cua-mcp`），组合树里既没有 `hmr` 行也没有 `plugin-manager`，配置或包变更一律在进程外通过 CLI 修改并在下次启动生效。
 
 ## 与其他专题的分工
 
@@ -96,7 +96,8 @@
 | 路径 | 角色 |
 |------|------|
 | `packages/util/package-manifest/src/types.ts` | `DshBundleManifest` / `DshProfileManifest`：两个 manifest 的类型真源 |
-| `packages/util/official-bundles/src/bundles.ts` | `PROFILE_TEMPLATES`、`OPTIONAL_BUNDLES`、`ON_DEMAND_BUNDLES` 与官方目录 |
+| `packages/util/official-bundles/src/bundles.ts` | `PROFILE_TEMPLATES`、`OPTIONAL_BUNDLES`、`ON_DEMAND_BUNDLES`、`CONNECTOR_BUNDLES`、`RETIRED_BUNDLES` |
+| `packages/util/official-bundles/src/plugin-manager.ts` | `PROTECTED_PLUGINS`、`HIDDEN_BUNDLES`、`DESKTOP_ONLY_BUNDLES`、`EXTENSION_BUNDLES`、`MORE_BUNDLES`、`EXPERIMENTAL_BUNDLES` |
 | `packages/boot/app-boot/src/profile.ts` | `bundlePatchFiles`、`initProfile`、`loadProfile`、`loadProfileDirectory` |
 | `packages/boot/app-boot/src/plugin-compatibility.ts` | `engines.dsh` / peer 准入判定，不导入插件代码 |
 | `packages/boot/app-boot/src/profile-compatibility.ts` | `compatibility.json` 的读取与豁免写入 |

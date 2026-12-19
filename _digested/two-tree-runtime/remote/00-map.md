@@ -1,6 +1,6 @@
 # Remote · 两棵树之间的线
 
-核验入口：[`docs/subsystems/typert.md`](../../../docs/subsystems/typert.md)、[`docs/api-gateway.md`](../../../docs/api-gateway.md)、[`packages/typert/README.md`](../../../packages/typert/README.md)、[`packages/client/connection/README.md`](../../../packages/client/connection/README.md)。决策记录：`.agents/notes/implemented/architecture/2026-08-02-typert-remote-method-calls.md`、`.agents/notes/implemented/architecture/2026-07-27-compiler-independent-typert-model.md`。
+核验入口：[`docs/subsystems/typert.md`](../../../docs/subsystems/typert.md)、[`docs/api-gateway.md`](../../../docs/api-gateway.md)、[`packages/typert/README.md`](../../../packages/typert/README.md)、[`packages/client/connection/README.md`](../../../packages/client/connection/README.md)。决策记录：`.agents/notes/implemented/architecture/2026-08-02-typert-remote-method-calls.md`；历史记录：`.agents/notes/archived/architecture/2026-07-27-compiler-independent-typert-model.md`（已归档，只作历史）。
 
 ## 一句话
 
@@ -16,7 +16,7 @@
 |------|----|------|
 | [`typert/`](./typert/) | 声明期 + build 期 | [`01`](./typert/01-remote-declarations-decorators-and-namespaces.md) 装饰器、namespace 键、声明合并、四个包与三个 `core` 服务（`ctx.typert`、`ctx.typertGateway`、`ctx.remoteAccess`）；[`02`](./typert/02-type-graphs-and-generated-host-client-artifacts.md) `TypeGraph`、`typert.host.*` / `typert.remote-client.*`、`typert-contracts` 门禁、SRC 弱化路径 |
 | [`gateway/`](./gateway/) | 运行期（Host 侧 + Client 侧） | [`01`](./gateway/01-host-remote-dispatch-and-access-control.md) 注册、registry、派发顺序与 `ctx.remoteAccess`；[`02`](./gateway/02-client-remote-namespace-mounting-and-assembly.md) `$mount` 与 `api/remotes` 的装配清单 |
-| [`connection/`](./connection/) | 载体 | [`01`](./connection/01-connection-carriers-rpc-identifiers-and-multiplexed-streams.md) 信封、`rpcId`、`POST /api/<ns>/<method>`、mux 与 uplink；[`02`](./connection/02-browser-authentication-and-host-admission.md) process-token URL、`dsh-auth-` cookie、桌面宿主 |
+| [`connection/`](./connection/) | 载体 | [`01`](./connection/01-connection-carriers-rpc-identifiers-and-multiplexed-streams.md) 信封、`rpcId`、`POST /api/<ns>/<method>`、mux 与 uplink；[`02`](./connection/02-browser-authentication-and-host-admission.md) 双提供方认证缝隙（Web token→Cookie 与 Desktop 私有 IPC 密钥）与宿主准入 |
 | [`streams/`](./streams/) | 会话流 | [`01`](./streams/01-session-follow-and-host-event-forwarding.md) `session/event` 与 `$events` 白名单两条出站链路；[`02`](./streams/02-follow-frame-types-and-session-wire-validation.md) follow 的三类帧与客户端 wire 校验 |
 
 ## 谁定义、谁提供、谁消费
@@ -41,7 +41,7 @@
 1. 在 Host Service 的 public 非 static 方法上标 `@Remote`（导出名不同就写 `@Remote('create')`，逻辑流写 `@Remote({ mode: 'stream' })`）——未被标记的方法不会进入生成的 Client 类型，也不能经 `ctx.remote` 调用（[`typert/01`](./typert/01-remote-declarations-decorators-and-namespaces.md)）。
 2. 让包在 `package.json` 里声明 `./typert` 与 `./remote`，两者都指向 `lib/` 下的生成文件；只依赖 `@deepseek-ai/dsh-typert-protocol` 这个轻量协议包。
 3. 重跑 `pnpm run build:lib`——改了签名就必须重跑，只改方法体不用（[`typert/02`](./typert/02-type-graphs-and-generated-host-client-artifacts.md)）。
-4. 在 `packages/api/remotes` 的 Client 端装配清单里加一行，否则这个方法对整个应用不可见——「哪些 Host 方法对某个 Client 可见」是 build 期选定的，不是运行时发现。
+4. 在 `packages/api/remotes` 的 Client 端装配清单里加一行，或由插件自身的浏览器入口显式调用 `ctx.remote.$mount()` 自挂载，否则这个方法对应用不可见——「哪些 Host 方法对某个 Client 可见」是装配代码显式选定的，不是运行时发现。
 5. 真正读该 namespace 的业务包，在自己的 `inject` 里同时声明 `remote` 与 `remote.<namespace>`（[`gateway/02`](./gateway/02-client-remote-namespace-mounting-and-assembly.md)）。
 
 **让一条 Host 事实到达浏览器**，先判断它属于哪条链路：session 事件走 `follow` 流，非 session 事件要进 `API_REMOTE_FORWARDED_EVENTS` 白名单——白名单里没有 `session/event`，也不该加（[`streams/01`](./streams/01-session-follow-and-host-event-forwarding.md)）。

@@ -10,7 +10,7 @@
 
 此前的修订是反应式的：哪个专题被反馈就改哪个，canon 改了两遍、agent-teams 补图、development-flow 加引子。局部有进步，但缺少把整个语料当成**一个学习系统**的设计——概念按什么依赖顺序引入、每个专题承担哪一步、页面解剖是否一致、图该在哪出现、新人沿哪条路径读会在哪卡住。结果是补丁摞补丁，质量不均。
 
-本轮先做全 26 专题结构审计（ spine 由维护者亲读，页级深度由四路只读审计补充），再产出本设计，确认后按依赖序执行，最后以新人身份端到端读一遍验证。**每一步改动服从本设计，不做反应式补丁。**
+本轮立项时先做全 26 专题结构审计（spine 由维护者亲读，页级深度由四路只读审计补充；当前实时专题与页数见 [`catalog.json`](./catalog.json)），再产出本设计，确认后按依赖序执行，最后以新人身份端到端读一遍验证。**每一步改动服从本设计，不做反应式补丁。**
 
 ## 二、读者模型（精确）
 
@@ -69,7 +69,7 @@ L9  委派与编排：原语阶梯 / 选择 / 组合 / 终态观测             
 L10 实验能力：experimental 合同 / 隔离 / agent-teams 等              [experimental]
 L11 测试与开发 SDLC：测试体系 / 决策生命周期                         [test-strategy + development-flow]
 L12 判断层：为什么这样设计 / 边界成本                                [harness-idea]
-执行世界（sandbox/subprocess/ssh/代理）作为 L3 的纵深，按需在 `capability-seams/06-09` 展开。
+执行世界（sandbox/subprocess/ssh/代理）作为 L3 的纵深，按需在 `capability-seams/execution/` 与 `capability-seams/integration/` 展开。
 ```
 
 > 与 [`00-index.md`](./00-index.md) 的「第一次通读」表一一对应；改动两者时同批改。
@@ -85,10 +85,10 @@ L12 判断层：为什么这样设计 / 边界成本                            
 | turn/step/exchange/round | session-and-loop/00-map（时间词关系图）| agent-loop 用四层边界表（不同视角：结束边界，非重复定义）+ 链接；canon 收词 |
 | scope chain / preset 祖先层 | session-and-loop/00-map（scope 节）| tools-prompt-llm、delegation 链接 |
 | loop 四层结束边界 / goal | agent-loop/00-map | delegation goal 页链接 |
-| tool 管道 / prompt 组装 | tools-prompt-llm/00-map | capability-seams/08、surfaces 链接 |
+| tool 管道 / prompt 组装 | tools-prompt-llm/00-map | capability-seams/integration/02、surfaces 链接 |
 | Host/Client 两棵树 / Remote / 状态所有权 | two-tree-runtime/00-map | surfaces、client 链接 |
 | 六入口 / 三命令平面 | surfaces-entrypoints/00-map | runtime-profiles 链接 |
-| 委派原语阶梯 / 选择 / 组合 / 观测 | delegation-and-orchestration | experimental/agent-teams、capability-seams/03 链接 |
+| 委派原语阶梯 / 选择 / 组合 / 观测 | delegation-and-orchestration | experimental/agent-teams、capability-seams/subagent/01 链接 |
 | 实验合同 / 三词分工 | experimental/00-map | agent-teams 页链接 |
 | 决策 SDLC / note 生命周期 | development-flow/00-map | canon/10-process 收流程**原文**，链接机制 |
 | 词与证据纪律 | canon | 全语料 map 页脚链接 |
@@ -154,7 +154,7 @@ Wave 1–6 及全仓事实纠偏已全部完成：P0 源码事实错误与矛盾
 - **Wave 0 标准固化**：在 [`00-index.md`](./00-index.md) 与本设计稿确立 L0–L12 概念依赖顺序与统一页面解剖。
 - **Wave 1 脊柱**：system-overview → plugin-system/ → runtime-profiles → capability-seams → session-and-loop → agent-loop。（L1–L5）
 - **Wave 2 模型面与运行时**：tools-prompt-llm → two-tree-runtime（framework/client/remote）→ surfaces-entrypoints。（L6–L8）
-- **Wave 3 编排与执行**：delegation-and-orchestration → capability-seams 06-10 → experimental。（L3/L9–L10）
+- **Wave 3 编排与执行**：delegation-and-orchestration → capability-seams（execution / integration 子轴）→ experimental。（L3/L9–L10）
 - **Wave 4 元层**：test-strategy → development-flow → canon → harness-idea。（L0/L11–L12）
 - **Wave 5 全语料 sweep 收口**：全仓清理删除线、历史叙述、行号级 map 漂移，并将 `00-index.md` 改为 L0–L12 概念依赖序。
 - **Wave 6 验证与门禁硬化**：沿 L0–L12 端到端核验源码事实、修复 SVG 几何与图内容、硬化 `verify.mjs`（地图 Markdown 链接、基线声明、地图行号禁令、退役词 / 删除线 / `**...**` 机械校验）。
@@ -178,14 +178,14 @@ Wave 1–6 及全仓事实纠偏已全部完成：P0 源码事实错误与矛盾
 
 | 专题 | 专题编号 | 断点类型 | 为什么卡住 | 修复动作 | 状态 |
 |---|---|---|---|---|---|
-| capability-seams | L05 | 概念定义 | 把 `seam` 和 `core service` 混淆 | 在 `map` 中增加负向判定表 | 已修复 |
-| plugin-system | L04 | 时序逻辑 | 不理解为何 `Active` 前要经历 `Ready` | 在 `lifecycle/04` 补充状态图 | 待验证 |
+| capability-seams | L3 | 概念定义 | 把 `seam` 和 `core service` 混淆 | 在 `map` 中增加「不是每个能力都是 seam」判定入口 | 已修复 |
+| plugin-system | L2 | 时序逻辑 | 不理解为何 `ACTIVE` 前会经历 `PENDING` / `LOADING` | 在 `lifecycle/04` 补充结算审计表与失败矩阵图并链至六态定义 | 已修复 |
 
-*注：每轮 Wave 6 走查产生的任何理解断点，必须在 24 小时内归档进此表并触发修复流程。*
+*注：每轮 Wave 6 走查产生的理解断点归档进此表并追踪至修复完成。*
 
 ## 十、风险与边界
 
-- **规模**：26 专题 187 页，全量重写不现实也无必要；Tier A 精修、Tier B/C 提升到标准、sweep 去噪。改的是结构与噪声，不是推翻已正确的机制内容。
+- **规模**：立项审计基线为 26 专题 187 页（当前实时规模以 [`catalog.json`](./catalog.json) 与 [`_coverage/00-index.md`](./_coverage/00-index.md) 为准），全量重写不现实也无必要；Tier A 精修、Tier B/C 提升到标准、sweep 去噪。改的是结构与噪声，不是推翻已正确的机制内容。
 - **断链**：任何移动/改名原子修复入站链接；canon 文件号不动（D1）。
 - **引文**：canon 引文逐字门禁不被破坏；历史 sweep 不得把标注引文当历史删掉。
 - **判断层**：harness-idea 的判断是消化立场，sweep 只清噪声与残留，不改判断本身。

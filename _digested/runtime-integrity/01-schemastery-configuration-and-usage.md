@@ -51,5 +51,5 @@ Cordis 的接入协议是 Standard Schema；DSH 的原生图投影另需 Schemas
 
 - [Schemastery 实现](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/schemastery/src/index.ts)：默认导出、可调用对象与 `~standard` 适配。
 - [Cordis 插件声明](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/cordis/src/registry.ts)：函数插件、服务类与运行时 `Config` 的归属。
-- [Cordis Fiber](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/cordis/src/fiber.ts)：`resolveConfig`、依赖等待和激活次序。
+- [Cordis Fiber](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/cordis/src/fiber.ts) 与 [Cordis Events](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/cordis/src/events.ts)：`resolveConfig`、`internal/config` 默认 waterfall 监听、依赖等待和激活次序。
 - [真实函数插件的 Config](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/tool-skill/src/index.ts)：同名接口、运行时声明与插件消费。

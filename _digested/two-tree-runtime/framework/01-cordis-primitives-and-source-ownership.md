@@ -63,7 +63,7 @@ fiber 上有一份 `inject` 图（服务名 → 可选 intercept）。`_refresh(
 
 本地修改把 wrapper **先**推进 `_disposables`，再跑 `execute()`。这样 setup 期间若有人开始卸 fiber，卸载快照里已经看得到这个 effect，不会把 setup 里登记的子清理漏掉。`UNLOADING` 时再 `effect()` 会抛 `INACTIVE_EFFECT`。`PENDING` 和 `LOADING` 仍允许——等依赖时登记东西是合法的。
 
-公开 disposer 是单次的；内部用 `effectInertia` 让外层 effect 能 join 已经开始的清理。这是 `vendor/README.md` 的 `V6`，产品 HMR / 配置失败回滚靠它。
+公开 disposer 是单次的；内部用 `effectInertia` 让外层 effect 能 join 已经开始的清理。这是 [`vendor/README.md`](../../../vendor/README.md) 的 **P2**（`cordis/src/fiber.ts` lifecycle hardening），产品 HMR / 配置失败回滚靠它。
 
 ## Service → `service.ts`
 

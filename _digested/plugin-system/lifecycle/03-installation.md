@@ -9,7 +9,7 @@
 | 入口 | 谁在用 | 边界 |
 |------|--------|------|
 | Web **Plugins** 页 | 所有人（web 与 Desktop 共用同一个页面） | 只能管当前 profile |
-| `plugin_manager` 工具 | `standard` 与 `cordis`（Creator）预设默认启用，其余预设可插装 | 每次调用需要 `danger-full-access` 或单次批准 |
+| `plugin_manager` 工具 | `standard`、`ptc` 与 `cordis`（Creator）预设默认启用（`sdk` profile 在 Host 平面默认启用），其余预设可插装 | 每次调用需要 `danger-full-access` 或单次批准 |
 | `dsh plugin --profile <name> <args>` | 终端、脚本、CI | 支持 `allow-version` 等子命令并其余参数转发给 pnpm；常规 CLI 拒绝 `desktop` |
 | Desktop 自带 `dsh plugin` 命令 | 应用退出后管理 `desktop` profile | 通过 `manageDesktopProfile: true` 调用同一个 CLI `apps/cli/src/plugin.ts`，npm 装的 CLI 仍拒 |
 
@@ -72,7 +72,7 @@
 
 ## 写锁
 
-profile 是共享资源：Plugins 页、`plugin_manager`、`dsh plugin`、HMR 的文件监视可能同时想改它。包操作统一走 profile 写锁，等待上限 `lockWaitMs` 默认 120000ms（`packages/boot/plugin-manager/src/index.ts`）。Desktop 侧还有一层自己的锁，原生恢复也要在它之下进行（`apps/desktop/src/project-manager.ts:92` 的 `withLock`、`:75-77`）。
+profile 是共享资源：Plugins 页、`plugin_manager`、`dsh plugin`、HMR 的文件监视可能同时想改它。包操作统一走 profile 写锁，等待上限 `lockWaitMs` 默认 120000ms（`packages/boot/plugin-manager/src/index.ts`）。Desktop 侧还有一层自己的锁，原生恢复也要在它之下进行（`apps/desktop/src/project-manager.ts` 的 `withLock` 与 `sanitizeProfile`）。
 
 管理面的可调项都是 Config 字段而不是常量（`pnpmCommand`、`outputBytes`、`lockWaitMs`、`inspectTimeoutMs`、`githubConnectionTimeoutMs`、`gitTransportTimeoutMs`、`idleTimeoutMs`、`registry`、`fallbackRegistries`、`versionListLimit`、`versionLookupConcurrency` 与 `detail*` 等，`index.ts:326-340`），符合仓库「部署可变的取值必须是可校验的配置字段」这条规则。
 

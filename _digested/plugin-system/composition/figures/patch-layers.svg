@@ -12,7 +12,7 @@
 
   <rect x="220" y="132" width="520" height="52" rx="8" fill="#dcfce7" stroke="#86efac"/>
   <text x="480" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">bundle 层（profile 声明的顺序）</text>
-  <text x="480" y="172" text-anchor="middle" font-size="11" fill="#16a34a">dsh-base → web-app/headless/sdk-app/acp-app · sdk-minimal 不叠 base · dsh.bundle.patch 声明层列表</text>
+  <text x="480" y="172" text-anchor="middle" font-size="11" fill="#16a34a">dsh-base → web/headless/sdk(+preset)/acp · sdk-minimal/cua-mcp 独立 · dsh.bundle.patch</text>
   <line x1="480" y1="184" x2="480" y2="200" stroke="#4b5563" marker-end="url(#arr)"/>
 
   <rect x="220" y="204" width="520" height="44" rx="8" fill="#bbf7d0" stroke="#4ade80"/>

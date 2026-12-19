@@ -8,7 +8,7 @@ Harness 把 Cordis 源码放进 `vendor/`，rescoped 成 `@deepseek-ai/cordis`�
 
 ## 这一层管什么
 
-Host 的 Node 树和浏览器的 Client 树**用的是同一份 `@deepseek-ai/cordis`**：Client 侧的 `PLATFORM_MODULES` 把它作为静态平台模块发给每个动态 bundle（见 [`../client/tree/02-module-identity-external-imports-and-service-activation.md`](../client/tree/02-module-identity-external-imports-and-service-activation.md)）。所以原语、事件合同、Loader 与 Include 的解析规则，写两边的插件时是同一套。
+Host 的 Node 树和浏览器的 Client 树**用的是同一份 `@deepseek-ai/cordis`**：Client 侧由浏览器 shell 经 `getStaticModules()` 播种进模块表发给每个动态 bundle（属于 `PLATFORM_MODULES` 基线，见 [`../client/tree/02-module-identity-external-imports-and-service-activation.md`](../client/tree/02-module-identity-external-imports-and-service-activation.md)）。所以原语、事件合同、Loader 与 Include 的解析规则，写两边的插件时是同一套。
 
 这里只讲「两棵树共用的部分」。树各自怎么长见 [`../client/00-map.md`](../client/00-map.md)，两棵树之间怎么说话见 [`../remote/00-map.md`](../remote/00-map.md)，整体形状见 [`../00-map.md`](../00-map.md)。
 

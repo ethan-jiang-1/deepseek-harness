@@ -48,5 +48,5 @@
 
   <rect x="60" y="402" width="840" height="52" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
   <text x="78" y="424" font-size="10.5" fill="#374151">失败码都在 gateway/* 下：definition-unavailable（③）、signature-invalid（unary 与 stream 用错通道）、peer-disposed（调用方已卸）、uplink-overflow。</text>
-  <text x="78" y="444" font-size="10.5" fill="#6b7280">无法识别的异常折成 gateway/internal；结构上可识别的 RemoteError 连同 code 与 details 原样透传（docs/subsystems/typert.md:386、:413-434）。</text>
+  <text x="78" y="444" font-size="10.5" fill="#6b7280">无法识别的异常折成 gateway/internal；结构上可识别的 RemoteError 连同 code 与 details 原样透传（docs/subsystems/typert.md）。</text>
 </svg>

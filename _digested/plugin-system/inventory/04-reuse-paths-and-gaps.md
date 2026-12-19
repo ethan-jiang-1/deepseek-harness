@@ -25,7 +25,7 @@
 |---|---|
 | 无 GUI 部署的审批 | `ctx.approval` 走 `approval/request` waterfall（`docs/capability-seams.md`），需部署层注册监听器或接入如 ACP `session/request_permission` |
 | 新凭据流 (OAuth 等) | `ctx.authorization` 缺 Provider |
-| 浏览器/桌面控制 | `browser-use` / `computer-use` 定义包已在一级域，但其驱动后端与 CUA bundle 仍在 `experimental/` |
+| 浏览器/第三方桌面驱动 | 原生桌面控制（`computer-use`、`cua`、`cua-macos`、`cua-windows`、`cua-mcp`、`app-cast`、`cua-animations`）已全部迁入一级域 `packages/computer-use/`，历史包 `@deepseek-ai/dsh-cua-bundle` 已退役并由 `packages/bundle/web-app/cua.patch.yml` 内置（macOS / Windows 下 `ui-cua.enabled` 默认开启）；留在 `packages/experimental/` 的仅剩浏览器驱动族（`browser-use-*`）与遗留/第三方 CUA 驱动适配器（`computer-use-cua-driver-mcp`、`computer-use-cua-driver-native`） |
 
 > [!TIP]
 > 动手写新插件前，必须遵循 [`capability-seams/00-map.md`](../../capability-seams/00-map.md) 的“定义/Provider/消费”分装合同，确保代码复用性。

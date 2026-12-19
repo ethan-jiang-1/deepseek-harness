@@ -26,3 +26,5 @@
 - [Schemastery 声明与解析](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/schemastery/src/index.ts)：可调用 schema、元数据、Standard Schema 适配与解析规则。
 - [Cordis Fiber](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/cordis/src/fiber.ts)：依赖状态、配置校验与插件执行的次序。
 - [Config 输入投影测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/app-boot/tests/schemastery-json-schema.spec.ts)：原生语义与 JSON Schema 表达能力的对照。
+
+> 承重词按 [`canon/GLOSSARY.md`](../canon/GLOSSARY.md) 的 DSH 原文用；本页自己的分类与指标不是 DSH 的词。

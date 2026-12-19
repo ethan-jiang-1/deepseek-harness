@@ -39,9 +39,9 @@
 
 ## 退休 bundle 是特例
 
-`RETIRED_BUNDLES`（`packages/util/official-bundles/src/bundles.ts`）记录产品已经不再发布、但用户 profile 里可能还留着的名字——目前两条：`@deepseek-ai/dsh-experimental-schedule-bundle`（Schedule 改由 Web 组合自己挂载）与 `@deepseek-ai/dsh-experimental-agent-team-profile`（`agent-team` 毕业进 base 组合）。
+`RETIRED_BUNDLES`（`packages/util/official-bundles/src/bundles.ts`）记录产品已经不再作为独立 bundle 发布、但用户 profile 里可能还留着的名字——共 4 条已退役条目：`@deepseek-ai/dsh-experimental-schedule-bundle`（Schedule 改由 Web 组合自己挂载）、`@deepseek-ai/dsh-experimental-agent-team-profile`（`agent-team` 毕业进 base 组合）、`@deepseek-ai/dsh-personalized-recommendations`（个性化推荐改由 Web 组合自己挂载）与 `@deepseek-ai/dsh-deepseek-chat-import`（DeepSeek 对话导入行改由 Web 组合自己挂载，包仍作为其插件保留安装）。
 
-它们的移除**只做第一步**：从选择列表里去掉，不跑 pnpm。名字既不在依赖里、也不在安装里，`pnpm remove` 无事可做。`loadProfileDirectory` 装载时也会通过 `dropRetiredBundles` 清掉退休成员（`packages/boot/app-boot/src/profile.ts`，在 `:684` 调用），只有列表里确实有它时才回写清单——装载因此可能改动磁盘。
+它们的移除**只做第一步**：从选择列表里去掉，不跑 pnpm。`loadProfileDirectory` 装载时会通过 `dropRetiredBundles` 清掉退休成员（`packages/boot/app-boot/src/profile.ts`；同一入口还会通过 `migrateCuaBundle` 将已退役的 `@deepseek-ai/dsh-cua-bundle` 迁移到内置 `ui-cua` 行并移出列表），只有列表里确实有它时才回写清单——装载因此可能改动磁盘。
 
 ## 留下的到底是什么
 

@@ -19,19 +19,24 @@
 ## 3.2 模型工具可见性
 
 不同 `profile` 暴露的工具集差异（39 个工具包映射见 `docs/tool-catalog.md`）：
-*   **base / headless / sdk / acp**：在 host 平面默认挂载全套基础工具（`tool-bash`/`pwsh`、`tool-fs` 等；`sdk-app` 另开启 `tool-plugin-manager`、`tool-document`、`tool-schedule`、`tool-ask-user` 与 `present`）。
-*   **web / desktop**：在 host 平面关闭由 preset 接管的工具行，按会话选中的 Preset 重新编排。
-*   **sdk-minimal**：独立窄树，只暴露持久 shell + `read_image` + `working_directory`（不叠 `dsh-base`；`working_directory` 工具在 0.3.0 已删除，改由 `working-directory-context` 提供 cwd 行）。
+*   **base / headless / sdk / acp**：在 Host 平面默认挂载全套基础工具（`tool-bash`/`pwsh`、`tool-fs` 等；`sdk-app` 另在 Host 平面开启 `tool-plugin-manager`、`tool-document`、`tool-schedule`、`tool-ask-user`、`present` 与 `tool-cordis`）。
+*   **web / desktop / sdk-preset**：在 Host 平面关闭由 preset 接管的工具行，按会话选中的 Preset（`standard` / `chat` / `ptc` / `minimal` / `cordis`）重新编排；其中 `sdk-preset` 叠在 `dsh-base` + `dsh-sdk-app` 之上，挂载 `dsh-web-app` 5 个 preset 声明的同源生成副本，并恢复实时 `hmr`。
+*   **sdk-minimal**：独立窄树（不叠 `dsh-base`），仅暴露持久 shell（`persistent-bash` / `persistent-pwsh`）与 `read_image`，并由 `working-directory-context` 提供工作目录上下文。
+*   **cua-mcp**：独立窄树（`@deepseek-ai/dsh-cua-mcp`，不叠 `dsh-base`），无模型适配器与提示词侧工具，通过 MCP stdio 向外部 harness 暴露 `cua_get_api_reference`、`cua_run_code`、`cua_reset`。
 
 ## 3.3 交付单元 (Bundle)
 
-*   **shipped profile templates**：`acp`、`web`、`headless`、`sdk`、`sdk-preset`、`sdk-minimal`（`PROFILE_TEMPLATES`）；对应 bundle：`dsh-base`、`dsh-web-app`、`dsh-headless`、`dsh-sdk-app`、`dsh-sdk-preset`、`dsh-acp-app`、`dsh-sdk-minimal`。
-*   **可选 / 按需 / 连接器 / 退役清单**：`OPTIONAL_BUNDLES`（19 条，随安装出货、默认关）、`ON_DEMAND_BUNDLES`（2 条：`claude-code`、`codex`）、`CONNECTOR_BUNDLES`（7 条：飞书 / 企微 / 钉钉 / Tencent Meetings / Notion / Tencent Docs / Linear）、`RETIRED_BUNDLES`（4 条），定义单点在 `packages/util/official-bundles/src/bundles.ts`。
+*   **shipped profile templates（7 个）**：`acp`、`web`、`headless`、`sdk`、`sdk-preset`、`sdk-minimal`、`cua-mcp`（`PROFILE_TEMPLATES`）；对应 bundle：`dsh-base`、`dsh-web-app`、`dsh-headless`、`dsh-sdk-app`、`dsh-sdk-preset`、`dsh-acp-app`、`dsh-sdk-minimal`、`dsh-cua-mcp`（另 Electron Desktop 私有叠加 `dsh-desktop-host`）。
+*   **可选 / 按需 / 连接器 / 退役清单**：`OPTIONAL_BUNDLES`（19 条，随安装出货、默认关）、`ON_DEMAND_BUNDLES`（2 条：`claude-code`、`codex`）、`CONNECTOR_BUNDLES`（7 条：飞书 / 企微 / 钉钉 / Tencent Meeting / Notion / Tencent Docs / Linear）、`RETIRED_BUNDLES`（4 条），定义单点在 `packages/util/official-bundles/src/bundles.ts`。
 
 ## 3.4 Preset 模式与随包技能
 
-*   **五个 shipped preset**：`standard` / `ptc` / `minimal` / `cordis`（Creator mode）/ `chat`（0.3.0 新增），定义在 `packages/bundle/web-app/presets/*.patch.yml`（机制归 [`../../delegation-and-orchestration/preset-composition-and-contract-placement/`](../../delegation-and-orchestration/preset-composition-and-contract-placement/00-map.md)）。
-*   **随包创作技能**：`@deepseek-ai/dsh-agent-preset` 携带统一技能包 `skills/dsh-doc/`（另与仓内 `.agents/skills/` 中 23 个开发工作流技能分工）。
+*   **五个 shipped preset**：`standard` / `chat` / `ptc` / `minimal` / `cordis`（Creator mode），定义在 `packages/bundle/web-app/presets/*.patch.yml`（`packages/bundle/sdk-preset/presets/*.patch.yml` 为同源生成副本；机制归 [`../../delegation-and-orchestration/preset-composition-and-contract-placement/`](../../delegation-and-orchestration/preset-composition-and-contract-placement/00-map.md)）。
+*   **随包与内置技能**：
+    *   `@deepseek-ai/dsh-agent-preset` 携带 `skills/dsh-doc/` 与 `skills/dsh-upgrade-plugin/`；
+    *   `packages/skill/skill-office`（`@deepseek-ai/dsh-skill-office`）提供按需加载的 `office` 技能（由 Web 与 SDK profile 挂载）；
+    *   `packages/computer-use/cua`（`@deepseek-ai/dsh-cua`）在挂载 `skills` 注册表时按 `offerSkill: true` 默认提供内置 `computer-use` 技能；
+    *   （以上与仓内 `.agents/skills/` 中 23 个开发工作流技能分工。）
 
 > [!NOTE]
-> 查看 `catalog.json` 获取最新的包数与覆盖状态。
+> 最新的包数、服务数与工具包指标见 [`harness-idea/claims.json`](../../harness-idea/claims.json) 及 `docs/` 生成目录（`docs/capability-seams.md`、`docs/tool-catalog.md`、`docs/config-catalog.md`）；语料页面覆盖与核验状态登记在 [`catalog.json`](../../catalog.json)。

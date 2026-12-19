@@ -42,7 +42,7 @@ Cordis 先建立运行时基座；产品能力由插件树组合。
 | 3 | **产品主干服务**：session、system prompt、tools、agents 这些 `ctx` 服务 |
 | 4 | **能力 seam**：文件、进程、模型、沙箱等可替换能力的 Definition + Provider |
 | 5 | **turn loop**：默认驱动插件，只消费已经挂上的服务和事件——它不是整台机器 |
-| 6 | **入口与投影**：CLI / Web / ACP / SDK / 桌面各自如何驱动 `ctx.agents` 并读 `session/event` |
+| 6 | **入口与投影**：CLI / headless / Web / Desktop / ACP / SDK 各自如何驱动 `ctx.agents` 并读 `session/event` |
 
 三条最容易被误解的对应关系：**profile** 决定第 2 层挂哪些插件；**seam** 决定第 4 层某项能力由谁实现；**loop** 在第 5 层，只消费不拥有。
 
@@ -80,7 +80,7 @@ Cordis 先建立运行时基座；产品能力由插件树组合。
 
 三个域的关键区别：
 
-1. `turn/*`、`step/*`、`user/message`、`assistant/*`、`tool/*` 是**持久会话事件**。其余大多是三个域里的实时扩展点。
+1. `turn/*`、`step/*`、`system/message`、`user/message`、`assistant/*`、`tool/*` 是**持久会话事件**。其余大多是三个域里的实时扩展点。
 2. `agent/pre-step`、`agent/request-error`（以及保留兼容但已 `@deprecated` 禁止新增监听者的 `agent/request`）、`llm/stream` 与四条 `tools/*` waterfall（`pre-execute` / `execute` / `post-execute` 在 `dsh-tools` 调用管道上，`ptc-dispatch-log` 在 `dsh-tool-registry-ptc` 观察 PTC 子调度；`tools/result` 是同步通知，不是 waterfall）是 **waterfall**：`next()` 把决定委托给下游；不调用就是由当前监听器短路并拥有结果。
 3. `agent/turn-stopping` 是 **serial**，没有 `next()`；监听器可用 `agent.steer()` 增加下一步工作，驱动随后重读 inbox。
 
@@ -100,7 +100,7 @@ Cordis 先建立运行时基座；产品能力由插件树组合。
 
 | 包 | 职责 | `ctx` 键 |
 |----|------|----------|
-| `core/session-store` | 仅追加的 `SessionEvent` 日志（`core/session` 是类型与纯函数库） | `ctx.sessions` |
+| `core/session`、`core/session-store`、`core/session-data` | `SessionEvent` 定义；仅追加日志与内存 store；Session 数据层 seam | `ctx.sessions`、`ctx.sessionData` |
 | `core/system-prompt` | 提示词片段与工具 schema 组装 | `ctx.systemPrompt` |
 | `core/tools` | 作用域工具表 + 带把关的执行管道 | `ctx.tools` |
 | `core/agent` | `Agent` 接口、活注册表、`agent/*` | `ctx.agents` |
@@ -108,7 +108,7 @@ Cordis 先建立运行时基座；产品能力由插件树组合。
 | `core/scope` | 按 agent 划分的注册原语 | 库，无 ctx 键 |
 | `llm/llm` | 消息与流式词汇 + adapter seam | `ctx.llm` |
 
-说明：`experimental/webhook` 提供的 `ctx.webhookRuntime` 属于实验能力（不在 `docs/architecture.md` 定义的 7 个产品主干包之列），详见 [`docs/subsystems/webhook.md`](../../docs/subsystems/webhook.md) 与 [`../experimental/00-map.md`](../experimental/00-map.md)。
+说明：`experimental/webhook` 提供的 `ctx.webhookRuntime` 属于实验能力（不在 `docs/architecture.md` 定义的 7 行产品主干表之列），详见 [`docs/subsystems/webhook.md`](../../docs/subsystems/webhook.md) 与 [`../experimental/00-map.md`](../experimental/00-map.md)。
 
 ## 官方文档入口
 

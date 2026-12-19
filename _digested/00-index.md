@@ -148,7 +148,7 @@ node _digested/verify.mjs
 
 `verify.mjs` 校验：Markdown / SVG / 校验脚本的严格 UTF-8 与单个结尾换行、Markdown 相对链接和锚点、SVG 的 XML 结构与实体、外部链接近 `master`、`catalog.json` 与文件树双向一致、覆盖矩阵与 catalog 渲染一致、Markdown 表列数与表头一致、四份宪章副本逐字一致、canon 标注引文与所引 repo 文件逐字一致，以及 `claims.json` 的 claim 与计数指标。
 
-宿主门禁的关系：仓库根的 `verify-repository-references` 拒绝维护文件里出现真实 commit 标识符，但**研究语料已被显式豁免**（`scripts/verify-repository-references.ts:20` 的 `researchPrefixes` 覆盖本目录与 `_faq_on_digested/`、`_dsh_plugin_agent_ready_development/`、`_misc/`），因为本语料仍需要引用历史 commit 作为证据与 `_change_log/` 记录。该门禁对本目录预期为**绿**；它仍对语料做组织 URL 检查。本目录的权威校验器仍是上面的 `verify.mjs`。
+宿主门禁的关系：仓库根的 `verify-repository-references`（`scripts/verify-repository-references.ts`）拒绝维护文件里出现真实 commit 标识符，其 `excludedPrefixes` 仅排除 `vendor/` 与 `.agents/notes/archived/`，**不豁免**本地 4 个下划线研究语料目录。由于本语料按设计在 `_change_log/` 与证据出处里引用历史 commit，运行 `pnpm run verify-repository-references` 对本地语料**预期为红**（上游脚本自带单测 `pnpm exec vitest run scripts/verify-repository-references.spec.ts` 必须保持为**绿**）。本目录的权威校验器是上面的 `node _digested/verify.mjs`。
 
 ## 维护须知
 
@@ -162,8 +162,8 @@ node _digested/verify.mjs
 | `ethan` | 研究分支。源码整树照搬 upstream tag；研究材料位于 `_digested/`、`_dsh_plugin_agent_ready_development/`、`_faq_on_digested/` 与 `_misc/`。 |
 | `ethan2` | `ethan` 的工作副本，两者在每次同步后保持指向同一提交。 |
 
-同步方式（权威口径见 [`_change_log/00-index.md`](./_change_log/00-index.md) 的「同步操作手册」）：把产品源码**整树对齐到当前发布版本的 release tag**（取 [`catalog.json`](./catalog.json) 的 `baseline.tag`；不做内容合并、不跟 master 分支头、除 6 项本地独有内容外不留任何本地源码补丁），再按 `_change_log/` 审计过期结论；完成后把另一条分支快进到同一提交。旧口径「非快进 merge + 逐冲突解决」在 0008 退役。**不要读成「跟 master 分支头」**——master 上未发版的提交不属于目标版本；具体领先量记在当轮 `_change_log`。
+同步方式（权威口径见 [`_change_log/00-index.md`](./_change_log/00-index.md) 的「同步操作手册」）：把产品源码**整树对齐到当前发布版本的 release tag**（取 [`catalog.json`](./catalog.json) 的 `baseline.tag`；不做内容合并、不跟 master 分支头、除 4 个本地独有研究语料目录外不留任何本地源码补丁），再按 `_change_log/` 审计过期结论；完成后把另一条分支快进到同一提交。旧口径「非快进 merge + 逐冲突解决」在 0008 退役。**不要读成「跟 master 分支头」**——master 上未发版的提交不属于目标版本；具体领先量记在当轮 `_change_log`。
 
-> **产品源码审计基线**：以 [`catalog.json`](./catalog.json) 的 `baseline` 为准；当前渲染值见 [`_coverage/00-index.md`](./_coverage/00-index.md)。每次同步产品源码后，在 [`_change_log/`](./_change_log/00-index.md) 记录范围，并按 [`_coverage/`](./_coverage/00-index.md) 逐页复核。合入记录与**执行口径与可照做的同步操作手册**的唯一权威在 [`_change_log/00-index.md`](./_change_log/00-index.md)（`ethan` = 目标 release tag 的原样 + 6 项本地独有内容，按内容级而非路径级验收，没有 merge 这回事）。0008 轮语料维护的**独立复核**见 [`_change_log/0008-independent-recheck.md`](./_change_log/0008-independent-recheck.md)；0009 轮的**独立反查**见 [`_change_log/0009-independent-recheck.md`](./_change_log/0009-independent-recheck.md)。本地维护 `_digested/`、`_faq_on_digested/`、`_dsh_plugin_agent_ready_development/`、`_misc/` 四个语料目录、`.pi/`、`scripts/verify-repository-references.{ts,spec.ts}` 的本地补丁，以及 `_misc/` 下**不入库**的 `_model_vendors/`（多 vendor 研究笔记，高频改动且可能含账号/密钥材料，忽略规则在 `_misc/.gitignore`）。`_misc` 为低重要性杂项：`_references` 冻结存档只随轮更新基线行，`_scratch` 不跟踪内容。
+> **产品源码审计基线**：以 [`catalog.json`](./catalog.json) 的 `baseline` 为准；当前渲染值见 [`_coverage/00-index.md`](./_coverage/00-index.md)。每次同步产品源码后，在 [`_change_log/`](./_change_log/00-index.md) 记录范围，并按 [`_coverage/`](./_coverage/00-index.md) 逐页复核。合入记录与**执行口径与可照做的同步操作手册**的唯一权威在 [`_change_log/00-index.md`](./_change_log/00-index.md)（`ethan` = 目标 release tag 的原样 + 4 个本地独有研究语料目录，按内容级而非路径级验收，没有 merge 这回事）。0008 轮语料维护的**独立复核**见 [`_change_log/0008-independent-recheck.md`](./_change_log/0008-independent-recheck.md)；0009 轮的**独立反查**见 [`_change_log/0009-independent-recheck.md`](./_change_log/0009-independent-recheck.md)。本地跟踪的独有内容仅限于 `_digested/`、`_faq_on_digested/`、`_dsh_plugin_agent_ready_development/`、`_misc/` 四个下划线语料目录（另加 `_misc/` 下**不入库**的 `_model_vendors/`，忽略规则写在 `_misc/.gitignore`；个人 `.pi/` 本地文件改由不入库的 `.git/info/exclude` 消化，产品树与 `scripts/` 逐字节取 tag 原样）。`_misc` 为低重要性杂项：`_references` 冻结存档只随轮更新基线行，`_scratch` 不跟踪内容。
 
 语料自身的维护轮次（读者反馈驱动的重写、redesign 波次、门禁新增）记在 [`_coverage/00-corpus-maintenance.md`](./_coverage/00-corpus-maintenance.md)；本目录的结构目标与执行顺序见 [`REDESIGN.md`](./REDESIGN.md)。

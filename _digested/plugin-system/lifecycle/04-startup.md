@@ -11,7 +11,7 @@
 | bundle | `loadProfile` / `loadProfileDirectory` 读层时逐包判定 | 解析失败、清单非法、不支持的 Host 平台（`dsh.bundle.platforms`）、patch 读不出、DSH 要求不满足 | 整个 bundle 跳过，选择不变，记入 `skippedBundles` 并在启动时打印一次 |
 | 行 | `prepareProfilePatches` 组合期逐行判定 | `engines.dsh` / peer 不满足且无豁免 | 该行变成 detached `disabled: true`；原生 group 仍挂载但被拒的 child 不加载 |
 
-两处实现分别在 `packages/boot/app-boot/src/profile.ts:678`–`:713`（`loadProfileDirectory`，platform 判定 `:697`、兼容性 `:699-700`）与 `packages/boot/app-boot/src/compatibility-preflight.ts`。行级准入的关键性质是：**只有兼容性冲突才拒绝行**，其它失败保留 Loader 自己的诊断（`compatibility-preflight.ts:100`）——准入不替 Loader 做错误分类。
+两处实现分别在 `packages/boot/app-boot/src/profile.ts`（`loadProfileDirectory` 调 `assertBundlePlatform` 与 `evaluatePluginCompatibility`）与 `packages/boot/app-boot/src/compatibility-preflight.ts`（`prepareProfileEntries` / `prepareProfilePatches`）。行级准入的关键性质是：**只有兼容性冲突才拒绝行**，其它失败保留 Loader 自己的诊断——准入不替 Loader 做错误分类。
 
 bundle 被跳过不等于剩下的组合还能工作。层里少一个 provider，后面的顶层行会停在 `PENDING`，这不被视为 bundle 跳过的一部分。
 
@@ -65,7 +65,7 @@ fiber 的六态（`PENDING` / `LOADING` / `ACTIVE` / `FAILED` / `UNLOADING` / `D
 
 ## 重组合的失败边界
 
-运行期的配置重载不是重新 boot，而是 `recomposeProfile`（`packages/boot/app-boot/src/index.ts:325` 调 `recompose` `:346`）：
+运行期的配置重载不是重新 boot，而是 `recomposeProfile`（`packages/boot/app-boot/src/index.ts` 内调 `recompose`）：
 
 1. 移除新一代不再列出的行，并在包还处于映射状态时等它们释放完。
 2. 发布新一版解析表，跑兼容性预检，再应用。

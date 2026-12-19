@@ -10,7 +10,7 @@ HMR 让常驻 profile 重读 patch 与 bundle 清单，在同一进程内重新�
 
 `watchConfig` 等待应用 ready，再把刷新放进 `hmr.runExclusive`；配置重载、模块替换和调用方配置写入共用这条队列。`reconcileProfile()` 必须在队列内调用，嵌套 `runExclusive` 会拒绝。单次操作失败不会阻塞后续排队操作；队列不负责撤销已执行的变更。
 
-profile 是否默认启用监视由组合声明决定；一次性入口的限制见[更新与启停](../lifecycle/06-update-and-stop.md#startup-only-面的限制)。
+profile 是否默认启用监视由组合声明决定；startup-only 与独立 profile 的限制见[更新与启停](../lifecycle/06-update-and-stop.md#startup-only-面的限制)。
 
 ## 重新组合与失败范围
 

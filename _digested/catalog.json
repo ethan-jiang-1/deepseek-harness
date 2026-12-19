@@ -16,7 +16,7 @@
           "file": "00-map.md",
           "title": "System · 整机介绍",
           "role": "map",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -24,25 +24,25 @@
           "file": "01-finding-extension-points-for-new-behavior.md",
           "title": "Architecture 扩展表的非显然落点",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "topic"
+          "source": "page"
         },
         {
           "file": "02-mapping-a-single-agent-loop-to-dsh.md",
           "title": "对照「单一 loop + tools 数组」",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "topic"
+          "source": "page"
         },
         {
           "file": "03-quality-gates-and-performance-benchmarks.md",
           "title": "门禁聚合与性能基准树",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "topic"
+          "source": "page"
         }
       ]
     },
@@ -57,7 +57,7 @@
           "file": "00-map.md",
           "title": "Two-tree runtime · 一套框架、两棵树、一条线",
           "role": "map",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -65,7 +65,7 @@
           "file": "01-session-events-from-host-log-to-client-renderer.md",
           "title": "一条会话事件穿过两棵树",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -73,7 +73,7 @@
           "file": "02-desktop-processes-and-host-client-trees.md",
           "title": "桌面：同一个形状的第三个落脚点",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         }
@@ -90,7 +90,7 @@
           "file": "00-map.md",
           "title": "Framework · 两棵树共用的框架本体",
           "role": "map",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -98,25 +98,25 @@
           "file": "01-cordis-primitives-and-source-ownership.md",
           "title": "五条原语对照源码",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "02-waterfall-delegation-and-event-dispatch.md",
           "title": "waterfall 与事件合同",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "03-loader-include-and-javascript-expression-timing.md",
           "title": "Loader、Include 与 `!!js` 插值",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "04-vendored-framework-modifications-and-product-dependencies.md",
@@ -124,13 +124,13 @@
           "role": "mechanism",
           "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "05-entry-groups-and-isolated-service-realms.md",
           "title": "group 与 isolate realm",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         }
@@ -147,7 +147,7 @@
           "file": "00-map.md",
           "title": "Client · 浏览器里那棵树",
           "role": "map",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -155,55 +155,55 @@
           "file": "rules/01-client-exports-and-package-domain-structure.md",
           "title": "export 与包内目录",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "rules/02-client-dependencies-build-environment-and-package-registration.md",
           "title": "依赖、构建期环境与三处注册面",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "rules/03-theme-tokens-styling-and-localized-copy.md",
           "title": "样式与本地化",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "rules/04-client-test-ladder-and-structural-gates.md",
           "title": "测试阶梯与三道 client gate",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "state/01-client-state-ownership-and-react-bindings.md",
           "title": "谁拥有一份状态",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "state/02-resource-addresses-providers-and-holder-lifetimes.md",
           "title": "资源模型与 holder 生命周期",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "state/03-session-event-windows-and-reconnect-generations.md",
           "title": "会话窗口与 generation",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -211,7 +211,7 @@
           "file": "state/04-workspace-baselines-updates-and-command-ordering.md",
           "title": "workspace 模型",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -219,23 +219,23 @@
           "file": "tree/01-client-layers-and-one-way-dependencies.md",
           "title": "六层与单向依赖链",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "tree/02-module-identity-external-imports-and-service-activation.md",
           "title": "模块身份：baseline、`external` 与激活顺序",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "tree/03-browser-boot-and-first-render-handoff.md",
           "title": "浏览器启动与首屏交接",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -243,7 +243,7 @@
           "file": "tree/04-client-hot-reload-and-module-cache-revisions.md",
           "title": "客户端热更新与模块缓存",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -251,25 +251,25 @@
           "file": "view/01-slot-registration-and-derived-component-props.md",
           "title": "slot 与 props 纪律",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "view/02-conversation-node-definitions-and-incremental-rendering.md",
           "title": "Conversation Node 纪律",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "view/03-sidebar-tabs-resource-navigation-and-document-preview.md",
           "title": "右栏与 document preview",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         }
       ]
     },
@@ -284,7 +284,7 @@
           "file": "00-map.md",
           "title": "Remote · 两棵树之间的线",
           "role": "map",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -292,7 +292,7 @@
           "file": "connection/01-connection-carriers-rpc-identifiers-and-multiplexed-streams.md",
           "title": "载体、rpcId 与逻辑流",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -300,15 +300,15 @@
           "file": "connection/02-browser-authentication-and-host-admission.md",
           "title": "认证与浏览器宿主",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "gateway/01-host-remote-dispatch-and-access-control.md",
           "title": "Host 派发与访问控制",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -316,7 +316,7 @@
           "file": "gateway/02-client-remote-namespace-mounting-and-assembly.md",
           "title": "客户端 mount 与装配",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -324,23 +324,23 @@
           "file": "streams/01-session-follow-and-host-event-forwarding.md",
           "title": "一条 emit，两条出站链路",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "streams/02-follow-frame-types-and-session-wire-validation.md",
           "title": "三类帧与 wire 校验",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "typert/01-remote-declarations-decorators-and-namespaces.md",
           "title": "声明期：装饰器、namespace 与三个 core 服务",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -348,7 +348,7 @@
           "file": "typert/02-type-graphs-and-generated-host-client-artifacts.md",
           "title": "build 期：类型图与两族产物",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         }
@@ -365,7 +365,7 @@
           "file": "00-map.md",
           "title": "Runtime Profiles · 运行时配置",
           "role": "map",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -373,7 +373,7 @@
           "file": "01-web.md",
           "title": "web — 浏览器 GUI",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -381,40 +381,54 @@
           "file": "02-headless.md",
           "title": "headless — 一次性 CLI 任务",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "topic"
+          "source": "page"
         },
         {
           "file": "03-sdk.md",
           "title": "sdk — JSON-RPC SDK 服务",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "topic"
+          "source": "page"
         },
         {
           "file": "04-sdk-minimal.md",
           "title": "sdk-minimal — JSON-RPC 极简变体",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "topic"
+          "source": "page"
         },
         {
           "file": "05-acp.md",
           "title": "acp — Agent Client Protocol 自动化服务",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "topic"
+          "source": "page"
         },
         {
           "file": "06-desktop.md",
           "title": "desktop — Electron 应用自有 profile",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
+          "source": "page"
+        },
+        {
+          "file": "07-sdk-preset.md",
+          "role": "mechanism",
+          "status": "reverified",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+          "source": "page"
+        },
+        {
+          "file": "08-cua-mcp.md",
+          "role": "mechanism",
+          "status": "reverified",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "source": "page"
         }
       ]
@@ -967,7 +981,7 @@
           "file": "00-map.md",
           "title": "插件系统 · 三个轴",
           "role": "map",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         }
@@ -984,7 +998,7 @@
           "file": "00-map.md",
           "title": "Composition · 启动组合",
           "role": "map",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -992,23 +1006,23 @@
           "file": "01-boot-sequence.md",
           "title": "`boot()` 时序",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "topic"
+          "source": "page"
         },
         {
           "file": "02-dump-and-boot-fidelity.md",
           "title": "dump 与 boot 保真",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "topic"
+          "source": "page"
         },
         {
           "file": "03-user-patch-hmr.md",
           "title": "用户 patch 的 HMR",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -1016,15 +1030,15 @@
           "file": "04-profile-creation-and-reserved-names.md",
           "title": "profile 创建与保留名",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "topic"
+          "source": "page"
         },
         {
           "file": "05-startup-window-and-first-screen-handoff.md",
           "title": "启动窗口与首屏交接",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         }
@@ -1041,7 +1055,7 @@
           "file": "00-map.md",
           "title": "Plugin lifecycle · 插件生命周期",
           "role": "map",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -1049,7 +1063,7 @@
           "file": "01-packaging.md",
           "title": "打包：bundle 与 profile 的二分",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -1057,7 +1071,7 @@
           "file": "02-distribution.md",
           "title": "分发：包怎么到达机器",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -1065,7 +1079,7 @@
           "file": "03-installation.md",
           "title": "安装：写盘的那一步",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -1073,7 +1087,7 @@
           "file": "04-startup.md",
           "title": "启动：从层列表到 ACTIVE 审计",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -1081,7 +1095,7 @@
           "file": "05-special-initialization.md",
           "title": "特殊初始化：只发生一次的事",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -1089,7 +1103,7 @@
           "file": "06-update-and-stop.md",
           "title": "更新与启停：变化怎么落到运行中的树",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -1097,7 +1111,7 @@
           "file": "07-uninstallation-and-retention.md",
           "title": "卸载与数据留存：删掉什么、留下什么",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -1105,7 +1119,7 @@
           "file": "08-first-run-initialization.md",
           "title": "首启与产品初始化：没有钩子时该怎么自己造",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -1113,7 +1127,7 @@
           "file": "09-configuration-and-settings.md",
           "title": "配置与设置：从声明、运行读取到 profile 保存",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -1121,7 +1135,7 @@
           "file": "10-diagnostic-map.md",
           "title": "诊断地图：七类症状，每条都有判定命令",
           "role": "playbook",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -1129,7 +1143,7 @@
           "file": "11-trust-and-execution-boundaries.md",
           "title": "信任与执行边界：四类执行者，四条不能混的边界",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -1137,7 +1151,7 @@
           "file": "12-minimal-plugin-bootstrapping.md",
           "title": "从零到一个能跑的插件：六条命令",
           "role": "playbook",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         }
@@ -1154,7 +1168,7 @@
           "file": "00-map.md",
           "title": "Plugin inventory · 现成插件货架",
           "role": "map",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -1162,17 +1176,17 @@
           "file": "01-capability-tour.md",
           "title": "01 · 八类能力与场景：新人 20 分钟消化路径",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "02-plugin-catalog.md",
           "title": "02 · 插件货架：逐组图鉴",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "03-reference-lists.md",
@@ -1180,21 +1194,21 @@
           "role": "mechanism",
           "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "04-reuse-paths-and-gaps.md",
           "title": "04 · 复用四条出路与缺口清单",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "05-taxonomy-and-design.md",
           "title": "05 · 插件分类与设计思考",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         }
@@ -1211,7 +1225,7 @@
           "file": "00-index.md",
           "title": "插件配置：运行时声明、解析与消费",
           "role": "map",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -1219,7 +1233,7 @@
           "file": "01-schemastery-configuration-and-usage.md",
           "title": "Config 与同步 Standard Schema",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -1227,7 +1241,7 @@
           "file": "02-coercion-and-fail-fast-mechanisms.md",
           "title": "精确解析：缺省、类型与未知字段",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -1235,7 +1249,7 @@
           "file": "03-runtime-integrity-and-quality-assurance.md",
           "title": "配置消费方：序列化、投影、目录与设置 UI",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -1243,7 +1257,7 @@
           "file": "04-advanced-algebraic-patterns.md",
           "title": "复合声明与纯转换",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         }
@@ -1382,7 +1396,7 @@
           "file": "00-map.md",
           "title": "Surfaces · 人对机器的入口",
           "role": "map",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         },
@@ -1390,23 +1404,23 @@
           "file": "01-source-and-built-launchers-and-headless-output.md",
           "title": "源码启动、built bin 与 launcher profile",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "02-acp-and-jsonrpc-protocol-guarantees.md",
           "title": "ACP 与 JSON-RPC 各自保证什么",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
-          "source": "matrix"
+          "source": "page"
         },
         {
           "file": "03-desktop-electron-shell-and-private-host.md",
           "title": "桌面入口：Electron 壳 + 私有 Host",
           "role": "mechanism",
-          "verifiedAt": "3c8592f5417a5cb74e52832ac656260f3a3b58ee",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
         }

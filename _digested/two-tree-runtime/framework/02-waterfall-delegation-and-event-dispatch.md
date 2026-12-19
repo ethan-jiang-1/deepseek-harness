@@ -40,7 +40,12 @@ dispatch = () => {
 
 `isBailed(value)`：`value` 不是 `null` / `false` / `undefined` 就算 bail。serial 用这个提前结束。waterfall **不用** isBailed；停不停只看你调没调 `next()`。
 
-`parallel` 是 `Promise.allSettled`，谁失败都收到，最后可能 `AggregateError`。`bail` 是 serial 的同步版。
+`parallel` 是 `Promise.allSettled`，谁失败都收到，最后抛出 `AggregateError`。`bail` 是 serial 的同步版。
+
+两条同样影响事件监听器的运行期契约（`vendor/README.md` **U4**，详见 `docs/upgrade-guide/v0.2.3-alpha.3/cordis-emit-error-isolation/guide.md` 与 `docs/upgrade-guide/v0.2.3-alpha.3/cordis-listener-removal-snapshot/guide.md`）：
+
+- **`ctx.emit()` 错误隔离**：`ctx.emit()` 会依次跑完所有剩余监听器，若任一监听器同步抛出，最终汇总为一个 `AggregateError`（消息为 `one or more listeners of event "<name>" failed`，`.errors` 按监听器顺序保存各次抛出值），不再在首次抛出时短路后续监听器；若监听器返回 Promise 并 reject，其 rejection 由该监听器的 logger 以 error 级别记录，不会逃逸成进程级 `unhandledRejection`（`ctx.parallel()` 复用同一 `AggregateError` 构造）。
+- **活跃派发期间的监听器移除即时生效**：`ctx.on()` 的 disposer 会把对应 hook 标记为 `removed`；同一派发尚未轮到的监听器一旦被注销（或其所属 fiber 卸载），`emit` / `parallel` / `serial` / `bail` / `waterfall` / `ctx.events.dispatch()` 都会直接跳过它（`waterfall` 链自动续传给下一个监听器，`internal/update` 亦委托给 `next`）。派发期间新注册的监听器仍等到下一次派发才生效。
 
 ## dsh：pre-step vs turn-stopping
 
@@ -52,11 +57,11 @@ dispatch = () => {
 
 loop 的 `preStep()`：
 
-1. `inbox.claim(target, position.turn)` 与 `this.model.current()`、`ToolStep.capture(this.loopCtx.tools, this)`（`packages/core/agent-loop/src/agent.ts:295`；0.3.0 起 `tools.resolve()` 由 `ToolStep.capture` 取代）
-2. `systemPrompt.assemble({ ...assembleContextFor(this, signal), modelSelection: selection, toolSet })`（`:300`）
-3. `waterfall('agent/pre-step', { messages: claimed, ...position, signal, modelSelection: selection }, inner)`（`:302-312`）
+1. `inbox.claim(target, position.turn)`、`this.model.current()`、`ToolStep.capture(this.loopCtx.tools, this)`（`packages/core/agent-loop/src/agent.ts`）
+2. `systemPrompt.assemble({ ...assembleContextFor(this, signal), modelSelection: selection, toolSet })`
+3. `waterfall('agent/pre-step', { messages: claimed, ...position, signal, modelSelection: selection }, inner)`
 
-`inner` 默认通过 `this.runtimeContext.project(sections)` 投影 context，并返回 `{ kind: 'enter', messages: context === undefined ? claimed : [...claimed, context] }`（`:304-310`）。
+`inner` 默认通过 `this.runtimeContext.project(sections)` 投影 context，并返回 `{ kind: 'enter', messages: context === undefined ? claimed : [...claimed, context] }`。
 
 监听器两种合法做法：
 

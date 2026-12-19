@@ -41,5 +41,5 @@
   <text x="785" y="272" text-anchor="middle" font-size="10.5" fill="#c2410c">派生数据用 useMemo，不另起订阅</text>
 
   <text x="40" y="318" font-size="10.5" fill="#374151">三个反例：把 sessions / frames / connections 放进 store；在组件里 useSyncExternalStore 或手接 subscribe；把外部快照镜像进 local state 或第二个 store。</text>
-  <text x="40" y="340" font-size="10.5" fill="#6b7280">依据：packages/client/AGENTS.md:25-27（读纪律）、:54-59（跨层四条不可谈判）。</text>
+  <text x="40" y="340" font-size="10.5" fill="#6b7280">依据：packages/client/AGENTS.md（Slot, reactive, and component discipline 与 Layering red lines）。</text>
 </svg>

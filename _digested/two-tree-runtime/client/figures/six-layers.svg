@@ -42,5 +42,5 @@
   <text x="722" y="268" font-size="10.5" fill="#b91c1c">闭合在注入的 Client service</text>
   <text x="722" y="286" font-size="10.5" fill="#b91c1c">或生成的 Remote namespace 上</text>
 
-  <text x="40" y="462" font-size="10.5" fill="#6b7280">硬约束：presentation component 永远不接收 Cordis ctx、transport 对象，或另一个 feature 插件的实现（docs/subsystems/web-client.md:20）。</text>
+  <text x="40" y="462" font-size="10.5" fill="#6b7280">硬约束：presentation component 永远不接收 Cordis ctx、transport 对象，或另一个 feature 插件的实现（docs/subsystems/web-client.md）。</text>
 </svg>

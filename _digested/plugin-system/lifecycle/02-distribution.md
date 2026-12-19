@@ -2,7 +2,7 @@
 
 ## 一句话
 
-包到达机器有四条 spec 通道和三个目录档位。通道决定「怎么装、失败能不能回退」，目录决定「用户在哪里看到它」。两者互相独立：按需档里的包走的是和第三方包完全相同的登记通道。
+包到达机器有四条 spec 通道和四个目录档位。通道决定「怎么装、失败能不能回退」，目录决定「用户在哪里看到它」。两者互相独立：按需档与官方连接器档里的包走的是和第三方包完全相同的登记通道。
 
 ## 四条 spec 通道
 
@@ -19,21 +19,34 @@
 
 官方按需安装的来源由运行中的 Host 给出（`packages/boot/plugin-manager/src/official-install-target.ts`）：发布安装提供 `package@<当前 DSH 版本>`，源码 Web 与开发态 Desktop 提供 `link:<工作区包目录>`。所以同一次点击在两种部署里装到的东西不同——即使版本号相同，registry 副本与另一个检出之间也可能需要互相替换。
 
-## 三个目录档位
+## 四个目录档位
 
 | 档位 | 规模 | 交付方式 | 用户在哪看到 |
 |------|------|----------|--------------|
-| 官方可选档 `OPTIONAL_BUNDLES` | 19 | **随安装出货**，默认关断 | Web Plugins 页的实验插件列表，一键开关 |
-| 官方按需档 `ON_DEMAND_BUNDLES` | 2 | **不随安装出货**，按需拉取 | 离线也可见的卡片，点开触发安装 |
+| 官方可选档 `OPTIONAL_BUNDLES` | 19 | **随安装出货**，默认关断 | Web Plugins 页的可选/实验插件列表，一键开关 |
+| 官方按需档 `ON_DEMAND_BUNDLES` | 2 | **不随安装出货**，按需拉取 | 离线也可见的卡片（Codex / Claude Code），点开触发安装 |
+| 官方连接器档 `CONNECTOR_BUNDLES` | 7 | **不随安装出货**，随 DSH 同版本发布、单独按需安装 | 离线元数据嵌入 `OFFICIAL_CONNECTOR_CATALOG`；**profile 未安装前插件管理器不展示** |
 | 市场索引 | 部署自定 | 用户的索引文件 | Plugins 页的 Discover 页签 |
 
-可选档的两个性质容易读错：它**随装出货**、**不可移除**、**默认关断**，且没有任何 shipped 模板选中它（`packages/util/official-bundles/src/bundles.ts:56-73` 的十六条）。按需档正好相反：不随装出货，离线卡片来自构建期生成的目录（`packages/util/official-bundles/src/bundles.ts:76-79` 与 `packages/util/official-bundles/src/catalog.generated.ts:6-22` 的 `OFFICIAL_ON_DEMAND_CATALOG`），未安装前详情页长文经 `readBundleDetail` 向 npm 文件 CDN 读取（`detailNpmFileSources` 默认 `['jsdelivr', 'unpkg', 'npmmirror']`），但安装动作走的仍是同一个 `installBundle`，没有第二条安装路径。
+三档官方列表的单点真源都在 `packages/util/official-bundles/src/bundles.ts`：
 
-市场是第三种：`pluginMarket` 读并校验用户配置的索引，标注安装状态与 DSH 兼容性，但真正的安装仍然调用 `pluginManager.installBundle`。索引只是一份菜单，不是一条安装通道。
+- **可选档 `OPTIONAL_BUNDLES`（19 条）**：**随装出货**、**不可移除**、**默认关断**，且没有任何 shipped 模板选中它。
+- **按需档 `ON_DEMAND_BUNDLES`（2 条）**：不随装出货，离线卡片来自构建期生成的目录 `OFFICIAL_ON_DEMAND_CATALOG`（`packages/util/official-bundles/src/catalog.generated.ts`），未安装前详情页长文经 `readBundleDetail` 向 npm 文件 CDN 读取（`detailNpmFileSources` 默认 `['jsdelivr', 'unpkg', 'npmmirror']`），但安装动作走的仍是同一个 `installBundle`，没有第二条安装路径。
+- **官方连接器档 `CONNECTOR_BUNDLES`（7 条）**：`@deepseek-ai/dsh-feishu`、`@deepseek-ai/dsh-wecom`、`@deepseek-ai/dsh-dingtalk`、`@deepseek-ai/dsh-tencent-meeting`、`@deepseek-ai/dsh-notion`、`@deepseek-ai/dsh-tencent-docs`、`@deepseek-ai/dsh-linear`；与 DSH 同版本公开发布、不随安装出货，安装前插件管理器不列出它们，其离线发现元数据按相同顺序嵌入 `catalog.generated.ts` 的 `OFFICIAL_CONNECTOR_CATALOG`，安装仍走统一 `installBundle`。
+
+插件管理面的保护与展示规则同样集中在 `packages/util/official-bundles/src/plugin-manager.ts`：
+
+- `PROTECTED_PLUGINS`（16 项）：管理面本身依赖的插件，插件管理器拒绝禁用或移除，含它们的 bundle 也只读。
+- `HIDDEN_BUNDLES`（11 项）：内置 profile bundle（`dsh-base`、`dsh-web-app`、`dsh-desktop-host`、`dsh-headless`、`dsh-sdk-app`、`dsh-sdk-preset`、`dsh-acp-app`、`dsh-sdk-minimal`、`dsh-cua-mcp`）以及独立 worktree 工具与 exec-host 选项，即使启用也无插件管理页。
+- `DESKTOP_ONLY_BUNDLES`（1 项：`@deepseek-ai/dsh-office-frame-forwarding-bundle`）：卡片与详情需要 Desktop 渲染器。
+- `EXTENSION_BUNDLES`（4 项）与 `MORE_BUNDLES`（12 项）：控制主列表与 More 列表的置顶/收拢顺序（是否出现在主列表由 `MORE_BUNDLES` 决定）。
+- `EXPERIMENTAL_BUNDLES`（19 项）：在插件管理器中标注 Experimental 徽章。
+
+市场是第四档：`pluginMarket` 读并校验用户配置的索引，标注安装状态与 DSH 兼容性，但真正的安装仍然调用 `pluginManager.installBundle`。索引只是一份菜单，不是一条安装通道。
 
 ## registry 的选择与回退
 
-registry 配置类型是 `string | null`，`null` 表示「pnpm 自己配置里那个」（`packages/boot/plugin-manager/src/types.ts:122`）。实际会问的集合是 `[first, ...known]`（`packages/boot/plugin-manager/src/registry.ts:54-76`）：`first` 是配置的 registry；`known` 由 `configured.registry` 与 `fallbackRegistries`（默认 `['https://registry.npmmirror.com/']`）去重构成，且仅当 `pnpm` 自身解析出的 URL（`configured.resolved`）已知是公共源（官方 npm 或配置过的 fallback 之一）时，`null` 才会进入这套公共回退列表——若 `pnpm` 自己指向私有或未知源，`null` 项被排除并单独询问；集合外的 registry 同样单独询问。
+registry 配置类型是 `string | null`，`null` 表示「pnpm 自己配置里那个」（`packages/boot/plugin-manager/src/types.ts` 的 `Registry`）。实际会问的集合由 `registryPlan`（`packages/boot/plugin-manager/src/registry.ts`）按 `[first, ...known]` 生成：`first` 是配置的 registry；`known` 由 `configured.registry` 与 `fallbackRegistries`（默认 `['https://registry.npmmirror.com/']`）去重构成，且仅当 `pnpm` 自身解析出的 URL（`configured.resolved`）已知是公共源（官方 npm 或配置过的 fallback 之一）时，`null` 才会进入这套公共回退列表——若 `pnpm` 自己指向私有或未知源，`null` 项被排除并单独询问；集合外的 registry 同样单独询问。
 
 两条容易踩的机械规则：
 
@@ -46,7 +59,7 @@ registry 配置类型是 `string | null`，`null` 表示「pnpm 自己配置里�
 
 `inspect` 读的是一个 spec 命中什么，不装任何东西（`packages/boot/plugin-manager/src/index.ts`）。registry 名字经 `pnpm view` 在 profile 目录里问，所以同一套代理与认证配置生效；绝对路径读它自己的 `package.json`；git 与 tarball 只回答形态和来源主机。
 
-结果里的 `problem` 是封闭枚举（`types.ts:234-241`）：`invalid-spec`、`already-installed`、`not-found`、`not-a-package`、`not-a-bundle`、`network`、`unknown`。其中 `inspect` 用 `not-a-bundle` 描述「包存在、能装，但没有 `dsh.bundle` 声明」；应用内 `installBundle` 通道随后以 `ManagementError.code: 'not-bundle'` 拒绝并回滚（`packages/boot/plugin-manager/src/index.ts:1085`），CLI `dsh plugin` 通道则装成普通依赖并警告。
+结果里的 `problem` 是封闭枚举（`packages/boot/plugin-manager/src/types.ts`）：`invalid-spec`、`already-installed`、`not-found`、`not-a-package`、`not-a-bundle`、`network`、`unknown`。其中 `inspect` 用 `not-a-bundle` 描述「包存在、能装，但没有 `dsh.bundle` 声明」；应用内 `installBundle` 通道随后以 `ManagementFailure('not-bundle')` 拒绝并回滚（`packages/boot/plugin-manager/src/index.ts`），CLI `dsh plugin` 通道则装成普通依赖并警告。
 
 ## git 通道的预检与传输选择
 

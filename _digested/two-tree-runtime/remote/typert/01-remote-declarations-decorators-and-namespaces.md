@@ -2,7 +2,7 @@
 
 > **为什么单独有这一页**：写一个能在浏览器调用的服务端方法，不用手写 REST 路由、JSON schema 和前端 SDK——但反过来，如果只按普通 TypeScript 类写一个 Service，build 生成器根本不会识别它，或者因为缺少 scoped `@RemoteScope` 声明而无法按具体 agent/session 派发。本页作为 `Typert` 三阶段（声明 → 生成 → 派发）的起点，交代作者在代码声明期必须守住的四包分工、装饰器规范与类型合并入口；先把契约写对，后面 build 产物才会自然对齐（build 期看 [`02`](./02-type-graphs-and-generated-host-client-artifacts.md)）。
 >
-> 核验入口：[`docs/subsystems/typert.md`](../../../../docs/subsystems/typert.md)、[`docs/api-gateway.md`](../../../../docs/api-gateway.md)、[`packages/typert/README.md`](../../../../packages/typert/README.md)。决策记录：`.agents/notes/implemented/architecture/2026-08-02-typert-remote-method-calls.md`、`.agents/notes/implemented/architecture/2026-07-27-compiler-independent-typert-model.md`。
+> 核验入口：[`docs/subsystems/typert.md`](../../../../docs/subsystems/typert.md)、[`docs/api-gateway.md`](../../../../docs/api-gateway.md)、[`packages/typert/README.md`](../../../../packages/typert/README.md)。决策记录：`.agents/notes/implemented/architecture/2026-08-02-typert-remote-method-calls.md`；历史记录：`.agents/notes/archived/architecture/2026-07-27-compiler-independent-typert-model.md`（已归档，只作历史）。
 
 ## 四个包与三个 core 服务
 
@@ -15,9 +15,9 @@
 | `packages/typert/protocol` | 声明 Host 与 Client 共享的 Remote 装饰器、wire descriptor、codec 与 provider 契约 | — |
 | `packages/typert/registry` | 运行期存生成的包反射、活的 Zod schema，以及 lookup 与 Context 两个 provider registry | `ctx.typert` |
 
-`ctx.typert` 与 `ctx.typertGateway` 都不是 seam。`docs/capability-seams.md` 的生成表把 `ctx.typert` 判为 `core`，owner 是 `typert-registry`，Implementations 列为 `-`，Direct consumers 是 `typert-loader` 与 `api-gateway`，Companion plugins 为 `-`，描述原文是 `Plugins register live zod contributions directly or through dsh-typert-loader; the API gateway consumes invocation descriptors and providers, while other runtime consumers query schemas and reflection metadata at their own edges.`；`docs/capability-seams.md` 把 `ctx.typertGateway` 判为 `core`，owner 是 `api-gateway`，Implementations 与 Direct consumers 都是 `-`，描述原文是 `Associates generated Remote descriptors with live Cordis services, resolves registered identities, and exposes unary calls through the shared Connection RPC carrier.`。两行的 Role 列都是 `core`、Implementations 列都是 `-`，即生成表不把任何一个算作三角色 seam。同一张表还有第三条相关 `core` 行 `ctx.remoteAccess`（`:701`，owner `api-remote-access`）——Remote 方法级访问控制，见下文「运行期」。
+`ctx.typert` 与 `ctx.typertGateway` 都不是 seam。`docs/capability-seams.md` 的生成表把 `ctx.typert` 判为 `core`，owner 是 `typert-registry`，Implementations 列为 `-`，Direct consumers 是 `typert-loader` 与 `api-gateway`，Companion plugins 为 `-`，描述原文是 `Plugins register live zod contributions directly or through dsh-typert-loader; the API gateway consumes invocation descriptors and providers, while other runtime consumers query schemas and reflection metadata at their own edges.`；`docs/capability-seams.md` 把 `ctx.typertGateway` 判为 `core`，owner 是 `api-gateway`，Implementations 与 Direct consumers 都是 `-`，描述原文是 `Associates generated Remote descriptors with live Cordis services, resolves registered identities, and exposes unary calls through the shared Connection RPC carrier.`。两行的 Role 列都是 `core`、Implementations 列都是 `-`，即生成表不把任何一个算作三角色 seam。同一张表还有第三条相关 `core` 行 `ctx.remoteAccess`（owner `api-remote-access`）——Remote 方法级访问控制，见 [`../gateway/01-host-remote-dispatch-and-access-control.md`](../gateway/01-host-remote-dispatch-and-access-control.md)。
 
-权威正文是 `docs/subsystems/typert.md`，它自己的生成区从 `:505` 起（`<a id="cordis-surface">`），`:594` 是 `ctx.typert`、`:658` 是 `ctx.typertGateway`（同区 `:513` 是 `ctx.remoteAccess`），该区由 `scripts/gen-cordis-catalog.ts` 生成、由 `pnpm run verify-cordis-catalog` 校验新鲜度（`docs/subsystems/typert.md:509`，生成器本身消费 `@deepseek-ai/dsh-typert-generator`：`scripts/gen-cordis-catalog.ts`）。
+权威正文是 `docs/subsystems/typert.md`，它的生成区（`#cordis-surface`）完整列出 `ctx.remoteAccess`、`ctx.typert` 与 `ctx.typertGateway`，该区由 `scripts/gen-cordis-catalog.ts` 生成、由 `pnpm run verify-cordis-catalog` 校验新鲜度（生成器本身消费 `@deepseek-ai/dsh-typert-generator`）。
 
 ## 业务包怎么标注
 

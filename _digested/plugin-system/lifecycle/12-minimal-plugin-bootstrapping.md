@@ -15,7 +15,7 @@
 | 5 | 确认 patch 真的插进了行 | `dsh --profile demo --dump-config \| grep -A3 <row-id>` | `# == <pkg>` 层注释 + `- id: <row-id>` |
 | 6 | 真启动 | `dsh --profile demo --no-open --port 0` | `dsh web: http://127.0.0.1:<port>/?token=…`，且 stderr 里没有 `did not activate` |
 
-第 1 步为什么用 `--from-default-profile web` 而不是直接 `dsh plugin`：`dsh plugin` 对自定义名字只初始化 **base**，base 没有表面，装完也起不来一个你能看见的界面。要验证「跑起来」，profile 里必须有 `web-app`（或 headless / sdk / sdk-preset / acp / cua-mcp 之一）。
+第 1 步为什么用 `--from-default-profile web` 而不是直接 `dsh plugin`：`dsh plugin` 对自定义名字只初始化 **base**，base 没有表面，装完也起不来一个你能看见的界面。要验证「跑起来」，base-backed profile 里必须叠一个表面 bundle——如 `web-app`，或 `headless` / `sdk`（及叠加 `sdk-preset`）/ `acp` 之一；至于 `sdk-minimal` 与 `cua-mcp`，它们是不叠 `dsh-base` 的**独立（standalone）profile**（各自直接声明整棵树，不能再叠在 `dsh-base` 之上）。
 
 ## 最小 bundle：三份文件
 

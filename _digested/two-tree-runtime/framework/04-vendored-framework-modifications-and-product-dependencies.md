@@ -2,7 +2,7 @@
 
 > **为什么单独有一页**：`vendor/` 目录下是固定版本的 Cordis 源码拷贝，但 DSH 对它打了多处本地补丁——如果同步上游 Cordis 版本时漏掉哪怕一两处（比如 `Fiber.effect()` 的登记时机、patch 解析钩子或 volatile 配置行为），上层的 `--dump-config` 保真、HMR 热重载或会话隔离就会突然失灵。本页整理了 DSH 组合模型直接踩在哪些 `vendor/` 补丁之上，帮助维护者看清「升级或修改 vendor 时不能丢的承重假定」。
 >
-> 源码核验入口：[`vendor/README.md`](../../../vendor/README.md)「Local modifications」——0.3.0 起条目按 **B（构建）/ U（上游补丁）/ P（自有补丁）** 三类编号（旧 `V1`–`V27` 编号已废弃），`vendor/im/` 的 IM 包另有 `I` 编号（[`vendor/im/README.md`](../../../vendor/im/README.md)）。上游同步必须逐条重放或退役；本篇只解释 dsh 组合模型直接依赖的修改。
+> 源码核验入口：[`vendor/README.md`](../../../vendor/README.md)「Local modifications」——条目按 **B（构建）/ U（上游补丁）/ P（自有补丁）** 三类编号，`vendor/im/` 的 IM 包另有 `I` 编号（[`vendor/im/README.md`](../../../vendor/im/README.md)）。上游同步必须逐条重放或退役；本篇只解释 dsh 组合模型直接依赖的修改。
 
 ## 先登记 effect wrapper，再跑 setup
 
@@ -20,10 +20,10 @@ setup 期间插件会再 `ctx.on` / `ctx.effect`。若此时有人开始卸（�
 
 - **非事务性激活与解析保护**：Include 验证顶层 entry 数组后才缓存解析内容，并记录刷新失败、在 ENOENT 且有 `initial` 时写入初始配置；Loader 的 `entry`/`group`/`tree` 变更走 eager、非事务实现，插件激活失败可能留下部分应用的树（事务性重载的退役记录见 [`../../_change_log/0008-0.1.5-rc.2-to-0.1.7-rc.1.md`](../../_change_log/0008-0.1.5-rc.2-to-0.1.7-rc.1.md)）。产品侧用户 `cordis.patch.yml` 写坏时，解析保护保住正在跑的树；`app-boot` 的 `reconcileProfilePatches`（由 `hmr` 插件调用）只对**本次新引入**的失活抛错（见 [`../../plugin-system/composition/03-user-patch-hmr.md`](../../plugin-system/composition/03-user-patch-hmr.md)），但这是 hmr/app-boot 层的组合语义，不是 vendor Include 内置回滚。
 - **P10 · Loader 生命周期适配**：混合更新（同时改 context 与 config）前，Loader 本地刷新依赖以免用过期 isolate 绑定激活；禁用 entry 的更新等待卸载完成；失败 fiber 修正输入或依赖后需显式 update。
-- **U1 · 跨树移动**：`vendor/loader/src/config/tree.ts` 移植上游 [cordiverse/cordis#271](https://github.com/cordiverse/cordis/pull/271)：`EntryTree.update()` 把 entry 移入另一棵树的 group 时，该 entry 与同树成员把 store 注册一并迁到目标树（若目标树已占 id 则整体拒绝），分别触发源树删除与目标树创建，确保 Include journal 不会写残行。（旧编号 `V26`）
-- **P11 · 含冒号显式 id**：`validateOptions()`（`vendor/loader/src/config/utils.ts`）接受含 `EntryTree.sep`（`:`）的显式 id（用于 `@deepseek-ai/dsh-creation-recommendations` 等生成的前缀行）；代价是 `resolve()` / `resolveGroup()` 无法按嵌套路径寻址它们。（旧编号 `V27`）
+- **U1 · 跨树移动**：`vendor/loader/src/config/tree.ts` 移植上游 [cordiverse/cordis#271](https://github.com/cordiverse/cordis/pull/271)：`EntryTree.update()` 把 entry 移入另一棵树的 group 时，该 entry 与同树成员把 store 注册一并迁到目标树（若目标树已占 id 则整体拒绝），分别触发源树删除与目标树创建，确保 Include journal 不会写残行。
+- **P11 · 含冒号显式 id**：`validateOptions()`（`vendor/loader/src/config/utils.ts`）接受含 `EntryTree.sep`（`:`）的显式 id（用于 `@deepseek-ai/dsh-creation-recommendations` 等生成的前缀行）；代价是 `resolve()` / `resolveGroup()` 无法按嵌套路径寻址它们。
 
-## 上游补丁（U）——0.3.0 新增
+## 上游补丁（U）
 
 Cordis `4.0.0-rc.12` 之后合入上游的改动以补丁形式前移（`vendor/README.md` 的 Upstream 节，每条注明上游 PR/SHA 与退役条件）：
 
@@ -56,7 +56,24 @@ rc.11/rc.12 Core 持有原始 `Fiber.config`、`internal/config`、`internal/com
 
 ## vendor 版本、Resolver 适配与本地修改索引
 
-`vendor/cordis` 基于上游 **`4.2.1`**，`vendor/loader` 基于 **`1.2.1`**，`vendor/include` 基于 **`1.2.1`**，`vendor/timer` 基于 **`1.3.1`**，`vendor/http` 基于 `1.6.2`（源码 pin 在上游 `v4.0.0-rc.13` tag，即 **P17**），`vendor/fetch-file` 基于 `1.0.5`，`vendor/element` 基于 `0.3.2`；各包发布版本以 [`vendor/README.md`](../../../vendor/README.md) 与各 `vendor/*/package.json` 为准。现行条目：**B1–B8**（构建类）、**U1–U4**（上游补丁）、**P1–P18**（自有补丁），共 30 条。
+阅读 `vendor/` 版本时必须分清两列：**DSH 发布的包版本**（`vendor/*/package.json` 的 `version`，按 release family 递增）与 **pinned 上游快照版本**（[`vendor/README.md`](../../../vendor/README.md) Manifest 表记录的原始版本与 commit SHA）：
+
+| 目录 | `@deepseek-ai/*` 包名 | DSH 发布版本（`package.json`） | Pinned 上游版本（`vendor/README.md`） |
+|---|---|---|---|
+| `cordis/` | `@deepseek-ai/cordis` | `4.2.1` | `4.0.0-rc.12` |
+| `loader/` | `@deepseek-ai/cordis-plugin-loader` | `1.2.1` | `1.0.0-rc.9` |
+| `include/` | `@deepseek-ai/cordis-plugin-include` | `1.2.1` | `1.2.0` |
+| `group/` | `@deepseek-ai/cordis-plugin-group` | `1.2.1` | `1.0.0` |
+| `timer/` | `@deepseek-ai/cordis-plugin-timer` | `1.3.1` | `1.1.4` |
+| `hmr/` | `@deepseek-ai/cordis-plugin-hmr` | `1.2.1` | `1.0.15` |
+| `logger-console/` | `@deepseek-ai/cordis-plugin-logger-console` | `1.2.1` | `1.0.0` |
+| `http/` | `@deepseek-ai/cordis-plugin-http` | `1.6.2` | `1.6.0`（`v4.0.0-rc.13` tag，见 **P17**） |
+| `fetch-file/` | `@deepseek-ai/cordis-fetch-file` | `1.0.5` | `1.0.3` |
+| `element/` | `@deepseek-ai/cordis-element` | `0.3.2` | `0.3.0` |
+| `schemastery/` | `@deepseek-ai/schemastery` | `3.20.1` | `3.18.0` |
+| `cosmokit/` | `@deepseek-ai/cosmokit` | `1.10.1` | `1.8.1` |
+
+现行本地修改条目分为 **B1–B8**（构建类）、**U1–U4**（上游补丁）、**P1–P18**（自有补丁），总计数由 `claims.json` 的 `vendor-local-modification-count` 机械核对：
 
 - **B1–B8**：重新生成的 `package.json`（B1）与 `tsconfig.json`（B2）、显式 `.ts` 内部 specifier（B3）、tsdown 构建形态（B4）、Node 兼容 TypeScript 标记（B5）、`cordis/package.json` 发布 `src`（B6）、`@deepseek-ai` 作用域重命名（B7，对应 `docs/rescope.md` 与 `pnpm run rescope-vendor --apply`）、`timer` locale 元数据（B8）。
 - **P1 / P3**：去除 HMR YAML locale hook；全量 JSDoc 补全（仅注释）。

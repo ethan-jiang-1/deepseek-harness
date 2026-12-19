@@ -21,7 +21,7 @@
 
 ## profile 首次创建
 
-`initProfile`（`packages/boot/app-boot/src/profile.ts`–`:217`）写三份文件：`package.json`（`dsh.profile.bundles` + 空依赖）、`cordis.patch.yml`（内容只有模板注释加 `[]`）、hoisted 的 `pnpm-workspace.yaml`。**已有文件一律不覆盖**——这条是这个函数唯一的安全保证，也是它能被反复调用的原因。
+`initProfile`（`packages/boot/app-boot/src/profile.ts`）写三份文件：`package.json`（`dsh.profile.bundles` + 空依赖）、`cordis.patch.yml`（内容只有模板注释加 `[]`）、hoisted 的 `pnpm-workspace.yaml`。**已有文件一律不覆盖**——这条是这个函数唯一的安全保证，也是它能被反复调用的原因。
 
 凭据就是「文件在不在」。所以这个动作严格来说不是「只跑一次」，而是「只写一次」：重复调用安全，因为它什么都不写。
 
@@ -75,7 +75,7 @@ desktop 的一次性动作发生在 Host 起来之前：
 | Session 格式世代转换 | 读时流式转换，幂等，没有持久凭据，可重复执行 | 版本适应性读取，机制见 [`session-and-loop/04`](../../session-and-loop/04-session-format-generations-and-migrations.md) |
 | `appReady` 就绪信号 | 不写任何东西，只表示「现在可以开始」 | 闸门，见下 |
 
-Session 上那个 `formatStatus: 'migration-required'` 也不是「待执行的迁移任务」，而是「这条冷 Session 还没被打开过」的投影提示：分叉一条旧格式的 Session 之前必须先打开源 Session（`packages/api/session-controller/src/index.ts:449-457`），打开这个动作本身完成转换。它没有把任何东西标记成「已迁移」。
+Session 上那个 `formatStatus: 'migration-required'` 也不是「待执行的迁移任务」，而是描述存储世代的投影提示：分叉一条尚未打开的旧格式 Session 之前必须先打开源 Session（`packages/api/session-controller/src/commands.ts` 的 `session/migration-required`），只读打开按需转换但不发布后继，写打开才独占发布新版本文件并使 `formatStatus` 转为 `current`。它没有在旧文件上写入「已迁移」标记。
 
 ## `appReady`：闸门，不是初始化
 

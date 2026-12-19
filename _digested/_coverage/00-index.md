@@ -14,7 +14,7 @@
 | [`two-tree-runtime/framework/`](../two-tree-runtime/framework/00-map.md) | 两棵树共用的框架本体：五原语、waterfall、Loader/Include、vendor 本地修改。 | 6 | 6 | 0 | 0 |
 | [`two-tree-runtime/client/`](../two-tree-runtime/client/00-map.md) | 分层与单向依赖、模块身份与激活、浏览器启动、状态所有权、资源与视图、插件纪律。 | 16 | 16 | 0 | 0 |
 | [`two-tree-runtime/remote/`](../two-tree-runtime/remote/00-map.md) | Typert 声明、Gateway 派发、载体与认证、两条出站链路与 wire 校验。 | 9 | 9 | 0 | 0 |
-| [`runtime-profiles/`](../runtime-profiles/00-map.md) | 一次启动装入什么：七个 launcher profile（web / headless / sdk / sdk-preset / sdk-minimal / acp / cua-mcp）与 desktop 应用自有 profile 的组合、差异与装载路径。 | 7 | 7 | 0 | 0 |
+| [`runtime-profiles/`](../runtime-profiles/00-map.md) | 一次启动装入什么：七个 launcher profile（web / headless / sdk / sdk-preset / sdk-minimal / acp / cua-mcp）与 desktop 应用自有 profile 的组合、差异与装载路径。 | 9 | 9 | 0 | 0 |
 | [`session-and-loop/`](../session-and-loop/00-map.md) | 会话存在哪、怎么读回来：事件映射、inbox/turn 时序、换 loop 的半径、格式世代。 | 5 | 5 | 0 | 0 |
 | [`agent-loop/`](../agent-loop/00-map.md) | 一次对话怎么推进与收尾：turn/step/activity/goal 边界、goal 状态机与自动续轮。 | 5 | 5 | 0 | 0 |
 | [`delegation-and-orchestration/`](../delegation-and-orchestration/00-map.md) | 入门三页 + 两条座位：驾驶座看原语机制与选择，作者座看组合、合同、终态与观测；含九条陷阱与源码入口。 | 4 | 4 | 0 | 0 |
@@ -43,76 +43,78 @@
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../system-overview/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-finding-extension-points-for-new-behavior`](../system-overview/01-finding-extension-points-for-new-behavior.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`02-mapping-a-single-agent-loop-to-dsh`](../system-overview/02-mapping-a-single-agent-loop-to-dsh.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`03-quality-gates-and-performance-benchmarks`](../system-overview/03-quality-gates-and-performance-benchmarks.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
+| [`00-map`](../system-overview/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-finding-extension-points-for-new-behavior`](../system-overview/01-finding-extension-points-for-new-behavior.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-mapping-a-single-agent-loop-to-dsh`](../system-overview/02-mapping-a-single-agent-loop-to-dsh.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-quality-gates-and-performance-benchmarks`](../system-overview/03-quality-gates-and-performance-benchmarks.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `two-tree-runtime/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../two-tree-runtime/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-session-events-from-host-log-to-client-renderer`](../two-tree-runtime/01-session-events-from-host-log-to-client-renderer.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`02-desktop-processes-and-host-client-trees`](../two-tree-runtime/02-desktop-processes-and-host-client-trees.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../two-tree-runtime/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-session-events-from-host-log-to-client-renderer`](../two-tree-runtime/01-session-events-from-host-log-to-client-renderer.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-desktop-processes-and-host-client-trees`](../two-tree-runtime/02-desktop-processes-and-host-client-trees.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `two-tree-runtime/framework/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../two-tree-runtime/framework/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-cordis-primitives-and-source-ownership`](../two-tree-runtime/framework/01-cordis-primitives-and-source-ownership.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`02-waterfall-delegation-and-event-dispatch`](../two-tree-runtime/framework/02-waterfall-delegation-and-event-dispatch.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`03-loader-include-and-javascript-expression-timing`](../two-tree-runtime/framework/03-loader-include-and-javascript-expression-timing.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`04-vendored-framework-modifications-and-product-dependencies`](../two-tree-runtime/framework/04-vendored-framework-modifications-and-product-dependencies.md) | mechanism | 已核验 | 22a53e17f6 | 矩阵沿用 |
-| [`05-entry-groups-and-isolated-service-realms`](../two-tree-runtime/framework/05-entry-groups-and-isolated-service-realms.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../two-tree-runtime/framework/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-cordis-primitives-and-source-ownership`](../two-tree-runtime/framework/01-cordis-primitives-and-source-ownership.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-waterfall-delegation-and-event-dispatch`](../two-tree-runtime/framework/02-waterfall-delegation-and-event-dispatch.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-loader-include-and-javascript-expression-timing`](../two-tree-runtime/framework/03-loader-include-and-javascript-expression-timing.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`04-vendored-framework-modifications-and-product-dependencies`](../two-tree-runtime/framework/04-vendored-framework-modifications-and-product-dependencies.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`05-entry-groups-and-isolated-service-realms`](../two-tree-runtime/framework/05-entry-groups-and-isolated-service-realms.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `two-tree-runtime/client/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../two-tree-runtime/client/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`rules/01-client-exports-and-package-domain-structure`](../two-tree-runtime/client/rules/01-client-exports-and-package-domain-structure.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`rules/02-client-dependencies-build-environment-and-package-registration`](../two-tree-runtime/client/rules/02-client-dependencies-build-environment-and-package-registration.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`rules/03-theme-tokens-styling-and-localized-copy`](../two-tree-runtime/client/rules/03-theme-tokens-styling-and-localized-copy.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`rules/04-client-test-ladder-and-structural-gates`](../two-tree-runtime/client/rules/04-client-test-ladder-and-structural-gates.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`state/01-client-state-ownership-and-react-bindings`](../two-tree-runtime/client/state/01-client-state-ownership-and-react-bindings.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`state/02-resource-addresses-providers-and-holder-lifetimes`](../two-tree-runtime/client/state/02-resource-addresses-providers-and-holder-lifetimes.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`state/03-session-event-windows-and-reconnect-generations`](../two-tree-runtime/client/state/03-session-event-windows-and-reconnect-generations.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`state/04-workspace-baselines-updates-and-command-ordering`](../two-tree-runtime/client/state/04-workspace-baselines-updates-and-command-ordering.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`tree/01-client-layers-and-one-way-dependencies`](../two-tree-runtime/client/tree/01-client-layers-and-one-way-dependencies.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`tree/02-module-identity-external-imports-and-service-activation`](../two-tree-runtime/client/tree/02-module-identity-external-imports-and-service-activation.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`tree/03-browser-boot-and-first-render-handoff`](../two-tree-runtime/client/tree/03-browser-boot-and-first-render-handoff.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`tree/04-client-hot-reload-and-module-cache-revisions`](../two-tree-runtime/client/tree/04-client-hot-reload-and-module-cache-revisions.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`view/01-slot-registration-and-derived-component-props`](../two-tree-runtime/client/view/01-slot-registration-and-derived-component-props.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`view/02-conversation-node-definitions-and-incremental-rendering`](../two-tree-runtime/client/view/02-conversation-node-definitions-and-incremental-rendering.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`view/03-sidebar-tabs-resource-navigation-and-document-preview`](../two-tree-runtime/client/view/03-sidebar-tabs-resource-navigation-and-document-preview.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
+| [`00-map`](../two-tree-runtime/client/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`rules/01-client-exports-and-package-domain-structure`](../two-tree-runtime/client/rules/01-client-exports-and-package-domain-structure.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`rules/02-client-dependencies-build-environment-and-package-registration`](../two-tree-runtime/client/rules/02-client-dependencies-build-environment-and-package-registration.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`rules/03-theme-tokens-styling-and-localized-copy`](../two-tree-runtime/client/rules/03-theme-tokens-styling-and-localized-copy.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`rules/04-client-test-ladder-and-structural-gates`](../two-tree-runtime/client/rules/04-client-test-ladder-and-structural-gates.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`state/01-client-state-ownership-and-react-bindings`](../two-tree-runtime/client/state/01-client-state-ownership-and-react-bindings.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`state/02-resource-addresses-providers-and-holder-lifetimes`](../two-tree-runtime/client/state/02-resource-addresses-providers-and-holder-lifetimes.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`state/03-session-event-windows-and-reconnect-generations`](../two-tree-runtime/client/state/03-session-event-windows-and-reconnect-generations.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`state/04-workspace-baselines-updates-and-command-ordering`](../two-tree-runtime/client/state/04-workspace-baselines-updates-and-command-ordering.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`tree/01-client-layers-and-one-way-dependencies`](../two-tree-runtime/client/tree/01-client-layers-and-one-way-dependencies.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`tree/02-module-identity-external-imports-and-service-activation`](../two-tree-runtime/client/tree/02-module-identity-external-imports-and-service-activation.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`tree/03-browser-boot-and-first-render-handoff`](../two-tree-runtime/client/tree/03-browser-boot-and-first-render-handoff.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`tree/04-client-hot-reload-and-module-cache-revisions`](../two-tree-runtime/client/tree/04-client-hot-reload-and-module-cache-revisions.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`view/01-slot-registration-and-derived-component-props`](../two-tree-runtime/client/view/01-slot-registration-and-derived-component-props.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`view/02-conversation-node-definitions-and-incremental-rendering`](../two-tree-runtime/client/view/02-conversation-node-definitions-and-incremental-rendering.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`view/03-sidebar-tabs-resource-navigation-and-document-preview`](../two-tree-runtime/client/view/03-sidebar-tabs-resource-navigation-and-document-preview.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `two-tree-runtime/remote/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../two-tree-runtime/remote/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`connection/01-connection-carriers-rpc-identifiers-and-multiplexed-streams`](../two-tree-runtime/remote/connection/01-connection-carriers-rpc-identifiers-and-multiplexed-streams.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`connection/02-browser-authentication-and-host-admission`](../two-tree-runtime/remote/connection/02-browser-authentication-and-host-admission.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`gateway/01-host-remote-dispatch-and-access-control`](../two-tree-runtime/remote/gateway/01-host-remote-dispatch-and-access-control.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`gateway/02-client-remote-namespace-mounting-and-assembly`](../two-tree-runtime/remote/gateway/02-client-remote-namespace-mounting-and-assembly.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`streams/01-session-follow-and-host-event-forwarding`](../two-tree-runtime/remote/streams/01-session-follow-and-host-event-forwarding.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`streams/02-follow-frame-types-and-session-wire-validation`](../two-tree-runtime/remote/streams/02-follow-frame-types-and-session-wire-validation.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`typert/01-remote-declarations-decorators-and-namespaces`](../two-tree-runtime/remote/typert/01-remote-declarations-decorators-and-namespaces.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`typert/02-type-graphs-and-generated-host-client-artifacts`](../two-tree-runtime/remote/typert/02-type-graphs-and-generated-host-client-artifacts.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../two-tree-runtime/remote/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`connection/01-connection-carriers-rpc-identifiers-and-multiplexed-streams`](../two-tree-runtime/remote/connection/01-connection-carriers-rpc-identifiers-and-multiplexed-streams.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`connection/02-browser-authentication-and-host-admission`](../two-tree-runtime/remote/connection/02-browser-authentication-and-host-admission.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`gateway/01-host-remote-dispatch-and-access-control`](../two-tree-runtime/remote/gateway/01-host-remote-dispatch-and-access-control.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`gateway/02-client-remote-namespace-mounting-and-assembly`](../two-tree-runtime/remote/gateway/02-client-remote-namespace-mounting-and-assembly.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`streams/01-session-follow-and-host-event-forwarding`](../two-tree-runtime/remote/streams/01-session-follow-and-host-event-forwarding.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`streams/02-follow-frame-types-and-session-wire-validation`](../two-tree-runtime/remote/streams/02-follow-frame-types-and-session-wire-validation.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`typert/01-remote-declarations-decorators-and-namespaces`](../two-tree-runtime/remote/typert/01-remote-declarations-decorators-and-namespaces.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`typert/02-type-graphs-and-generated-host-client-artifacts`](../two-tree-runtime/remote/typert/02-type-graphs-and-generated-host-client-artifacts.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `runtime-profiles/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../runtime-profiles/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-web`](../runtime-profiles/01-web.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`02-headless`](../runtime-profiles/02-headless.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`03-sdk`](../runtime-profiles/03-sdk.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`04-sdk-minimal`](../runtime-profiles/04-sdk-minimal.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`05-acp`](../runtime-profiles/05-acp.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`06-desktop`](../runtime-profiles/06-desktop.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../runtime-profiles/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-web`](../runtime-profiles/01-web.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-headless`](../runtime-profiles/02-headless.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-sdk`](../runtime-profiles/03-sdk.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`04-sdk-minimal`](../runtime-profiles/04-sdk-minimal.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`05-acp`](../runtime-profiles/05-acp.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`06-desktop`](../runtime-profiles/06-desktop.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`07-sdk-preset`](../runtime-profiles/07-sdk-preset.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`08-cua-mcp`](../runtime-profiles/08-cua-mcp.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `session-and-loop/`
 
@@ -220,57 +222,57 @@
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../plugin-system/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../plugin-system/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `plugin-system/composition/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../plugin-system/composition/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-boot-sequence`](../plugin-system/composition/01-boot-sequence.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`02-dump-and-boot-fidelity`](../plugin-system/composition/02-dump-and-boot-fidelity.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`03-user-patch-hmr`](../plugin-system/composition/03-user-patch-hmr.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`04-profile-creation-and-reserved-names`](../plugin-system/composition/04-profile-creation-and-reserved-names.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`05-startup-window-and-first-screen-handoff`](../plugin-system/composition/05-startup-window-and-first-screen-handoff.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../plugin-system/composition/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-boot-sequence`](../plugin-system/composition/01-boot-sequence.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-dump-and-boot-fidelity`](../plugin-system/composition/02-dump-and-boot-fidelity.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-user-patch-hmr`](../plugin-system/composition/03-user-patch-hmr.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`04-profile-creation-and-reserved-names`](../plugin-system/composition/04-profile-creation-and-reserved-names.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`05-startup-window-and-first-screen-handoff`](../plugin-system/composition/05-startup-window-and-first-screen-handoff.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `plugin-system/lifecycle/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../plugin-system/lifecycle/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-packaging`](../plugin-system/lifecycle/01-packaging.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`02-distribution`](../plugin-system/lifecycle/02-distribution.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`03-installation`](../plugin-system/lifecycle/03-installation.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`04-startup`](../plugin-system/lifecycle/04-startup.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`05-special-initialization`](../plugin-system/lifecycle/05-special-initialization.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`06-update-and-stop`](../plugin-system/lifecycle/06-update-and-stop.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`07-uninstallation-and-retention`](../plugin-system/lifecycle/07-uninstallation-and-retention.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`08-first-run-initialization`](../plugin-system/lifecycle/08-first-run-initialization.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`09-configuration-and-settings`](../plugin-system/lifecycle/09-configuration-and-settings.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`10-diagnostic-map`](../plugin-system/lifecycle/10-diagnostic-map.md) | playbook | 已核验 | 3c8592f541 | 页面声明 |
-| [`11-trust-and-execution-boundaries`](../plugin-system/lifecycle/11-trust-and-execution-boundaries.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`12-minimal-plugin-bootstrapping`](../plugin-system/lifecycle/12-minimal-plugin-bootstrapping.md) | playbook | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../plugin-system/lifecycle/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-packaging`](../plugin-system/lifecycle/01-packaging.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-distribution`](../plugin-system/lifecycle/02-distribution.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-installation`](../plugin-system/lifecycle/03-installation.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`04-startup`](../plugin-system/lifecycle/04-startup.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`05-special-initialization`](../plugin-system/lifecycle/05-special-initialization.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`06-update-and-stop`](../plugin-system/lifecycle/06-update-and-stop.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`07-uninstallation-and-retention`](../plugin-system/lifecycle/07-uninstallation-and-retention.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`08-first-run-initialization`](../plugin-system/lifecycle/08-first-run-initialization.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`09-configuration-and-settings`](../plugin-system/lifecycle/09-configuration-and-settings.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`10-diagnostic-map`](../plugin-system/lifecycle/10-diagnostic-map.md) | playbook | 已核验 | 22a53e17f6 | 页面声明 |
+| [`11-trust-and-execution-boundaries`](../plugin-system/lifecycle/11-trust-and-execution-boundaries.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`12-minimal-plugin-bootstrapping`](../plugin-system/lifecycle/12-minimal-plugin-bootstrapping.md) | playbook | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `plugin-system/inventory/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../plugin-system/inventory/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-capability-tour`](../plugin-system/inventory/01-capability-tour.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`02-plugin-catalog`](../plugin-system/inventory/02-plugin-catalog.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`03-reference-lists`](../plugin-system/inventory/03-reference-lists.md) | mechanism | 已核验 | 22a53e17f6 | 矩阵沿用 |
-| [`04-reuse-paths-and-gaps`](../plugin-system/inventory/04-reuse-paths-and-gaps.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`05-taxonomy-and-design`](../plugin-system/inventory/05-taxonomy-and-design.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../plugin-system/inventory/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-capability-tour`](../plugin-system/inventory/01-capability-tour.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-plugin-catalog`](../plugin-system/inventory/02-plugin-catalog.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-reference-lists`](../plugin-system/inventory/03-reference-lists.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`04-reuse-paths-and-gaps`](../plugin-system/inventory/04-reuse-paths-and-gaps.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`05-taxonomy-and-design`](../plugin-system/inventory/05-taxonomy-and-design.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `runtime-integrity/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-index`](../runtime-integrity/00-index.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-schemastery-configuration-and-usage`](../runtime-integrity/01-schemastery-configuration-and-usage.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`02-coercion-and-fail-fast-mechanisms`](../runtime-integrity/02-coercion-and-fail-fast-mechanisms.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`03-runtime-integrity-and-quality-assurance`](../runtime-integrity/03-runtime-integrity-and-quality-assurance.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`04-advanced-algebraic-patterns`](../runtime-integrity/04-advanced-algebraic-patterns.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-index`](../runtime-integrity/00-index.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-schemastery-configuration-and-usage`](../runtime-integrity/01-schemastery-configuration-and-usage.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-coercion-and-fail-fast-mechanisms`](../runtime-integrity/02-coercion-and-fail-fast-mechanisms.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-runtime-integrity-and-quality-assurance`](../runtime-integrity/03-runtime-integrity-and-quality-assurance.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`04-advanced-algebraic-patterns`](../runtime-integrity/04-advanced-algebraic-patterns.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `experimental/`
 
@@ -299,10 +301,10 @@
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../surfaces-entrypoints/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-source-and-built-launchers-and-headless-output`](../surfaces-entrypoints/01-source-and-built-launchers-and-headless-output.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`02-acp-and-jsonrpc-protocol-guarantees`](../surfaces-entrypoints/02-acp-and-jsonrpc-protocol-guarantees.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`03-desktop-electron-shell-and-private-host`](../surfaces-entrypoints/03-desktop-electron-shell-and-private-host.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../surfaces-entrypoints/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-source-and-built-launchers-and-headless-output`](../surfaces-entrypoints/01-source-and-built-launchers-and-headless-output.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-acp-and-jsonrpc-protocol-guarantees`](../surfaces-entrypoints/02-acp-and-jsonrpc-protocol-guarantees.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-desktop-electron-shell-and-private-host`](../surfaces-entrypoints/03-desktop-electron-shell-and-private-host.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `test-strategy/`
 
@@ -401,18 +403,16 @@
 | 未覆盖项 | 权威入口 | 为什么不在本语料 |
 |----------|----------|------------------|
 | 门禁系统自身的 mode 分类与阻断语义（`scripts/run-gates.ts` 的 24 个 mode，含 `i18n` 与 `ci-unit`、`allowFailure`/`quick`） | `scripts/run-gates.ts`、`scripts/AGENTS.md`；聚合清单与调度语义已由 `test-strategy/execution/07-dsh-ci-gates-and-reliability.md` 承载，机制级概述见 `system-overview/03-quality-gates-and-performance-benchmarks.md` | 逐 mode 的完整语义仍以 `run-gates.ts` 为权威，语料不逐条展开 |
-| 录制会话快照的所有权与规范化规则 | `snapshots/AGENTS.md`；所有权七条与规范化机制已由 `test-strategy/execution/06-dsh-testing-rules-ownership.md`、`test-strategy/mechanisms/10-dsh-snapshot-machinery.md` 承载 | 原登记撤销：义务已由 test-strategy 专题成页 |
 | Python 发行物（SDK / runtime 拆分、单文件可执行、wheel 的发行机制） | `python/README.md`、`python/development.md` | 测试面（pytest、单 exe 快照、installed-wheel 黑盒 CI）已由 `test-strategy/execution/09-dsh-testing-infrastructure.md` 承载；发行物拆分与打包机制仍未覆盖 |
 | PR 历史的当前契约（官方 stack 对象、`gh stack merge`、lease 重写） | `AGENTS.md` 的「Choose PR history deliberately」、`dsh-merging-stacked-prs` skill | `_faq_on_digested/11` 记的是历史观察，非当前契约 |
 | GitHub 标签法与加权审批 | `AGENTS.md` 的 Labels 行、`docs`/`.github/issue-management/policy.mjs`、`.github/review-ownership/` | 同上 |
 | 根级政策文档 `SAFETY.md` / `BRAND_GUIDELINES.md` | 仓库根 | 非机制 |
 | `docs/rescope.md` 的 vendored 包命名映射权威 | `docs/rescope.md`、`vendor/README.md` | 概念已覆盖（`two-tree-runtime/framework/00-map.md`），文件名未引 |
-| `docs/graph-atlas.md` 作为生成目录之一 | `docs/graph-atlas.md` | 生成目录枚举里漏列 |
 | `docs/ui-radius.md` 与 `docs/deepseek-llm-api-wire-extensions.md` 的逐条细则 | 两页本体；权威入口已挂 `two-tree-runtime/client/rules/03`、`tools-prompt-llm/00-map.md` | 语料只引权威入口，不逐条展开视觉 token 与线协议字段 |
-| 未挂载 shipped 组合的工具族与零落点事件键：`tool-session-query` 5 工具、`tool-terminal` 6 工具、`tool-subagent-oar`、`lsp` 工具名；事件键 `session/title(-llm-request)`、`web/deepseek-search-llm-request`、`llm/retry(-started)` | `packages/experimental/tool-session-query/src/index.ts:65-108`、`packages/experimental/tool-terminal/src/index.ts:163-390`、`packages/experimental/tool-subagent-oar/src/index.ts`、`packages/lsp/tool-lsp/src/index.ts:109`、`packages/core/session/src/known-event-types.ts:22-82` | 整族零落点但机制近邻有承载（`capability-seams/execution/04-new-execution-surface.md`、`runtime-profiles/01-web.md`）；事件名零落点、机制旁及 |
+| 未挂载 shipped 组合的工具族与零落点事件键：`tool-session-query` 5 工具、`tool-terminal` 6 工具、`tool-subagent-oar`、`lsp` 工具名；事件键 `session/title(-llm-request)`、`web/deepseek-search-llm-request`、`llm/retry(-started)` | `packages/experimental/tool-session-query/src/index.ts`、`packages/experimental/tool-terminal/src/index.ts`、`packages/experimental/tool-subagent-oar/src/index.ts`、`packages/lsp/tool-lsp/src/index.ts`、`packages/core/session/src/known-event-types.ts` | 整族零落点但机制近邻有承载（`capability-seams/execution/04-new-execution-surface.md`、`runtime-profiles/01-web.md`）；事件名零落点、机制旁及 |
 | 配置字段级落点：`compaction-basic` 的 `thresholdRatio`、`tool-fs` 的 `applyPatch` 等逐键明细 | `docs/config-catalog.md` | 机制页有落点（`tools-prompt-llm/03`、`capability-seams/execution/04-new-execution-surface.md`），字段名不逐一收录 |
-| 既有面（0009 前即无落点，属既有范围选择）：`ctx.shellEnv` 的 DSH_* 注册表、`ctx.sessionSkillCatalog`（Host 侧 skills namespace 适配器）、`identity/anonymous-user-id`、`compaction/command-compact` | `packages/shell/shell-env/`、`packages/api/session-controller/src/skill-catalog.ts:24`、`packages/identity/anonymous-user-id/`、`packages/compaction/command-compact/` | 机制近邻有承载（`capability-seams/execution/01-bash-execution.md` bash 链、`runtime-profiles/01-web.md` 的 ui-skill、遥测事实行、`tools-prompt-llm/03` 压缩机制） |
+| 既有范围选择未展开的面：`ctx.shellEnv` 的 DSH_* 注册表、`ctx.sessionSkillCatalog`（Host 侧 skills namespace 适配器）、`identity/anonymous-user-id`、`compaction/command-compact` | `packages/shell/shell-env/`、`packages/api/session-controller/src/skill-catalog.ts`（`SessionSkillCatalog`）、`packages/identity/anonymous-user-id/`、`packages/compaction/command-compact/` | 机制近邻有承载（`capability-seams/execution/01-bash-execution.md` bash 链、`runtime-profiles/01-web.md` 的 ui-skill、遥测事实行、`tools-prompt-llm/03` 压缩机制） |
 | `native/` 的 Windows job 名与 source-of-record 表述 | `native/README.md`、`.github/workflows/node-addon-system.yml` | 区域级已覆盖，未到 job 级 |
 | `client/hmr`、`client/locale`、`client/store` 等平台包的内部机制 | 各自 package README | 属客户端基础设施，`two-tree-runtime/client/` 的 rules 覆盖其对外纪律 |
-| ssh 各 provider 的逐行传输合同（master channel、TLS-PSK、心跳租约的深读） | `packages/ssh/`、`capability-seams/execution/03-ssh-execution.md`（本语料已有族级页） | 0008 独立复核补的是族级机制页；逐条 wire 细节待有需要再扩 |
+| ssh 各 provider 的逐行传输合同（master channel、TLS-PSK、心跳租约的深读） | `packages/ssh/`、`capability-seams/execution/03-ssh-execution.md`（本语料已有族级页） | 已有族级机制页；逐条 wire 细节待有需要再扩 |
 | browser-use / computer-use driver 的内部契约（stagehand-native / MCP 挂载细节） | `packages/browser-use/`、`packages/computer-use/`、`capability-seams/execution/04-new-execution-surface.md`（地图页） | 同上——地图先行，深读待该面有真实使用压力 |

@@ -2,7 +2,7 @@
 
 > **为什么单独有这一页**：左边聊天流里的文件链接、工具预览或审批细节，点击后都要在右栏打开对应的 tab 和预览区；如果各业务包各自维护右栏状态、各写一套布局容器和文件拉取逻辑，tab 切换、分栏停靠与资源释放很快就会冲突。本页把「右栏停靠容器怎么由几个核心包协同分工」以及「文档预览如何通过 `dsh-resource://` 地址和 viewer tab 打开」串成一页，说明资源协议在界面视图层的具体落点（底层 holder 生命周期归 [`../state/02`](../state/02-resource-addresses-providers-and-holder-lifetimes.md)）。
 >
-> 核验入口：[`docs/subsystems/client-resources.md`](../../../../docs/subsystems/client-resources.md)、[`docs/subsystems/sidebar-right.md`](../../../../docs/subsystems/sidebar-right.md)、[`packages/client/resources/README.md`](../../../../packages/client/resources/README.md)。决策记录：`.agents/notes/implemented/architecture/2026-09-05-client-resource-model.md`、`.agents/notes/archived/architecture/2026-09-05-sidebar-tab-types-and-navigation.md`（已归档，只作历史）、`.agents/notes/archived/architecture/2026-09-07-workspace-files-dual-face-package.md`（已归档，只作历史）。
+> 核验入口：[`docs/subsystems/client-resources.md`](../../../../docs/subsystems/client-resources.md)、[`docs/subsystems/sidebar-right.md`](../../../../docs/subsystems/sidebar-right.md)、[`packages/client/resources/README.md`](../../../../packages/client/resources/README.md)。历史决策记录：`.agents/notes/archived/architecture/2026-09-05-client-resource-model.md`（已归档，只作历史）、`.agents/notes/archived/architecture/2026-09-05-sidebar-tab-types-and-navigation.md`（已归档，只作历史）、`.agents/notes/archived/architecture/2026-09-07-workspace-files-dual-face-package.md`（已归档，只作历史）。
 
 ## 右栏
 
@@ -15,7 +15,7 @@
 | `packages/client/resources` | `ctx.resources`、`useResource`、协议到值类型的名册 |
 | `packages/api/workspace-files` | Host `ctx.workspaceFiles` + `workspaceFiles` Remote namespace + Client `file` 资源 provider |
 
-`ui-dockkit` 不是 Loader row，而是**浏览器平台静态模块**：`packages/client/web/src/platform.ts:15` 把 `'@deepseek-ai/dsh-client-ui-dockkit'` 列进 `PLATFORM_MODULES`，让 seed、bundle external 与 Vite alias 共用同一个模块身份。
+`ui-dockkit` 是 `immediately: true` 的**动态 Loader 插件包**（`packages/bundle/web-app/cordis.patch.yml` 的 `ui-dockkit` 行），同时列入 `packages/client/web/src/platform.ts` 的 `PLATFORM_MODULES` 基线（不再由 shell 静态链接或经 `seed.ts` 播种）。它的 Host 入口是手写空 `src/index.js`，仓内代码必须统一通过 `@deepseek-ai/dsh-client-ui-dockkit/client` 导入，浏览器模块表会把裸包名与 `/client` 解析为同一份导出（详见 [`../tree/02-module-identity-external-imports-and-service-activation.md`](../tree/02-module-identity-external-imports-and-service-activation.md)）。
 
 ### tab 类型注册
 

@@ -29,7 +29,7 @@ Loader 在 `internal/config` 上挂了全局监听器：先 `next()` 拿到下�
 
 **Tree carrier 例外。** 插件若带 `EntryGroup.key`（Group、Include），监听器原样返回 config，不 interpolate。它们的 config 是「别人的行」：entry 列表、patch 列表。那些行里的 `!!js` 属于**目标行自己的 fiber**，现在求值会用错 ctx，也会把表达式提前吃掉。
 
-这就是 vendor 清单里 `V15`（Configuration access）依赖的延迟求值语义：原始 config 留在 fiber 上，inject 齐了才 resolve。provider 被换掉时按新 ctx 再求一次。
+这就是 [`vendor/README.md`](../../../vendor/README.md) 中 **P7**（Configuration access across Core, Loader, Include and HMR）维护的延迟求值语义：原始 config 留在 fiber 上，inject 齐了才 resolve。provider 被换掉时按新 ctx 再求一次。
 
 ### `disabled`：每次 mount 判定，对着 Loader ctx
 
@@ -58,7 +58,7 @@ Loader 在 `internal/config` 上挂了全局监听器：先 `next()` 拿到下�
 
 ## Include 的 journal 对账与持久化
 
-Include 的激活没有事务性重放：`vendor/loader/src/config/entry.ts` 的 detached `Entry.init()` 由完成观察者处理两种结局，fiber 保留激活错误供显式审计。写入持久化则采用 **同步 journal + 异步对账写队列**：`EntryTree.commit(change)`（`vendor/include/src/index.ts:202-208`）在每次树侧变更或 `internal/commit` 保存时同步把增量记入 `journal`（`vendor/include/src/journal.ts`）并唤醒单循环 `_drain()`（`vendor/include/src/index.ts:210-244`）；`_read()` 与 `_write()` 通过 `reconcile` 按磁盘最新文件对账（冲突字段以文件为准并报错，patch 拥有字段与插入行路由给父 Include），`_writeText` 对瞬时 `EACCES`/`EBUSY`/`EPERM` rename 失败做有界重试，`flush()` / `refresh()` / `stop()` 会在尚有未落盘变更时拒绝并返回 `persistenceError`（`V14`）。HMR 的模块替换与配置刷新由产品侧 `packages/boot/hmr` 的操作队列串行（见 [`../plugin-system/composition/03-user-patch-hmr.md`](../../plugin-system/composition/03-user-patch-hmr.md)）。
+Include 的激活没有事务性重放：`vendor/loader/src/config/entry.ts` 的 detached `Entry.init()` 由完成观察者处理两种结局，fiber 保留激活错误供显式审计。写入持久化则采用 **同步 journal + 异步对账写队列**：`EntryTree.commit(change)`（`vendor/include/src/index.ts`）在每次树侧变更或 `internal/commit` 保存时同步把增量记入 `journal`（`vendor/include/src/journal.ts`）并唤醒单循环 `_drain()`；`_read()` 与 `_write()` 通过 `reconcile` 按磁盘最新文件对账（冲突字段以文件为准并报错，patch 拥有字段与插入行路由给父 Include），`_writeText` 对瞬时 `EACCES`/`EBUSY`/`EPERM` rename 失败做有界重试，`flush()` / `refresh()` / `stop()` 会在尚有未落盘变更时拒绝并返回 `persistenceError`（`vendor/README.md` **P6**）。HMR 的模块替换与配置刷新由产品侧 `packages/boot/hmr` 的操作队列串行（见 [`../plugin-system/composition/03-user-patch-hmr.md`](../../plugin-system/composition/03-user-patch-hmr.md)）。
 
 ## 和 composition 专题的分工
 

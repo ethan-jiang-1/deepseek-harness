@@ -54,7 +54,7 @@ git 这条路的两个前提是一对：
 
 ## 身份与命名
 
-产品的包名是 `@deepseek-ai/dsh-<name>`。实验身份的命名策略则是为了避免毕业重命名：**所有新设实验包均省略 `experimental-` 前缀**，登记在按目录映射的无前缀例外表（`scripts/experimental-package-policy.ts:8`–`:30` 的 21 条 `EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS`），使未来迁出实验区时 npm 包名保持不变；旧前缀 `@deepseek-ai/dsh-experimental-`（`EXPERIMENTAL_PACKAGE_NAME_PREFIX`）仅保留给历史遗留包清单（`:36`–`:79` 的 42 条 `LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES`，且不再增长），二者共同由判据函数 `isExperimentalPackageName`（`:87`–`:89`）识别。实验身份与「是否随装出货」相互独立，见 [`experimental/00-map.md`](../../experimental/00-map.md)。
+产品的包名是 `@deepseek-ai/dsh-<name>`。实验身份的命名策略则是为了避免毕业重命名：**所有新设实验包均省略 `experimental-` 前缀**，登记在按目录映射的无前缀例外表（`scripts/experimental-package-policy.ts` 中 41 条 `EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS`），使未来迁出实验区时 npm 包名保持不变；旧前缀 `@deepseek-ai/dsh-experimental-`（`EXPERIMENTAL_PACKAGE_NAME_PREFIX`）仅保留给历史遗留包清单（40 条 `LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES`，且不再增长；两表合计覆盖全部 81 个实验包），二者共同由判据函数 `isExperimentalPackageName` 识别。实验身份与「是否随装出货」相互独立，见 [`experimental/00-map.md`](../../experimental/00-map.md)。
 
 官方插件的图标走 [`dsh-official-plugin-artwork`](../../../.agents/skills/dsh-official-plugin-artwork/SKILL.md)，属于打包面的一部分，但不在本页展开。
 

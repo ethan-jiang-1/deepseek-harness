@@ -6,7 +6,7 @@
 
 本页只写启动面与 headless 的入口契约；各 profile 的 bundle 组合、`PROFILE_TEMPLATES` 与装载细节见 [`../runtime-profiles/00-map.md`](../runtime-profiles/00-map.md)。
 
-五个 Launcher Profile 可以 boot 不同的 bundle 或组合，因此不一定共享同一进程或同一棵 Cordis 树；它们复用 `ctx.agents`、session log 和事件语义。桌面应用不在其中：`dsh --profile desktop` 被显式拒绝，它由 Electron 壳启动私有 host，见 [`03-desktop-electron-shell-and-private-host.md`](./03-desktop-electron-shell-and-private-host.md)。
+七个 Launcher Profile（`web` / `headless` / `sdk` / `sdk-preset` / `sdk-minimal` / `acp` / `cua-mcp`）可以 boot 不同的 bundle 或组合，因此不一定共享同一进程或同一棵 Cordis 树；驱动 DSH 自身 Agent 的组合复用 `ctx.agents`、session log 和事件语义，独立树 `cua-mcp` 则作为面向外部 MCP 宿主的 stdio Computer Use 服务运行（无模型回合）。桌面应用不在 launcher profile 之中：`dsh --profile desktop` 被显式拒绝，它由 Electron 壳启动私有 host，见 [`03-desktop-electron-shell-and-private-host.md`](./03-desktop-electron-shell-and-private-host.md)。
 
 ![pnpm dsh 走 tsx ESM](./figures/source-vs-built.svg)
 
@@ -17,27 +17,27 @@
 | 源码 | `node --import tsx/esm apps/cli/src/bin.ts`（`pnpm dsh`） | tsconfig `paths` → `packages/*/src`。碰到的模块必须是 ESM |
 | 发行 | `apps/cli/lib/bin.js`（`package.json` `"bin": { "dsh": "lib/bin.js" }`） | 普通 Node 解析 built `lib/` |
 
-第三条 Desktop：Electron 壳 `apps/desktop`（`@deepseek-ai/dsh-desktop`）包住 Web UI，私有 `apps/desktop-host`（`@deepseek-ai/dsh-desktop-host`）是 Node 子进程 host，经 `runProfile` 起 `desktop` profile 的完整 web 应用（webserver 以 `--host 127.0.0.1 --port 0` 启动、端口由 OS 分配，认证 URL 交给窗口），CLI 仍拒绝 `dsh --profile desktop`（`rejectElectronProfile`，`apps/cli/src/args.ts:83`）。完整差异见 [`03-desktop-electron-shell-and-private-host.md`](./03-desktop-electron-shell-and-private-host.md)。
+第三条 Desktop：Electron 壳 `apps/desktop`（`@deepseek-ai/dsh-desktop`）包住 Web UI，私有 `apps/desktop-host`（`@deepseek-ai/dsh-desktop-host`）是 Node 子进程 host（同时作为第 3 个隐藏 bundle 插入 `remote-config`），经 `loadProfileDirectory` + `runProfile` 起 `desktop` profile 的完整 web 应用（webserver 以 `--host 127.0.0.1 --port 0` 启动、端口由 OS 分配，主进程经私有 IPC 交换 `dsh-desktop-session` 私钥认证），CLI 仍拒绝 `dsh --profile desktop`（`rejectElectronProfile`，`apps/cli/src/args.ts`）。完整差异见 [`03-desktop-electron-shell-and-private-host.md`](./03-desktop-electron-shell-and-private-host.md)。
 
-不要混用：源码启动测到的「能 import 到 src」不代表发行物里裸插件名能解析。profile 的安装闭包解析现由 runtime-resolution 拦截层承担（runtime-resolution / LinkedRoot，`packages/boot/app-boot/src/profile.ts:386-419` 的 `createRuntimeResolution`），见 composition 专题。
+不要混用：源码启动测到的「能 import 到 src」不代表发行物里裸插件名能解析。profile 的安装闭包解析由 runtime-resolution 拦截层承担（`createRuntimeResolution`，`packages/boot/app-boot/src/profile.ts`），见 composition 专题。
 
-`bin.ts` 分发：普通任务 `runProfile`、`plugin` `runPlugin`、dump 两族（`--dump-config`/`--dump-default-config` 走 `runDumpConfig`，`--dump-config-schema` 走 `runDumpConfigSchema`）。dump 与 boot 的层差（launcher 派生层、不求值 `!!js`）不是入口差异，见 [`../plugin-system/composition/02-dump-and-boot-fidelity.md`](../plugin-system/composition/02-dump-and-boot-fidelity.md)。
+`bin.ts` 分发：普通任务 `runProfile`、`plugin` `runPlugin`、dump 两族（`--dump-config` / `--dump-default-config` 走 `runDumpConfig`，`--dump-config-schema` 走 `runDumpConfigSchema`）。dump 与 boot 的层差（launcher 派生层、不求值 `!!js`）不是入口差异，见 [`../plugin-system/composition/02-dump-and-boot-fidelity.md`](../plugin-system/composition/02-dump-and-boot-fidelity.md)。
 
-ACP：`dsh --profile acp`。launcher profile，stdout 留给协议帧。
+ACP（`dsh --profile acp`）、JSON-RPC SDK（`sdk` / `sdk-preset` / `sdk-minimal`）与 Computer Use MCP（`dsh --profile cua-mcp`）均为 launcher profile，stdout 留给各自协议帧。
 
 ### headless：唯一一次性入口
 
-`dsh --profile headless [task...]` 是六个入口里唯一跑完即退出的：组合是 `dsh-base` + `dsh-headless`，不 mount Host、HTTP server、Web runtime 或 browser（`packages/bundle/headless/cordis.patch.yml`）。对调用方的契约：
+`dsh --profile headless [task...]` 是所有入口里唯一跑完即退出的：组合是 `dsh-base` + `dsh-headless`，不 mount Host、HTTP server、Web runtime 或 browser（`packages/bundle/headless/cordis.patch.yml`）。对调用方的契约：
 
 - **stdout**：默认只写最终 assistant 文本；`--json` 换成 newline-delimited run events（`session` … `final`；失败以 `error` 收尾、没有 `final`，`packages/bundle/headless/src/json-stream.ts`）。
 - **stderr**：诊断、`dsh: <code>: <message>` 错误行与非空 provider reasoning；reasoning 是 process-local 投影，不落日志。
 - **退出码**：`completed` 退 0；`max-tokens` / `error` / `aborted` 等非 completed 结局或无 turn 退 1（`packages/bundle/headless/src/index.ts`）。
 - **任务输入**：positional 多词按空格拼；缺省或 `-` 读 stdin，空白输入在开跑前拒绝。
-- **`--session-id <id>`**：采纳已存 Session，需要 `sessionPersistence` 与 `sessionQuery`；未知或空白 id 失败。
+- **`--session-id <id>`**：采纳已存 Session，需要 `sessionPersistence`、`sessionQuery` 与 `agentPresets`（拒绝绑定了 agent preset 的会话、`origin === 'subagent'` 的子会话，以及未知、空白或 `cwd` 不匹配的 id）。
 - **凭据**：managed credential store / authorization / account 消费者被禁用；API key 走启动环境 → `<invocation cwd>/.env` → `$DSH_HOME/.env`（`packages/bundle/headless/README.md` 的 Credentials）。
-- **flag 面**：`--json` / `--session-id` / `--permission-mode` / `--approval-policy` / `--add-dir` / `[task...]` 在 `packages/bundle/headless/src/startup.ts:53-65`；`--help` 只打印帮助、不运行。
+- **flag 面**：`--json` / `--session-id` / `--permission-mode` / `--approval-policy` / `--add-dir` / `[task...]` 定义在 `headlessCommand`（`packages/bundle/headless/src/startup.ts`）；`--help` 只打印帮助、不运行。
 
-最终消息按 seq 从耐久日志读取、推理进度走 `agent/assistant-stream` 的实现见 [`../runtime-profiles/02-headless.md`](../runtime-profiles/02-headless.md)；本页只写入口契约。
+最终消息的 `summarize` 折叠与推理进度 `streamReasoning` 的实现见 [`../runtime-profiles/02-headless.md`](../runtime-profiles/02-headless.md)；本页只写入口契约。
 
 ## 这一页不再讲的东西
 
