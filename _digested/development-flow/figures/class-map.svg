@@ -42,7 +42,7 @@
 
   <text x="250" y="432" text-anchor="middle" font-size="11" fill="#1e3a8a">feature 的合并特判：只有功能从生产代码、配置、schema、</text>
   <text x="250" y="450" text-anchor="middle" font-size="11" fill="#1e3a8a">持久化/wire、迁移、兼容行为里全部消失，才可被移除 note 吸收。</text>
-  <text x="250" y="478" text-anchor="middle" font-size="11" fill="#6b7280">rejected/ 8 篇中 7 篇在 simplification，仅 1 篇在 architecture。</text>
+  <text x="250" y="478" text-anchor="middle" font-size="11" fill="#6b7280">rejected/ 10 篇中 7 篇在 simplification，其余三类各 1 篇。</text>
 
   <rect x="490" y="128" width="440" height="218" rx="12" fill="#fff7ed" stroke="#fdba74"/>
   <text x="710" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">围绕代码的工装（around the code）</text>

@@ -24,13 +24,13 @@
   <text x="715" y="98" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af">每根会话 team/mode 条件门控</text>
   <rect x="520" y="114" width="390" height="76" rx="8" fill="#f3f4f6" stroke="#d1d5db"/>
   <text x="715" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#111827">Team mode 关闭（默认）</text>
-  <text x="540" y="158" font-size="11" fill="#4b5563">tool-agent-team when 返回 false；team:policy 返回空串</text>
+  <text x="540" y="158" font-size="11" fill="#4b5563">AgentToolRegistry 设为空集；team:policy 返回空串</text>
   <text x="540" y="176" font-size="11" fill="#4b5563">仅显示普通 subagent 工具与 Subagents 树，不暴露任务板</text>
   <line x1="715" y1="190" x2="715" y2="210" stroke="#4b5563" marker-end="url(#arr)"/>
   <text x="727" y="204" font-size="10" fill="#374151">根菜单切换开启</text>
   <rect x="520" y="212" width="390" height="94" rx="8" fill="#dbeafe" stroke="#93c5fd"/>
   <text x="715" y="234" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">Team mode 开启（team/mode: { enabled: true }）</text>
-  <text x="540" y="256" font-size="11" fill="#1e3a8a">步准备阶段解锁 team_task_create / list / get / update</text>
+  <text x="540" y="256" font-size="11" fill="#1e3a8a">AgentToolRegistry 解锁 team_task_create / list / get / update</text>
   <text x="540" y="274" font-size="11" fill="#1e3a8a">注入系统提示段 team:policy；头部分组渲染 Shared tasks</text>
   <text x="540" y="292" font-size="11" fill="#2563eb">再次关闭保留任务与子代理；已入队任务完成当前步</text>
   <text x="715" y="334" text-anchor="middle" font-size="11" fill="#1e3a8a">整棵子智能体树读取根投影；无可用根的冷恢复子代返回 false。</text>

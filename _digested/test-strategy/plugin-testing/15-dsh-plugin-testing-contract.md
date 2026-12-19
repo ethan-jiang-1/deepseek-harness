@@ -144,7 +144,7 @@ L2:  以上全部
 | per-file 100% 覆盖率（全仓 `src`） | 对 `src` 开 per-file 阈值；不可达处逐条豁免 | 未执行代码必须可见 |
 | 录制会话场景语料 + 自研 harness | 一个 JSON 转录金样 + 一个最小 replay/比较 helper | 组装证据不可由单测替代 |
 | 多个必需 CI job + 平台矩阵 | 1–2 个必需 job + 可选 OS 矩阵 | 必需性按失败类，不按仓库大小 |
-| 4 篇 postmortem 驱动的守卫 | `docs/incidents/` 一条记录 + 一条永久回归测试 | 同类漏不复发 |
+| 4 篇 postmortem 驱动的守卫 | 一篇复盘记录（如小仓自建事故记录目录）+ 一条永久回归测试 | 同类漏不复发 |
 | `verify-cordis-config` / 导出守卫 | 一个 10 行的导出形态 spec + 配置 schema 校验 | 入口形态是契约 |
 | `dsh-pre-push-checks` 选证据 | PR 模板里的"测试账本"一节 | 选最窄证据，写清理由 |
 

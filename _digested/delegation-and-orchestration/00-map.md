@@ -58,13 +58,13 @@
 | plan mode | `packages/plan/plan-mode/` | 计划先行：先出方案、用户批准后执行 | 同上下文 | 单 turn |
 | `subagent` / `subagent_fork` | `packages/subagent/tool-subagent/` | 有界委派：一两个自包含任务交给独立子代理 | 独立子上下文 | 一次性（one-shot / continuable） |
 | `workflow` | `packages/workflow/tool-workflow/` | 模型写 JS 编排脚本扇出子代理（`agent`/`pipeline`/`parallel`/`phase`） | 沙箱 PTC 进程 | 前台等待 / 后台 job |
-| `ralph` | `packages/experimental/tool-ralph/` | 不可变目标的 fresh-agent 前台循环，轮间只传有界报告 | 每轮全新子代理 | 前台多轮 |
+| `ralph` * | `packages/experimental/tool-ralph/` | 不可变目标的 fresh-agent 前台循环，轮间只传有界报告 | 每轮全新子代理 | 前台多轮 |
 | `goal`（`create_goal`/`update_goal`/`get_goal`） | `packages/goal/tool-goal/` | 跨轮次长目标 + idle 自动续跑（Goal Round Driver） | 同会话跨轮 | 跨自动续轮 |
 | `jobs`（后台化 + `job_output`/`job_kill`/`job_list`） | `packages/jobs/tool-jobs/` | 任意工作后台化，随时收结果、可取消 | 后台 job | 异步 |
 | schedule | `packages/schedule/schedule/` + `packages/schedule/tool-schedule/` | 定时跟进（直接进 Web 组合） | — | 定时触发 |
-| agent-teams * | `packages/team/agent-team/` 服务；`packages/team/tool-agent-team/` 工具；`packages/client/ui-agent-team/` UI | Lead + 具名 subagent + `team/mode` + `team_task_*` 共享任务板 | 独立持久会话 | 持续协作 |
+| agent-teams | `packages/team/agent-team/` 服务；`packages/team/tool-agent-team/` 工具；`packages/client/ui-agent-team/` UI | Lead + 具名 subagent + `team/mode` + `team_task_*` 共享任务板 | 独立持久会话 | 持续协作 |
 
-\* experimental：无稳定合同承诺，随时可能改名或消失。`todo_write` 与 plan mode 没有独立机制页：它们的边界句在 [`selection/01`](./primitive-selection/01-per-primitive-usage-sentences-from-tool-descriptions.md)，组合位置见本表与 [`primitives/07`](./delegation-primitives/07-shipped-mount-state.md)。
+\* experimental：无稳定合同承诺，随时可能改名或消失（当前阶梯中 `ralph` 仍在 `packages/experimental/`，`agent-teams` 属于 released 的 `packages/team/` 组并在 `base` 挂载）。`todo_write` 与 plan mode 没有独立机制页：它们的边界句在 [`selection/01`](./primitive-selection/01-per-primitive-usage-sentences-from-tool-descriptions.md)，组合位置见本表与 [`primitives/07`](./delegation-primitives/07-shipped-mount-state.md)。
 
 ![阶梯全景](./figures/ladder.svg)
 

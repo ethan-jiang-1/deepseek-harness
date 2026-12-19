@@ -10,13 +10,13 @@
 
 ## 谁在拼
 
-`SystemPrompt.section` / `context` / tool-schema provider 都走 `dsh-scope` 的层。全局层之后按 scope parent chain 从远到近合并，同名由最近层覆盖。重复名或非有限 `order` 抛。登记和卸都会 `emit('system-prompt/change')`（不过滤：全局变化影响每个 scope）。
+`SystemPrompt.section` / `context` / tool-schema provider / `variable` 都走 `dsh-scope` 的层。全局层之后按 scope parent chain 从远到近合并：同名 `section` 由最近 scope 内的最新活跃注册胜出（卸载后显露下一条活跃注册），同名 `context` / `variable` 在同一 scope 内重复注册则抛错；非有限 `order` 或全空白 `retirement` 通告均抛错。登记和卸载都会 `emit('system-prompt/change')`（不过滤：全局变化影响每个 scope）。
 
-内置（构造时，与选哪个 loop 无关）：
+内置（`SystemPrompt` 构造时注册，与选哪个 loop 无关，均在 `packages/core/system-prompt/src/index.ts`）：
 
-- `harness:identity`，`SECTION_ORDERS.HARNESS_IDENTITY = -1000`（可用 config 关掉，注册在 `packages/core/system-prompt/src/index.ts:456-462`，name 在 `:458`）
-- `deployment:persona-prefix`，`SECTION_ORDERS.DEPLOYMENT_PERSONA_PREFIX = 0`（order 常量与注册见 `packages/core/system-prompt/src/index.ts:138`、`:463-468`），文本来自 `config.personaPrefix`（默认空串）
-- `deployment:persona-suffix`，`SECTION_ORDERS.DEPLOYMENT_PERSONA_SUFFIX = 10200`（`packages/core/system-prompt/src/index.ts:172`、`:469-473`），文本来自 `config.personaSuffix`（默认空串）；它刻意排在全部可复用指令之后
+- `harness:identity`，`SECTION_ORDERS.HARNESS_IDENTITY = -1000`（可用 `config.includeHarnessIdentity` 关掉）
+- `deployment:persona-prefix`（`PERSONA_PREFIX_SECTION`），`SECTION_ORDERS.DEPLOYMENT_PERSONA_PREFIX = 0`，文本来自 `Volatile<string>` 字段 `config.personaPrefix`（默认空串）
+- `deployment:persona-suffix`（`PERSONA_SUFFIX_SECTION`），`SECTION_ORDERS.DEPLOYMENT_PERSONA_SUFFIX = 10200`，文本来自 `Volatile<string>` 字段 `config.personaSuffix`（默认空串）；它刻意排在全部可复用指令之后。仅改这两个 volatile 字段不会重挂插件，而是在下次 assembly 作为普通 section 更新进入 Session
 
 工具包自己登记 `tool:bash` 这类跨调用指导，主体约定 1000–2900：`SECTION_ORDERS` 里 `TOOL_BASH` 1000、`TOOL_PWSH` 1010、…、`TOOL_REPORT` 2900（`packages/core/system-prompt/src/index.ts`）；`tool:bash` 实际经 `getSectionOrder('TOOL_BASH')` 注册（`packages/shell/tool-bash/src/index.ts`）。负 order 只剩 `HARNESS_IDENTITY`（-1000）一个，`DEPLOYMENT_PERSONA_PREFIX` 是 0，500–900 是模式与文件引用等约定（`PLAN_POLICY` 500、`TEAM_POLICY` 600、`PTC_ONLY` 800、`FILE_REFERENCE` 900），从 1000 起是工具指导，其后 `TOOL_COMPUTER_USE` 3000、`MCP_SERVERS` 3100 与 `TOOLS_SDK` 5000、`DELIVERABLE_FILE_REFERENCES` 9000、`STRUCTURED_OUTPUT` 9900 仍是可复用指令；**环境事实（`HARNESS_SOURCE` 10000、`WEB_SURFACE` 10100）与 persona 后缀（10200）刻意排在全部可复用指令之后**，因为它们逐机器/逐用户不同，放在前面会让本可共享的前缀在开头就分叉。
 
@@ -28,11 +28,11 @@
 - `0`：部署 persona 前缀，随 profile 变，不随每一步变；`10200` 的 persona 后缀也随 profile 变，但刻意排在环境事实之后。
 - `1000–2900`（另有 `TOOLS_SDK` 5000、`DELIVERABLE_FILE_REFERENCES` 9000、`STRUCTURED_OUTPUT` 9900）：工具指导，随 **restrict / 本 agent 可见工具集** 变——换工具集本来就会换前缀。
 - `10000+`：环境事实。`HARNESS_SOURCE` 10000（Harness checkout 路径）、`WEB_SURFACE` 10100（本机 Web URL）逐机器不同，`DEPLOYMENT_PERSONA_SUFFIX` 10200 逐 profile 不同，放在可复用指令之后，避免本来可共享的前缀在开头就分叉。
-- `systemPrompt.context()`（如 `approval:policy` order 115、`sandbox:policy`）**不进 system 前缀**。loop 的 `RuntimeContextProjection` 把 `joinContextSections` 收成 `user/message` 快照，拼进下一次获准 enter；政策切换因此不打乱 KV 前缀。这不是 `agent.inject()`。
+- `systemPrompt.context()`（如 `WORKING_DIRECTORY` 100、`SANDBOX_POLICY` 110、`APPROVAL_POLICY` 115、`SUBAGENT_DELEGATION` 120）**不进 system 前缀**。loop 的 `RuntimeContextProjection`（`packages/core/agent-loop/src/runtime-context.ts`）把 `renderContextSections` 收成 `<system-reminder>` 包裹的 `user/message` 快照（`source: { kind: 'runtime-context', form: 'snapshot', sections }`），拼进下一次获准 enter；政策切换因此不打乱 KV 前缀。这不是 `agent.inject()`。
 
 `config.toolOrder` 排 schema 名字；未列出的走保留名 `TOOL_ORDER_REST`。provider 返回这个保留名会让 assembly 失败。
 
-**环境事实的活样本**：`packages/context/harness-dev-context/` 注册 `harness:source`（section order 10000）与 `app:web-surface`（10100）两条 section，文本是**去值**的固定指引，checkout 路径与 Web GUI URL 只经 `systemPrompt.context()` 出现在 `HARNESS_SOURCE` 200 / `WEB_SURFACE` 210 两条 runtime context 里（`src/index.ts:134`-`:157`，`inject = ['systemPrompt', 'sessionProjections', 'webApp']`）。因此换 checkout、换端口或换安装都不改写 system prompt 前缀。该包另注册 `harnessDevLegacyPrompt` projection（`:123`-`:129`）记住本 Session 已准入的含值段落，section 文本优先复用它们（`:130`-`:133`、`:138`、`:150`），升级后 resume 也不会重写已记录的 prompt。
+**环境事实的活样本**：`packages/context/harness-dev-context/src/index.ts` 的 `apply()` 注册 `harness:source`（`HARNESS_SOURCE` 10000）与 `app:web-surface`（`WEB_SURFACE` 10100）两条 section，文本是**去值**的固定指引，checkout 路径与 Web GUI URL 只经 `systemPrompt.context()` 出现在 `HARNESS_SOURCE` 200 / `WEB_SURFACE` 210 两条 runtime context 里（`inject = ['systemPrompt', 'sessionProjections', 'webApp']`）。因此换 checkout、换端口或换安装都不改写 system prompt 前缀。该包另注册 `harnessDevLegacyPrompt` projection（`stateVersion: 2`，`foldLegacyPrompt`）记住本 Session 已准入的含值段落，section 文本优先复用它们，升级后 resume 也不会重写已记录的 prompt。
 
 ## `complete` 与 waterfall
 
@@ -44,4 +44,4 @@
 
 ## 和模型可见不变量的交接
 
-拼出来的 system 字符串是 surface 节点 0（事件 `system/message`），完整 tool schemas 与生效的模型配置写进 `request/header`。重建某次历史请求时，在该请求开始流出前的日志前缀中取最后一份完整快照，不需要重新运行当时的插件树；消息历史仍由同一前缀的 surface 投影。header 的 `reason` 集合为 `'initial' | 'resume' | 'change' | 'series'`，其中 `change` 只意味着 config 或 tools 变了：prompt 变化在不 capable 的 route 上是「替换 node 0 + 紧随一条 `series` header」（若 header 自身也变了，则是带 `startsSeries` 的 `change`），capable route 上则是 append 一个新节点，可以不产生 header；新 loop 实例面对已有 header 事件时是 `'resume'`。section 可以在每次 assembly 时重新计算，但进入模型的结果必须先落进 surface 与 header 这份可重建表示。细节见 [`03-system-prompts-as-session-surface-nodes.md`](./03-system-prompts-as-session-surface-nodes.md) 与 [`04-in-history-system-prompt-updates.md`](./04-in-history-system-prompt-updates.md)。
+首次获准提交的 system 内容落为 surface 节点 0（事件 `system/message`），完整 tool schemas 与生效的模型配置写进 `request/header`。重建某次历史请求时，在该请求开始流出前的日志前缀中取最后一份完整快照，不需要重新运行当时的插件树；消息历史仍由同一前缀的 surface 投影。header 的 `reason` 集合为 `'initial' | 'resume' | 'change' | 'series'`，其中 `change` 只意味着 config 或 tools 变了：Session 侧的系统提示词变更统一由 `SystemPrompt.systemUpdates()` 以按 section 归属的增量 `system/message` 追加（不写 `request/header`），无论目标路由是否声明 `systemPromptUpdate: 'in-history'`；仅当 `compaction/summary`（或缺少 `source.sections` 的历史/导入 `system/message`）标记需要重建时，才在下一次模型尝试清空后继并重建 head；新 loop 实例面对已有 header 事件时记 `'resume'`。section 可以在每次 assembly 时重新计算，但进入模型的结果必须先落进 surface 与 header 这份可重建表示。细节见 [`03-system-prompts-as-session-surface-nodes.md`](./03-system-prompts-as-session-surface-nodes.md) 与 [`04-in-history-system-prompt-updates.md`](./04-in-history-system-prompt-updates.md)。

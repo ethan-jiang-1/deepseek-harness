@@ -1,6 +1,6 @@
 # Depth, Concurrency and Capacity Limits · 深度、并发与容量边界
 
-> 本页回答：一条链的纵向深度与横向容量分别由什么限制、哪一个先触发？DSH 的编排限制不是一个统一的“任务预算”。不同层分别限制递归深度、活体 Agent 数、workflow 并发、单次项目数、总子代理调用、owner 的后台 job 数量，以及 teams 的成员、任务和 mailbox 容量。一个组合请求的实际上限由这些边界中最先触发的一层决定。
+> 本页回答：一条链的纵向深度与横向容量分别由什么限制、哪一个先触发？DSH 的编排限制不是一个统一的“任务预算”。不同层分别限制递归深度、活体 Agent 数、workflow 并发、单次项目数、总子代理调用、owner 的后台 job 数量，以及 teams 的任务板上限（`maxTasks`）。一个组合请求的实际上限由这些边界中最先触发的一层决定。
 
 > 源码核验入口：`packages/subagent/subagent/src/{index,child-agent,depth}.ts`、`packages/workflow/workflow-ptc/src/{index,runtime}.ts`、`packages/jobs/jobs-local/src/index.ts`、`packages/team/agent-team/src/{index,task-board}.ts`。
 
@@ -15,7 +15,7 @@
 一句话：**深度是绝对量，容量是局部量，两者不相加。**
 
 - 深度从根数起，持久 header 是单调 floor；`maxDepth` 是绝对上限。
-- 横向各有各的池：continuable Activation、workflow FIFO 槽与 cap、owner job bucket、team 成员与任务。
+- 横向各有各的池：continuable Activation、workflow FIFO 槽与 cap、owner job bucket、team 任务板上限（`maxTasks`）。
 - 一个请求能不能起，取决于最先触发的那一层；没有全局公平调度器。
 
 ![资源预算与容量边界](./figures/resource-budgets.svg)
@@ -68,7 +68,7 @@ Teams 对非删除任务数量设硬上限（`maxTasks` 默认 256）。任务 r
 
 ## 公平性边界
 
-当前源码提供局部公平或隔离机制：workflow 自身的 FIFO slot、jobs 的 exact-owner bucket、teams 的单条消息字节上限、continuable 的共享 Activation pool。它们不组成跨原语的全局 scheduler：没有一个组件按所有 Agent 的成本、优先级、token、wall-clock 或 job 类型计算全局配额。因此文档应使用“局部容量、队列顺序、owner fence”描述已实现保证，不应声称系统提供全局公平性或饥饿自由。
+当前源码提供局部公平或隔离机制：workflow 自身的 FIFO slot、jobs 的 exact-owner bucket、teams 的任务板上限（`maxTasks`；Teams 本身不设成员数或单条消息字节上限）、continuable 的共享 Activation pool。它们不组成跨原语的全局 scheduler：没有一个组件按所有 Agent 的成本、优先级、token、wall-clock 或 job 类型计算全局配额。因此文档应使用“局部容量、队列顺序、owner fence”描述已实现保证，不应声称系统提供全局公平性或饥饿自由。
 
 ## 驾驶座检查顺序
 

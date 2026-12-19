@@ -75,7 +75,7 @@ agent 的工作方式是「写 → 跑 → 读错误 → 改」。这个循环�
 
 ## 机制六：规则约束落于静态门禁与类型投影
 
-dsh **不**维护独立的运行时 invariant 断言层：仓库中不存在 `@deepseek-ai/dsh-invariants`、`ctx.invariants` 服务或任何 `./invariant` 路径。
+dsh **不**维护独立的运行时 invariant 断言层：曾有的 `@deepseek-ai/dsh-invariants`、`ctx.invariants` 服务与 `./invariant` 入口均已随该机制整体退役、不再存在。
 
 「**模型可见 ⟺ 已记录**」这条不变量由三道编译前 / 提交前与投影机制共同承担：
 

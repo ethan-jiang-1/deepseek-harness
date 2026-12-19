@@ -55,7 +55,7 @@ DSH 没有独立的“加规则审批单”，四条准入判据直接嵌在根�
 ### 2.4 第四关：语料型门禁必须防“空集合通过”
 
 [`scripts/AGENTS.md`](../../scripts/AGENTS.md) 强制要求源码归属类检查“语法感知发现语料，并**防止语料为空或被收窄时安静通过**”。仓库里同时存在鲜明的正反对照：
-- **正例**（[`scripts/verify-no-unknown-casts.ts`](../../scripts/verify-no-unknown-casts.ts)）：扫描结束后显式校验 `packages/`、`apps/`、`scripts/`、`website/` 四大核心目录均至少命中文件，否则直接抛出错误拒绝退出 `0`。
+- **正例**（[`scripts/baseline-inventory.ts`](../../scripts/baseline-inventory.ts) 的 `listInventorySources`，供 [`scripts/verify-no-unknown-casts.ts`](../../scripts/verify-no-unknown-casts.ts) 等 6 个库存门禁共享）：扫描结束后显式校验 `packages/`、`apps/`、`scripts/`、`website/` 四大核心目录均至少命中文件，否则直接抛出错误拒绝退出 `0`。
 - **反例**（[`scripts/verify-skill-invocation-metadata.ts`](../../scripts/verify-skill-invocation-metadata.ts)）：扫描 `.agents/skills/*/agents/openai.yaml`，但 [`.agents/skills/.gitignore`](../../.agents/skills/.gitignore) 恰好忽略了该文件；由于脚本缺少空语料守卫，干净工作树下会直接输出 `0 cross-product skill policy pair(s) aligned.` 并以退出码 **`0`** 结束。
 
 ---
@@ -102,9 +102,9 @@ DSH 在这一层的真实剖面呈现出极强的**入口/出口不对称**：
 
 1. **规则集规范化 SHA-256 指纹**（[`scripts/lint-rule-fingerprint.spec.ts`](../../scripts/lint-rule-fingerprint.spec.ts)）：读取 [`.oxlintrc.json`](../../.oxlintrc.json)，将 `source` / `example` / `test` 三个 profile 的启用规则按名字典序排列、严重度归一化、过滤 `off` 后计算 SHA-256 并与断言常量比对。改动任一被锁 override 里的规则级别或参数，测试立刻变红。
    - **必须看清的哈希边界**：`plugins`、`jsPlugins`、`ignorePatterns` 以及其余未入表的 override 不在该 SHA-256 覆盖范围内，所以“通过扩大 `ignorePatterns` 削弱检查”仍需评审把关。
-2. **AST Token 哈希存量棘轮**（[`scripts/verify-no-unknown-casts.ts`](../../scripts/verify-no-unknown-casts.ts)）：
+2. **AST Token 哈希存量棘轮**（共享引擎 [`scripts/baseline-inventory.ts`](../../scripts/baseline-inventory.ts)，被 [`scripts/verify-no-unknown-casts.ts`](../../scripts/verify-no-unknown-casts.ts) 等 6 个库存门禁复用）：
    ```ts
-   function syntaxFingerprint(node: ts.Node, source: ts.SourceFile): string {
+   export function syntaxFingerprint(node: ts.Node, source: ts.SourceFile): string {
      const tokens: string[] = []
      const visit = (child: ts.Node): void => {
        if (ts.isJSDoc(child)) return
@@ -115,7 +115,7 @@ DSH 在这一层的真实剖面呈现出极强的**入口/出口不对称**：
      return createHash('sha256').update(JSON.stringify(tokens)).digest('hex')
    }
    ```
-   相比“按行号记账”（加两行注释就全错位）或“全仓总计数”（删一处老债偷塞一处新债），它按 `file -> { [tokenSha256]: count }` 核销历史 `as unknown` 断言：**允许格式化重构不误报，新增即红，老债消掉后强制 `--prune` 缩减基线，只减不增。**
+   相比“按行号记账”（加两行注释就全错位）或“全仓总计数”（删一处老债偷塞一处新债），它按 `file -> { [tokenSha256]: count }` 核销历史存量（同时用共享 `isInventorySource` 排除 `vendor/` 与 `.agents/notes/archived/`）：**允许格式化重构不误报，新增即红；老债消掉后遗留的过期配额在普通检查中会被容忍，并打印 `--prune` 提示命令（避免无关改动争用同一基线文件），显式运行 `--prune` 且无新增发现时才缩减基线，且没有任何命令能向基线新增配额。**（未 prune 前，同文件若重新引入完全相同的语法形式仍会命中该残余配额。）
 
 ### 4.2 出口侧：四族抑制标记的治理断层
 
@@ -175,7 +175,7 @@ DSH 在这一层的真实剖面呈现出极强的**入口/出口不对称**：
 | DAG 图预检、`needs`/`after`、`allowFailure`、`skipped` 等价失败与 `aborted` 防伪装 | [`scripts/run-gates.ts`](../../scripts/run-gates.ts) |
 | 本地毫秒/秒级钩子延迟分层与 staged 配置 | [`lefthook.yml`](../../lefthook.yml)、[`.oxlintrc.staged.json`](../../.oxlintrc.staged.json) |
 | 规则集 SHA-256 指纹锁与沙盒元测试（含未用禁用退出码 0 契约） | [`scripts/lint-rule-fingerprint.spec.ts`](../../scripts/lint-rule-fingerprint.spec.ts)、[`scripts/oxlint-contract.spec.ts`](../../scripts/oxlint-contract.spec.ts) |
-| `as unknown` AST token 哈希计数棘轮 | [`scripts/verify-no-unknown-casts.ts`](../../scripts/verify-no-unknown-casts.ts)、[`scripts/no-unknown-casts.baseline.json`](../../scripts/no-unknown-casts.baseline.json) |
+| AST token 哈希存量棘轮（`syntaxFingerprint` / `isInventorySource`）与 `as unknown` 基线 | [`scripts/baseline-inventory.ts`](../../scripts/baseline-inventory.ts)、[`scripts/verify-no-unknown-casts.ts`](../../scripts/verify-no-unknown-casts.ts)、[`scripts/no-unknown-casts.baseline.json`](../../scripts/no-unknown-casts.baseline.json) |
 | 克隆豁免形态、注释抑制最短长度与覆盖率理由散文要求 | [`.jscpd.json`](../../.jscpd.json)、[`.oxlintrc.json`](../../.oxlintrc.json)、[`packages/client/AGENTS.md`](../../packages/client/AGENTS.md) |
 | 空语料安静返回 0 的现场实例 | [`scripts/verify-skill-invocation-metadata.ts`](../../scripts/verify-skill-invocation-metadata.ts)、[`.agents/skills/.gitignore`](../../.agents/skills/.gitignore) |
 | 评审型规则卡形态与“改动扫描策略须域所有者确认” | [`docs/defensive-patterns/README.md`](../../docs/defensive-patterns/README.md)、[`docs/defensive-patterns/package-surface.md`](../../docs/defensive-patterns/package-surface.md) |

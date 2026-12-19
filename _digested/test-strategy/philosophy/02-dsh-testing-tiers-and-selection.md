@@ -16,14 +16,14 @@
 |---|---|---|
 | `packages/*/*/tests/**/*.spec.{ts,tsx}`、`apps/*/tests/**/*.spec.{ts,tsx}`、`scripts/**/*.spec.ts`、`website/tests/**/*.spec.ts` | Unit（+覆盖率） | `vitest.config.ts` |
 | `packages/*/*/tests/**/*.e2e.ts`、`apps/{cli,desktop}/tests/**/*.e2e.ts` | Real-API e2e | `vitest.e2e.config.ts` |
-| `apps/cli/tests/**/*.expected.e2e.ts` | Owner-local expected | `vitest.expected.config.ts` |
+| `apps/cli/tests/**/*.expected.e2e.ts`、`packages/*/*/tests/**/*.expected.e2e.ts` | Owner-local expected | `vitest.expected.config.ts` |
 | `scripts/session-snapshot-corpus.corpus.ts`、`snapshots/**/*.snapshot.ts` | Snapshot | `vitest.snapshot.config.ts` |
-| `apps/web/tests/**/*.{e2e,snapshot}.ts` | Web 浏览器 | `vitest.web.config.ts` |
+| `apps/web/tests/**/*.{e2e,snapshot}.ts` + 2 个包级浏览器 e2e | Web 浏览器 | `vitest.web.config.ts` |
 | `apps/web/tests/**/*.perf.ts`、`packages/client/ui-conversation/tests/**/*.perf.client.ts` | Web 性能诊断（手动） | `vitest.web.perf.config.ts` |
 | `apps/web/stress-tests/**/*.stress.ts` | Web 压力（opt-in） | `vitest.web-stress.config.ts` |
 | `benchmarks/**/*.bench.ts`、`*.bench.client.ts` | CI 性能门禁 | `vitest.bench.config.ts` |
 
-注意 e2e 配置显式 **exclude `*.expected.e2e.ts`**（归 expected 层）和 inspector 的 `client-browser.e2e.ts`（归 web 层）——层的边界在后缀文法里是互斥的。8 份运行配置全部用同一个 `tsconfig.base.json` 门面做 vite-tsconfig-paths 解析（源码平面，[01](./01-dsh-testing-philosophy-and-doctrine.md) 教义 7）。
+注意 e2e 配置显式 **exclude `*.expected.e2e.ts`**（归 expected 层）以及 `packages/experimental/inspector/tests/client-browser.e2e.ts`、`packages/client/ui-device-info/tests/built-lib.e2e.ts`（归 web 层）——层的边界在后缀文法里是互斥的。8 份运行配置全部用同一个 `tsconfig.base.json` 门面做 vite-tsconfig-paths 解析（源码平面，[01](./01-dsh-testing-philosophy-and-doctrine.md) 教义 7）。
 
 ![后缀 → 配置 → 车道的选中机制](./figures/suffix-to-lane.svg)
 
@@ -54,12 +54,12 @@
 ### 4. Owner-local expected——无录制往返的进程期望
 
 - 定位："keyless assembled CLI/process expectations **without a recorded-session round trip**"——同样断言组装后输出，但不走录制会话回放。
-- 形态：驱动 `*.expected.e2e.ts` 只收 `apps/cli/tests/`；CI 跑 built exports；maxWorkers=min(5, CPU)；刷新走 `DSH_SNAPSHOT=refresh`。
+- 形态：驱动 `*.expected.e2e.ts` 覆盖 `apps/cli/tests/` 与 `packages/*/*/tests/`；CI 跑 built exports；maxWorkers=min(5, CPU)；刷新走 `DSH_SNAPSHOT=refresh`。
 - 分工："Package/script expectations use `test`, while browser expectations use `test:web`"。
 
 ### 5. Benchmarks——用户路径性能门
 
-- `benchmarks/` 有 8 个用户路径子目录（`active-stream-reconnect`、`agent-continuation`、`conversation-fold`、`long-session-browser`、`session-corpus`、`session-open`、`terminal-io`、`user-text`），主要性能门如下：`session-open`（200 turns × 625 deltas = 127,400 事件）、`agent-continuation`、`terminal-io`（128KiB vs 4MiB 容量比 32×，ingest 时间比 ≤4×）、`active-stream-reconnect`（10 万 delta 重建 ≤125ms；`REFERENCE_REPLACE_MS = 50`、`REPLACE_BUDGET_MS = 125`）、`conversation-fold`（50 万 delta 压 1,600 compact records，fold ≤40ms）、`long-session-browser`（Playwright + 240-turn 浏览器历史）。
+- `benchmarks/` 有 **13 个**用户路径子目录（`active-stream-reconnect`、`agent-continuation`、`conversation-fold`、`first-request`、`historical-image`、`long-session-browser`、`rightbar-drag-browser`、`session-corpus`、`session-open`、`terminal-io`、`tool-history-browser`、`user-text`、`web-startup`，不含共享的 `support/`），代表性性能门包括：`session-open`（200 turns × 625 deltas = 127,400 事件）、`agent-continuation`、`terminal-io`（128KiB vs 4MiB 容量比 32×，ingest 时间比 ≤4×）、`active-stream-reconnect`（10 万 delta 重建 ≤125ms；`REFERENCE_REPLACE_MS = 50`、`REPLACE_BUDGET_MS = 125`）、`conversation-fold`（50 万 delta 压 1,600 compact records，fold ≤40ms）、`long-session-browser`（Playwright + 240-turn 浏览器历史）以及 `web-startup`、`first-request`、`historical-image`、`rightbar-drag-browser`、`tool-history-browser`。
 - **"timed code runs under plain Node, never TSX" 的四层落实**：① `tsdown` 编译 worker 且 `neverBundle: [/^@deepseek-ai\//]`（工作区包保持 external、解析到 built lib/）；② spawn 前从子进程 env **删除 `NODE_OPTIONS` 与 `TSX_TSCONFIG_PATH`**；③ `assertBuiltBenchmarkRuntime` 三重拒绝（非 `.dsh-build/` 入口、execArgv 出现 tsx loader、包入口没 resolve 成 `/lib/*.js`）；④ `maxWorkers: 1` + 串行，测量不共享 CPU。
 - **预算是审查过的源常量，环境变量不得覆盖**：`CI_TIME_SCALE = 2`（x64 CI 相对 arm64 参考机）× `PERFORMANCE_BUDGET_HEADROOM = 1.25`；每个 bench 带内嵌校准测试，用录制的 hosted 采样断言预算常量本身（如 `expect(REOPEN_OPEN_BUDGET_MS).toBe(63)`）并拒绝合成回归样例——**预算数字自己也有测试**。
 - 合成固定输入（禁止真实会话/用户材料/网络）；参考机期望与 CI time scale 分开记录；堆预算独立于计时（如 retained heap ≤16MiB）。
@@ -82,7 +82,7 @@
 | Web 压力 | `test:web:stress` | opt-in，无默认配置包含 stress 文件 |
 | GUI | `test:gui` | `packages/client` + `packages/host` 的 vitest |
 | 政策测试 | `test:approval-policy` / `test:issue-management` | `node --test` 直跑 `.github/` 下的 `.mjs`（见下） |
-| 文档门禁 | `doc-sync` / `doc-typecheck` / `test:docs` | 约 40 个文档门叶子（type-equivalence、doc-budgets、markdown-links…） |
+| 文档门禁 | `doc-sync` / `doc-typecheck` / `test:docs` | 44 个文档门叶子（`docSyncLeafGates`：type-equivalence、doc-budgets、markdown-links…） |
 | 平台矩阵 | `check:windows-wine` / `check:node-compat` | Wine 上的 Windows 门（master-only）、Node 版本兼容 |
 | 静态质量 | `typecheck` / `lint` / `duplication` / `hygiene` | 类型/风格/克隆检测/发布卫生 |
 | 发布面 | `check:ci:artifacts` / `check:ci:consumers` | publint、node-next-types、built-bin-smoke |
@@ -95,7 +95,7 @@
 
 1. **REAL-composition 测试**：boot 一份 test-only `cordis.yml`，走真 Loader、真 app/process 组装，mock 只限外部服务与非确定输入（[01](./01-dsh-testing-philosophy-and-doctrine.md) 教义 6a）。测的是"组装后插件还工作"。
 2. **Profile 级集成测试**（`apps/cli/tests/profiles/`）：启动 shipped profile 跑真实任务流。测的是"发布形态的组装"。
-3. **Built smokes**：`bin` 走 built `lib/bin.js` + plain node 冒烟。实际清单：`apps/cli/tests/built-bin.e2e.ts`（1,346 行，`runBuiltBin()` 用 execa 直接跑 `apps/cli/lib/bin.js`，30 个用例：参数错误、profile 生命周期标记、patch 热重载、mock-backed ACP turn、config dump）+ 各包 `built-lib.e2e.ts`（lsp-stdio、api/job-controller、api/remotes、team/agent-team、ptc-runtime-node 等）；CI 的 built-bin-smoke 门聚合 **17** 个 built 消费者 e2e 文件（14 个 built 命名 + keyless-smoke + subagent-{codex,claude-code} 的 loader-composition；`DSH_EXAMPLE_MODE=lib`）。`packages/lsp/lsp-stdio/tests/built-lib.e2e.ts` 的头注释说得最直白："plain Node imports … by name through their exports maps … Unit tests use `src/`; **this pins the downstream `lib/` path**. Skips when `lib/` is absent; CI runs it after the build"。
+3. **Built smokes**：`bin` 走 built `lib/bin.js` + plain node 冒烟。实际清单：`apps/cli/tests/built-bin.e2e.ts`（`runBuiltBin()` 用 execa 直接跑 `apps/cli/lib/bin.js`，覆盖参数错误、profile 生命周期标记、patch 热重载、mock-backed ACP turn、config dump）+ 各包 `built-lib.e2e.ts`（lsp-stdio、api/remotes、team/agent-team、ptc-runtime-node 等）；CI 的 `built-bin-smoke` 门聚合 **18** 个 built 消费者 e2e 文件（15 个 built 命名 + `keyless-smoke.e2e.ts` + `subagent-{codex,claude-code}` 的 `loader-composition.e2e.ts`；`DSH_EXAMPLE_MODE=lib`）。`packages/lsp/lsp-stdio/tests/built-lib.e2e.ts` 的头注释说得最直白："plain Node imports … by name through their exports maps … Unit tests use `src/`; **this pins the downstream `lib/` path**. Skips when `lib/` is absent; CI runs it after the build"。
    > 注：`docs/testing.md` 引用的 `packages/examples/*/tests/built-bin.e2e.ts` 在基线树中**已不存在**——文档过期，实际清单以本条为准。
 
 三者的共同点：**都不信任手搭的组装**（"Hand-built `ctx.plugin(...)` suites are insufficient"），集成证据必须取自真实入口。
@@ -123,7 +123,7 @@
 - **命名**：英文行为命题、现在时、**无 "should"**——`describe('disposal leaves the two-state status contract balanced')`、`it('removes contributions when the contributing fiber is disposed (HMR safety)')`。"Tests describe behavior, not correctness" 的文体化。
 - **HMR-safety 模式**（全仓测试文件实测 72 处 / 59 个文件含 `(HMR safety)`）：子 fiber 注册贡献 → 断言存在 → `await fiber.dispose()` → 断言移除（服务自身 built-in 不受影响）。契约回归样板 `contract-regressions.spec.ts`（1522 行、14 个 describe）每条测试钉死一个边界/身份/生命周期契约，注释直接回指原始 bug（如 "The key assertion from the original bug report: after disposal, no assistant/attempt or assistant/message appears"）。
 - **tests/harness.ts 模式**：共享 fixture 刻意放在 include 模式之外——import 它不会重复注册别人的 `describe`、不会重复真实 API 调用；代码里有就地注释（`packages/fs/tool-fs/tests/harness.ts`："This helper lives outside the e2e glob so imports do not register tests"）。
-- **spec 与 e2e 的实际写法差**（抽样对比）：spec = 进程内真 Cordis 组合 + MockAdapter，断言事件序列 / registry 状态；e2e = `describe.skipIf(!process.env.DEEPSEEK_API_KEY)` 自跳过（packages 与 apps 共 49 个 e2e 文件含 `DEEPSEEK_API_KEY` 守卫，部分套件再加用例内双保险 throw，如 `packages/llm/llm-deepseek/tests/runtime.e2e.ts`）+ 真 provider + 120s 车道默认 testTimeout（个别 profile 用例显式提到 180s）+ **进程外读文件断言**（verify the world）+ session log 里真实 tool/call 名单核对，不信 agent 自述。
+- **spec 与 e2e 的实际写法差**（抽样对比）：spec = 进程内真 Cordis 组合 + MockAdapter，断言事件序列 / registry 状态；e2e = `describe.skipIf(!process.env.DEEPSEEK_API_KEY)` 自跳过（packages 与 apps 共 57 个 e2e 文件含 `DEEPSEEK_API_KEY` 守卫，部分套件再加用例内双保险 throw，如 `packages/llm/llm-deepseek/tests/runtime.e2e.ts`）+ 真 provider + 120s 车道默认 testTimeout（个别 profile 用例显式提到 180s）+ **进程外读文件断言**（verify the world）+ session log 里真实 tool/call 名单核对，不信 agent 自述。
 - **client 组件 spec**：文件首行 `// @vitest-environment jsdom` pragma + testing-library + fake timers；断言用户可见行为而非 class 名。
 - **两个横切 helper**：`runLoaderSmoke`（`@deepseek-ai/dsh-loader-smoke`，双模式 src/lib 子进程启动器，所有 profile/snapshot 套件共用）与 `mountAgentLoopTestDependencies`（`@deepseek-ai/dsh-agent-loop-testkit`，进程内一次挂全 agent-loop 依赖栈）。
 

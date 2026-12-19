@@ -82,7 +82,7 @@ round-failed 的渲染与校验在 `:281`-`331`（readRunResult）、`:383`-`390
 
 **问题意识**：定时 prompt、同会话续跑、fresh-agent Ralph 都在「重复工作」，但它们的状态、权限、记忆与生命周期完全不同——同会话工作必须在既有 transcript 里持久化人类目标并保留对话上下文；Ralph 工作**有意丢弃**对话上下文，只用 workspace + 一个有界 handoff；完成与阻塞声称需要**显式信任边界**，而不是偷渡进某个调度器抽象。把一切重复动作泛化成一个通用 loop 服务会掩盖这些差异。
 
-**决策**：两个显式插件策略，架在既有 seams 上——同会话 goal（durable objective + armed activation 下的 goal-attributed 续轮）与 fresh-agent Ralph（固定前台 workflow，每轮一个无种子的结构化 child）。**明确拒绝了** `packages/loop/` 家族、`LoopDriver`、`LoopId`、universal `StopCondition`、模型可见的 generic `loop` 工具。
+**决策**：两个显式插件策略，架在既有 seams 上——同会话 goal（durable objective + armed activation 下的 goal-attributed 续轮）与 fresh-agent Ralph（固定前台 workflow，每轮一个无种子的结构化 child）。**明确拒绝了**通用的 loop 包家族（原提案中的 packages/loop/）、`LoopDriver`、`LoopId`、universal `StopCondition`、模型可见的 generic `loop` 工具。
 
 **两套词汇表**（Round 是外层策略迭代，不是 turn 的同义词）：
 

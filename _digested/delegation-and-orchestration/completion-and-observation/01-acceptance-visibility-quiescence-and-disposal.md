@@ -42,7 +42,7 @@ workflow 运行在 PTC 受管进程中。`result` 按 `completed`、`cancelled` 
 
 ### Continuable subagent
 
-continuable start 返回的是初始 inbox 接受的 `childId` 与 `messageId`，不是一个已完成结果。child 只有在没有 pending inbox、没有 owned children 且当前 Activation 工作结束后才可能自然 settle；settle notice 只是把结算摘要投递给父，不表示父已经读取摘要。冷恢复会重建 Activation，但不会重新调用原 provider（专题 [`primitives/02`](../delegation-primitives/02-bounded-delegation-with-fresh-and-forked-subagents.md)）。
+continuable start 返回的是初始 inbox 接受的 `childId` 与 `messageId`，不是一个已完成结果。child 只有在自身空闲、没有 pending inbox（或记录了未闭合的 live failure）且完成最终 flush 后才自然 settle；其创建后代独立继续运行，整棵树停机由宿主对根调用 `drainDescendants` 收口。settle notice 只是把结算摘要投递给父，不表示父已经读取摘要。冷恢复会重建 Activation，但不会重新调用原 provider（专题 [`primitives/02`](../delegation-primitives/02-bounded-delegation-with-fresh-and-forked-subagents.md)）。
 
 ### Goal
 

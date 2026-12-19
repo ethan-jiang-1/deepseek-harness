@@ -7,7 +7,7 @@
 
 ## 核心架构：事件即权威
 
-`subagent/catalog` 事件仅在成功创建时写入，版本号已演进至 `SUBAGENT_CATALOG_VERSION = 3`（v0–v3，`packages/subagent/subagent/src/catalog.ts:22,32-44`，v3 为每名子代理记录必需的兄弟唯一 `name`）与 `mode` 等信息。
+`subagent/catalog` 事件仅在成功创建时写入，版本号已演进至 `SUBAGENT_CATALOG_VERSION = 3`（v0–v3，`packages/subagent/subagent/src/catalog.ts`，v3 为每名子代理记录必需的兄弟唯一 `name`）与 `mode` 等信息。
 
 ### 目录投影 (Watchpoints)
 *   **Projection (`subagentCatalog`)**：委托给 `dsh-chunked-list` (64 项/块)，保持父目录事件顺序。
@@ -22,7 +22,7 @@
 *   **Steer**：插到 child 最近的 step (`agent.steer()`)。
 
 > [!NOTE]
-> 宿主入口现在是 `SubagentRuntime` 上的 `@Remote({ name: 'prompt', ... })`（`packages/subagent/subagent/src/index.ts`），经 Gateway 访问控制与附件准入后调 `SubagentActivationManager.deliverPrompt()`（`manager.ts:629`）。模型侧的 `send_message` 工具始终是 **Steer** 语义，不随 Host 通道扩展。
+> 宿主入口现在是 `SubagentRuntime` 上的 `@Remote({ name: 'prompt', ... })`（`packages/subagent/subagent/src/index.ts`），经 Gateway 访问控制与附件准入后调 `SubagentManager.deliverPrompt()`（`packages/subagent/subagent/src/manager.ts`）。模型侧的 `send_message` 工具始终是 **Steer** 语义，不随 Host 通道扩展。
 
 ## 源码入口与核验
 

@@ -2,7 +2,7 @@
 
 > 本页回答：Agent Teams 并入标准 subagent 树后，会话级的 `team/mode` 如何激活四个共享任务工具？Lead 与具名成员的实际工作流怎么组织？`team:policy` 里的协作纪律有哪些？服务、`team/mode`、`team/task` 投影与 UI 落点见 [`../experimental/02-agent-teams.md`](../../experimental/02-agent-teams.md)；能力继承与寻址见 [`composition/01`](../preset-composition-and-contract-placement/01-channel-capability-differences-and-inheritance.md)；底层 subagent 创建与树内控制面见 [`02`](./02-bounded-delegation-with-fresh-and-forked-subagents.md)。
 
-> 源码核验入口：`packages/team/tool-agent-team/src/index.ts`（`TEAM_POLICY` 与四个条件任务工具）、`packages/team/agent-team/src/{index,task-board,task-graph,task-view,projection,journal}.ts`、`packages/subagent/tool-subagent/src/index.ts`、`packages/subagent/tool-subagent-control/src/{index,list-agents,wait-agent}.ts`、`packages/bundle/base/cordis.patch.yml:366`-`373`。
+> 源码核验入口：`packages/team/tool-agent-team/src/index.ts`（`TEAM_POLICY` 与四个条件任务工具）、`packages/team/agent-team/src/{index,task-board,task-graph,task-view,projection,journal}.ts`、`packages/subagent/tool-subagent/src/index.ts`、`packages/subagent/tool-subagent-control/src/{index,list-agents,wait-agent}.ts`、`packages/bundle/base/cordis.patch.yml`（`id: agent-team` / `id: tool-agent-team`）。
 
 ## 读完你能回答
 
@@ -20,19 +20,19 @@
 
 ## 为什么是这个形状：设计考量
 
-**为什么从独立 bundle 演进成标准 subagent 树的条件层**：早期的 `experimental/agent-team-profile` 需要禁用 `tool-subagent`/`tool-subagent-fork`/`tool-subagent-control` 并维护一套私有的 `spawn_teammate`/团队名册与团队邮箱，导致两套命名与两套控制工具并存（历史记录见 [`../../_change_log/`](../../_change_log/00-index.md) 与 `.agents/notes/implemented/architecture/2026-10-15-agent-teams-as-subagents.md`）。在 unify 之后：subagent 树自身提供根名 `lead`、同级唯一命名 `name`、斜杠路径名（如 `reviewer/checker`）、跨分支按名 `send_message`、全树 `list_agents` 与 inbox `wait_agent`。Team 因此收缩成单一领域责任：**会话级 `team/mode` 开关 + 持久共享任务板**。`base` 默认挂载 `agent-team` 与 `tool-agent-team`（`web-app` 挂载 `ui-agent-team`），默认对普通会话零干扰；用户或部署打开 `team/mode` 时，当前 Lead 与所有可达 continuable 后代共享同一块任务板。
+**为什么是标准 subagent 树上的条件层**：subagent 树自身已经提供根名 `lead`、同级唯一命名 `name`、斜杠路径名（如 `reviewer/checker`）、跨分支按名 `send_message`、全树 `list_agents` 与 inbox `wait_agent`。Team 因此收缩成单一领域责任：**会话级 `team/mode` 开关 + 持久共享任务板**（历史演进见 [`../../_change_log/`](../../_change_log/00-index.md) 与 `.agents/notes/archived/architecture/2026-10-15-agent-teams-as-subagents.md`，已归档；历史独立包 `@deepseek-ai/dsh-experimental-agent-team-profile` 已列入 `RETIRED_BUNDLES`）。`packages/team/` 下的 `agent-team` 与 `tool-agent-team` 随 `base` 默认挂载（`web-app` 挂载 `ui-agent-team`），默认对普通会话零干扰；用户或部署打开 `team/mode` 时，当前 Lead 与所有可达 continuable 后代共享同一块任务板。
 
 ## 启用方式：base 常驻 + 会话级 `team/mode`
 
-当前挂载事实（`packages/bundle/base/cordis.patch.yml:366`-`373`；`packages/bundle/web-app/cordis.patch.yml:412`-`413`）：
+当前挂载事实（`packages/bundle/base/cordis.patch.yml` 的 `id: agent-team` / `id: tool-agent-team`；`packages/bundle/web-app/cordis.patch.yml` 的 `id: ui-agent-team`）：
 
 | 层 | 行为 | 来源 |
 |---|---|---|
-| `base` bundle | 挂载 `@deepseek-ai/dsh-agent-team`（`maxTasks: 256`、`defaultEnabled: false`）与 `@deepseek-ai/dsh-tool-agent-team`；`tool-subagent` / `tool-subagent-fork` / `tool-subagent-control` 原样保留 | `packages/bundle/base/cordis.patch.yml:366`-`405` |
-| `web-app` bundle | 挂载 `@deepseek-ai/dsh-client-ui-agent-team`；会话菜单提供 **Use Agent Teams** 开关，调用 `TeamService.@Remote setEnabled` 写入 `team/mode` | `packages/team/agent-team/README.md:28`、`packages/team/agent-team/src/index.ts:111`-`118` |
-| 历史包退役 | `@deepseek-ai/dsh-experimental-agent-team-profile` 列入 `RETIRED_BUNDLES`；`maxMembers`、`maxMessageBytes`、`disposalTimeoutMs`、`interrupt`、`freshProvider`、`forkProvider` 等旧配置键均已移入 `REMOVED_CONFIG_KEYS` 并直接报错 | `packages/util/official-bundles/src/bundles.ts:41`、`agent-team/src/index.ts:35`、`tool-agent-team/src/index.ts:24` |
+| `base` bundle | 挂载 `@deepseek-ai/dsh-agent-team`（`maxTasks: 256`、`defaultEnabled: false`）与 `@deepseek-ai/dsh-tool-agent-team`；`tool-subagent` / `tool-subagent-fork` / `tool-subagent-control` 原样保留 | `packages/bundle/base/cordis.patch.yml`（`id: agent-team`、`id: tool-agent-team`、`id: tool-subagent*`） |
+| `web-app` bundle | 挂载 `@deepseek-ai/dsh-client-ui-agent-team`；会话菜单提供 **Use Agent Teams** 开关，调用 `TeamService.@Remote setEnabled` 写入 `team/mode` | `packages/team/agent-team/README.md:28`、`packages/team/agent-team/src/index.ts`（`setEnabled`） |
+| 历史包与旧键退役 | `@deepseek-ai/dsh-experimental-agent-team-profile` 列入 `RETIRED_BUNDLES`；`maxMembers`、`maxMessageBytes`、`disposalTimeoutMs`、`interrupt`、`freshProvider`、`forkProvider` 等旧配置键均在 `REMOVED_CONFIG_KEYS` 中加载即报错 | `packages/util/official-bundles/src/bundles.ts`（`RETIRED_BUNDLES`）、`agent-team/src/index.ts:35`、`tool-agent-team/src/index.ts:25` |
 
-**条件激活**：`tool-agent-team` 在每次 step preparation 评估 `ctx.agentTeams.isEnabled(agent)`（`packages/team/tool-agent-team/src/index.ts:102`-`116`、`141`）；当根会话未启用 Team（或某冷恢复后代已找不到活体 root）时，4 个 `team_task_*` 工具与 `team:policy` 从模型视野完全消失，而标准 `subagent` / `send_message` / `list_agents` / `wait_agent` 不受影响。
+**条件激活**：`tool-agent-team` 通过 `AgentToolRegistry` 跟踪每个 Agent 的根会话 `ctx.agentTeams.isEnabled(agent)` 状态（在 `agent/created`、`subagent/start`、`team/mode` 事件与 `agent/disposed` 时同步），`team:policy` 则在 prompt 组装时动态求值（`packages/team/tool-agent-team/src/index.ts`、`packages/team/tool-agent-team/README.md`）；当根会话未启用 Team（或某冷恢复后代已找不到活体 root）时，4 个 `team_task_*` 工具与 `team:policy` 从模型视野完全消失，而标准 `subagent` / `send_message` / `list_agents` / `wait_agent` 不受影响。
 
 **领域上限**（`packages/team/agent-team/src/index.ts:32`, `:49`-`52`）：`maxTasks` 默认 `256`（非删除任务数上限）、`defaultEnabled` 默认 `false`。成员并发与容量回落至 subagent runtime（如默认 `maxActiveSubagents = 8`）与深度限制。
 
@@ -83,8 +83,8 @@ Agent Teams 依然没有独立的 Reviewer、Evaluator 或自动质量门禁。�
 
 | 任务 | blocked_by | write_scope | 期望产物 |
 |------|-----------|-------------|---------|
-| audit-01-05：抽查 01-05 页引用 | —（天然并行） | 只读 + `docs/audit-01-05.md` | 可疑行号清单 |
-| audit-06-09：抽查 06-09 页引用 | — | 只读 + `docs/audit-06-09.md` | 可疑行号清单 |
+| audit-01-05：抽查 01-05 页引用 | —（天然并行） | 只读 + 示例报告文件 audit-01-05.md | 可疑行号清单 |
+| audit-06-09：抽查 06-09 页引用 | — | 只读 + 示例报告文件 audit-06-09.md | 可疑行号清单 |
 | fix-out-of-bounds：修复越界 | audit-01-05、audit-06-09 | 专题各页 | `ref-sweep` 零越界 |
 
 ![一次 agent-teams 会话的走查](./figures/team-session-walkthrough.svg)
@@ -129,6 +129,6 @@ Agent Teams 依然没有独立的 Reviewer、Evaluator 或自动质量门禁。�
 | `packages/team/agent-team/src/index.ts:46`-`118` | `TeamService`、`@Remote setEnabled`、`maxTasks` 与 `defaultEnabled` |
 | `packages/team/agent-team/src/task-board.ts:141`-`238` | CAS 状态机、root-only `reassign` 与 `resolveAssignee` |
 | `packages/team/agent-team/src/journal.ts:62`-`74` | Lead 日志 append + flush 事务 |
-| `packages/bundle/base/cordis.patch.yml:366`-`373` | base 中的默认挂载与配置（`defaultEnabled` 默认关闭） |
+| `packages/bundle/base/cordis.patch.yml` | base 中的默认挂载与配置（`id: agent-team`、`id: tool-agent-team`，`defaultEnabled` 默认关闭） |
 | `packages/team/agent-team/README.md` | 包级设计决策与 Session 级 `team/mode` 文档 |
 | [`../../experimental/02-agent-teams.md`](../../experimental/02-agent-teams.md) | 领域服务、投影折叠与 UI 落点机制深挖 |

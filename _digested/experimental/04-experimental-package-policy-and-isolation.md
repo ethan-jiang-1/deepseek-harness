@@ -8,14 +8,14 @@
 
 由 `scripts/experimental-package-policy.ts` 拥有：
 
-- **默认命名政策（`EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS` 与旧前缀清单）**：为避免毕业后改写依赖与用户升级路径，新进实验包改由 `EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS` 直接使用无前缀 `@deepseek-ai/dsh-*` 包名（共 41 个，包括 `exec-host` 族、`timeline`、`office-frame-forwarding-bundle`、推荐族、终端工具与 `hooks-*`/`webhook*` 等）；其余 40 个历史实验包暂留 `@deepseek-ai/dsh-experimental-` 前缀于 `LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES`，规则明确禁止该旧前缀列表继续增长。
+- **默认命名政策（`EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS` 与旧前缀清单）**：为避免毕业后改写依赖与用户升级路径，新进实验包改由 `EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS` 直接使用无前缀 `@deepseek-ai/dsh-*` 包名（共 41 个，涵盖 `exec-host` 族、`im` 族、`read-aloud` / TTS 族、`speech-to-text-deepseek`、`timeline`、`office-frame-forwarding-bundle` / `client-ui-office-frame-forwarding`、`forge-gitlab`、`sandbox-policy-git`、`session-auto-resume`、`client-ui-connectors`、`client-ui-sidechat`、`client-ui-slot-inspector`、`llm-mock`、终端/会话检索/Ralph/徽章/标题核心包与 `hooks-*`/`webhook*` 等）；其余 40 个历史实验包暂留 `@deepseek-ai/dsh-experimental-` 前缀于 `LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES`，规则明确禁止该旧前缀列表继续增长（两表合计覆盖 `packages/experimental/` 全部 81 个包）。
 - **private 名单** `PRIVATE_EXPERIMENTAL_PACKAGE_DIRECTORIES` 是**空数组**：全组 public、加入 dsh release 家族。「实验」不等于「不发布」。
 
 ## 隔离：release 包不得点名实验包
 
 [`packages/experimental/AGENTS.md`](../../packages/experimental/AGENTS.md) 的规则：release 包和 apps 不得在 dependencies / optionalDependencies / peerDependencies 里点名实验包。执行面有三道：
 
-1. **目录分工与依赖隔离**：[`scripts/check-workspace-constraints.ts`](../../scripts/check-workspace-constraints.ts) 中 `packages/(?!experimental/)` 定义 `standardReleaseMemberDirectory`（非实验发布目录），`isReleaseMemberDirectory` 将它与公开实验目录合并进 release 成员集合，并由 `checkExperimentalDependencyIsolation` 阻止非实验发布包及应用在依赖中点名任何实验包（无论包名带不带 `-experimental-` 前缀，统一以目录与 `isExperimentalPackageName` 判定；仅豁免 CLI `@deepseek-ai/dsh` 在 `dependencies` 中列出 [`OPTIONAL_BUNDLES`](../../packages/util/official-bundles/src/bundles.ts)，`:663`-`:685`）。
+1. **目录分工与依赖隔离**：[`scripts/check-workspace-constraints.ts`](../../scripts/check-workspace-constraints.ts) 中 `packages/(?!experimental/)` 定义 `standardReleaseMemberDirectory`（非实验发布目录），`isReleaseMemberDirectory` 将它与公开实验目录合并进 release 成员集合，并由 `checkExperimentalDependencyIsolation` 阻止非实验发布包及应用在依赖中点名任何实验包（无论包名带不带 `-experimental-` 前缀，统一以目录与 `isExperimentalPackageName` 判定；仅豁免 CLI `@deepseek-ai/dsh` 在 `dependencies` 中列出 [`OPTIONAL_BUNDLES`](../../packages/util/official-bundles/src/bundles.ts)）。
 2. **默认组合隔离**：`scripts/verify-default-product-isolation.ts` 覆盖传递安装、运行时 import 与 shipped 组合——默认产品面不出现实验包。
 3. **落点核验**：`packages/bundle/` 下的 shipped bundle 组合保持零挂载（启用通道只有 map 说的三条：显式组合、`OPTIONAL_BUNDLES`、纯实验 provider）。
 

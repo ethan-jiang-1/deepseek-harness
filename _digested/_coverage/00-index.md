@@ -120,103 +120,103 @@
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../session-and-loop/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-session-event-map`](../session-and-loop/01-session-event-map.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`02-inbox-wakeup-and-turn-timing`](../session-and-loop/02-inbox-wakeup-and-turn-timing.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`03-agent-loop-replacement-and-compatibility`](../session-and-loop/03-agent-loop-replacement-and-compatibility.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`04-session-format-generations-and-migrations`](../session-and-loop/04-session-format-generations-and-migrations.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
+| [`00-map`](../session-and-loop/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-session-event-map`](../session-and-loop/01-session-event-map.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-inbox-wakeup-and-turn-timing`](../session-and-loop/02-inbox-wakeup-and-turn-timing.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-agent-loop-replacement-and-compatibility`](../session-and-loop/03-agent-loop-replacement-and-compatibility.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`04-session-format-generations-and-migrations`](../session-and-loop/04-session-format-generations-and-migrations.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `agent-loop/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../agent-loop/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-goal-lifecycle`](../agent-loop/01-goal-lifecycle.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`02-goal-round-driver`](../agent-loop/02-goal-round-driver.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`03-activity-vs-goal-boundaries`](../agent-loop/03-activity-vs-goal-boundaries.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`04-agent-runtime-identity`](../agent-loop/04-agent-runtime-identity.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
+| [`00-map`](../agent-loop/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-goal-lifecycle`](../agent-loop/01-goal-lifecycle.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-goal-round-driver`](../agent-loop/02-goal-round-driver.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-activity-vs-goal-boundaries`](../agent-loop/03-activity-vs-goal-boundaries.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`04-agent-runtime-identity`](../agent-loop/04-agent-runtime-identity.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `delegation-and-orchestration/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../delegation-and-orchestration/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-one-task-five-ways`](../delegation-and-orchestration/01-one-task-five-ways.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`02-terms-and-planes`](../delegation-and-orchestration/02-terms-and-planes.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`03-newcomer-questions`](../delegation-and-orchestration/03-newcomer-questions.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../delegation-and-orchestration/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-one-task-five-ways`](../delegation-and-orchestration/01-one-task-five-ways.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-terms-and-planes`](../delegation-and-orchestration/02-terms-and-planes.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-newcomer-questions`](../delegation-and-orchestration/03-newcomer-questions.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `delegation-and-orchestration/delegation-primitives/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../delegation-and-orchestration/delegation-primitives/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-scripted-workflow-and-sandboxed-fan-out`](../delegation-and-orchestration/delegation-primitives/01-scripted-workflow-and-sandboxed-fan-out.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`02-bounded-delegation-with-fresh-and-forked-subagents`](../delegation-and-orchestration/delegation-primitives/02-bounded-delegation-with-fresh-and-forked-subagents.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`03-fresh-agent-iteration-loop-and-round-handoff`](../delegation-and-orchestration/delegation-primitives/03-fresh-agent-iteration-loop-and-round-handoff.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`04-cross-round-goals-and-the-round-driver`](../delegation-and-orchestration/delegation-primitives/04-cross-round-goals-and-the-round-driver.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`05-background-jobs-and-wall-clock-schedules`](../delegation-and-orchestration/delegation-primitives/05-background-jobs-and-wall-clock-schedules.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`06-persistent-teams-with-a-shared-task-board`](../delegation-and-orchestration/delegation-primitives/06-persistent-teams-with-a-shared-task-board.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`07-shipped-mount-state`](../delegation-and-orchestration/delegation-primitives/07-shipped-mount-state.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../delegation-and-orchestration/delegation-primitives/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-scripted-workflow-and-sandboxed-fan-out`](../delegation-and-orchestration/delegation-primitives/01-scripted-workflow-and-sandboxed-fan-out.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-bounded-delegation-with-fresh-and-forked-subagents`](../delegation-and-orchestration/delegation-primitives/02-bounded-delegation-with-fresh-and-forked-subagents.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-fresh-agent-iteration-loop-and-round-handoff`](../delegation-and-orchestration/delegation-primitives/03-fresh-agent-iteration-loop-and-round-handoff.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`04-cross-round-goals-and-the-round-driver`](../delegation-and-orchestration/delegation-primitives/04-cross-round-goals-and-the-round-driver.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`05-background-jobs-and-wall-clock-schedules`](../delegation-and-orchestration/delegation-primitives/05-background-jobs-and-wall-clock-schedules.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`06-persistent-teams-with-a-shared-task-board`](../delegation-and-orchestration/delegation-primitives/06-persistent-teams-with-a-shared-task-board.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`07-shipped-mount-state`](../delegation-and-orchestration/delegation-primitives/07-shipped-mount-state.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `delegation-and-orchestration/primitive-selection/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../delegation-and-orchestration/primitive-selection/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-per-primitive-usage-sentences-from-tool-descriptions`](../delegation-and-orchestration/primitive-selection/01-per-primitive-usage-sentences-from-tool-descriptions.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`02-cross-primitive-routing-and-the-official-upgrade-order`](../delegation-and-orchestration/primitive-selection/02-cross-primitive-routing-and-the-official-upgrade-order.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`03-unspecified-gaps-and-contradictions-in-usage-policy`](../delegation-and-orchestration/primitive-selection/03-unspecified-gaps-and-contradictions-in-usage-policy.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../delegation-and-orchestration/primitive-selection/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-per-primitive-usage-sentences-from-tool-descriptions`](../delegation-and-orchestration/primitive-selection/01-per-primitive-usage-sentences-from-tool-descriptions.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-cross-primitive-routing-and-the-official-upgrade-order`](../delegation-and-orchestration/primitive-selection/02-cross-primitive-routing-and-the-official-upgrade-order.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-unspecified-gaps-and-contradictions-in-usage-policy`](../delegation-and-orchestration/primitive-selection/03-unspecified-gaps-and-contradictions-in-usage-policy.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `delegation-and-orchestration/preset-composition-and-contract-placement/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../delegation-and-orchestration/preset-composition-and-contract-placement/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-channel-capability-differences-and-inheritance`](../delegation-and-orchestration/preset-composition-and-contract-placement/01-channel-capability-differences-and-inheritance.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`02-preset-composition-as-a-static-self-contained-model`](../delegation-and-orchestration/preset-composition-and-contract-placement/02-preset-composition-as-a-static-self-contained-model.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`03-worker-profiles-and-the-only-narrowing-lever`](../delegation-and-orchestration/preset-composition-and-contract-placement/03-worker-profiles-and-the-only-narrowing-lever.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`04-contract-placement-between-policy-and-engine`](../delegation-and-orchestration/preset-composition-and-contract-placement/04-contract-placement-between-policy-and-engine.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`05-ownership-depth-and-notification-channels`](../delegation-and-orchestration/preset-composition-and-contract-placement/05-ownership-depth-and-notification-channels.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`06-depth-concurrency-and-capacity-limits`](../delegation-and-orchestration/preset-composition-and-contract-placement/06-depth-concurrency-and-capacity-limits.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../delegation-and-orchestration/preset-composition-and-contract-placement/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-channel-capability-differences-and-inheritance`](../delegation-and-orchestration/preset-composition-and-contract-placement/01-channel-capability-differences-and-inheritance.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-preset-composition-as-a-static-self-contained-model`](../delegation-and-orchestration/preset-composition-and-contract-placement/02-preset-composition-as-a-static-self-contained-model.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-worker-profiles-and-the-only-narrowing-lever`](../delegation-and-orchestration/preset-composition-and-contract-placement/03-worker-profiles-and-the-only-narrowing-lever.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`04-contract-placement-between-policy-and-engine`](../delegation-and-orchestration/preset-composition-and-contract-placement/04-contract-placement-between-policy-and-engine.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`05-ownership-depth-and-notification-channels`](../delegation-and-orchestration/preset-composition-and-contract-placement/05-ownership-depth-and-notification-channels.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`06-depth-concurrency-and-capacity-limits`](../delegation-and-orchestration/preset-composition-and-contract-placement/06-depth-concurrency-and-capacity-limits.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `delegation-and-orchestration/completion-and-observation/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../delegation-and-orchestration/completion-and-observation/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-acceptance-visibility-quiescence-and-disposal`](../delegation-and-orchestration/completion-and-observation/01-acceptance-visibility-quiescence-and-disposal.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`02-terminal-states-and-bounded-retry-authority`](../delegation-and-orchestration/completion-and-observation/02-terminal-states-and-bounded-retry-authority.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`03-session-lineage-and-agent-incarnation`](../delegation-and-orchestration/completion-and-observation/03-session-lineage-and-agent-incarnation.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`04-persistent-facts-derived-projections-and-live-authority`](../delegation-and-orchestration/completion-and-observation/04-persistent-facts-derived-projections-and-live-authority.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`05-delegation-graph-node-and-edge-projection`](../delegation-and-orchestration/completion-and-observation/05-delegation-graph-node-and-edge-projection.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`06-workflow-reproducibility-cancellation-and-missing-results`](../delegation-and-orchestration/completion-and-observation/06-workflow-reproducibility-cancellation-and-missing-results.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`07-evidence-layers-declaration-mount-mechanism-behaviour`](../delegation-and-orchestration/completion-and-observation/07-evidence-layers-declaration-mount-mechanism-behaviour.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../delegation-and-orchestration/completion-and-observation/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-acceptance-visibility-quiescence-and-disposal`](../delegation-and-orchestration/completion-and-observation/01-acceptance-visibility-quiescence-and-disposal.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-terminal-states-and-bounded-retry-authority`](../delegation-and-orchestration/completion-and-observation/02-terminal-states-and-bounded-retry-authority.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-session-lineage-and-agent-incarnation`](../delegation-and-orchestration/completion-and-observation/03-session-lineage-and-agent-incarnation.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`04-persistent-facts-derived-projections-and-live-authority`](../delegation-and-orchestration/completion-and-observation/04-persistent-facts-derived-projections-and-live-authority.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`05-delegation-graph-node-and-edge-projection`](../delegation-and-orchestration/completion-and-observation/05-delegation-graph-node-and-edge-projection.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`06-workflow-reproducibility-cancellation-and-missing-results`](../delegation-and-orchestration/completion-and-observation/06-workflow-reproducibility-cancellation-and-missing-results.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`07-evidence-layers-declaration-mount-mechanism-behaviour`](../delegation-and-orchestration/completion-and-observation/07-evidence-layers-declaration-mount-mechanism-behaviour.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `delegation-and-orchestration/design-perspectives/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../delegation-and-orchestration/design-perspectives/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-graph-computation-essence-invariant-derivation-and-execution`](../delegation-and-orchestration/design-perspectives/01-graph-computation-essence-invariant-derivation-and-execution.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`02-external-narratives-versus-source-truth`](../delegation-and-orchestration/design-perspectives/02-external-narratives-versus-source-truth.md) | mechanism | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`03-why-primitives-instead-of-a-central-scheduler`](../delegation-and-orchestration/design-perspectives/03-why-primitives-instead-of-a-central-scheduler.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`04-nine-traps-in-delegation-surfaces`](../delegation-and-orchestration/design-perspectives/04-nine-traps-in-delegation-surfaces.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../delegation-and-orchestration/design-perspectives/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-graph-computation-essence-invariant-derivation-and-execution`](../delegation-and-orchestration/design-perspectives/01-graph-computation-essence-invariant-derivation-and-execution.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-external-narratives-versus-source-truth`](../delegation-and-orchestration/design-perspectives/02-external-narratives-versus-source-truth.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-why-primitives-instead-of-a-central-scheduler`](../delegation-and-orchestration/design-perspectives/03-why-primitives-instead-of-a-central-scheduler.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`04-nine-traps-in-delegation-surfaces`](../delegation-and-orchestration/design-perspectives/04-nine-traps-in-delegation-surfaces.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `capability-seams/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../capability-seams/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`core/01-three-roles`](../capability-seams/core/01-three-roles.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`execution/01-bash-execution`](../capability-seams/execution/01-bash-execution.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`subagent/01-subagent-provider`](../capability-seams/subagent/01-subagent-provider.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`core/02-new-seams-remote`](../capability-seams/core/02-new-seams-remote.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`subagent/02-subagent-catalog`](../capability-seams/subagent/02-subagent-catalog.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`integration/01-egress-proxy`](../capability-seams/integration/01-egress-proxy.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`execution/02-native-containment`](../capability-seams/execution/02-native-containment.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`integration/02-external-ecosystem`](../capability-seams/integration/02-external-ecosystem.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`execution/03-ssh-execution`](../capability-seams/execution/03-ssh-execution.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`execution/04-new-execution-surface`](../capability-seams/execution/04-new-execution-surface.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
+| [`00-map`](../capability-seams/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`core/01-three-roles`](../capability-seams/core/01-three-roles.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`execution/01-bash-execution`](../capability-seams/execution/01-bash-execution.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`subagent/01-subagent-provider`](../capability-seams/subagent/01-subagent-provider.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`core/02-new-seams-remote`](../capability-seams/core/02-new-seams-remote.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`subagent/02-subagent-catalog`](../capability-seams/subagent/02-subagent-catalog.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`integration/01-egress-proxy`](../capability-seams/integration/01-egress-proxy.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`execution/02-native-containment`](../capability-seams/execution/02-native-containment.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`integration/02-external-ecosystem`](../capability-seams/integration/02-external-ecosystem.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`execution/03-ssh-execution`](../capability-seams/execution/03-ssh-execution.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`execution/04-new-execution-surface`](../capability-seams/execution/04-new-execution-surface.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `plugin-system/`
 
@@ -278,24 +278,24 @@
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../experimental/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-code-runtime-python`](../experimental/01-code-runtime-python.md) | experiment | 已核验 | 3c8592f541 | 专题声明 |
-| [`02-agent-teams`](../experimental/02-agent-teams.md) | experiment | 已核验 | 3c8592f541 | 专题声明 |
-| [`03-inspector`](../experimental/03-inspector.md) | experiment | 已核验 | 3c8592f541 | 专题声明 |
-| [`04-experimental-package-policy-and-isolation`](../experimental/04-experimental-package-policy-and-isolation.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../experimental/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-code-runtime-python`](../experimental/01-code-runtime-python.md) | experiment | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-agent-teams`](../experimental/02-agent-teams.md) | experiment | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-inspector`](../experimental/03-inspector.md) | experiment | 已核验 | 22a53e17f6 | 页面声明 |
+| [`04-experimental-package-policy-and-isolation`](../experimental/04-experimental-package-policy-and-isolation.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `tools-prompt-llm/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../tools-prompt-llm/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-prompt-section-order-and-prefix-stability`](../tools-prompt-llm/01-prompt-section-order-and-prefix-stability.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`02-tool-pipeline-approval-and-timeouts`](../tools-prompt-llm/02-tool-pipeline-approval-and-timeouts.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`03-system-prompts-as-session-surface-nodes`](../tools-prompt-llm/03-system-prompts-as-session-surface-nodes.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`04-in-history-system-prompt-updates`](../tools-prompt-llm/04-in-history-system-prompt-updates.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`05-streaming-chunks-and-attempt-settlement`](../tools-prompt-llm/05-streaming-chunks-and-attempt-settlement.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`06-file-and-image-content-projection`](../tools-prompt-llm/06-file-and-image-content-projection.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`07-skill-input-lifecycle`](../tools-prompt-llm/07-skill-input-lifecycle.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../tools-prompt-llm/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-prompt-section-order-and-prefix-stability`](../tools-prompt-llm/01-prompt-section-order-and-prefix-stability.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-tool-pipeline-approval-and-timeouts`](../tools-prompt-llm/02-tool-pipeline-approval-and-timeouts.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-system-prompts-as-session-surface-nodes`](../tools-prompt-llm/03-system-prompts-as-session-surface-nodes.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`04-in-history-system-prompt-updates`](../tools-prompt-llm/04-in-history-system-prompt-updates.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`05-streaming-chunks-and-attempt-settlement`](../tools-prompt-llm/05-streaming-chunks-and-attempt-settlement.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`06-file-and-image-content-projection`](../tools-prompt-llm/06-file-and-image-content-projection.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`07-skill-input-lifecycle`](../tools-prompt-llm/07-skill-input-lifecycle.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `surfaces-entrypoints/`
 
@@ -310,65 +310,65 @@
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../test-strategy/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`philosophy/01-dsh-testing-philosophy-and-doctrine`](../test-strategy/philosophy/01-dsh-testing-philosophy-and-doctrine.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`philosophy/02-dsh-testing-tiers-and-selection`](../test-strategy/philosophy/02-dsh-testing-tiers-and-selection.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../test-strategy/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`philosophy/01-dsh-testing-philosophy-and-doctrine`](../test-strategy/philosophy/01-dsh-testing-philosophy-and-doctrine.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`philosophy/02-dsh-testing-tiers-and-selection`](../test-strategy/philosophy/02-dsh-testing-tiers-and-selection.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 | [`execution/03-dsh-testing-asset-census`](../test-strategy/execution/03-dsh-testing-asset-census.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
-| [`execution/04-dsh-testing-anti-omission-mechanisms`](../test-strategy/execution/04-dsh-testing-anti-omission-mechanisms.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`execution/05-dsh-testing-decision-procedure`](../test-strategy/execution/05-dsh-testing-decision-procedure.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`execution/06-dsh-testing-rules-ownership`](../test-strategy/execution/06-dsh-testing-rules-ownership.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`execution/07-dsh-ci-gates-and-reliability`](../test-strategy/execution/07-dsh-ci-gates-and-reliability.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`execution/08-dsh-testing-reliability-and-flake-analysis`](../test-strategy/execution/08-dsh-testing-reliability-and-flake-analysis.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`execution/09-dsh-testing-infrastructure`](../test-strategy/execution/09-dsh-testing-infrastructure.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`mechanisms/10-dsh-snapshot-machinery`](../test-strategy/mechanisms/10-dsh-snapshot-machinery.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`mechanisms/11-dsh-snapshot-external-face`](../test-strategy/mechanisms/11-dsh-snapshot-external-face.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`mechanisms/12-dsh-probe-and-evidence-collection`](../test-strategy/mechanisms/12-dsh-probe-and-evidence-collection.md) | mechanism | 已核验 | 3c8592f541 | 专题声明 |
-| [`plugin-testing/13-dsh-plugin-testing-policy`](../test-strategy/plugin-testing/13-dsh-plugin-testing-policy.md) | playbook | 已核验 | 3c8592f541 | 专题声明 |
-| [`plugin-testing/14-dsh-plugin-testing-playbook`](../test-strategy/plugin-testing/14-dsh-plugin-testing-playbook.md) | playbook | 已核验 | 3c8592f541 | 专题声明 |
-| [`plugin-testing/15-dsh-plugin-testing-contract`](../test-strategy/plugin-testing/15-dsh-plugin-testing-contract.md) | playbook | 已核验 | 3c8592f541 | 页面声明 |
+| [`execution/04-dsh-testing-anti-omission-mechanisms`](../test-strategy/execution/04-dsh-testing-anti-omission-mechanisms.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`execution/05-dsh-testing-decision-procedure`](../test-strategy/execution/05-dsh-testing-decision-procedure.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`execution/06-dsh-testing-rules-ownership`](../test-strategy/execution/06-dsh-testing-rules-ownership.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`execution/07-dsh-ci-gates-and-reliability`](../test-strategy/execution/07-dsh-ci-gates-and-reliability.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`execution/08-dsh-testing-reliability-and-flake-analysis`](../test-strategy/execution/08-dsh-testing-reliability-and-flake-analysis.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`execution/09-dsh-testing-infrastructure`](../test-strategy/execution/09-dsh-testing-infrastructure.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`mechanisms/10-dsh-snapshot-machinery`](../test-strategy/mechanisms/10-dsh-snapshot-machinery.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`mechanisms/11-dsh-snapshot-external-face`](../test-strategy/mechanisms/11-dsh-snapshot-external-face.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`mechanisms/12-dsh-probe-and-evidence-collection`](../test-strategy/mechanisms/12-dsh-probe-and-evidence-collection.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`plugin-testing/13-dsh-plugin-testing-policy`](../test-strategy/plugin-testing/13-dsh-plugin-testing-policy.md) | playbook | 已核验 | 22a53e17f6 | 页面声明 |
+| [`plugin-testing/14-dsh-plugin-testing-playbook`](../test-strategy/plugin-testing/14-dsh-plugin-testing-playbook.md) | playbook | 已核验 | 22a53e17f6 | 页面声明 |
+| [`plugin-testing/15-dsh-plugin-testing-contract`](../test-strategy/plugin-testing/15-dsh-plugin-testing-contract.md) | playbook | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `development-flow/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../development-flow/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`01-lifecycle`](../development-flow/01-lifecycle.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`02-gates`](../development-flow/02-gates.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`03-transitions`](../development-flow/03-transitions.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`04-forgetting`](../development-flow/04-forgetting.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`05-writeback-loop`](../development-flow/05-writeback-loop.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`06-honest-gaps`](../development-flow/06-honest-gaps.md) | analysis | 已核验 | 3c8592f541 | 页面声明 |
-| [`07-naming-and-house-style`](../development-flow/07-naming-and-house-style.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`08-enforcement-sites`](../development-flow/08-enforcement-sites.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`09-agent-note-decision-classification`](../development-flow/09-agent-note-decision-classification.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
-| [`10-gate-admission-and-retirement`](../development-flow/10-gate-admission-and-retirement.md) | mechanism | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../development-flow/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-lifecycle`](../development-flow/01-lifecycle.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-gates`](../development-flow/02-gates.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-transitions`](../development-flow/03-transitions.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`04-forgetting`](../development-flow/04-forgetting.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`05-writeback-loop`](../development-flow/05-writeback-loop.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`06-honest-gaps`](../development-flow/06-honest-gaps.md) | analysis | 已核验 | 22a53e17f6 | 页面声明 |
+| [`07-naming-and-house-style`](../development-flow/07-naming-and-house-style.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`08-enforcement-sites`](../development-flow/08-enforcement-sites.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`09-agent-note-decision-classification`](../development-flow/09-agent-note-decision-classification.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`10-gate-admission-and-retirement`](../development-flow/10-gate-admission-and-retirement.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `harness-idea/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../harness-idea/00-map.md) | map | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`01-role-and-substrate`](../harness-idea/01-role-and-substrate.md) | analysis | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`02-legibility`](../harness-idea/02-legibility.md) | analysis | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`03-paved-road`](../harness-idea/03-paved-road.md) | analysis | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`04-participation-paths`](../harness-idea/04-participation-paths.md) | analysis | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`05-dynamic-legibility`](../harness-idea/05-dynamic-legibility.md) | analysis | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`06-tech-and-language-fit`](../harness-idea/06-tech-and-language-fit.md) | analysis | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`07-boundaries-costs-fit`](../harness-idea/07-boundaries-costs-fit.md) | analysis | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`08-judgement-discipline`](../harness-idea/08-judgement-discipline.md) | analysis | 已核验 | 3c8592f541 | 矩阵沿用 |
-| [`09-feedback-loop`](../harness-idea/09-feedback-loop.md) | analysis | 已核验 | 3c8592f541 | 矩阵沿用 |
+| [`00-map`](../harness-idea/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`01-role-and-substrate`](../harness-idea/01-role-and-substrate.md) | analysis | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-legibility`](../harness-idea/02-legibility.md) | analysis | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-paved-road`](../harness-idea/03-paved-road.md) | analysis | 已核验 | 22a53e17f6 | 页面声明 |
+| [`04-participation-paths`](../harness-idea/04-participation-paths.md) | analysis | 已核验 | 22a53e17f6 | 页面声明 |
+| [`05-dynamic-legibility`](../harness-idea/05-dynamic-legibility.md) | analysis | 已核验 | 22a53e17f6 | 页面声明 |
+| [`06-tech-and-language-fit`](../harness-idea/06-tech-and-language-fit.md) | analysis | 已核验 | 22a53e17f6 | 页面声明 |
+| [`07-boundaries-costs-fit`](../harness-idea/07-boundaries-costs-fit.md) | analysis | 已核验 | 22a53e17f6 | 页面声明 |
+| [`08-judgement-discipline`](../harness-idea/08-judgement-discipline.md) | analysis | 已核验 | 22a53e17f6 | 页面声明 |
+| [`09-feedback-loop`](../harness-idea/09-feedback-loop.md) | analysis | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `canon/`
 
 | 页面 | 角色 | 状态 | 最近核验 | 来源 |
 |---|---|---|---|---|
-| [`00-map`](../canon/00-map.md) | map | 已核验 | 3c8592f541 | 页面声明 |
-| [`GLOSSARY`](../canon/GLOSSARY.md) | analysis | 已核验 | 3c8592f541 | 页面声明 |
-| [`02-judgements`](../canon/02-judgements.md) | analysis | 已核验 | 3c8592f541 | 页面声明 |
-| [`03-retired`](../canon/03-retired.md) | analysis | 已核验 | 3c8592f541 | 页面声明 |
-| [`04-writing`](../canon/04-writing.md) | analysis | 已核验 | 3c8592f541 | 页面声明 |
-| [`10-process`](../canon/10-process.md) | analysis | 已核验 | 3c8592f541 | 页面声明 |
-| [`11-ecosystem`](../canon/11-ecosystem.md) | analysis | 已核验 | 3c8592f541 | 页面声明 |
+| [`00-map`](../canon/00-map.md) | map | 已核验 | 22a53e17f6 | 页面声明 |
+| [`GLOSSARY`](../canon/GLOSSARY.md) | analysis | 已核验 | 22a53e17f6 | 页面声明 |
+| [`02-judgements`](../canon/02-judgements.md) | analysis | 已核验 | 22a53e17f6 | 页面声明 |
+| [`03-retired`](../canon/03-retired.md) | analysis | 已核验 | 22a53e17f6 | 页面声明 |
+| [`04-writing`](../canon/04-writing.md) | analysis | 已核验 | 22a53e17f6 | 页面声明 |
+| [`10-process`](../canon/10-process.md) | analysis | 已核验 | 22a53e17f6 | 页面声明 |
+| [`11-ecosystem`](../canon/11-ecosystem.md) | analysis | 已核验 | 22a53e17f6 | 页面声明 |
 <!-- catalog:coverage:end -->
 
 ## 状态说明

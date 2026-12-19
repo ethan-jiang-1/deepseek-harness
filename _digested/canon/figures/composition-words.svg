@@ -29,7 +29,7 @@
 
   <rect x="510" y="174" width="420" height="92" rx="10" fill="#f3e8ff" stroke="#d8b4fe"/>
   <text x="720" y="200" text-anchor="middle" font-size="13" font-weight="700" fill="#6d28d9">preset</text>
-  <text x="526" y="224" font-size="12" fill="#6d28d9">会话级声明（Standard / PTC / Minimal / Creator）。</text>
+  <text x="526" y="224" font-size="12" fill="#6d28d9">会话级声明（Standard / PTC / Minimal / Creator / Chat）。</text>
   <text x="526" y="244" font-size="12" fill="#7c3aed">preset patch 在声明的 config.plugins 内部做同样操作。</text>
 
   <rect x="510" y="278" width="420" height="92" rx="10" fill="#dcfce7" stroke="#86efac"/>

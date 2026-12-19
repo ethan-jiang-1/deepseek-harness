@@ -6,10 +6,10 @@
 
 | 执法者 | 检查对象 | 时机 | 失败后果 | 由谁配置 |
 | --- | --- | --- | --- | --- |
-| **三个 leaf 门禁** | 活跃区的树形状与正文骨架 | 提交前（`doc-sync`） | 红灯，并指明文件与行 | [`scripts/run-gates.ts:885-887`](../../scripts/run-gates.ts) |
-| **`verify-archived-agent-notes` + lefthook** | 冻结层的封印与三件套 | **`pre-commit` / `pre-merge-commit`** | 提交被拒 | [`lefthook.yml:13-15`](../../lefthook.yml) |
+| **三个 leaf 门禁** | 活跃区的树形状与正文骨架 | 提交前（`doc-sync`） | 红灯，并指明文件与行 | [`scripts/run-gates.ts`](../../scripts/run-gates.ts)（`docSyncLeafGates`） |
+| **`verify-archived-agent-notes` + lefthook** | 冻结层的封印与三件套 | **`pre-commit` / `pre-merge-commit`** | 提交被拒 | [`lefthook.yml`](../../lefthook.yml)（`archived agent notes`） |
 | **`translation-pairing`** | 双语三件套的一致性 | 提交前（`doc-sync`）+ `pre-commit`（仅 staged 记录） | 红灯 | 同上 + `run-gates.ts` |
-| **全仓文本门禁的排除规则** | 「归档文件算不算源散文」 | 提交前（`doc-sync`） | 决定这些门禁查不查归档层 | [`scripts/repo-files.ts:33`](../../scripts/repo-files.ts) |
+| **全仓文本门禁的排除规则** | 「归档文件算不算源散文」 | 提交前（`doc-sync`） | 决定这些门禁查不查归档层 | [`scripts/repo-files.ts`](../../scripts/repo-files.ts)（`isArchivedAgentNotePath`） |
 | **人读的 skill** | 判据、四分法、改写与回写纪律 | 人显式阅读 | 无 | `.agents/skills/dsh-*/SKILL.md` |
 | **PR review** | 「实现落地的 PR 里那篇 proposed 有没有被改写」 | 审阅时 | 要求修改 | [`.agents/skills/dsh-code-review/SKILL.md`](../../.agents/skills/dsh-code-review/SKILL.md) |
 
@@ -60,8 +60,8 @@ export function isArchivedAgentNotePath(path: string): boolean
 | --- | --- | --- |
 | [`scripts/verify-concrete-terms.ts`](../../scripts/verify-concrete-terms.ts) | 排除 | 自己的 `excludedPrefixes` 字面量 |
 | [`scripts/verify-public-repository-links.ts`](../../scripts/verify-public-repository-links.ts) | 排除 | 自己的 `archivedAgentNotePrefix` 字面量 |
-| [`scripts/verify-repository-references.ts`](../../scripts/verify-repository-references.ts) | 排除 | 自己的 `uncheckedPrefixes` 字面量 |
-| [`scripts/verify-no-unknown-casts.ts`](../../scripts/verify-no-unknown-casts.ts) | 排除 | 自己的 `isSource` 谓词里一行字面量 |
+| [`scripts/verify-repository-references.ts`](../../scripts/verify-repository-references.ts) | 排除 | 自己的 `excludedPrefixes` 字面量 |
+| [`scripts/baseline-inventory.ts`](../../scripts/baseline-inventory.ts) | 排除 | 共享 `isInventorySource` 谓词里硬编码 `.agents/notes/archived/`（供 `verify-no-unknown-casts` 等 6 个库存门禁复用） |
 | [`scripts/translation-pairing.ts`](../../scripts/translation-pairing.ts) | 排除 | 自己的 `TRANSLATION_SCOPE_GLOB_EXCLUDES` 与路径谓词，两处 |
 | `lefthook.yml` | 配对门禁排除，归档门禁专门覆盖 | glob |
 

@@ -49,7 +49,7 @@ plan 模式内与 `exit_plan_mode` 互斥（base bundle 的 plan-mode 部署 gui
 
 > "Do not use todo_write to track this planning phase: it tracks implementation after an approved plan, while the plan itself belongs in exit_plan_mode."
 
-—— `packages/bundle/base/cordis.patch.yml:344`
+—— `packages/bundle/base/cordis.patch.yml`（`id: plan-mode` 的 `config.section`）
 
 ### subagent / subagent_fork（有界委派）
 
@@ -67,7 +67,7 @@ plan 模式内与 `exit_plan_mode` 互斥（base bundle 的 plan-mode 部署 gui
 
 —— `packages/subagent/tool-subagent/src/index.ts:118`-`128`；prompt 参数（`packages/subagent/tool-subagent/src/index.ts:125`-`127`）："It already sees this conversation's completed turns, so build on them freely and state only what is new."
 
-`backgroundMode` 配置已不存在。现行语义由 `packages/subagent/subagent` 的统一 activation API 承担：**每次委派都变成一次 managed activation，立即返回 `name`；continuable 由 per-delegation-tool 选择**（base 注释在 `packages/bundle/base/cordis.patch.yml:384`-`385`：「Continuable background children are selected per delegation tool. The separately loaded follow-up tool registers the one global `send_message`.」）。base 组合是 `subagent`（provider spawn）与 `subagent_fork`（provider fork）两行（`:391`-`395`、`:401`-`405`），本地 child 接受后续消息、进程外后端自动报告其单次执行。README 的选择句："Choose fork when the child needs the conversation's completed turns — a follow-up analysis, a review, a continuation. Choose spawn when the child should start clean, or an out-of-process backend when ..."（`packages/subagent/subagent-fork-in-process/README.md:32`）。
+现行语义由 `packages/subagent/subagent` 的统一 activation API 承担：**每次委派都变成一次 managed activation，立即返回 `name`；continuable 由 provider 的 `continuable: true` 声明决定**（base 注释见 `packages/bundle/base/cordis.patch.yml` 的 `id: tool-subagent-control` 附近：「Continuable background children are selected per delegation tool. The separately loaded follow-up tool registers the one global `send_message`.」）。base 组合是 `subagent`（`id: tool-subagent`，provider `spawn`）与 `subagent_fork`（`id: tool-subagent-fork`，provider `fork`）两行，本地 child 接受后续消息、进程外后端自动报告其单次执行。README 的选择句："Choose fork when the child needs the conversation's completed turns — a follow-up analysis, a review, a continuation. Choose spawn when the child should start clean, or an out-of-process backend when ..."（`packages/subagent/subagent-fork-in-process/README.md:32`）。
 
 ### workflow（规模扇出，需用户显式要求）
 
@@ -83,7 +83,7 @@ prompt section（`tool:workflow`）：
 
 —— `packages/workflow/tool-workflow/src/index.ts:329`-`333`
 
-### ralph（fresh-agent 循环，需人类显式要求，默认关闭）
+### ralph（fresh-agent 循环，需人类显式要求，默认不装）
 
 > "Run a foreground fresh-agent Ralph loop toward one immutable objective. **Use only when the direct human explicitly asks for Ralph or fresh-agent iteration.** Each round opens a new child with no parent conversation or prior child session; the shared workspace is long-term memory, and only a bounded structured report crosses rounds. The call returns when a worker reports completion or a concrete blocker, or at the round limit. **Ordinary long-running same-session work belongs to goal tools.**"
 
@@ -107,9 +107,9 @@ prompt section 补充路由："Use same-session goal tools for ordinary long-run
 
 —— `packages/jobs/tool-jobs/src/index.ts:316`-`320`
 
-### schedule（时间平面：wall-clock 提醒）
+### schedule（时间平面：wall-clock 提醒与定时任务）
 
-`schedule_create` 的 description 定义时序语义（"Supply exactly one timing parameter: after_seconds, at, every_seconds, daily, weekly, or cron. …"，`packages/schedule/tool-schedule/src/index.ts`）。组 README 给出形态边界："Due reminders arrive as ordinary follow-up messages in the original conversation, **not email, SMS, or push notifications**."（`packages/schedule/README.md:12`）。schedule **直接进 Web 组合**（`packages/bundle/web-app/cordis.patch.yml:135`-`137` 的服务行与 `:433`-`434` 的 UI 行），不在 optional bundle 清单里；工具包是 `packages/schedule/tool-schedule`。
+`tool-schedule` 注册四个工具（`schedule_create`、`schedule_list`、`schedule_view`、`schedule_edit`）及共享提示段 `tool:schedule`（`MANAGEMENT_AUTHORIZATION`："Only create or modify scheduled tasks at the user's explicit request; prior explicit user authorization for the running scheduled task remains valid."，`packages/schedule/tool-schedule/src/index.ts`）。`schedule_create` 的 description 与 `rrule`/`target` 参数描述定义模型可见的时序与投递边界（"Create a scheduled task. At each occurrence of rrule, prompt is delivered to the target session as a scheduled message from the user. … After downtime, only the latest missed occurrence is delivered. Delivery can repeat after a crash."）。组 README 给出形态边界："Due tasks arrive as ordinary follow-up messages in their target Session, **not email, SMS, or push notifications**."（`packages/schedule/README.md:12`）。schedule 服务与 UI **直接进 Web 组合**（`packages/bundle/web-app/cordis.patch.yml` 的 `id: schedule` 与 `id: ui-schedule`），模型工具由 Web preset 的 `tool-schedule` 行挂载，不在 `OPTIONAL_BUNDLES` 清单里。
 
 ### ask_user_question（人机路由）
 
@@ -119,7 +119,7 @@ prompt section 补充路由："Use same-session goal tools for ordinary long-run
 
 可写接口：`{"questions": [{"id": "scope", "question": "先修哪个范围？", "header": "选择", "options": [{"label": "本专题 (Recommended)", "description": "……"}]}]}`——推荐项放第一并加 "(Recommended)"（`:56`-`58`）；`id` 在回答里回显（`:50`）。
 
-部署侧路由（base bundle plan-mode guidance）："Use ask_user_question only for user-owned choices or material ambiguity that inspection cannot answer. Do not ask the user where code lives or how current behavior works when you can find out."（`packages/bundle/base/cordis.patch.yml:346`）。README："A timeout is never approval."（`packages/interaction/tool-ask-user/README.md:44`）。
+部署侧路由（base bundle plan-mode guidance）："Use ask_user_question only for user-owned choices or material ambiguity that inspection cannot answer. Do not ask the user where code lives or how current behavior works when you can find out."（`packages/bundle/base/cordis.patch.yml`，`id: plan-mode`）。README："A timeout is never approval."（`packages/interaction/tool-ask-user/README.md:44`）。
 
 ### plan mode / exit_plan_mode（审批门）
 
@@ -127,7 +127,7 @@ prompt section 补充路由："Use same-session goal tools for ordinary long-run
 
 —— `packages/plan/plan-mode/src/index.ts:81`-`84`
 
-可写接口：`{"plan": "# 修复计划\n## 步骤\n1. …"}`——`plan` 必须是 `#` 标题开头的 markdown（`:281`），且按部署 guidance 必须是该回复**唯一且最后**的工具调用（`packages/bundle/base/cordis.patch.yml:350`）。
+可写接口：`{"plan": "# 修复计划\n## 步骤\n1. …"}`——`plan` 必须是 `#` 标题开头的 markdown（`:281`），且按部署 guidance 必须是该回复**唯一且最后**的工具调用（`packages/bundle/base/cordis.patch.yml`，`id: plan-mode`）。
 
 README 的选择句："Choose plan mode when the agent should explore and design before executing and you want to approve the plan first. **It does not restrict the agent: every tool stays callable, so use sandbox mode and approval prompts when you need enforced limits. Skip it when the agent should act on your requests immediately, without a planning phase.**"（`packages/plan/plan-mode/README.md:30`-`32`）。
 
@@ -154,8 +154,7 @@ README 的选择句："Choose plan mode when the agent should explore and design
 | 路径 | 一句话 |
 |------|--------|
 | `packages/todo/tool-todo/src/index.ts:45`-`55` | todo_write 边界句与并行/单活动两种 wording |
-| `packages/subagent/tool-subagent/src/index.ts:116`-`140` | fresh/fork 双分支 description 生成 |
-| `packages/subagent/tool-subagent/src/index.ts:365`-`378` | delegation 并发提示 prompt section |
+| `packages/subagent/tool-subagent/src/index.ts` | `providerWording`（fresh/fork 双分支 description）与 `DELEGATION_SECTION` 并发提示 guidance |
 | `packages/workflow/tool-workflow/src/index.ts:158`、`:324`-`330` | workflow description、master convention 注释、`tool:workflow` 节 |
 | `packages/experimental/tool-ralph/src/index.ts:177`-`182`、`:405`-`409` | ralph 边界句与三分路由节 |
 | `packages/goal/tool-goal/src/index.ts:52`-`54`、`:116`-`:123`、`:240`-`:245` | goal 推断语义、guidance 节、update 权限 |
@@ -164,5 +163,5 @@ README 的选择句："Choose plan mode when the agent should explore and design
 | `packages/interaction/tool-ask-user/src/index.ts:31` | ask_user_question 边界句 |
 | `packages/plan/plan-mode/src/index.ts:81`-`84` | exit_plan_mode 边界句 |
 | `packages/team/tool-agent-team/src/index.ts:27`-`33` | `team:policy` 会话级启用段 |
-| `packages/bundle/base/cordis.patch.yml:336`-`350`、`:366`-`405`；`packages/experimental/ralph-bundle/cordis.patch.yml:1`-`16` | plan-mode guidance、team、subagent/fork 组合、ralph 可选 bundle |
+| `packages/bundle/base/cordis.patch.yml`、`packages/experimental/ralph-bundle/cordis.patch.yml` | `id: plan-mode` guidance、`id: agent-team` / `id: tool-agent-team`、`id: tool-subagent*` 组合与 ralph 可选 bundle |
 | `docs/tool-catalog.md` | 生成目录交叉核验 |

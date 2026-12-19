@@ -1,49 +1,49 @@
 # Worker Profiles and the Only Narrowing Lever · worker 组合与唯一的收窄杠杆
 
-> 本页回答：**怎么让子代理比父“更窄”？DSH 给不给 per-agent 的工具白名单？为什么子代理常常拿到父的全部工具？** 通道差异见 [`composition/01`](./01-channel-capability-differences-and-inheritance.md)，preset 是什么见 [`composition/02`](./02-preset-composition-as-a-static-self-contained-model.md)。
+> 本页回答：**怎么让子代理比父“更窄”？DSH 在子代理侧与 preset 侧各自提供了什么工具收窄机制？为什么子代理常常拿到父的全部工具？** 通道差异见 [`composition/01`](./01-channel-capability-differences-and-inheritance.md)，preset 是什么见 [`composition/02`](./02-preset-composition-as-a-static-self-contained-model.md)。
 
-> 源码核验入口：`packages/subagent/tool-subagent/src/preset-selection.ts` 与 `src/index.ts`、`packages/subagent/subagent/src/{child-agent,manager,descriptor,depth}.ts`、`packages/preset/agent-preset-registry/src/{index,definition}.ts`、`packages/core/tools/src/index.ts`。
+> 源码核验入口：`packages/subagent/tool-subagent/src/preset-selection.ts` 与 `src/index.ts`、`packages/subagent/subagent/src/{child-agent,manager,descriptor,depth}.ts`、`packages/preset/agent-preset-registry/src/{index,definition}.ts`、`packages/core/tools/src/index.ts`、`packages/core/tool-registry-native/src/index.ts`、`packages/bundle/web-app/presets/chat.patch.yml`、`packages/bundle/web-app/cua.patch.yml`。
 
 ## 读完你能回答
 
 - 子代理为什么默认拿到父的全部工具？
-- DSH 给不给 per-agent 的工具白名单，为什么？
+- 委派侧（per-child）与 preset 侧（`tool-registry-native` `allow`）在工具收窄上有什么区别？
 - 省略 `agent_preset` 到底等于什么？
 
 ## 心智模型
 
-核心判断：**收窄不是过滤工具，是换一个更薄的 preset。**
+核心判断：**子代理收窄靠换一个更薄的 preset；preset 内部还可用 `tool-registry-native` 的 `allow` 根白名单截断宿主与其他插件漏入的工具。**
 
 - 省略 preset = 加入父当前修订：工具面与父相同。
-- 没有 `toolFilter` / `allowedTools`；`persona` / `toolFilter` 配置已退役，加载即报迁移错误。
-- 要更窄：先把 leaf 需要的那几行做成一份 preset，再让 spawn 行指向它。
+- 委派工具侧没有 per-child `toolFilter` / `allowedTools`；`tool-subagent` 的 `persona` / `toolFilter` 配置已退役，加载即报迁移错误。
+- preset 内部挂载 `@deepseek-ai/dsh-tool-registry-native` 并设 `config.allow?: string[]` 时，可把该 preset 可见及可调用的工具限制在白名单内（shipped `chat` 预设即配置 `allow: [web_search, web_fetch]`）。
 
 ## 一句话
 
-DSH 里把子代理收窄的**唯一现役杠杆**是：让它是 spawn，并给它钉一个薄 preset。省略 `agentPreset` 的子代理不是“权限更少的 worker”，而是**加入父当前那一代 preset 的新成员**——工具面与父相同。没有 per-agent 的工具允许列表；工具侧的 `persona`/`toolFilter` 配置已退役，加载即报迁移错误；描述符里的历史 `toolFilter` 只在冷恢复时重放。
+DSH 里把子代理收窄的**唯一跨代杠杆**是：让它是 spawn，并给它钉一个薄 preset。省略 `agentPreset` 的子代理不是“权限更少的 worker”，而是**加入父当前那一代 preset 的新成员**——工具面与父相同。委派侧没有 per-child 的工具过滤（`tool-subagent` 的 `persona`/`toolFilter` 配置已退役，加载即报迁移错误；描述符里的历史 `toolFilter` 只在冷恢复时重放）；但在**preset 自身内部**，`@deepseek-ai/dsh-tool-registry-native` 现支持 `config.allow?: string[]` 白名单，既用于构建薄 preset，也被 shipped `chat` 预设用来隔离默认启用的宿主/可选插件工具。
 
-![唯一收窄杠杆：spawn + 薄 preset；fork / workflow / team 无法按子代收窄](./figures/narrowing-lever.svg)
+![唯一跨代收窄杠杆：spawn + 薄 preset；preset 内可用 tool-registry-native allow 收窄](./figures/narrowing-lever.svg)
 
 ## 机制：省略 = 加入父修订
 
 | 事实 | 证据 |
 |---|---|
-| `agentPreset` 省略时，本地子代理**加入父当前的 preset 修订**（引用同一条目，不复制 YAML） | `packages/subagent/subagent/README.md:65`；`manager.ts:842`；`child-agent.ts:201`；`agent-preset-registry/src/index.ts:292`-`310` |
-| 显式给 id（哪怕等于父的 id）会挂载**当前可用修订**，不是父那一代 | `packages/subagent/subagent/README.md:65` |
-| 子会话把继承到的 preset id 写进 header | `child-agent.ts:142`-`145`；`manager.ts:392` |
-| 子代理的工具面 = 组合完成后注册进该 scope 的工具；与父共用同一修订意味着同一份工具行 | `child-agent.ts:187`-`203`；`applyChildOverrides` 只加 delegation context / persona / 历史 toolFilter |
+| `agentPreset` 省略时，本地子代理**加入父当前的 preset 修订**（引用同一条目，不复制 YAML） | `packages/subagent/subagent/README.md`；`manager.ts`（`materializeTracked`）；`child-agent.ts`（`applyChildComposition`）；`agent-preset-registry/src/index.ts`（`composeFrom`） |
+| 显式给 id（哪怕等于父的 id）会挂载**当前可用修订**，不是父那一代 | `packages/subagent/subagent/README.md:76` |
+| 子会话把继承到的 preset id 写进 header | `child-agent.ts`（`childSessionMeta`）；`manager.ts`（`startLocalNamed`） |
+| 子代理的工具面 = 组合完成后注册进该 scope 并经其最近 tool root（如 `tool-registry-native`）过滤的工具；与父共用同一修订意味着同一份工具面 | `child-agent.ts`（`applyChildComposition`）；`packages/core/tool-registry-native/src/index.ts` |
 
-## 为什么没有“工具白名单”
+## 收窄开关在哪里：per-child vs preset 根白名单
 
 | 你可能会找的开关 | 现状 |
 |---|---|
-| `tool-subagent` 的 `toolFilter` / `persona` 配置 | **已退役**：加载时抛 `no longer supported; configure persona and tool plugins in an Agent Preset and select it with agentPreset (spawn only)`（`tool-subagent/src/index.ts:150`-`154`） |
-| preset 定义里的工具过滤字段 | 不存在；定义字段只有 `id/name/description/order/plugins`（`agent-preset-registry/src/definition.ts:5`-`11`） |
-| per-agent 的 `allowedTools` / allowlist | `packages/preset`、`packages/core/agent` 中无此字段（搜索范围：`toolFilter`、`allowedTools`、`allowlist`） |
-| 低层 `ctx.tools.restrict({ allow, deny })` | 存在，但只能绑在**紧作用域**上调用。树内生产调用点有两个：子代理冷恢复重放历史 toolFilter（`child-agent.ts:160`-`163`、`:218`）与 browser-use 的 MCP 掩码（`packages/experimental/browser-use-runtime/src/mcp.ts:121`）；过滤结构见 `core/tools/src/contracts.ts:395`、`core/tools/src/index.ts:162`-`189` |
+| `tool-subagent` 的 `toolFilter` / `persona` 配置 | **已退役**：加载时抛 `no longer supported; configure persona and tool plugins in an Agent Preset and select it with agentPreset (spawn only)`（`tool-subagent/src/index.ts`） |
+| `AgentPresetDefinition` 顶层的工具过滤字段 | 不存在；定义字段只有 `id/name/description/order/plugins`（`agent-preset-registry/src/definition.ts:5`-`11`） |
+| **preset 根白名单：`tool-registry-native` 的 `config.allow`** | **已支持且用于 shipped 预设**：`packages/core/tool-registry-native/src/index.ts` 的 `Config.allow?: string[]` 同时过滤 `get()` 与 `getAll()`（省略 = 放行全部可见工具；`[]` = 不提供任何工具；调用白名单外名称报 `UNKNOWN_TOOL`）。shipped `chat` 预设（`packages/bundle/web-app/presets/chat.patch.yml` 及 `sdk-preset` 同名生成文件）即配置 `allow: [web_search, web_fetch]` 并搭配 `optional-working-directory-context`（`required: false`）与 `persona.includeRuntimeContext: false`，防止默认开启的 Computer Use（`ui-cua`，`packages/bundle/web-app/cua.patch.yml`，macOS / Windows 默认启用并默认提供内置 `computer-use` skill）或 worktree 等宿主/可选插件把工具漏进 Chat |
+| 低层 `ctx.tools.restrict({ allow, deny })` | 存在，但只能绑在**紧作用域**上调用。树内生产调用点包括子代理冷恢复重放历史 `toolFilter`（`child-agent.ts` 的 `applyChildOverrides`）与 browser-use 的 MCP 掩码（`packages/experimental/browser-use-runtime/src/mcp.ts`）；过滤结构见 `core/tools/src/contracts.ts`、`core/tools/src/index.ts` |
 | 隐藏内部 preset | 没有 hidden 标志；`AgentPresetRow` 只有 `id/isDefault/name/description/broken`（`agent-preset-registry/src/types.ts:8`-`19`） |
 
-所以“worker”在 DSH 里不是一个内建类型，而是一种**组合技法**：把 leaf 需要的那几行单独做成一个 preset，然后让 spawn 行的 `agentPreset` 指向它。
+所以“worker”在 DSH 里不是一个内建类型，而是一种**组合技法**：把 leaf 需要的那几行单独做成一个 preset（需要防宿主级插件工具漏入时，在该 preset 内额外挂载带 `allow` 白名单的 `tool-registry-native`），然后让 spawn 行的 `agentPreset` 指向它。
 
 ## 升级口：默认最窄，显式放宽
 
@@ -88,7 +88,7 @@ DSH 里把子代理收窄的**唯一现役杠杆**是：让它是 spawn，并给
 
 | 你以为 | 实际上 |
 |---|---|
-| 可以给子代理一个工具白名单 | 没有 per-agent allowlist；低层 `tools.restrict` 只在紧作用域里由生产代码调用 |
+| 可以在委派调用或 `tool-subagent` 行上配 per-child 工具白名单 | 委派侧没有 per-child 白名单（`toolFilter` 已退役）；要收窄须给 spawn 绑定一个薄 preset，而在 preset 内部可通过 `tool-registry-native` 的 `config.allow` 过滤该 preset 的可见工具（如 shipped `chat` 预设） |
 | `toolFilter` / `persona` 还能配 | 已退役，加载即报错；历史 descriptor 只在冷恢复时重放 |
 | 省略 preset 会得到一个最小代理 | 等于角色克隆：加入父的当前修订 |
 | 显式给 id 会跟随父的修订 | 挂的是当前可用修订 |
@@ -102,10 +102,12 @@ DSH 里把子代理收窄的**唯一现役杠杆**是：让它是 spawn，并给
 
 | 路径 | 一句话 |
 |------|--------|
-| `packages/subagent/tool-subagent/src/preset-selection.ts:5`-`72` | 默认/枚举/校验/provider 拒绝/模型措辞 |
-| `packages/subagent/tool-subagent/src/index.ts:99`-`101`、`:150`-`161` | Config schema、退役字段、maxDepth 校验（`provider-managed` 语义） |
-| `packages/subagent/subagent/src/child-agent.ts:135`-`164`、`:187`-`219` | 子会话 header、加入父修订、覆盖顺序 |
-| `packages/subagent/subagent/src/manager.ts:392`、`:829`-`842` | 组合选择与子会话 meta |
-| `packages/preset/agent-preset-registry/src/index.ts:292`-`310` | 加入父保留的修订 |
-| `packages/preset/agent-preset-registry/src/definition.ts:5`-`11` | 没有工具过滤/继承字段 |
-| `packages/core/tools/src/contracts.ts:395`、`packages/core/tools/src/index.ts:162`-`189` | `ToolRestriction` 与 scoped `restrict()` |
+| `packages/subagent/tool-subagent/src/preset-selection.ts` | 默认/枚举/校验/provider 拒绝/模型措辞 |
+| `packages/subagent/tool-subagent/src/index.ts` | Config schema、退役字段、`maxDepth` 校验（`provider-managed` 语义） |
+| `packages/subagent/subagent/src/child-agent.ts` | `childSessionMeta`、`applyChildComposition`（加入父修订）、覆盖顺序 |
+| `packages/subagent/subagent/src/manager.ts` | `startLocalNamed` / `materializeTracked` 的组合选择与子会话 meta |
+| `packages/preset/agent-preset-registry/src/index.ts` | `composeFrom`：加入父保留的修订 |
+| `packages/preset/agent-preset-registry/src/definition.ts:5`-`11` | `AgentPresetDefinition` 顶层没有工具过滤/继承字段 |
+| `packages/core/tool-registry-native/src/index.ts` | `Config.allow?: string[]`：preset/scope 级原生根注册表白名单过滤 |
+| `packages/bundle/web-app/presets/chat.patch.yml`、`packages/bundle/web-app/cua.patch.yml` | shipped `chat` 预设的 `allow: [web_search, web_fetch]` 与 `optional-working-directory-context`（`required: false`），隔离默认开启的 `ui-cua` 等插件工具 |
+| `packages/core/tools/src/contracts.ts`、`packages/core/tools/src/index.ts` | `ToolRestriction` 与 scoped `restrict()` |

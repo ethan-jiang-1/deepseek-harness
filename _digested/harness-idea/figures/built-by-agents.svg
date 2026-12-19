@@ -47,5 +47,5 @@
   <text x="60" y="356" font-size="11" fill="#555">“This codebase is developed primarily by coding agents. Agents follow enforced gates far</text>
   <text x="60" y="374" font-size="11" fill="#555">more reliably than prose conventions, and ‘a lot of work’ is not a cost argument when</text>
   <text x="60" y="392" font-size="11" fill="#555">agents do the labor.” —— 2026-06-11 quality-gates</text>
-  <text x="60" y="412" font-size="12" fill="#555">「推荐用 agent 探索代码库」（docs/architecture.md）是事后注脚，不是设计源头。</text>
+  <text x="60" y="412" font-size="12" fill="#555">早期 docs/architecture.md 的探索推荐句已撤下，设计源头仍是 production 自述。</text>
 </svg>

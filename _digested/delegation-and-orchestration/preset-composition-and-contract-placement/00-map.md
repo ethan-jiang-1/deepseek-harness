@@ -9,7 +9,7 @@
 ## 四个问题
 
 1. **能力面从哪来？** 委派通道决定子代拿到什么组合：只有 spawn 能钉独立 preset，fork / workflow / team 从父组合克隆（[`01`](./01-channel-capability-differences-and-inheritance.md)）。
-2. **怎么收窄？** 唯一的现役杠杆是给 spawn 行钉一个薄 preset；没有 per-agent 工具白名单（[`03`](./03-worker-profiles-and-the-only-narrowing-lever.md)）。
+2. **怎么收窄？** 收窄子代理的现役杠杆是给 spawn 行钉一个薄 preset（没有 per-child 工具白名单）；在 preset 自身内部，可通过 `tool-registry-native` 的 `allow` 白名单限制可见工具（如 shipped `chat` 预设）（[`03`](./03-worker-profiles-and-the-only-narrowing-lever.md)）。
 3. **规则放哪？** 政策与引擎事实是两种生命周期，载体与作用域不同；docs 不是模型面（[`04`](./04-contract-placement-between-policy-and-engine.md)）。
 4. **叠加后怎么算？** 深度是绝对量、通知有四条通道、收尾有严格顺序（[`05`](./05-ownership-depth-and-notification-channels.md)、[`06`](./06-depth-concurrency-and-capacity-limits.md)）。
 

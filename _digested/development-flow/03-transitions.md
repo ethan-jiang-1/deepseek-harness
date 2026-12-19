@@ -40,14 +40,16 @@ README 的定义只有一句：
 
 ### 顺带一条：rejected 不是垃圾桶
 
-[`dsh-archive-agent-notes`](../../.agents/skills/dsh-archive-agent-notes/SKILL.md) 给出的保留条件是「only when the losing proposal remains a tempting, meaningful mistake and the note explains why it loses」。八篇留存样本在基线下的分布很说明问题：
+[`dsh-archive-agent-notes`](../../.agents/skills/dsh-archive-agent-notes/SKILL.md) 给出的保留条件是「only when the losing proposal remains a tempting, meaningful mistake and the note explains why it loses」。十篇留存样本分布在四个 class 中，分布很说明问题：
 
 | class | rejected 篇数 | 例子 |
 | --- | ---: | --- |
-| `simplification` | 7 | `fold-compaction-package-split`（拆开的冲动仍在）、`truncate-interrupted-turns`、`fold-session-persistence-interface` |
-| `architecture` | 1 | `typed-event-schemas` |
+| `simplification` | 7 | `fold-compaction-package-split`（拆开的冲动仍在）、`truncate-interrupted-turns`、`drop-durable-step-boundaries` |
+| `architecture` | 1 | `logical-session-storage-rebuild` |
+| `feature` | 1 | `interactive-side-sessions` |
+| `process` | 1 | `api-extractor-reports` |
 
-七比一的倾斜不是巧合：**「删掉 X」是最容易反复重提的诱惑**，所以 rejection 在这里的寿命最长。
+10 篇中有 7 篇落在 `simplification`，这种倾斜不是巧合：**「删掉或合并 X」是最容易反复重提的诱惑**，所以 rejection 在这里的寿命最长。
 
 ## 边二：proposed → implemented（改写纪律）
 

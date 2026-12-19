@@ -12,11 +12,11 @@
 
 ## 心智模型
 
-一句话：**收尾是顺序问题：先收下游，再报结算，最后放所有权。**
+一句话：**收尾是顺序问题：先清理句柄与槽位，再向父发结算通知，最后发射 `subagent/end` 与兑现 result；跨原语则先收下游再终结上层目标。**
 
-- 父在 owned children 非空时不能被结算（holdOwnership）。
-- 结算通知先于所有权释放（`releaseSlot → notifySettlement → releaseOwnership`）。
-- 收尾清单的顺序，就是这三步的展开。
+- 单个 child 自然结算看自身空闲与空 inbox（`watchLocalSettlement`），其创建后代独立继续运行；根级整树等待与停机由 `waitForTreeWork(root)` 与 `drainDescendants([root])` 统一收口。
+- `finishDisposal` 固定顺序：处置句柄 → 移除驻留表并 `releaseSlot` → `notifySettlement` → 发射 `subagent/end` → resolve/reject `result`。
+- 跨原语收尾清单的顺序，就是按通知通道与工具禁用边界的展开。
 
 ## 为什么是这个形状：设计考量
 
@@ -72,7 +72,7 @@
 1. **goal complete 前收 job**（模式 B 的顺序纪律）；
 2. **最终答案前收 job**（tool:jobs 原文，对一切 final answer 生效，[`selection/01`](../primitive-selection/01-per-primitive-usage-sentences-from-tool-descriptions.md)）；
 3. **Lead 必须等 required teammates 才能给最终答案**（`team:policy`，[`primitives/06`](../delegation-primitives/06-persistent-teams-with-a-shared-task-board.md)）；
-4. **plan → todo 的顺序**：plan 模式内不用 todo_write（计划本身属于 `exit_plan_mode`）；批准后的**实施**才用 todo 跟踪（`packages/bundle/base/cordis.patch.yml:344`）；
+4. **plan → todo 的顺序**：plan 模式内不用 todo_write（计划本身属于 `exit_plan_mode`）；批准后的**实施**才用 todo 跟踪（`packages/bundle/base/cordis.patch.yml` 的 `id: plan-mode`）；
 5. **`wait_agent` 唤醒条件与 re-list 纪律**：只有 `send_message`、child settle notice 或用户 steer 会结束 `wait_agent`（`team_task_*` 变更不会），醒后重读 `list_agents` 与任务板；**`send_message` 成功即持久勿重发**（[`primitives/06`](../delegation-primitives/06-persistent-teams-with-a-shared-task-board.md)）；
 6. **KV 前缀经济**：fork 不选模型（保前缀）；组合链上保持 child 的 provider/model 与前缀稳定（persona/toolFilter 只作为历史描述符字段存在，不是现役配置面，见 [`composition/03`](./03-worker-profiles-and-the-only-narrowing-lever.md)）。
 
@@ -80,8 +80,8 @@
 
 | 你以为 | 实际上 |
 |---|---|
-| 父 idle 就会被结算 | 有 owned children 时被 hold，不能结算 |
-| 通知在所有权释放之后发 | 通知先于释放 |
+| 处置单个中间 child 会级联停掉它的所有后代 | 创建后代独立运行；停整棵树需由宿主对精确树根调用 `drainDescendants([root])` |
+| 结算通知在 `subagent/end` 与 `result` 之后发 | `finishDisposal` 先发 `notifySettlement`，再发射 `subagent/end` 并 resolve `result` |
 | 收尾顺序无关 | 顺序决定会不会丢通知或丢结果 |
 | 组合只影响工具数量 | 它同时改变所有权、通知与收尾 |
 
@@ -93,8 +93,8 @@
 | `packages/goal/tool-goal/src/wrapup.ts:27`、`:37` | 收尾纪律①：终结后 wrapup 禁再调工具 |
 | `packages/jobs/tool-jobs/src/index.ts:316`-`320` | 收尾纪律②：最终答案前收 job |
 | `packages/todo/tool-todo/README.md:36` | todo 并行开关的组合理由 |
-| `packages/bundle/base/cordis.patch.yml:344` | plan 与 todo 的顺序纪律 |
-| `packages/subagent/subagent/src/manager.ts:1119`-`1135` | 结算通知的三种投递（queue/steer/inject）与公告门 |
+| `packages/bundle/base/cordis.patch.yml` | `id: plan-mode`：plan 与 todo 的顺序纪律 |
+| `packages/subagent/subagent/src/manager.ts` | `notifySettlement`（queue/steer/inject 三态投递）、`finishDisposal` 与 `drainDescendants` |
 | `packages/subagent/subagent/src/types.ts:45` | `delivery: parent \| caller` 的语义差异 |
 | `packages/subagent/tool-subagent-control/src/index.ts:43`-`84` | `send_message` 返回投递确认，不是回答 |
 | 本组 `primitives/01`-`06` 与 `composition/03` 各页 | 模式支撑事实的全部出处（页内已带 path:line） |

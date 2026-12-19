@@ -51,7 +51,7 @@ jobs 不是某个工具的私有功能，而是一个**抽象服务合同**（`p
 | pwsh | 同构（`packages/shell/tool-pwsh/src/index.ts:44` 的 `JobKindMap`） | 同上 |
 | subagent | — | **不再是 job producer**：统一 activation 生命周期后，每次委派立即返回 child id，前台 run 与 jobs 的 `jobs.start({kind:'subagent'})` 分支已移除（[`02`](./02-bounded-delegation-with-fresh-and-forked-subagents.md)）；要后台化请用 `job_*` 之外的 delegation 语义 |
 | workflow | `workflow`（[`01`](./01-scripted-workflow-and-sandboxed-fan-out.md)：`JobKindMap` 声明合并 + mirror 写 ring） | `run_in_background` 参数 |
-| terminal | `pty-send`（`packages/experimental/tool-terminal/src/index.ts:251`-`:263`） | `run_in_background` 参数 |
+| terminal | `pty-send`（服务与后端位于 `packages/terminal/` 组，模型工具与后台发送在 `packages/experimental/tool-terminal/src/index.ts` 的 `execute`，随可选 `terminal-bundle` 挂载） | `run_in_background` 参数 |
 
 kind 都经 `JobKindMap` **声明合并**注册——加一个 producer 不改 registry。上表列出当前四类 shipped producer（bash / pwsh / workflow / terminal）；subagent 已退出 jobs 平面，其结算通知走 subagent 自己的通道，不借 jobs 通知模板。其他插件也可以通过同一声明合并与 `jobs.start()` 接入。**controller 是启动的闸门**（`packages/jobs/jobs/README.md:40`-`42`）：producer 只能在"有服务该 owner 的 controller 在场"时启动（加载 `tool-jobs` 即挂上一个）；没有 controller 的组合 `start()` 直接失败并**点名缺失的组件**——绝不启动一个 agent 永远收不回也停不掉的工作。
 
@@ -74,28 +74,26 @@ kind 都经 `JobKindMap` **声明合并**注册——加一个 producer 不改 r
 
 形态与持久性（`packages/schedule/schedule/README.md:12`、`packages/schedule/README.md:12`）：
 
-- due reminder = **原会话里的普通 follow-up message**——不是邮件、短信、推送；
-- 任务**跨 Host 重启保留**；**到期交付时 Host 会冷恢复对应 Session**；一次交付只在 Session 确认 `session/flush` 后才 commit——这就是工具描述里 "Delivery can repeat after crash" 的根源（崩溃后重投）；
+- due task = **目标会话里的普通 follow-up message**——不是邮件、短信、推送；可投递到当前会话（`this_session` / `session`）、首次投递时创建并复用的会话（`new_once`），或每次投递新建独立会话（`new`）；
+- 任务**跨 Host 重启保留**；**到期交付时 Host 会冷恢复或按目标创建对应 Session**；一次交付只在 Session 确认 `session/flush` 后才 commit——这就是工具描述里 "Delivery can repeat after a crash." 的根源（崩溃后重投）；
 - catch-up 规则：recurring 任务停机后**只交付最新一次错过的发生**。
 
-六种时序选择器（`packages/schedule/schedule/README.md:30`-`38` 的表）：`after_seconds`（正安全整数延迟）/ `at`（严格未来绝对时刻，显式时区）/ `every_seconds`（固定间隔 **≥60s**，对齐创建时刻）/ `daily` / `weekly`（ISO 星期 1-7）/ `cron`（**五字段 Vixie**，显式 IANA zone）。官方示例逐字（创建 = `title` + `prompt` + **恰好一个**选择器）：
+模型侧工具与服务层时序（`packages/schedule/tool-schedule/src/index.ts`、`packages/schedule/schedule/README.md`）：
+
+- 模型侧注册四个工具：`schedule_create`、`schedule_list`、`schedule_view`、`schedule_edit`（并共享 `tool:schedule` 提示段，要求仅在用户明确要求时创建或修改）；
+- `schedule_create` 仅接收 RFC 5545 子集 `rrule`（一行 `DTSTART` + `\n` + 一行 `RRULE`，含 `Z` 或 `TZID` IANA 时区；单次提醒用 `RRULE:FREQ=DAILY;COUNT=1`）与投递目标 `target`（`this_session` / `new_once` / `new`）；Host 服务层 `ctx.schedule.create` 与持久化存储同时保留全部七种 timing kind（`after`/`at`/`every`/`daily`/`weekly`/`cron`/`rrule`），Web Custom 编辑器同时接受五字段 Cron 与 RRULE；
 
 ```json
-{"prompt":"Check the build","title":"Build check","after_seconds":600}
-{"prompt":"Review the release","title":"Release review","at":"2099-01-01T09:00:00+08:00"}
-{"prompt":"Check the queue","title":"Queue check","every_seconds":300}
-{"prompt":"Review today's tasks","title":"Daily review","daily":{"time":"23:00:00","time_zone":"Asia/Shanghai"}}
-{"prompt":"Review the week","title":"Weekly review","weekly":{"time":"09:00:00","time_zone":"Asia/Shanghai","weekdays":[1,3]}}
-{"prompt":"Check the deploy","title":"Deploy check","cron":{"expression":"*/15 9-17 * * 1-5","time_zone":"Asia/Shanghai"}}
+{"title":"Deploy check","prompt":"Check the deployment.","rrule":"DTSTART;TZID=Asia/Shanghai:20990101T090000\nRRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR","target":"new_once"}
 ```
 
-`update` 的可写形态是 **complete-record CAS**：`{sessionId, id, expected: <编辑前完整记录>, title?, prompt?, change?}`——`change` 是判别联合（`at`/`every`/`daily`/`weekly`/`cron`），可跨 kind；等价归一化规则是 no-op。DST 规则：本地不存在的时刻跳过、重叠取更早且每天只一次；`every_seconds: 86400` 是固定间隔，不等于 daily 的 wall-clock 语义。`title` 必填（trim 后非空、≤120 字符、**从不从 instruction 派生**）。
+- `schedule_edit` 通过 `action: "update" | "delete"` 与可选 `expectedUpdatedAt` 乐观锁更新、暂停/恢复或删除任务（并发冲突返回 `schedule_conflict` 而不覆写）；等价编辑保留既有发生时刻；DST 规则为跳过不存在的本地时刻、重叠时刻取更早且仅执行一次；`title` 必填（trim 后非空、≤120 字符）。
 
-绑定与操作边界（`packages/schedule/schedule/README.md:47`-`:49`、`:55`）：reminder 绑定**创建它的 Agent Session**；`schedule_list` 只返 active；这些操作**不激活任何 Agent、不读 Session 日志**；显式删除 = 停未来交付 + 删任务行 + 删交付记录，**已进队列的消息不撤回**。更新保留 id、绑定、状态与历史，冲突返回 `schedule_conflict` 而不覆写。
+归属与操作边界（`packages/schedule/schedule/README.md`、`packages/schedule/tool-schedule/src/index.ts`）：任务属于 Host 而非单个 Session（`schedule_list` 列出全 Host 任务，可按 `active` 过滤与分页；`schedule_view` / `schedule_list` **不激活任何 Agent、不读 Session 日志**）；模型工具层拒绝 delegated subagent 调用（`delegationDepthOf(agent) > 0` 返回 `subagent_session`）；显式删除 = 停未来交付 + 删任务行 + 删交付记录，**已进队列的消息不撤回**。
 
-**与 Session 归档互锁**（`packages/schedule/schedule/README.md:49`）：有 active reminder 的 Session **归档被拒**，直到它们停止；选择停止 = 删除全部 active reminder；unarchive 不复活它们。
+**与 Session 归档互锁**（`packages/schedule/schedule/README.md:185`）：有 active 任务指向某 `session` 或已预留 `new_once` 目标时，该 Session 的归档会报告并受准入约束；选择停止 = 批量删除指向该 Session 的 active 任务，unarchive 不复活它们。
 
-**启用面**（`packages/schedule/schedule/README.md:26`；`packages/bundle/web-app/cordis.patch.yml:135`-`137`、`:433`-`434`）：schedule **直接进 Web 组合**——`id: schedule` 服务行与 `id: ui-schedule` 客户端行都在 web-app bundle 里（当前树没有 `experimental/schedule-bundle`）；新工具包 `packages/schedule/tool-schedule` 提供 `schedule_create`/`schedule_list`/`schedule_delete`/`schedule_update`。`Config` 里 `deliveryHistoryDays` 默认 30、`deliveryHistoryRecords` 默认 200；**headless/SDK-only 组合不能单独挂 schedule**——交付依赖 Host Web Session controller 与 Session 持久化后端。
+**启用面**（`packages/schedule/schedule/README.md`、`packages/bundle/web-app/cordis.patch.yml` 的 `id: schedule` 与 `id: ui-schedule`）：schedule 服务与 UI **直接进 Web 组合**（历史 `experimental/schedule-bundle` 已列入 `RETIRED_BUNDLES`），模型侧 `tool-schedule` 由 `standard`/`cordis`/`ptc` 等 Web preset 挂载；`Config` 里 `deliveryHistoryDays` 默认 30、`deliveryHistoryRecords` 默认 200、`newSessionIntervalSeconds` 默认 60；**headless/SDK-only 组合不能单独挂 schedule**——交付依赖 Host Session 解析/创建提供方与 Session 持久化后端。
 
 ## jobs 与 schedule 与 goal：三个正交平面
 
@@ -126,7 +124,7 @@ kind 都经 `JobKindMap` **声明合并**注册——加一个 producer 不改 r
 | `packages/jobs/tool-jobs/README.md:40`-`57` | 通知经济学、maxConsecutiveWakes、wait clamp、配置表 |
 | `packages/jobs/tool-jobs/src/index.ts:316`-`320` | `tool:jobs` 跟踪纪律 prompt 节 |
 | `packages/shell/tool-bash/src/index.ts`、`:509` | bash producer：kind 'bash' 与后台启动 |
-| `packages/schedule/schedule/README.md` | 六选择器/DST/CAS update/归档互锁/启用面 |
-| `packages/schedule/tool-schedule/src/index.ts:185`-`199`、`:454`-`:520` | 四个工具的模型可见描述 |
-| `packages/schedule/README.md:12` | 「follow-up message，不是通知推送」形态边界 |
-| `packages/util/official-bundles/src/bundles.ts:56`-`73` | `OPTIONAL_BUNDLES` 成员：**不含 schedule**——schedule 已改为直接进 Web 组合 |
+| `packages/schedule/schedule/README.md` | 七种服务层 timing / 投递目标 / 归档互锁 / 启用面 |
+| `packages/schedule/tool-schedule/src/index.ts` | 四个模型工具（`schedule_create` / `schedule_list` / `schedule_view` / `schedule_edit`）、`rrule` 与 `target` 参数、`tool:schedule` 提示段 |
+| `packages/schedule/README.md:12` | 「ordinary follow-up messages in their target Session, not email, SMS, or push notifications」形态边界 |
+| `packages/util/official-bundles/src/bundles.ts` | `OPTIONAL_BUNDLES` 与 `RETIRED_BUNDLES`（schedule 已改为直接进 Web 组合） |

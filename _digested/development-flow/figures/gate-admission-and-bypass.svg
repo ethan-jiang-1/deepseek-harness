@@ -76,7 +76,7 @@
     <text x="798" y="176" font-size="12.5" font-weight="700" fill="#065f46">入口已锁死（改动配置或新增存量必红）</text>
     <text x="798" y="198" font-size="11.5" fill="#334155">• 规则指纹：合并规范化后比对 SHA-256</text>
     <text x="798" y="216" font-size="11.5" fill="#475569">  （注：ignorePatterns / plugins 不在哈希内）</text>
-    <text x="798" y="236" font-size="11.5" fill="#334155">• as unknown 棘轮：AST token 哈希只减不增</text>
+    <text x="798" y="236" font-size="11.5" fill="#334155">• baseline-inventory：AST token 哈希只减不增</text>
     <text x="798" y="254" font-size="11.5" fill="#334155">• @ts-expect-error：强制最短说明长度</text>
 
     <rect x="784" y="290" width="318" height="178" rx="8" fill="#fff1f2" stroke="#fda4af"/>

@@ -67,17 +67,17 @@
   <text x="220" y="410" font-size="12" font-weight="bold" fill="#fa8c16" text-anchor="middle">① 不变量（写时，确定性）</text>
   <text x="220" y="432" font-size="10.5" fill="#333" text-anchor="middle">assertTaskGraphCandidate：每次任务写入后全图校验</text>
   <text x="220" y="450" font-size="10.5" fill="#333" text-anchor="middle">DFS visiting/visited 环检测；missing/duplicate/self 拒绝</text>
-  <text x="220" y="472" font-size="9.5" fill="#8c8c8c" text-anchor="middle">agent-team/src/task-graph.ts:26-69</text>
+  <text x="220" y="472" font-size="9.5" fill="#8c8c8c" text-anchor="middle">agent-team/src/task-graph.ts（assertTaskGraphCandidate）</text>
   <rect x="410" y="386" width="300" height="106" rx="8" fill="#e6f4ff" stroke="#1677ff" stroke-width="1.5"/>
   <text x="560" y="410" font-size="12" font-weight="bold" fill="#1677ff" text-anchor="middle">② 推导（读时，纯函数）</text>
   <text x="560" y="432" font-size="10.5" fill="#333" text-anchor="middle">taskReady = blockedBy.every(completed)——「入度为零」</text>
   <text x="560" y="450" font-size="10.5" fill="#333" text-anchor="middle">条件的逐任务版本；只用于显示与过滤，不触发任何动作</text>
-  <text x="560" y="472" font-size="9.5" fill="#8c8c8c" text-anchor="middle">agent-team/src/task-view.ts:22-24</text>
+  <text x="560" y="472" font-size="9.5" fill="#8c8c8c" text-anchor="middle">agent-team/src/task-view.ts（taskReady）</text>
   <rect x="750" y="386" width="300" height="106" rx="8" fill="#f6ffed" stroke="#52c41a" stroke-width="1.5"/>
   <text x="900" y="410" font-size="12" font-weight="bold" fill="#52c41a" text-anchor="middle">③ 执行（对话，概率性）</text>
   <text x="900" y="432" font-size="10.5" fill="#333" text-anchor="middle">「Task readiness never starts an owner」——就绪不派发</text>
   <text x="900" y="450" font-size="10.5" fill="#333" text-anchor="middle">派发 = send_message，由 Lead/模型按上下文决定</text>
-  <text x="900" y="472" font-size="9.5" fill="#8c8c8c" text-anchor="middle">tool-agent-team TEAM_POLICY:31</text>
+  <text x="900" y="472" font-size="9.5" fill="#8c8c8c" text-anchor="middle">tool-agent-team/src/index.ts（TEAM_POLICY）</text>
 
   <rect x="40" y="544" width="1040" height="150" rx="10" fill="#fff1f0" stroke="#d4380d" stroke-width="1.5"/>
   <text x="60" y="572" font-size="13.5" font-weight="bold" fill="#d4380d">与 Kahn 的对照：为什么外部叙事会想象一个不存在的引擎</text>

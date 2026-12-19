@@ -7,12 +7,12 @@
 
 ## 核心语义：受管 Activation
 
-每次委派都调用 `ctx.subagents.startActivation`，成功后返回 `SubagentActivation`（携带 `childId`、`name` 与本地 child 可用的 `messageId` 等，`packages/subagent/subagent/src/types.ts:49-66`；`tool-subagent` 向模型返回 `{ kind: 'activation', name }`）。
+每次委派都调用 `ctx.subagents.startActivation`，成功后返回 `SubagentActivation`（携带 `childId`、`name` 与本地 child 可用的 `messageId` 等，`packages/subagent/subagent/src/types.ts` 的 `SubagentActivation`；`tool-subagent` 向模型返回 `{ kind: 'activation', name }`）。
 
 ### 委派路径分类 (Watchpoints)
-*   **本地 child (spawn/fork)**：具有 `prepareContinuable` 合同，支持通过 `send_message` 继续对话（steer 它最近的 step 或开启新 turn）。
-*   **外部 provider**：一次性执行，完成通知带最终答案，不收后续消息。
-*   **[Watchpoint] 委派失败**：如果 `maxDepth` 限制未满足，或者无法 `prepareContinuable` 却尝试 `send_message`，会触发对应的 Provider 拒绝。
+*   **本地 child (`spawn` / `fork`)**：Provider 在 `SubagentProvider` 上声明 `readonly continuable?: true` 与 `readonly inheritsParentContext: boolean`（`packages/subagent/subagent/src/types.ts`），由 `SubagentManager`（`packages/subagent/subagent/src/manager.ts`）统一接管身份预留、历史选择（fork 路径异步调用 `parent.session.readEvents()` 截断至上一个 `turn/end`）、Agent 组合与创建、消息交付、冷恢复及释放（不调用 `provider.start()`），支持通过 `send_message` 继续对话（steer 它最近的 step 或开启新 turn）。
+*   **外部 provider**：不声明 `continuable: true`，通过 `start(request)` 返回一次性 `SubagentRun`，完成通知带最终答案，不收后续消息。
+*   **[Watchpoint] 委派失败**：如果 `maxDepth` 限制未满足，或者向未声明 `continuable: true` 的外部 provider 尝试 `send_message`，会触发对应的拒绝。
 
 ## 产品 Provider 挂载与解耦
 
@@ -27,13 +27,14 @@
 `SubagentProvider` 通过 `agentRouteDefaults` 配置默认路由，配合 `subagent-dsh-sdk` (`deepseek-official` 等) 明确模型预设。
 
 > [!NOTE]
-> 解析路径为：`agentRouteDefaults` 与逐调用 `agentOptions` 白名单 + `preflightChildLlmRoute`（未设默认路由时回落至兼容的父路由 `parentAgentOptionsForDelegation`，`packages/subagent/tool-subagent/src/index.ts:285-310`；显式指定 `reasoning_effort` 需同时提供 `provider` 与 `model`）。
+> 解析路径为：`agentRouteDefaults` 与逐调用 `agentOptions` 白名单 + `preflightChildLlmRoute`（未设默认路由时回落至兼容的父路由 `parentAgentOptionsForDelegation`，`packages/subagent/tool-subagent/src/index.ts`；显式指定 `reasoning_effort` 需同时提供 `provider` 与 `model`）。
 
 ## 源码入口与核验
 
 | 路径 | 角色 |
 |---|---|
-| `packages/subagent/subagent/src/types.ts` | 子代理合同、`prepareContinuable` 定义 |
+| `packages/subagent/subagent/src/types.ts` | `SubagentProvider`（`continuable` / `inheritsParentContext` / `start`）与 `SubagentActivation` 合同 |
+| `packages/subagent/subagent/src/manager.ts` | `SubagentManager`：本地可续写 child 生命周期与 fork `readEvents()` 读取 |
 | `packages/subagent/tool-subagent/src/index.ts` | 模型侧委派工具装配、路由预检与 `startActivation` 调用点 |
 | `packages/subagent/subagent/src/index.ts` | `SubagentRuntime`：`startActivation`、`sendMessage`、`@Remote('prompt')` 等 |
 | `packages/subagent/subagent-dsh-sdk/src/index.ts` | DSH SDK 模型路由解析 |

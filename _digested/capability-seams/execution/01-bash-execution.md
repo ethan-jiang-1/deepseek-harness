@@ -21,7 +21,7 @@ Bash 启动不是一条简单的 `spawn()`，它是以下五层政策的防御�
 1. 模型发出 `tool/call`，name 是 bash 工具，`arguments` 是原始 JSON 字符串（未解析）。loop 记入 log。
 2. 工具注册表解析并冻结参数；`tools/pre-execute` 只作 allow / deny / ask 决策。deny 或缺 answerer 的 ask 不进 body。
 3. `tools/execute` 包住下面的 tool body。timeout 政策读 **tool** 的 `timeoutMs`；checkpoint 也在这一层先 flush。
-4. `dsh-tool-bash` `execute`：`resolveSandboxPolicy` → 校验 args → **升权审批在这里**（`approveEscalation` + `ctx.approval`，不是 Definition 方法）→ 收成 `ShellExecRequest` → `ctx.shell.resolve` 得到 Spec。`stdin` / `env` / `stdoutMaxBytes` 不进模型 schema。
+4. `dsh-tool-bash` `execute`：`resolveSandboxPolicy` → 校验 args → **升权审批在这里**（`approveEscalation` + `ctx.approval`，不是 Definition 方法）→ 收成 `ShellExecRequest` → `ctx.shell.resolve` 得到 Spec。`stdin` / `env` / `stdoutMaxBytes` 不进模型 schema。注意参数 `description` 的双层口径（`packages/shell/tool-bash/src/index.ts`）：对外发给模型的 JSON Schema 显式覆盖为 `required: ['description', 'command']` 以要求模型在 `command` 之前提供 5–10 词的 UI 摘要，而 `defineTool` 的执行校验与历史回放（`BashToolArgs` / `validateCommandArgs`）在运行期允许省略 `description`（仅在传入纯空白字符串时按 `ToolArgsError` 拒绝）。
 5. 当存在 `ctx.jobs` 且开启 `promote` 时，前台也先通过 `resolve({ ...request, onExpiry: 'none' })` 注册可接管任务并等待完成；无 `ctx.jobs` 或入池被拒时，直接走 `ctx.shell.execute(spec)`。
 6. **bash-local**：`spawnSpec` 把 Spec 映成 `bash -c …` 的 `SubprocessSpawnSpec`，`this.ctx.subprocess.spawn(...)`。环境先合并 `ENV_OVERRIDES`（`NO_COLOR=1`、`TERM=dumb`、`PAGER=cat`、`GIT_PAGER=cat`），调用方显式 env 仍能盖掉。
 7. **bash-sandbox**（子类）：在 spawn 前 `ctx.sandbox.confine(argv, policy)`，用包装后的 argv 再交给 subprocess。Windows 走另一套 ACL runner，合同仍是 confine → spawn。

@@ -1,46 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="420" fill="#fafafa" rx="6"/>
-  <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">同一次 prompt 变化，两条不同的替换语义</text>
-  <text x="480" y="48" text-anchor="middle" font-size="11" fill="#6b7280">route 声明 SystemPromptUpdate = 'in-history' 时分路；不声明就走 replace。消息历史是缓存前缀，改写它等于让缓存失效。</text>
+  <rect width="960" height="470" fill="#fafafa" rx="6"/>
+  <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">系统提示词更新：Session 侧统一增量准入，Adapter 侧按能力分路编码</text>
+  <text x="480" y="48" text-anchor="middle" font-size="11" fill="#6b7280">SystemPrompt.systemUpdates() 与路由能力解耦；systemPromptUpdate = 'in-history' 只决定 wire 表示。</text>
 
-  <rect x="30" y="72" width="430" height="120" rx="10" fill="#f3f4f6" stroke="#9ca3af"/>
-  <text x="245" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="#374151">变化前</text>
-  <rect x="50" y="108" width="390" height="26" rx="4" fill="#e5e7eb" stroke="#9ca3af"/>
-  <text x="245" y="126" text-anchor="middle" font-size="11" fill="#374151">message 0：system prompt（旧）</text>
-  <rect x="50" y="140" width="390" height="26" rx="4" fill="#e5e7eb" stroke="#9ca3af"/>
-  <text x="245" y="158" text-anchor="middle" font-size="11" fill="#374151">message 1..n：已缓存的历史</text>
+  <!-- Left column: Session side -->
+  <rect x="30" y="70" width="430" height="360" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="245" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">第一层：Session 日志侧（所有路由一致）</text>
+  <text x="245" y="114" text-anchor="middle" font-size="11" fill="#3b82f6">SystemPrompt.systemUpdates() + systemSections 投影</text>
 
-  <line x1="245" y1="192" x2="245" y2="216" stroke="#4b5563" marker-end="url(#arr)"/>
-  <text x="257" y="208" font-size="10" fill="#6b7280">prompt 变了（工具增删、persona、环境事实）</text>
+  <rect x="50" y="128" width="390" height="114" rx="8" fill="#ffffff" stroke="#bfdbfe"/>
+  <text x="66" y="149" font-size="12" font-weight="700" fill="#1e3a8a">常规变更 / 新增 / 退役 / complete 切换</text>
+  <rect x="66" y="159" width="358" height="22" rx="4" fill="#f3f4f6" stroke="#d1d5db"/>
+  <text x="245" y="174" text-anchor="middle" font-size="11" fill="#374151">node 0：初始 system/message（保持不动）</text>
+  <rect x="66" y="186" width="358" height="22" rx="4" fill="#f3f4f6" stroke="#d1d5db"/>
+  <text x="245" y="201" text-anchor="middle" font-size="11" fill="#374151">node 1..n：已提交对话历史（保持不动）</text>
+  <rect x="66" y="213" width="358" height="22" rx="4" fill="#dbeafe" stroke="#60a5fa"/>
+  <text x="245" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">+ append 增量 system/message（source.sections / reset）</text>
 
-  <rect x="30" y="222" width="430" height="170" rx="10" fill="#fee2e2" stroke="#fca5a5"/>
-  <text x="245" y="248" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">replace（未声明能力 / pi-ai 全部 route）</text>
-  <rect x="50" y="258" width="390" height="26" rx="4" fill="#fecaca" stroke="#f87171"/>
-  <text x="245" y="276" text-anchor="middle" font-size="11" fill="#991b1b">message 0：system prompt（新）← 原地重写</text>
-  <rect x="50" y="290" width="390" height="26" rx="4" fill="#e5e7eb" stroke="#9ca3af"/>
-  <text x="245" y="308" text-anchor="middle" font-size="11" fill="#374151">message 1..n：历史（不变）</text>
-  <text x="50" y="336" font-size="11" fill="#991b1b">代价：第一条消息被改写，前缀缓存整体失效。</text>
-  <text x="50" y="356" font-size="11" fill="#991b1b">收益：wire 上永远只有一个 system，语义最简单。</text>
-  <text x="50" y="378" font-size="11" fill="#b91c1c">默认行为——「唯一内置声明者」只约束内建 catalog。</text>
+  <rect x="50" y="256" width="390" height="156" rx="8" fill="#fefce8" stroke="#fde047"/>
+  <text x="66" y="278" font-size="12" font-weight="700" fill="#854d0e">仅限 compaction/summary（或无 sections 历史消息）</text>
+  <text x="66" y="298" font-size="11" fill="#713f12">systemSections 将 needsRebuild 置 true，下一次模型尝试：</text>
+  <text x="66" y="318" font-size="11" fill="#713f12">1. 先将 head 后所有非空后继 system 节点逐个置空</text>
+  <text x="66" y="338" font-size="11" fill="#713f12">2. 最后用无通告 reset: true 完整 prompt 替换 node 0</text>
+  <text x="66" y="364" font-size="11" font-weight="700" fill="#92400e">不触发重建：路由切换 · resume · startsRequestSeries ·</text>
+  <text x="66" y="382" font-size="11" font-weight="700" fill="#92400e">工具 schema 变更（工具变更另走 developer/message）</text>
+  <text x="66" y="402" font-size="10" fill="#a16207">token-meter 将每条存活 system/message 合计入 systemTokens</text>
 
-  <rect x="500" y="72" width="430" height="320" rx="10" fill="#dcfce7" stroke="#86efac"/>
-  <text x="715" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">in-history（声明了能力的 route）</text>
-  <rect x="520" y="108" width="390" height="26" rx="4" fill="#e5e7eb" stroke="#9ca3af"/>
-  <text x="715" y="126" text-anchor="middle" font-size="11" fill="#374151">message 0：system prompt（旧，保持不动）</text>
-  <rect x="520" y="140" width="390" height="26" rx="4" fill="#e5e7eb" stroke="#9ca3af"/>
-  <text x="715" y="158" text-anchor="middle" font-size="11" fill="#374151">message 1..n：已缓存的历史（保持不动）</text>
-  <rect x="520" y="172" width="390" height="26" rx="4" fill="#bbf7d0" stroke="#4ade80"/>
-  <text x="715" y="190" text-anchor="middle" font-size="11" font-weight="700" fill="#14532d">+ 追加一条新的 system 消息（新 prompt）</text>
-  <text x="715" y="218" text-anchor="middle" font-size="11" fill="#15803d">模型把任意位置的最后一条 system 当作生效 prompt</text>
-  <text x="520" y="244" font-size="11" fill="#14532d">收益：已缓存前缀不被改写，变化只追加在尾部。</text>
-  <text x="520" y="264" font-size="11" fill="#14532d">代价：wire 上出现多条 system，需要 route 侧契约支持。</text>
-  <text x="520" y="290" font-size="11" fill="#166534">空渲染的语义：清空后续非空节点（不是「保留旧值」）。</text>
-  <text x="520" y="316" font-size="11" fill="#166534">内置唯一声明者：deepseek-flash；listing 可覆盖内建模式</text>
-  <text x="520" y="336" font-size="11" fill="#166534">（省略/null 保留内建，其他值按 leading-only 移除）。</text>
-  <text x="520" y="362" font-size="11" fill="#15803d">与工具面的 toolUpdate 是兄弟能力，同一 listing 面覆盖。</text>
+  <!-- Arrow between layers -->
+  <line x1="460" y1="248" x2="496" y2="248" stroke="#4b5563" stroke-width="2" marker-end="url(#arr)"/>
 
-  <text x="480" y="408" text-anchor="middle" font-size="11" fill="#6b7280">判据只一条：这条 route 把「任意位置最后一条 system」当生效 prompt 吗？是 → in-history；否 → replace。</text>
+  <!-- Right column: Adapter wire side -->
+  <rect x="500" y="70" width="430" height="360" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="715" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2937">第二层：Adapter Wire 序列化（按绑定路由分路）</text>
+  <text x="715" y="114" text-anchor="middle" font-size="11" fill="#64748b">读取同一份 derived messages，产出不同请求线格式</text>
+
+  <!-- Route 1: Native in-history -->
+  <rect x="520" y="128" width="390" height="94" rx="8" fill="#dcfce7" stroke="#86efac"/>
+  <text x="536" y="149" font-size="12" font-weight="700" fill="#166534">1. 原生 in-history（systemPromptUpdate: 'in-history'）</text>
+  <text x="536" y="168" font-size="11" fill="#15803d">DeepSeek deepseek-flash / pi-ai supportsMidConvoSystemMessages</text>
+  <text x="536" y="187" font-size="11" fill="#14532d">后续 system 保持在历史原位，作为原生 role: 'system' 发送。</text>
+  <text x="536" y="206" font-size="11" font-weight="700" fill="#166534">KV Cache：保留先前对话前缀，且具备 system 角色语义。</text>
+
+  <!-- Route 2: pi-ai reminder fallback -->
+  <rect x="520" y="232" width="390" height="90" rx="8" fill="#e0e7ff" stroke="#a5b4fc"/>
+  <text x="536" y="253" font-size="12" font-weight="700" fill="#3730a3">2. pi-ai 回退（未启用 supportsMidConvoSystemMessages）</text>
+  <text x="536" y="272" font-size="11" fill="#4338ca">toPiContext() 把后续非空 system 转为 user 角色 &lt;system-reminder&gt;。</text>
+  <text x="536" y="291" font-size="11" fill="#312e81">开头 system 仍放进 pi-ai systemPrompt 槽。</text>
+  <text x="536" y="310" font-size="11" font-weight="700" fill="#3730a3">KV Cache：保留先前前缀，但不具备原生 system 角色优先级。</text>
+
+  <!-- Route 3: DeepSeek combined system -->
+  <rect x="520" y="332" width="390" height="84" rx="8" fill="#fee2e2" stroke="#fca5a5"/>
+  <text x="536" y="353" font-size="12" font-weight="700" fill="#991b1b">3. DeepSeek 合并顶层字段（未声明 in-history）</text>
+  <text x="536" y="372" font-size="11" fill="#b91c1c">serialize() 将全部历史 system 节点拼接进顶层 system 字段。</text>
+  <text x="536" y="391" font-size="11" font-weight="700" fill="#991b1b">KV Cache：顶层 system 改写，触发前缀缓存失效。</text>
+  <text x="536" y="408" font-size="10" fill="#b91c1c">仅改动线格式；Session 日志中的增量节点历史不变。</text>
+
+  <text x="480" y="454" text-anchor="middle" font-size="11" fill="#6b7280">request/context 记录 systemPromptUpdate 供审计，但实际线格式始终由当前绑定的 preparedCall 决定。</text>
 </svg>

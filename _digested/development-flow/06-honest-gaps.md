@@ -20,10 +20,10 @@
 
 | 口径 | 实现 | 值 |
 | --- | --- | --- |
-| 古早指标 `notes-md-total` / `notes-implemented-md` / `notes-archived-md` | `git ls-tree -r --name-only <commit> .agents/notes` 后筛 `.md`，**含 `.zh.md`** | 2724 / 754 / 1855 |
-| 本专题 [09](./09-agent-note-decision-classification.md) 的分类矩阵 | 只数英文正文 `.md`（排除 `.zh.md` 与 `AGENTS.md`） | 各 class 的 48 / 376 / 8 / 927 |
+| 古早指标 `notes-md-total` / `notes-implemented-md` / `notes-archived-md` | `git ls-tree -r --name-only <commit> .agents/notes` 后筛 `.md`，**含 `.zh.md`** | 2956 / 194 / 2653 |
+| 本专题 [09](./09-agent-note-decision-classification.md) 的分类矩阵 | 只数英文正文 `.md`（排除 `.zh.md` 与 `AGENTS.md`/`README.md`） | 各生命周期 43 / 96 / 10 / 1326（共 1475） |
 
-两组的差值正好是中文对照文件的数量，所以**它们都不是错的**，但混用会得出荒谬结论（例如把「376 篇活跃」和「754 篇活跃」同时当真）。
+两组的差值主要是中文对照文件（以及各目录的 `AGENTS.md`/`README.md`），所以**它们都不是错的**，但混用会得出荒谬结论（例如把「96 篇活跃 `implemented`」和「194 个 `implemented` `.md`」同时当真）。
 
 **可证伪。** 若 `claims.json` 新增或改名为 `notes-*-english-md` 一类显式口径的指标，并且语料里不再有地方用旧口径做叙述，这条缺口消失。
 

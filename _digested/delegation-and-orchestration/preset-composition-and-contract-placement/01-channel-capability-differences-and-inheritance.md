@@ -35,7 +35,7 @@
 
 矩阵里每一格都能回到源码：
 
-- spawn 的 provider 声明 `agentPreset: true`、`inheritsParentContext = false`（`packages/subagent/subagent-spawn-in-process/src/index.ts:38`-`46`）；fork 声明 `agentPreset: false`、`inheritsParentContext = true`（`packages/subagent/subagent-fork-in-process/src/index.ts`）。
+- spawn 的 provider 声明 `agentPreset: true`、`inheritsParentContext = false`、`continuable = true`（`packages/subagent/subagent-spawn-in-process/src/index.ts`，`SpawnInProcessProvider`）；fork 声明 `agentPreset: false`、`inheritsParentContext = true`、`continuable = true`（`packages/subagent/subagent-fork-in-process/src/index.ts`，`ForkInProcessProvider`）。
 - 工具在挂载时直接拒绝不满足条件的 provider：`if (this.configured && (!provider.capabilities.agentPreset || provider.inheritsParentContext)) throw`（`packages/subagent/tool-subagent/src/preset-selection.ts:52`-`56`）；服务侧在 `startActivation` 前再拒一次（`packages/subagent/subagent/src/index.ts`）。
 - workflow 的合法选项是一个闭合集合：`const SUPPORTED_AGENT_OPTIONS = new Set(['label', 'phase', 'schema', 'provider', 'model'])`，其他键抛 `UNSUPPORTED_OPTION`（`packages/workflow/workflow-ptc/src/runtime.ts`、`:253`-`257`）。
 - team 不再自带独立创建原语：成员即标准 `subagent`/`subagent_fork`（`packages/subagent/tool-subagent/src/index.ts:229`-`233`），Team 仅提供会话级 `team/mode` 与共享任务板（`packages/team/agent-team/README.md:63`-`69`）。
@@ -44,8 +44,8 @@
 
 | 说法 | 实际语义 | 证据 |
 |---|---|---|
-| fork 继承父上下文 | 到最后一个 `turn/end` 的**已完成轮前缀**，创建时捕获一次；in-flight turn 不在内；父之后的轮不进种子（新消息仍可经 `send_message` 到达） | `subagent-fork-in-process/src/index.ts:46`-`68` |
-| 省略 preset 的子代 | 子代**加入父当前的那一代 preset**（引用同一修订，不是复制一份 YAML）；显式给 id 才挂“当前可用修订” | `manager.ts:829`-`842`、`child-agent.ts:201`、`agent-preset-registry/src/index.ts:292`-`310` |
+| fork 继承父上下文 | 到最后一个 `turn/end` 的**已完成轮前缀**，由 `SubagentManager` 在创建时捕获 `forkAsOf = parent.session.seq` 并异步 `readEvents(SessionLogOffset(0), forkAsOf)` 截取一次；in-flight turn 不在内；父之后的轮不进种子（新消息仍可经 `send_message` 到达） | `packages/subagent/subagent-fork-in-process/src/index.ts`（`inheritsParentContext = true`）、`packages/subagent/subagent/src/manager.ts`（`startLocalNamed` / `materializeTracked`） |
+| 省略 preset 的子代 | 子代**加入父当前的那一代 preset**（引用同一修订，不是复制一份 YAML）；显式给 id 才挂“当前可用修订” | `manager.ts`（`materializeTracked`）、`child-agent.ts`（`applyChildComposition`）、`agent-preset-registry/src/index.ts`（`composeFrom`） |
 
 第二行是作者座最常踩的坑：**「继承组合」不等于「复制能力」**。子代加入的是父的修订引用，所以父有什么工具行，子代就有什么；改 preset 只影响**同进程内之后创建**的 Agent，跑着的父及其子代仍用旧修订（`packages/preset/agent-preset/README.md:12`、`:78`）；进程重启后的冷恢复改用该 id 的当前定义（`agent-preset-registry/README.md:99`、`:60`）。
 
@@ -93,9 +93,9 @@
 | `packages/subagent/subagent/src/out-of-process.ts:56`-`61` | `NO_START_CAPABILITIES`：外部 provider 的 `agentPreset: false` |
 | `packages/subagent/subagent-acp/src/index.ts:83`、`subagent-dsh-sdk/src/index.ts:100`-`103` | ACP/SDK 的 shipped 能力位 |
 | `packages/subagent/subagent/src/index.ts` | 服务侧 capability 断言 |
-| `packages/subagent/subagent/src/child-agent.ts:157`-`164`、`:187`-`203` | `composeFrom` 加入父修订、persona/toolFilter 覆盖 |
-| `packages/subagent/subagent/src/manager.ts:392`、`:829`-`842` | 子会话 meta 与组合应用点 |
-| `packages/preset/agent-preset-registry/src/index.ts:292`-`310` | 加入“父保留的那一代”修订 |
+| `packages/subagent/subagent/src/child-agent.ts` | `applyChildComposition`（`composeFrom` 加入父修订）与历史 persona/toolFilter 覆盖 |
+| `packages/subagent/subagent/src/manager.ts` | `startLocalNamed` / `materializeTracked`（子会话 meta、异步 fork seed 与组合应用点） |
+| `packages/preset/agent-preset-registry/src/index.ts` | `composeFrom`：加入“父保留的那一代”修订 |
 | `packages/workflow/workflow-ptc/src/runtime.ts`、`:232`-`257` | workflow 的合法选项与拒绝 |
 | `packages/workflow/workflow-ptc/src/host.ts:203`-`218` | 分支 child 的 parent 与请求字段 |
 | `packages/team/agent-team/README.md:63`-`69` | Team 成员复用标准 `subagent`/`subagent_fork` |

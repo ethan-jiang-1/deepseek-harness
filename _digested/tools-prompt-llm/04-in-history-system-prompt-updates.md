@@ -1,52 +1,59 @@
-# in-history 提示词替换
+# in-history 系统提示词更新与 Wire 表示
 
-> **为什么单独有这一页**：会中一旦改了 system prompt（例如切换模式或加载指令），最直接的做法是回到消息列表第 0 条原地覆盖——但原地改写 message 0 会直接打穿整个对话的前缀缓存，导致此前几万 token 的历史全部重算。不同 LLM route 对「历史消息里再出现一条 system 消息」能力不同：有的能直接认最后一条，有的只能读开头第 0 条。如果上层不区分模型能力直接硬追或硬改，就会出现行为错乱或白丢缓存。本页把这条**按 `systemPromptUpdate` 能力分路**的逻辑讲清楚，让你知道什么时候会改重写头、什么时候只追加尾巴。
+> **为什么单独有这一页**：会中一旦改了某个系统指令（例如切换模式、加载插件说明或更新 persona），最粗暴的做法是回到消息列表第 0 条原地覆盖——但原地改写 node 0 会直接打穿整个对话的前缀缓存，让此前几万 token 的历史全部重算。DSH 把这件事**彻底拆成两层**：Session 日志侧**永远**按 section 归属增量追加（仅在 compaction 后统一重建 head），不受目标模型能力左右；而 `SystemPromptUpdate = 'in-history'` 能力声明只在 **LLM Adapter 的 Wire 序列化层**起作用，决定后续 `system` 节点是原生透传、转成 `<system-reminder>`，还是合并回顶层 `system` 字段。本页把这两层的边界、路由声明面与记账规则讲清楚。
 >
-> 源码核验入口：`packages/llm/llm/src/types.ts`、`packages/llm/llm/src/index.ts` 的 `normalizeModelInfo`、`packages/llm/llm-deepseek/src/models.ts` 的 catalog、`packages/core/agent-loop/src/runtime-context.ts`。
+> 源码核验入口：`packages/core/system-prompt/src/{index,admission,projection}.ts`、`packages/llm/llm/src/{types,index}.ts`、`packages/llm/llm-deepseek/src/{models,config,listed-catalog,serialize}.ts`、`packages/llm/llm-pi-ai/src/{models,context,adapter}.ts`、`packages/llm/token-meter/src/breakdown-projection.ts`。
 
-本篇写一条**按模型能力分路**的替换语义：同一次 prompt 变化，不 capable 的 route 要重写 message 0，capable 的 route 可以把新 prompt 追加在已缓存历史之后。
+本篇写清两层分工：Session 侧由 `SystemPrompt.systemUpdates()` 无条件输出按 section 归属的增量更新（只在 compaction 后重建 head），Adapter 侧再依据绑定路由的 `systemPromptUpdate` 能力选择 wire 编码。
 
-![同一次 prompt 变化，两条不同的替换语义](./figures/in-history-vs-replace.svg)
+![Session 侧增量准入与 Adapter 侧三种 Wire 表示](./figures/in-history-vs-replace.svg)
 
-判据只有一条：**这条 route 把「任意位置的最后一条 system 消息」当作生效 prompt 吗？** 是 → `in-history`；否 → `replace`（重写 message 0）。
+核心判据：**Session 侧不再按模型能力决定是否重写 node 0**；`systemPromptUpdate = 'in-history'` 只回答一个问题——「目标路由能否在对话历史任意位置原生接收 `system` 角色消息？」
 
 ## 能力面
 
-`dsh-llm` 定义能力 `SystemPromptUpdate = 'in-history'`（`packages/llm/llm/src/types.ts:440`），作为**可选兄弟字段**挂在 `LlmResolvedModelInfo`（`:454`，字段 `:462`）与 `PreparedLlmCall` 上（`packages/llm/llm/src/index.ts`，字段 `:194`，归一化在 `:793` 起的 `normalizeModelInfo`）。`normalizeModelInfo` 拒绝任何其他取值，抛 `LlmError` code `INVALID_MODEL_INFO`（`:825`-`:829`）。
+`dsh-llm` 定义能力 `SystemPromptUpdate = 'in-history'`（`packages/llm/llm/src/types.ts`），作为**可选兄弟字段**挂在 `LlmResolvedModelInfo` 与 `PreparedLlmCall` 上（`packages/llm/llm/src/index.ts` 的 `PreparedLlmCall` 与 `normalizeModelInfo`）。`normalizeModelInfo` 拒绝任何其他取值，抛 `LlmError` code `INVALID_MODEL_INFO`。
 
-**唯一内置声明者是 `deepseek-flash`**（`packages/llm/llm-deepseek/src/models.ts`；该模型同时声明了兄弟能力 `toolUpdate: 'addition-only'`，见 [`02-tool-pipeline-approval-and-timeouts.md`](./02-tool-pipeline-approval-and-timeouts.md)）。catalog 使用 Schemastery（`@deepseek-ai/schemastery`）的 `z.const('in-history')` 校验（`packages/llm/llm-deepseek/src/config.ts`，per-model 复核同文件）。**所有 `llm-pi-ai` route 都不声明**（`packages/llm/llm-pi-ai/src/` 全目录无 `systemPromptUpdate`），因此手工配置的 pi-ai route 一律保持「重写 message 0」的 replace 行为。部署可以用 `cordis.yml` 的 `models` 列表替换 catalog，从而显式声明该能力（`packages/llm/llm-deepseek/src/config.ts`、`:183`-`:186`）。跟随官方 listing 的 route 用 listing 的 `api_capabilities.anthropic_messages.system_prompt_update` 覆盖内建模式：省略或 `null` 保留内建值，`in-history` 采用 listing，其他值按 `leading-only` 移除内建模式（`packages/llm/llm-deepseek/src/listed-catalog.ts:59`-`:73`）。「唯一内置声明者」因此只约束内建 catalog；运行期实际声明集合还取决于当前 listing。
+两套官方 adapter 的声明方式：
 
-## 语义
+- **`llm-deepseek`**：内置 catalog 中唯一声明者是 `deepseek-flash`（`packages/llm/llm-deepseek/src/models.ts` 的 `DEFAULT_MODELS`；该模型同时声明了兄弟能力 `toolUpdate: 'addition-only'`，见 [`02-tool-pipeline-approval-and-timeouts.md`](./02-tool-pipeline-approval-and-timeouts.md)）。catalog 使用 Schemastery（`@deepseek-ai/schemastery`）的 `z.const('in-history')` 校验（`packages/llm/llm-deepseek/src/config.ts` 的 `catalogModelFields`）。部署可通过 `cordis.yml` 的 `models` 列表覆盖；跟随官方 listing 的 route 用 listing 的 `api_capabilities.anthropic_messages.system_prompt_update` 覆盖内建模式：省略或 `null` 保留内建值，`in-history` 采用 listing，其他值按 `leading-only` 移除内建模式（`packages/llm/llm-deepseek/src/listed-catalog.ts` 的 `listed()`）。
+- **`llm-pi-ai`**：`conversationUpdates(model)`（`packages/llm/llm-pi-ai/src/models.ts`）读取已安装目录或路由 `compat` 配置上的 `supportsMidConvoSystemMessages` 标志（`packages/llm/llm-pi-ai/src/catalog.ts` 的 `PiAiCompatProfile`）。该标志为 `true` 时，adapter 向 `LlmResolvedModelInfo` 声明 `systemPromptUpdate: 'in-history'`（并按协议标志同时推导 `toolUpdate`）；缺省或为 `false` 时不声明。
 
-该模型把对话**任意位置**的 `system` 消息读作完整有效 system prompt，最新一条覆盖前面的。所以变更后的 prompt 可以追加在已缓存历史**之后**，不必重写前缀——这正是 in-history 模式保住 KV 缓存的机械原因。
+## 两层决策规则
 
-工具 schema 仍是缓存前缀的一部分，换工具集仍会失效。provider/model 换本身也不是 series start（见下）。
+关于这套机制如何从早期「按路由能力门控的整段替换」演进为当前「按 section 归属的增量准入 + 仅 compaction 重建」的架构背景，见历史归档记录 `.agents/notes/archived/feature/2026-09-02-in-history-system-prompt-replacement.md`（历史）。当前运行时的决策严格分两层执行：
 
-## decision rule
+### 第一层：Session 侧准入（`assembleSystemAdmission()` + `SystemPrompt.systemUpdates()`）
 
-`SystemPromptProjection.project()` 的四条决策（与 note `.agents/notes/implemented/feature/2026-09-02-in-history-system-prompt-replacement.md` 的表、以及源码 `packages/core/agent-loop/src/runtime-context.ts` 对齐）：
+与绑定路由是否声明 `systemPromptUpdate` 完全无关，所有路由在 Session 日志中记录完全一致的 `system/message` 轨迹：
 
-| route 能力 | 前缀状态 | 操作 |
+| Session 投影状态与变更类型 | `SystemPrompt.systemUpdates()` 的日志动作 |
+|---|---|
+| 首次提交（surface 为空） | 追加初始 `system/message` 占住 node 0；即便全部 section 为空也写空 head（`content: []`, `sections: []`） |
+| 普通 section 新增、文本/顺序变更或退役 | 仅对变动项 `append` 一条按 `source.sections` 归属的增量 `system/message`（文本更新/清空/退役附通告块；新增或仅改 `order` 不附通告），**不碰 head** |
+| `complete: true` 进入、变更或退出 | `append` 一条带 `reset: true`（进入/维持 complete 时附 `complete: true`）与前瞻性 supersession 文本的 `system/message`；早期消息保留原位 |
+| `state.needsRebuild === true`（`compaction/summary` 后，或旧版/导入无 `source.sections` 的 `system/message`） | 扫描 `session.surface.systemNodes`，先把 head 之后每个非空后继节点替换为空 `system/message`，**最后**用无通告、带 `reset: true` 的完整 `system/message` 替换 node 0（retry 也会执行） |
+| 路由切换、resume、显式 `startsRequestSeries`、工具 schema 变更 | **不触发** head 重建；已有 system 节点保持原位 |
+
+`agent.ts` 的 `buildRequest()` 中，`startsSeries` 严格由 `startsRequestSeries || this.requestSurfaceGeneration !== surfaceGeneration` 决定（`packages/core/agent-loop/src/agent.ts`）；工具 schema 增删在 `buildRequest()` 中单独追加 `developer/message`（`tool-addition` / `tool-removal`），不引起 system head 归拢。
+
+### 第二层：Adapter 侧 Wire 序列化（按绑定 `preparedCall` / 模型能力分路）
+
+| Adapter 与模型能力 | 后续 `system/message` 在 Wire 上的表示 | 对前缀 KV Cache 的影响 |
 |---|---|---|
-| 无 | 非空 rendering，任意前缀状态 | 为每个非空的后继 system node 记一次空替换，然后按需重写第一个 system node |
-| `in-history` | 当前 request series 继续 | 在本步 `user/message` 之前 append 新 `system/message`；append 本身不需要 `request/header` |
-| `in-history` | 新 series 开始 | 先给非空后继节点记空替换，再按需重写第一个节点；有效文本相同且无节点被清空时不发 node 操作，series 由 header 侧独立决定 |
-| 任意 | rendering 为空 | 先给非空后继节点记空替换，再按需清空 head；没有任何 prompt 版本留在 derived messages |
-
-`startsSeries` 为 true 的三种情况：`agent/pre-step` 决定声明 `startsRequestSeries`；surface `contentGeneration` 相对于上次请求动了（`packages/core/agent-loop/src/agent.ts:462,678-679`）；可见 tool schema 集变了——这条只在 route 未声明 `toolUpdate` 模式时成立（`packages/core/agent-loop/src/agent.ts:463`），声明了模式的 route 由历史更新机制接管工具面变化。**provider/model 换本身不是 series start**：目标 route capable 时变化走 append，而 route 换本来就已错过缓存，不必再归一化。
-
-空渲染会清掉**所有**活动 system node，不只是最新的，否则更早的 prompt 会「复活」。dormant 的空尾节点既不提供有效文本，也不需要重复替换；空 head 且无活动后继节点就表示「无 prompt」。
+| `llm-deepseek` 声明 `systemPromptUpdate: 'in-history'` | `serialize()` 把历史中的后续 `system` 节点排在紧邻的 `user` / `tool_result` 轮次之后，以原生 `{ role: 'system' }` 发出 | 保留先前消息前缀 |
+| `llm-deepseek` 未声明 `in-history` | `serialize()` 把所有历史 `system` 节点拼接到顶层 `system` 字段（`historySystem`） | 顶层 `system` 改写，前缀缓存失效 |
+| `llm-pi-ai` 启用 `compat.supportsMidConvoSystemMessages` | `toPiContext()` 按历史原位发送原生 `{ role: 'system', content, timestamp: 0 }` 消息 | 保留先前消息前缀 |
+| `llm-pi-ai` 未启用 `supportsMidConvoSystemMessages` | `toPiContext()` 把每条非空后续 `system` 节点转为包裹在 `<system-reminder>` 中的 `user` 消息（转义闭合标签） | 保留先前消息前缀，但用户角色不获得原生 system 权限 |
 
 ## 落 log 与记账
 
-`RequestContext.systemPromptUpdate` 作为 `request/context` 字段落 log，与 provider/model/contextWindow 并列，任一不同就写快照（`packages/core/agent-loop/src/agent.ts`）。
-
-`dsh-token-meter` 把 surface 顺序上**最后一个非空** surviving system node 计入 `contextBreakdown.systemTokens`，其余（包括被取代的 prompt）计入 `messageTokens`；空 dormant 节点忽略（`packages/llm/token-meter/src/breakdown-projection.ts`-`:125`）。
-
-`complete: true` 的 persona 只用渲染后的 prefix、忽略 suffix：`packages/preset/persona/src/index.ts:63-68` 把 `complete` 挂在 prefix section 上，assembly 之后只保留这一段，suffix section 因此被抑制。
+- **`request/context`**：`RequestContext.systemPromptUpdate` 与 `provider` / `model` / `contextWindow` 并列落 log，任一字段相对上一次快照变化时由 `buildRequest()` 追加一条 `request/context`（`packages/core/agent-loop/src/agent.ts`）。实际线格式始终由当前绑定的 `preparedCall` 决定，而不回读上一条 `request/context`。
+- **Token 记账**：`dsh-token-meter` 的 `contextBreakdownProjectionDefinition`（`packages/llm/token-meter/src/breakdown-projection.ts`，`stateVersion: 7`）把 surface 上**每一条存活的 `system/message` 节点**（包括 node 0 与所有尚未被 compaction 遮蔽或重建清空的增量 `system/message`）合计入 `contextBreakdown.systemTokens`，其余存活节点计入 `messageTokens`；空节点按 0 token 计。
+- **`complete: true` 的 persona**：`packages/preset/persona/src/index.ts` 的 `apply()` 将 `complete: config.complete ?? false` 挂在 `PERSONA_PREFIX_SECTION` 上；`SystemPrompt.assemble()` 跑完 waterfall 后仅保留该 complete section，因此 `PERSONA_SUFFIX_SECTION` 与其他所有 section 均被抑制。
 
 ## 限制与验证
 
-**模型契约本身是「按供给记录」的**，不是源码分析能验证的：note 写明「The model contract is recorded as supplied」。验证路径是真实 API e2e `packages/llm/llm-deepseek/tests/adapter.e2e.ts`：`it.skipIf(!IN_HISTORY_MODEL).each([false, true])` 用 `DEEPSEEK_IN_HISTORY_MODEL` 指定的模型对**声明与未声明**两种能力状态各跑一轮三段对话——改写 prompt、追加为后继 system 消息、空 prompt 清空——断言回复内容按各自身份切换且历史不可变；缓存收益由模型契约侧记录，不在源码断言；变量未设时跳过。
+**模型契约本身仍需实测验证**，元数据声明不能替代真实端点行为。验证路径是真实 API e2e `packages/llm/llm-deepseek/tests/adapter.e2e.ts`：`it.skipIf(!IN_HISTORY_MODEL).each([false, true])` 用 `DEEPSEEK_IN_HISTORY_MODEL` 指定的模型对声明与未声明两种能力状态各跑一轮对话——验证初始指令、历史内追加更新与清空后的响应行为且不改写历史；变量未设时跳过。
 
-多 vendor 中转下，route 无法声明该能力；代理若重写或重排 system 消息，会**静默**破坏替换语义。
+多 vendor 中转代理若重写或重排 `system` 消息，会静默破坏指令顺序或前缀复用；不具备原生 mid-convo `system` 支持的 pi-ai 路由退化为 `<system-reminder>` 用户消息，也不具备原生 system 角色优先级。

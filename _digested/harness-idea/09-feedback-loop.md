@@ -85,12 +85,12 @@ dsh 把「人的反馈」按目的地拆成三条互不混流的通道（three-w
 dsh 没有任何「模型从历史会话学习」的机制：跨会话持久的只有会话日志本身（fork/resume 原样重放），没有从中提炼并回注 prompt 的记忆系统 `[源码]`（负证据：全 `packages/` 无 memory/recall 包、无 MemoryService 类件；feedback 包已排除）。它把慢反馈整个外置到仓库层——失败经五条形态回写成系统的一部分 `[源码]`：
 
 - **改规则**：`2026-09-19-no-unknown-casts` note（生产代码借 `unknown` 断言绕类型检查）→ `AGENTS.md` 一条 standing order；
-- **造门禁**：同 note → `verify-no-unknown-casts` 门禁（`scripts/run-gates.ts:426`）；UI 混语言 → `verify-client-ui-i18n`（`:422`）；持久化类型漂移 → `verify-persistence-changes`（`:871`）；
+- **造门禁**：同 note → `verify-no-unknown-casts` 门禁（`scripts/run-gates.ts` 的 `sharedHygieneGates`）；UI 混语言 → `verify-client-ui-i18n`（`sharedHygieneGates`）；持久化类型漂移 → `verify-persistence-changes`（`docSyncLeafGates`）；
 - **写决策理由**：Agent Note 同 PR 写入，「Alternatives considered」强制——「A decision recorded without what it beat invites re-litigation」（`.agents/notes/README.md:46,111`）；
 - **外置判断为 skill**：COT 泄漏、CI flake 诊断都从踩坑变成可复用的诊断流程（`.agents/skills/dsh-trim-cot-leakage/SKILL.md:8`、`dsh-ci-test-reliability`）；
 - **写事故报告**：`docs/postmortem/0001-acp-default-export-drops-inject.md`（178 绿测 + 100% 覆盖下 ACP 全挂）→ `docs/testing.md` 的「Test the real entry path」规则——postmortem 是唯一允许 war-story 的 tier。
 
-且回写本身被检查：`doc-sync` 聚合 43 个叶子门禁管文档与代码同步；note 新增强制 supersession check；归档件封进 SHA-256 append-only manifest；元验证条文要求「A guard only guards if the regression fails it … prove it: introduce the regression, watch red, revert」，e2e 要「re-runs the command or re-reads the file externally; a keyword probe on the agent's own output lets a cheating agent pass」（`docs/testing.md:40,33-35`）。诚实缺口也登记在案：升级指南的「破坏必须立即写 guide」只有 standing order（`AGENTS.md:11`），`verify-upgrade-guides`（`run-gates.ts:891`）只查已存在 guide 的格式，**不查该写未写**——元环上唯一没有机器存在性强制的一段 `[源码]`。
+且回写本身被检查：`doc-sync`（`scripts/run-gates.ts` 的 `docSyncLeafGates`）聚合 44 个叶子门禁管文档与代码同步；note 新增强制 supersession check；归档件封进 SHA-256 append-only manifest；元验证条文要求「A guard only guards if the regression fails it … prove it: introduce the regression, watch red, revert」，e2e 要「re-runs the command or re-reads the file externally; a keyword probe on the agent's own output lets a cheating agent pass」（`docs/testing.md:40,33-35`）。诚实缺口也登记在案：升级指南的「破坏必须立即写 guide」只有 standing order（`AGENTS.md:11`），`verify-upgrade-guides`（`scripts/run-gates.ts` 的 `docSyncLeafGates`）只查已存在 guide 的格式，**不查该写未写**——元环上唯一没有机器存在性强制的一段 `[源码]`。
 
 ## 边界：DSH 的 Eval 层是薄的
 
@@ -110,4 +110,4 @@ dsh 没有任何「模型从历史会话学习」的机制：跨会话持久的�
 - `packages/interaction/user-approval/src/index.ts:74,211-261`、`packages/interaction/user-questions/src/index.ts`、`packages/jobs/tool-jobs/src/index.ts:400-411`（审批、提问与后台任务回注）
 - `packages/goal/goal-round-driver/src/index.ts:183-192`、`packages/goal/tool-goal/src/index.ts:255-313`、`packages/todo/tool-todo/src/index.ts:120-131`、`packages/plan/plan-mode/src/index.ts:431-466`（三种状态回注的裁决者）
 - `packages/core/session/src/repair.ts:32-41,53-98,209`（定影文案、closers 与入口）、`packages/feedback/README.md:12,28`（单向信号）
-- [`docs/testing.md:33-40`](../../docs/testing.md)（元验证条文）、[`AGENTS.md:11,148`](../../AGENTS.md)（升级指南 standing order、no-unknown 规则）、[`scripts/run-gates.ts:422,426,871,891`](../../scripts/run-gates.ts)（防漂移门禁）、[`.agents/notes/README.md:46,111`](../../.agents/notes/README.md)（note 纪律）、[`docs/postmortem/0001-acp-default-export-drops-inject.md`](../../docs/postmortem/0001-acp-default-export-drops-inject.md)（事故→规则实例）
+- [`docs/testing.md:33-40`](../../docs/testing.md)（元验证条文）、[`AGENTS.md:11,148`](../../AGENTS.md)（升级指南 standing order、no-unknown 规则）、[`scripts/run-gates.ts`](../../scripts/run-gates.ts)（`sharedHygieneGates` 与 `docSyncLeafGates` 防漂移门禁）、[`.agents/notes/README.md:46,111`](../../.agents/notes/README.md)（note 纪律）、[`docs/postmortem/0001-acp-default-export-drops-inject.md`](../../docs/postmortem/0001-acp-default-export-drops-inject.md)（事故→规则实例）

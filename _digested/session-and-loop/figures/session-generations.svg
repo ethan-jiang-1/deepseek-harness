@@ -62,5 +62,5 @@
   <text x="60" y="392" font-size="12" fill="#374151">写入器常量 SESSION_FORMAT_VERSION 是代码中唯一手维护的 current-writer 数字；catalog 生成器强制每条边相邻、每步唯一包、</text>
   <text x="60" y="412" font-size="12" fill="#374151">链正好止于 current。只有结构变化（header 形状、信封、核心事件语义、surface 机制）才够格 bump；加普通事件类型走 ignorable。</text>
   <text x="60" y="440" font-size="12" fill="#6b7280">发布记录只写 latestReleasedVersion 与 evidenceTag；版本状态由写者常量与记录比较推导，没有 released 旗标。</text>
-  <text x="60" y="468" font-size="12" fill="#6b7280">projection-cache 把 fold 绑定到 header 的格式世代，换代不能绕过基数变化型迁移；保留旧世代不等于降级兼容。</text>
+  <text x="60" y="468" font-size="12" fill="#6b7280">projection-cache 绑定格式世代，默认严守同代（仅 acceptLowerFormatVersion 可按 key 读低代如 title）；保留旧世代不等于降级兼容。</text>
 </svg>

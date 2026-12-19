@@ -53,7 +53,7 @@
 |---|---|---|
 | `keyword probe` | `docs/testing.md:35`、`coding-task.e2e.ts:75` | 只读 agent 自己的输出 → **可以作弊**。e2e 必须外部门再跑一遍命令 / 再读文件，或断言未改动的文件逐字节相同 |
 | host 能力探 | `executor.spec.ts` 的 `hasPwsh`、`source-tool.built.e2e.ts` 的 sandbox probe | 探不通 → 该用例**自我跳过**，不是失败 |
-| 覆盖率豁免探 | `vitest.config.ts:117`-`:120` | 豁免条件和用例跳过必须**用同一个判据**：`probe` 跑的是用例自己的 `resolvePwshPath()`，"a mismatched narrower probe could exempt the file on hosts whose suites actually run" |
+| 覆盖率豁免探 | `vitest.config.ts` 的 `pwshCoverageExclusions` | 豁免条件和用例跳过必须**用同一个判据**：`probe` 跑的是用例自己的 `resolvePwshPath()`，"a mismatched narrower probe could exempt the file on hosts whose suites actually run" |
 | `acceptance probe` | `tool-todo/tests/projection.spec.ts:3` | 用例本身作为"某个领域已可验收"的探针 |
 
 这里最重要的一条在产品纪律之外、在测试内部：
@@ -97,7 +97,7 @@
 | `packages/subprocess/subprocess-local/src/index.ts:76`-`:80` | probe 代价注释与 `LinuxScopeSelector` 的失效重探 |
 | `packages/subprocess/subprocess-local/src/index.ts:245`-`:259` | 探前提的产物如何变成 containment 选择与单次降级警告 |
 | `packages/session/session-persistence-jsonl/src/index.ts:615` | revision 探测与 `coldLogMemo` 命中 |
-| `vitest.config.ts:117`-`:120` | 豁免探针必须与用例同源的反面说明 |
+| `vitest.config.ts`（`pwshCoverageExclusions`） | 豁免探针必须与用例同源的反面说明 |
 | `docs/testing.md:35` | `keyword probe` 可作弊，故 e2e 需外部门 |
 
 ## 边界

@@ -10,7 +10,7 @@
 
   <rect x="40" y="72" width="216" height="118" rx="8" fill="#fff" stroke="#6b7280" stroke-width="1.4"/>
   <text x="148" y="94" text-anchor="middle" font-weight="700" fill="#111827">implemented/</text>
-  <text x="148" y="112" text-anchor="middle" font-size="11" fill="#6b7280">条目：376 篇（英文正文）</text>
+  <text x="148" y="112" text-anchor="middle" font-size="11" fill="#6b7280">条目：96 篇（英文正文）</text>
   <text x="56" y="140" font-size="11" fill="#374151">先问：只描述小 UI 调整</text>
   <text x="56" y="156" font-size="11" fill="#374151">或纯机械改动吗？</text>
   <text x="56" y="176" font-size="11" fill="#b91c1c">本地 bug fix / 性能 / 新能力 / 实质</text>
@@ -48,7 +48,7 @@
 
   <rect x="510" y="226" width="430" height="76" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.4"/>
   <text x="526" y="248" font-weight="700" fill="#7f1d1d">⑤ 保留/删除（rejected 的两种命运）</text>
-  <text x="526" y="268" font-size="11" fill="#7f1d1d">只有仍能阻止一个可信错误时才留（8 篇里 7 篇是 simplification）</text>
+  <text x="526" y="268" font-size="11" fill="#7f1d1d">只有仍能阻止一个可信错误时才留（10 篇里 7 篇是 simplification）</text>
   <text x="526" y="288" font-size="11" fill="#7f1d1d">不再阻止任何重提的可能 → 整只三件套删除</text>
 
   <rect x="40" y="318" width="900" height="182" rx="8" fill="#fff" stroke="#d1d5db" stroke-width="1.2"/>

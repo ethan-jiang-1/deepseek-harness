@@ -14,7 +14,7 @@
 
 核心判断：**preset 声明一株自包含的插件子树，Agent 绑定其中一代 revision。静态的是组合定义。**
 
-- 声明 = `id` + `plugins` 子列表；没有 hidden 标志，也没有工具过滤字段。
+- 声明 = `id` + `plugins` 子列表；定义顶层没有 hidden 标志或工具过滤字段，但在 `plugins` 内部可通过 `@deepseek-ai/dsh-tool-registry-native` 的 `allow` 列表为该 preset 限定可见工具白名单（如 shipped `chat` 预设）。
 - 新的显式选择使用当前可用修订；给子代理显式传 id（哪怕等于父的 id）也如此。省略子代理的 preset 时，继承父 Agent 已绑定的精确修订，详见 [`composition/01`](./01-channel-capability-differences-and-inheritance.md)。
 - 编辑声明不会把已有 Agent 换到新组合；旧实现仅在进程内按引用保留，重启冷恢复使用该 id 的当前定义。
 
@@ -75,7 +75,7 @@ preset 不是一份能力清单，而是**一株静态、自包含、eager 加�
 
 - **名册是给 UI 的，不是给模型的**：`agentPresets/list` 返回 id、`isDefault`、名称、`description` 与 `broken`，`agentPresets/read` 读一份声明的 YAML；模型只有在某个工具的 `agent_preset` 参数里才看得到候选（`preset-selection.ts:46`-`50`、`:65`-`70`）。
 - **编辑落点是 profile patch**：Web 组合把用户编辑持久化到 `$DSH_HOME/profiles/web/cordis.patch.yml`（`packages/bundle/web-app/README.md:91`）；仓库里每个 shipped preset 自己一份 patch 文件，按 manifest 顺序应用（`packages/bundle/web-app/README.md:123`、`package.json` 的 `dsh.bundle.patch`）。
-- **会话开始后不能换**：session 已启动再选 preset 会被拒（`agent-preset/locked`），未知 id 与非法声明分别报 `agent-preset/not-found` / `agent-preset/invalid`（`agent-preset-registry/src/index.ts:207`、`:243`、`:353`）。
+- **已记录 preset 并开启 turn 后才锁定**：仅当 Session 的 `agentPresetSelectable` 投影进入 `'started'`（在已记录 preset 下开始过至少一个 turn）或当前存在进行中的 open turn 时，`agentPresets/select` 会拒绝并报 `agent-preset/locked`。对于没有记录过 `agent-preset/selected` 且 header 无 `agentPreset` 的已启动历史 Session（如来自 SDK / ACP / headless / 导入器），在其于支持 preset 组合的 profile 中开始首个 turn 之前仍保持可选（`agentPresetSelectable` wire 值为 `true`），可经 `agentPresets/select` 选定；开启首个 turn 时记录 `agent-preset/selected` 并自此锁定。未知 id 与非法声明分别报 `agent-preset/not-found` / `agent-preset/invalid`（`packages/preset/agent-preset-registry/src/index.ts`、`src/session.ts`）。
 - **坏声明不会拖垮整棵名册**：激活失败被记成 `broken` 并告警，已有 Agent 保留它们正在用的组合（`index.ts:106`-`118`）。
 
 ## 声明、描述性清单与独立验收
@@ -90,7 +90,7 @@ Loader 从组合声明挂载子插件；描述「当前组合写了什么」的�
 | Agent 实际得到哪些工具 | 挂载后的工具集合、`request/header.tools` | 注册缺失、作用域错误、实际请求差异 |
 | 产品必须保有哪些能力 | 独立维护的精确期望与验收场景 | 声明本身误删或误配了必需能力 |
 
-原生 [Web 组合测试（文件名沿用旧名）](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L288-L306)独立写明 `standard` 的精确工具集合，并排除依赖宿主 ripgrep 的 `glob` / `grep`；[minimal 测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L347-L365)另行固定 prompt、`bash / read_image`（`working_directory` 已删除）与服务位置。必需能力发生有意变化时，声明和验收期望需要分别审查。
+原生 [Web 组合测试（文件名沿用旧名）](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L351-L388)独立写明 `standard` 的精确工具集合，并排除依赖宿主 ripgrep 的 `glob` / `grep`；[minimal 测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L478-L504)另行固定 prompt、`bash / read_image` 与服务位置。必需能力发生有意变化时，声明和验收期望需要分别审查。
 
 `--dump-config` 只提供 boot-free 的声明证据；它不证明会话实际取得的工具、模型如何选择工具或成果是否正确。各层证据的区别见 [`observation/07`](../completion-and-observation/07-evidence-layers-declaration-mount-mechanism-behaviour.md)。
 
@@ -103,7 +103,7 @@ Loader 从组合声明挂载子插件；描述「当前组合写了什么」的�
 | 用户覆盖后内置新增行不见了 | 覆盖是整份子列表替换，不自动合入内置更新（`agent-preset-registry/README.md:99`） |
 | preset 激活失败但名册里还在 | 失败定义保留可见（`agent-preset-registry/README.md:2`；`registry/src/index.ts:77`） |
 | 以为 preset 能隐藏内部 worker | 没有 hidden 标志；`AgentPresetRow` 只有 `id/isDefault/name/description/broken`（`agent-preset-registry/src/types.ts:8`-`19`）；`order` 属于 `AgentPreset`（`preset.ts:4`-`10`），不在对外行类型里 |
-| 以为 preset 能按 agent 过滤工具 | 定义里没有工具过滤字段；工具侧的 `toolFilter/persona` 配置已退役，加载即报迁移错误（`tool-subagent/src/index.ts:150`-`154`）；描述符里的历史 `toolFilter` 仍会在冷恢复时重放（`child-agent.ts:160`-`163`、`:218`） |
+| 以为 preset 定义顶层能按 agent 过滤工具 | `AgentPresetDefinition` 顶层没有工具过滤字段，且 `tool-subagent` 侧的 `toolFilter`/`persona` 配置已退役、加载即报错（`tool-subagent/src/index.ts`）；描述符里的历史 `toolFilter` 仅在冷恢复时重放（`child-agent.ts`）。要在 preset 内部收窄可见工具，可在 `config.plugins` 中挂载 `@deepseek-ai/dsh-tool-registry-native` 并配置 `allow` 白名单（详见 [`composition/03`](./03-worker-profiles-and-the-only-narrowing-lever.md)） |
 
 ## 推论与模式（不是 DSH 的词）
 
@@ -137,9 +137,9 @@ Loader 从组合声明挂载子插件；描述「当前组合写了什么」的�
 | `packages/preset/agent-preset-registry/README.md:46`、`:56`、`:93`、`:99` | 不扫目录、修订引用、覆盖语义 |
 | `packages/core/session/src/types.ts:241`-`247` | `EpochHeader.tools`：会话实际工具面的持久记录 |
 | `apps/cli/tests/dump-config-schema.expected.e2e.ts:355` | `--dump-config` 的 boot-free 声明面定位 |
-| `packages/preset/agent-preset-registry/src/index.ts:195`-`207`、`:243`、`:353` | 名册/读取远程、未知/非法/锁定三类拒绝 |
+| `packages/preset/agent-preset-registry/src/index.ts`、`src/session.ts` | 名册/读取/选择远程、`agentPresetSelectable` 投影与 `not-found` / `invalid` / `locked` 三类拒绝 |
 | `packages/preset/agent-preset-registry/README.md:99`、`:60` | 重启后冷恢复使用该 id 的当前定义；旧修订不跨进程保留 |
 | `packages/bundle/web-app/README.md:91`、`:123` | 用户编辑落点与 shipped preset 的 patch 文件 |
-| `packages/bundle/web-app/presets/standard.patch.yml:6`-`127` | standard preset 的子行全貌（七类职责） |
-| [Web preset 组合测试（文件名沿用旧名）](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L288-L365) | 独立的精确工具、prompt 与服务位置期望 |
+| `packages/bundle/web-app/presets/standard.patch.yml`、`chat.patch.yml` | `standard` preset 七类职责全貌与 `chat` preset 的 `tool-registry-native` `allow` 组合 |
+| [Web preset 组合测试（文件名沿用旧名）](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L351-L504) | 独立的精确工具、prompt 与服务位置期望 |
 | [skill 正文更新测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/tool-skill/tests/tool-skill.spec.ts#L660-L684) | 目录不变时仍按需读取新版正文 |

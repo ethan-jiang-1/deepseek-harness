@@ -43,11 +43,11 @@ L0 最容易被低估。dsh 的 Profile / Bundle / Patch 不是「配置文件�
 >
 > —— `docs/architecture.md:15`（当时核验 `687f282e86…`）
 
-> Layers apply to an empty entry list: the profile's ordered bundles, its `cordis.patch.yml`, the home patch, then `--patch` overlays. A patch targets a row by id and replaces its whole config, or inserts new rows.
+> Layers apply over an empty entry list in a fixed order; the final YAML composition decides whether `dsh-hmr` watches configuration, and without it a change takes effect only after a restart. The CLI profile-boot reference owns exact layer precedence and per-profile HMR defaults; composition mechanics live in app-boot, and config fields live in the generated config catalog.
 >
-> —— `docs/architecture.md:25`（当时核验 `687f282e86…`）
+> —— `docs/architecture.md` `## Profiles and bundles`（原文链接略）
 
-- 配置从空 entry list 开始，按 Bundle → Profile patch → home patch → `--patch` 的顺序叠加；顺序就是数据。
+- 配置从空 entry list 开始，按 Bundle → Profile `cordis.patch.yml` → home 级 `$DSH_HOME/cordis.patch.yml` → `--patch` 的顺序叠加；顺序就是数据（精确层序归 [`apps/cli/reference/README.md#profile-boot`](../../apps/cli/reference/README.md#profile-boot)）。
 - 后层按 entry id 整份替换 config，或插入新行。
 - `dsh --dump-config` 输出的不是「可能加载什么」，而是**这台机器实际会挂什么**；dump 与 boot 共用同一 `applyEntryPatches`（官方落点：`docs/architecture.md` 的 dump 命令与 [`vendor/README.md`](../../vendor/README.md) 本地修改清单第 11 条）。
 - 用户 patch 的 HMR 只有**解析级保护**：文件非法时保留正在运行的树；插件激活失败可以留下半应用的树，Loader 的 entry/group/tree 变更按 eager、非事务实现，不恢复上一份插件或选项（[`vendor/README.md`](../../vendor/README.md) 本地修改清单第 8 条）。

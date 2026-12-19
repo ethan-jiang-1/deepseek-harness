@@ -97,7 +97,7 @@ await ctx.loader.await()
 ## 为什么这么定（解释）
 
 1. **台阶是按"事故成本"排的**。导出形态最便宜（一行断言）却挡住过最贵的事故（0001 生产炸裂）；REAL composition 最贵（boot 成本），所以放在行为 spec 之后只测"组装语义"（Config 与实例拓扑），不重复测行为。
-2. **两级 REAL composition 分工 = 组装语义与发布形态分离**。进程内 boot 快、可断言上下文内部状态；子进程 smoke 慢、只断言可观测 stdout——它顺带成为 built-bin-smoke 门（17 文件清单，[07](../execution/07-dsh-ci-gates-and-reliability.md)）的一部分，在 CI 上用 built 产物再跑一遍。
+2. **两级 REAL composition 分工 = 组装语义与发布形态分离**。进程内 boot 快、可断言上下文内部状态；子进程 smoke 慢、只断言可观测 stdout——它顺带成为 `built-bin-smoke` 门（18 文件清单，[07](../execution/07-dsh-ci-gates-and-reliability.md)）的一部分，在 CI 上用 built 产物再跑一遍。
 3. **Config 的"两脸跟随"断言是插件特有的**。库的配置测试只验行为分支；插件的配置还会流到**模型可见面**（description、prompt），所以可配置性证据必须同时覆盖两脸。
 
 ## 源码锚点

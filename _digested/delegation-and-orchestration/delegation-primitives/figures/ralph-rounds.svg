@@ -55,5 +55,5 @@
   <text x="74" y="540" font-size="9.5" font-weight="normal" fill="#595959">已知限制（README 明文）：完成是 worker 自声明、没有独立评估器；仅前台、无 job id；workspace 是唯一跨轮记忆；一轮一个 fresh child、轮内无扇出；只有轮数约束总投入。</text>
   <text x="74" y="557" font-size="9.5" font-weight="normal" fill="#8c8c8c">所以 ralph 的「完成」是报告，不是认证——验收仍要人看产物。</text>
   <text x="40" y="592" font-size="10" font-weight="normal" fill="#8c8c8c">两策略背景：goal 管同会话持久目标（Goal → Goal Round → Turn → Step），ralph 管有意丢弃上下文的 fresh 迭代（Ralph Run → Round → child Turn）。</text>
-  <text x="40" y="612" font-size="10" font-weight="normal" fill="#8c8c8c">源码：tool-ralph/src/index.ts:88-175（固定脚本）、:244-331（跨进程解码）、:402-477（工具注册）；ralph-bundle/cordis.patch.yml:12-16（maxRounds 64）。</text>
+  <text x="40" y="612" font-size="10" font-weight="normal" fill="#8c8c8c">源码：tool-ralph/src/index.ts（RALPH_SCRIPT 固定脚本、readReport/readRunResult 跨进程解码、apply 工具注册）；ralph-bundle/cordis.patch.yml（id: tool-ralph，maxRounds 64）。</text>
 </svg>

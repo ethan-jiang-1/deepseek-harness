@@ -38,7 +38,7 @@ DSH 自己的词以 [`canon/GLOSSARY.md`](../canon/GLOSSARY.md) 为准（`plugin
 | provider | 能力的后端实现 | 决定子代理怎么起、能不能续、有哪些能力位 | 「模型供应商」——那是 LLM provider |
 | preset | 会话级声明 | 决定 Agent 拿到哪些工具与提示词 | 「模式」`mode` |
 | 能力面 / tool face | `request/header.tools` | 模型在**某一次请求**里真正看到的工具集合 | 「工具列表」「权限」 |
-| 收窄 | 无对应类型 | 让子代理比父更窄；现役杠杆只有给 spawn 行钉一个薄 preset | 「沙箱」「权限」 |
+| 收窄 | 无对应类型 | 让子代理或预设比父更窄；子代理靠给 spawn 行钉一个薄 preset，preset 内部另可用 `tool-registry-native` 的 `allow` 白名单限制可见工具（如 shipped `chat` 预设） | 「沙箱」「权限」 |
 | 合同载体 | 无对应类型 | 承载规则的五个位置：工具 description、prompt 段、`SKILL.md`、`AGENTS.md`、`docs/` | 「文档」 |
 | 终态 | 五个成员，merge-extensible | 一次子代理运行的结局分类 | 「完成」「失败」 |
 | 结算 / settle | 无 pending inbox 且无 owned children | 结果固定与资源释放；通知只对 parent delivery 发 | 「完成」 |
@@ -67,7 +67,7 @@ DSH 自己的词以 [`canon/GLOSSARY.md`](../canon/GLOSSARY.md) 为准（`plugin
 
 | 事实 | 出处 |
 |---|---|
-| child 是独立上下文里的 Agent，返回结果而非中间步骤 | `packages/subagent/tool-subagent/src/index.ts:116`-`140`（fresh / fork 两份边界句） |
-| 一个 durable Session、至多一个进程内 Activation | `docs/subsystems/subagent.md`、`.agents/notes/implemented/feature/2026-07-28-continuable-subagent-conversations.md` |
+| child 是独立上下文里的 Agent，返回结果而非中间步骤 | `packages/subagent/tool-subagent/src/index.ts`（`providerWording`：fresh / fork 两份边界句） |
+| 一个 durable Session、至多一个进程内 Activation | `docs/subsystems/subagent.md`、`.agents/notes/archived/feature/2026-07-28-continuable-subagent-conversations.md`（已归档） |
 | 有效工具面记录在 `request/header.tools` | `docs/subsystems/session.md` |
 | job 进程内、随 harness 结束；已持久的事件仍可读 | `packages/jobs/jobs-local/README.md:12`、`:32`、`:61` |

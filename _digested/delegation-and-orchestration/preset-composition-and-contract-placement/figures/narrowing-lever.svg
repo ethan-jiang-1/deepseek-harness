@@ -108,6 +108,6 @@
   <text x="736" y="296" font-size="10" font-weight="normal" fill="#595959">跟随父或 Lead 的组合修订 → 无法按子代收窄</text>
   <text x="736" y="318" font-size="9" font-weight="normal" fill="#8c8c8c">「更窄」不会自动发生</text>
   <rect x="40" y="372" width="1000" height="44" rx="6" fill="#fafafa" stroke="#d9d9d9" stroke-width="1.5"/>
-  <text x="56" y="391" font-size="10.5" font-weight="normal" fill="#595959">没有 per-agent 工具白名单：toolFilter / persona 配置已退役，加载即报迁移错误；</text>
-  <text x="56" y="408" font-size="10.5" font-weight="normal" fill="#595959">历史 descriptor 里的 toolFilter 只在冷恢复时重放，不是可配开关。</text>
+  <text x="56" y="391" font-size="10.5" font-weight="normal" fill="#595959">委派侧无 per-child 工具白名单（toolFilter / persona 配置已退役）；但 preset 内部可用 tool-registry-native allow 过滤可见工具</text>
+  <text x="56" y="408" font-size="10.5" font-weight="normal" fill="#595959">（如 shipped chat 预设配 allow: [web_search, web_fetch]）；历史 descriptor 里的 toolFilter 仅冷恢复重放。</text>
 </svg>

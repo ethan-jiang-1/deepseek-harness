@@ -8,7 +8,7 @@
   <rect x="40" y="68" width="420" height="150" rx="10" fill="#dcfce7" stroke="#86efac"/>
   <text x="250" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">只该依赖 dsh-agent</text>
   <text x="56" y="122" font-size="12" fill="#166534">UI、ACP 桥、多数 tool、commands</text>
-  <text x="56" y="144" font-size="12" fill="#15803d">ctx.agents.create / resume</text>
+  <text x="56" y="144" font-size="12" fill="#15803d">ctx.agents.create / resume / createFromData</text>
   <text x="56" y="166" font-size="12" fill="#15803d">agent.followup / inject / cancel</text>
   <text x="56" y="188" font-size="12" fill="#14532d">session/event 渲染</text>
   <rect x="500" y="68" width="420" height="150" rx="10" fill="#fee2e2" stroke="#fca5a5"/>

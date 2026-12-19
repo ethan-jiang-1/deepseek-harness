@@ -40,7 +40,7 @@ DSH 把「一个决定为什么是这样」做成了仓库里的一等语料：�
 | --- | --- | --- |
 | **一条决定活在哪、状态怎么表达？** | [`01-lifecycle.md`](./01-lifecycle.md) | 路径就是状态：`{lifecycle}/{class}/yyyy-mm-dd-topic.md`，两个正交轴相乘，禁止集中索引 |
 | **六个 class 怎么判定？refactor 为什么没有？** | [`09-agent-note-decision-classification.md`](./09-agent-note-decision-classification.md) | 先问「改变的是什么」：改交付源码的四个类 + 围绕代码的两个类；refactor 与 simplification 重合，判别式已编码；附 class × lifecycle 矩阵 |
-| **note 太多了，能不能再分子目录？** | [`01-lifecycle.md`](./01-lifecycle.md#树的深度被钉死在三层所以子目录怎么组织这个问题不存在) | 不能：深度必须是 3，20 个叶子目录平摊千篇级负载；放弃第四层换来「分类只有一套且有校验收口」 |
+| **note 太多了，能不能再分子目录？** | [`01-lifecycle.md`](./01-lifecycle.md#树的深度被钉死在三层所以子目录怎么组织这个问题不存在) | 不能：深度必须是 3，21 个叶子目录平摊千篇级负载；放弃第四层换来「分类只有一套且有校验收口」 |
 | **哪些规则真的会红？** | [`02-gates.md`](./02-gates.md) | 三个 leaf 门禁各自管一段；能机械判的进红灯，判不了的明文交给人和一个校准过的 skill |
 | **状态之间怎么走、走错了会怎样？** | [`03-transitions.md`](./03-transitions.md) | proposed→rejected 是一条最小化操作；proposed→implemented 要求改写整篇，而这道改写**只有一半有门禁** |
 | **什么时候该忘记？** | [`04-forgetting.md`](./04-forgetting.md) | 四分法（删除/保留/归档/拒绝）+ 明文排除体量与年龄 + 哈希封印；一次批量归档可被逐字节复核 |
@@ -62,7 +62,7 @@ DSH 把「一个决定为什么是这样」做成了仓库里的一等语料：�
 | 三件套完整性、归档元数据、哈希封印 | [`scripts/archived-agent-notes.ts`](../../scripts/archived-agent-notes.ts)、[`verify-archived-agent-notes.ts`](../../scripts/verify-archived-agent-notes.ts) |
 | 归档四分法的判定程序与校准样例 | [`.agents/skills/dsh-archive-agent-notes/SKILL.md`](../../.agents/skills/dsh-archive-agent-notes/SKILL.md) |
 | 冻结层在什么时机被强制（`pre-commit` / `pre-merge-commit`） | [`lefthook.yml`](../../lefthook.yml) |
-| 「归档算不算源散文」这一判断 | [`scripts/repo-files.ts`](../../scripts/repo-files.ts) 的 `isArchivedAgentNotePath`，及三个各自写死前缀的门禁 |
+| 「归档算不算源散文」这一判断 | [`scripts/repo-files.ts`](../../scripts/repo-files.ts) 的 `isArchivedAgentNotePath`，及五份各自写死前缀的脚本 |
 | 纪律的分片载体（六份 skill 各管一段） | `.agents/skills/dsh-{archive-agent-notes,code-review,find-simplifications,prose-standard,trim-cot-leakage,doc-writing}/SKILL.md` |
 | 双语文档契约（pair 三文件、sidecar、切换器） | [`docs/i18n/README.md`](../../docs/i18n/README.md) |
 

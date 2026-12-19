@@ -26,8 +26,8 @@
   <text x="161" y="262" text-anchor="middle" font-size="11" fill="#ea580c">分派前写入；变化时追加</text>
   <line x1="286" y1="235" x2="334" y2="235" stroke="#4b5563" marker-end="url(#arr)"/>
   <rect x="336" y="190" width="250" height="90" rx="10" fill="#dbeafe" stroke="#93c5fd"/>
-  <text x="461" y="222" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">foldRequestHeader()</text>
-  <text x="461" y="250" text-anchor="middle" font-size="12" fill="#2563eb">取日志前缀内最后快照</text>
+  <text x="461" y="222" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">Session.requestHeader()</text>
+  <text x="461" y="250" text-anchor="middle" font-size="12" fill="#2563eb">sessionData State Map 折叠</text>
   <line x1="586" y1="235" x2="634" y2="235" stroke="#4b5563" marker-end="url(#arr)"/>
   <rect x="636" y="190" width="288" height="90" rx="10" fill="#dcfce7" stroke="#86efac"/>
   <text x="780" y="222" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">请求其余字段</text>

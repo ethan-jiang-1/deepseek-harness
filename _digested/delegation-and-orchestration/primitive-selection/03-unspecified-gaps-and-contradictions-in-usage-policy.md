@@ -26,8 +26,8 @@
 4. **goal 侧无反向路由**：goal 的描述/README 从不提 ralph、workflow、subagent 或 schedule；路由是单向的（ralph→goal、workflow→subagent），goal 语境下没有官方降级/升级指引。
 5. **goal ↔ schedule 无互斥说明**：两者都跨时间推进（objective 续跑 vs wall-clock 提醒），互不提及，无选择 guidance。
 6. **「何时转后台」无统一规则**：jobs 的 prompt section 只讲跟踪与收尾纪律；`run_in_background: true` 的决策散落在各 producer 的参数描述里。
-7. **ralph 的 explicit-ask 仅是 prompt 约束**：无机械执行；且 shipped 组合里该工具默认 disabled，模型根本看不到。
-8. **fork 无并发提示**：continuable 的并发 prompt section（"Start independent delegations with … together in one assistant message and continue useful work while they run."，`packages/subagent/tool-subagent/src/index.ts:365`-`378`）始终注册；文本只由名称排序最前的可见 delegation 工具输出（base 双挂时 fork 侧恒为空）——两个工具共享同一条 section 生成逻辑。
+7. **ralph 的 explicit-ask 仅是 prompt 约束**：无机械执行；且该工具不在 `base` 组合里（仅通过 `OPTIONAL_BUNDLES` 的 `@deepseek-ai/dsh-experimental-ralph-bundle` 显式安装），默认根本未挂载，模型看不到。
+8. **fork 共享同一并发提示段**：`tool-subagent` 的共享 `guidance`（`section: 'tool:subagent'`，"Start independent delegations with … together in one assistant message and continue useful work while they run."，`packages/subagent/tool-subagent/src/index.ts` 的 `DELEGATION_SECTION`）由同一段渲染逻辑把当前可见的 delegation 工具名（如 `subagent`、`subagent_fork`）合写进同一条并发指引，没有针对 `fork` 单独的并发路由提示。
 9. **ask_user_question 的 timed/blocking 二选一**：随部署 mode 切换（`packages/interaction/tool-ask-user/src/index.ts:31` vs `src/timed.ts:27`-`30`），何时该开 timed 无模型级 guidance。
 
 ## 空白的设计后果
@@ -53,7 +53,7 @@
 |------|--------|
 | `packages/workflow/workflow/README.md:28` | “the model explicitly asks” 与工具侧 “the user explicitly asks” 的主语冲突 |
 | `docs/tool-catalog.md` | 目录与实际组合对齐的旁证 |
-| `packages/subagent/tool-subagent/src/index.ts:365`-`378` | 并发提示：section 常在，文本只在名称排序最前时输出 |
-| `packages/experimental/tool-ralph/src/index.ts:177`-`182` | explicit-ask 只是 prompt 约束、默认不装的组合事实 |
+| `packages/subagent/tool-subagent/src/index.ts` | `DELEGATION_SECTION` 共享并发提示 guidance |
+| `packages/experimental/tool-ralph/src/index.ts:177`-`182` | explicit-ask 只是 prompt 约束；不在 `base`、仅通过 `@deepseek-ai/dsh-experimental-ralph-bundle` 显式安装 |
 | `packages/interaction/tool-ask-user/src/index.ts:31`、`src/timed.ts:27`-`30` | timed/blocking 二选一随部署切换 |
-| `packages/bundle/base/cordis.patch.yml:344`、`:346` | plan/todo 顺序与 ask_user 的部署 guidance |
+| `packages/bundle/base/cordis.patch.yml` | `id: plan-mode`：plan/todo 顺序与 ask_user 的部署 guidance |

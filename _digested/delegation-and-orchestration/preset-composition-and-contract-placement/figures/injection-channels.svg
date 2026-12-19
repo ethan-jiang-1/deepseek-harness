@@ -18,7 +18,7 @@
   </defs>
 
   <text x="40" y="34" font-size="16" font-weight="bold" fill="#333">组合的结构：单一归属链、深度预算与四条注入通道</text>
-  <text x="40" y="54" font-size="10.5" fill="#8c8c8c">in-process child（subagent / workflow agent() / teams 成员）归属发起 run 的 agent（host.ts:197-212）；外部 provider 不共享同一 runtime 树；四通道汇入同 inbox</text>
+  <text x="40" y="54" font-size="10.5" fill="#8c8c8c">in-process child（subagent / workflow agent() / teams 成员）归属发起 run 的 agent（workflow-ptc/src/host.ts）；外部 provider 不共享同一 runtime 树；四通道汇入同 inbox</text>
 
   <rect x="40" y="150" width="250" height="88" rx="8" fill="#e6f4ff" stroke="#1677ff" stroke-width="2"/>
   <text x="55" y="176" font-size="12" font-weight="bold" fill="#1677ff">job 完成通知</text>
@@ -32,7 +32,7 @@
   <text x="55" y="308" font-size="10.5" fill="#333">busy → steer 最近 step</text>
   <text x="55" y="324" font-size="10.5" fill="#333">idle → queue 成新 turn</text>
   <text x="55" y="340" font-size="10.5" fill="#333">父 teardown → inject 不唤醒</text>
-  <text x="55" y="358" font-size="10" fill="#8c8c8c">先于所有权释放 · 独立 source kind</text>
+  <text x="55" y="358" font-size="10" fill="#8c8c8c">先于 subagent/end · 独立 source kind</text>
 
   <rect x="40" y="374" width="250" height="72" rx="8" fill="#fff7e6" stroke="#fa8c16" stroke-width="2"/>
   <text x="55" y="400" font-size="12" font-weight="bold" fill="#fa8c16">goal round prompt</text>
@@ -67,7 +67,7 @@
   <text x="720" y="234" font-size="10.5" fill="#8c8c8c">下一轮「inspect workspace」接着用</text>
   <text x="720" y="260" font-size="10.5" fill="#333">收尾顺序纪律：先 job_output / job_kill 清完 job，</text>
   <text x="720" y="276" font-size="10.5" fill="#333">再 update_goal complete（wrapup 之后禁调工具）</text>
-  <text x="720" y="296" font-size="10" fill="#8c8c8c">tool-jobs/src/index.ts:317 · wrapup.ts:27</text>
+  <text x="720" y="296" font-size="10" fill="#8c8c8c">tool-jobs（tool:jobs）· tool-goal/src/wrapup.ts</text>
 
   <line x1="656" y1="350" x2="696" y2="320" stroke="#595959" stroke-width="2" marker-end="url(#a)"/>
 
@@ -88,7 +88,7 @@
   <line x1="870" y1="430" x2="870" y2="450" stroke="#d4380d" stroke-width="2" marker-end="url(#ar)"/>
   <text x="882" y="446" font-size="10" fill="#d4380d">SubagentDepthError</text>
 
-  <text x="40" y="580" font-size="10.5" fill="#8c8c8c">深度双字段取大：max(header.delegationDepth, options.subagentDepth)，header 是单调 floor，冷恢复不能降（subagent/src/depth.ts:28-36）</text>
-  <text x="40" y="598" font-size="10.5" fill="#8c8c8c">通知经济学：maxConsecutiveWakes 界定自激链（醒来 turn 又启动唤醒它的 job），用户消息恢复预算（tool-jobs/README.md:42）</text>
-  <text x="40" y="616" font-size="10.5" fill="#8c8c8c">源码核验：workflow-ptc/src/host.ts:203-218 · subagent/src/index.ts:186-192 · subagent/src/manager.ts:829-842 · goal-round-driver/src/prompt.ts:13-25</text>
+  <text x="40" y="580" font-size="10.5" fill="#8c8c8c">深度双字段取大：max(header.delegationDepth, options.subagentDepth)，header 是单调 floor，冷恢复不能降（subagent/src/depth.ts）</text>
+  <text x="40" y="598" font-size="10.5" fill="#8c8c8c">通知经济学：maxConsecutiveWakes 界定自激链（醒来 turn 又启动唤醒它的 job），用户消息恢复预算（tool-jobs/README.md）</text>
+  <text x="40" y="616" font-size="10.5" fill="#8c8c8c">源码核验：workflow-ptc/src/host.ts · subagent/src/index.ts · subagent/src/manager.ts（notifySettlement）· goal-round-driver/src/prompt.ts</text>
 </svg>

@@ -85,5 +85,5 @@
   <text x="880" y="508" font-size="10.5" fill="#9d174d" text-anchor="middle">条件激活 team_task_*</text>
 
   <text x="40" y="566" font-size="11" fill="#8c8c8c">读法：从左到右，绿色是唯一能“换组合”的通道；team 模式直接复用标准 subagent/fork 与统一树内控制面。</text>
-  <text x="40" y="586" font-size="11" fill="#8c8c8c">源码：tool-subagent/src/preset-selection.ts:52-56；workflow-ptc/src/runtime.ts:33；agent-team/README.md；child-agent.ts:49-58。</text>
+  <text x="40" y="586" font-size="11" fill="#8c8c8c">源码：tool-subagent/src/preset-selection.ts（assertProvider）；workflow-ptc/src/runtime.ts（SUPPORTED_AGENT_OPTIONS）；agent-team/README.md；child-agent.ts（resolveChildDepth）。</text>
 </svg>

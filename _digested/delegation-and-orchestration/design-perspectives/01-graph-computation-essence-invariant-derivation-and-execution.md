@@ -24,7 +24,7 @@
 
 | 图 | 形态 | 归谁 | 本专题落点 |
 |----|------|------|-----------|
-| **归属树** | in-process 子代理可用 `parentSession` header、活体 ancestry 与 owned-children 表示不同查询域；默认 `maxDepth=1` 允许 fan-out，但 continuable 默认共享活体容量为 8，workflow 与 jobs 另有并发/总量/owner 限制 | **in-process 子代理运行时**维护的权限、通知与结算骨架；外部 provider 不都拥有同一 host Agent/session 结构 | [`primitives/02`](../delegation-primitives/02-bounded-delegation-with-fresh-and-forked-subagents.md)、[`composition/05`](../preset-composition-and-contract-placement/05-ownership-depth-and-notification-channels.md) |
+| **归属树** | in-process 子代理用 `parentSession` header、Activation 的 `root` 与 `ancestors`、以及父会话 `subagent/catalog` 表示不同查询域；默认 `maxDepth=1` 允许 fan-out，但 continuable 默认共享活体容量为 8，workflow 与 jobs 另有并发/总量/owner 限制 | **in-process 子代理运行时**维护的权限、通知与结算骨架；外部 provider 不都拥有同一 host Agent/session 结构 | [`primitives/02`](../delegation-primitives/02-bounded-delegation-with-fresh-and-forked-subagents.md)、[`composition/05`](../preset-composition-and-contract-placement/05-ownership-depth-and-notification-channels.md) |
 | **任务 DAG** | teams 任务板的 `blocked_by`——唯一的显式 DAG，但它是**协调数据**不是执行引擎 | 引擎守不变量；语义归团队 | 本页逐行核验 |
 | **脚本控制流** | workflow 的编排图不是数据结构——是一段 JS：`for`/`await`/`Promise.all` 就是扇出与汇聚，`agent()` 是图的叶子 | 代码所有（图灵完备） | [`primitives/01`](../delegation-primitives/01-scripted-workflow-and-sandboxed-fan-out.md) |
 
@@ -70,7 +70,7 @@ export function taskReady(state: TeamState, task: TeamTaskSnapshot): boolean {
 
 | 问题 | 状态 |
 |------|------|
-| 归属树的机械细节：ancestry WeakSet、parentSession header、initiator 的维护与遍历 | **已答**（下文「一棵树的三种表示」） |
+| 归属树的机械细节：`parentSession` header、Activation `root` / `ancestors` 与 `subagent/catalog` 的维护与遍历 | **已答**（下文「一棵树的三种表示」） |
 | workflow 用图灵完备代码而非 DAG DSL 的完整取舍记录（dynamic-workflows note 的 alternatives 节） | **已答**（下文「模型文本是数据」） |
 | 确定性/概率性边界与 harness-idea 专题的连接 | **已答**（下文 Kahn 对比末段） |
 | 外部 Kahn 与 DSH DFS 校验的形式化对比（线性化 vs 合法性、入度队列 vs 就绪过滤） | **已答**（下文「Kahn 与 DFS 的形式化对比」） |
@@ -78,15 +78,15 @@ export function taskReady(state: TeamState, task: TeamTaskSnapshot): boolean {
 
 ## 归属树的机械细节：一棵树的三种表示
 
-归属树不是一个数据结构，是**三种并存表示**，各自为一种查询模式优化（`packages/subagent/subagent/src/activation.ts:39`-`111` 的 Activation 字段声明）：
+归属树不是一个数据结构，是**三种并存表示**，各自为一种查询模式优化（`packages/subagent/subagent/src/activation.ts` 的 `ActivationBase` 与 `manager.ts`）：
 
 | 表示 | 存在哪 | 回答什么查询 | 为什么是这种形态 |
 |------|--------|-------------|----------------|
-| **durable 边**：`parentSession`（SessionId） | child 的 session header（`child-agent.ts:146`；`packages/core/session/src/types.ts`） | 向上**一跳**（持久） | lineage trace 递归向上（`session-query/src/tracing.ts:135`-`150`）、冷恢复授权（header.parentSession 必须匹配 sender）、settle notice 在 handle 死后仍要找到 durable direct parent |
-| **活体成员**：`ancestry: WeakSet<Agent>` | 每个 Activation（`activation.ts:55`-`59`） | "这个 caller 在我的**活体**祖先链里吗"（interrupt 授权） | Weak 成员判定保 host-scope 身份，中间祖先退出 registry 也不滞留其 runtime；**不可枚举**——所以 durable parent 要单独存（`activation.ts:55` 的注释明说 WeakSet 只记物化时观察到的 live ancestry） |
-| **向下集合**：`ownedChildren: Set<SessionId>` | 每个 Activation（`activation.ts:65`） | 我还欠谁的命（生命周期闭包） | 一个 Session 至多一个活 Activation，所以 Session id 即可定位活 child，无需再持 runtime 引用；**非空阻塞父结算** |
+| **durable 向上边**：`parentSession`（`SessionId`） | child 的 session header（`child-agent.ts` 的 `childSessionMeta`；`packages/core/session/src/types.ts`） | 向上**一跳**（持久） | lineage trace 递归向上（`session-query/src/tracing.ts`）、冷恢复时 `resolveCreationAncestry` 逐跳核对父 catalog 直至活体树根 |
+| **活体归属与祖先链**：`root: Agent` + `ancestors: readonly SessionId[]` | 每个 `Activation`（`activation.ts` 的 `ActivationBase`） | "属于哪棵活体树、这个 caller 在创建祖先链里吗、直接父是谁" | `root` 绑定精确活体树根与共享 `ActivationPool`（中间创建者退出不影响整树归属）；`ancestors` 按根到直接创建者排列，既支撑 `interrupt` 的祖先授权，也支撑 `notifySettlement` 在句柄释放后定位直接父（`ancestors.at(-1)`） |
+| **durable 向下目录**：`subagent/catalog` + 树根收口 `drainDescendants` | 父会话事件日志（`catalog.ts`）与 `SubagentManager` | "一个父建过哪些直接子代 / 停止整棵树" | `listDescendants` 只读遍历目录投影不加载 Agent；单个 child 的创建后代独立运行，整棵树停机由宿主对精确树根调用 `drainDescendants([root])` 统一收口 |
 
-另有两套**只读遍历**不加载任何 Agent：`listChildren`/`listDescendants` 走 catalog 投影（`docs/subsystems/subagent.md`）；session-query 的 lineage trace 递归 header 向上。initiator 判据（goal authority 的 runtime-root 检查）的运行时身份机制见 [`../agent-loop/04-agent-runtime-identity.md`](../../agent-loop/04-agent-runtime-identity.md)。**为什么三种而不是一种**：三种查询的时效域不同（跨进程持久回溯 / 进程内活体授权 / 生命周期闭包）——单一结构要么丢持久性（WeakSet）、要么滞留 runtime（强引用 Set 当边表）。
+另有两套**只读遍历**不加载任何 Agent：`listDescendants` 走 catalog 投影（`docs/subsystems/subagent.md`）；session-query 的 lineage trace 递归 header 向上。initiator 判据（goal authority 的 runtime-root 检查）的运行时身份机制见 [`../agent-loop/04-agent-runtime-identity.md`](../../agent-loop/04-agent-runtime-identity.md)。**为什么三种而不是一种**：三种查询的时效域不同（跨进程持久回溯 / 进程内活体树归属与祖先授权 / 整树只读发现与统一停机）——单一结构无法同时兼顾跨重启持久化与精确活体实例隔离。
 
 ## workflow 的取舍记录：模型文本是数据，直到穿过受限边界
 
@@ -163,7 +163,7 @@ dynamic-workflows note 的 Alternatives 节（`.agents/notes/archived/feature/20
 | `packages/team/tool-agent-team/src/index.ts:31` | "Task readiness never starts an owner" |
 | `packages/team/tool-agent-team/src/index.ts` | team_task_list 的 ready 过滤 |
 | `packages/workflow/tool-workflow/src/index.ts:158`-`166` | 脚本合同：图灵完备控制流的钩子签名 |
-| `packages/subagent/subagent/src/index.ts:186`-`192`；`packages/subagent/subagent/src/activation.ts:39`-`111` | continuable 容量与归属树的三种表示：parentSession / ancestry WeakSet / ownedChildren |
+| `packages/subagent/subagent/src/index.ts`；`packages/subagent/subagent/src/activation.ts`；`packages/subagent/subagent/src/catalog.ts` | continuable 容量与归属树的三种表示：`parentSession` header / `Activation`（`root` 与 `ancestors`）/ `subagent/catalog` |
 | `packages/session-query/session-query/src/tracing.ts:135`-`150` | lineage trace：按 header 递归向上（含环检测） |
 | `.agents/notes/archived/feature/2026-07-05-dynamic-workflows.md` | Alternatives 节：宿主载体/meta 位置/schema 处理/结构化输出的逐条取舍 |
 | `../harness-idea/01-role-and-substrate.md` | 确定性/概率性边界的职责论述（三件分置是其图上投影） |

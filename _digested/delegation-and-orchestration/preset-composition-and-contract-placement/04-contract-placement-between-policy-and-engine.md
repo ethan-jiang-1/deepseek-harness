@@ -100,7 +100,7 @@
 | `packages/core/system-prompt/src/index.ts:471`-`495` | `section()` 的 scope、遮蔽、disposer 与顺序；空文本被丢弃 |
 | `packages/workflow/tool-workflow/src/index.ts:324`-`333` | master convention 与工具自带 section |
 | `packages/skill/skill-filesystem/src/index.ts`、`:80`、`:735`-`:736` | `customSkillDirs` 配置与默认值；`SKILL.md` 发现路径 |
-| `packages/bundle/base/cordis.patch.yml:425`-`430` | `tool-result-pruner` 的 8192 / 4096 / 1024 |
+| `packages/bundle/base/cordis.patch.yml` | `id: tool-result-pruner` 的 8192 / 4096 / 1024 |
 | [tool-skill 加载入口](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/tool-skill/src/index.ts#L128-L205) | 模型调用返回工具结果；用户显式调用注入指令上下文 |
 | [tool-result pruner README](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/compaction/compaction-tool-result-pruner/README.md#when-trimming-runs) | 只有压力或溢出触发条件成立才运行裁剪 |
 | [压缩与裁剪测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/compaction/compaction-basic/tests/compaction-basic.spec.ts#L945-L1001) | 未达压力不裁剪；裁剪可独立解除压力或先于总结执行 |
