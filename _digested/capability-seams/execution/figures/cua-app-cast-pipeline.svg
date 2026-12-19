@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 690" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-violet" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-green" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#15803d"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="690" fill="#fafafa" rx="8"/>
+  <text x="560" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Computer Use、App Cast 与 Desktop Shared Texture 端到端管线</text>
+  <text x="560" y="48" text-anchor="middle" font-size="11" fill="#64748b">桌面操作走隔离 PTC 与多层安全护栏；实时预览走 GPU 句柄直传与独立 CSS 叠层，连续像素不进模型上下文与 React 状态</text>
+
+  <!-- Layer 1: Control & Policy Plane -->
+  <rect x="18" y="66" width="1084" height="164" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="34" y="84" font-size="11" font-weight="700" fill="#475569">控制面与策略闸门（Host Cordis 组合与工具管线）</text>
+
+  <!-- Box A: W1 -->
+  <rect x="30" y="94" width="248" height="124" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <circle cx="48" cy="112" r="11" fill="#dc2626"/>
+  <text x="48" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">W1</text>
+  <text x="66" y="116" font-size="12" font-weight="700" fill="#1e3a8a">默认启用与互斥槽位</text>
+  <text x="42" y="138" font-size="11" fill="#1e40af">ui-cua.enabled = true（macOS / Win）</text>
+  <text x="42" y="156" font-size="11" fill="#1e40af">ComputerUseGroup 监听 ctx.cuaEnabled</text>
+  <text x="42" y="174" font-size="11" fill="#1e40af">ctx.computerUse 独占单 provider 槽</text>
+  <text x="42" y="192" font-size="11" fill="#b91c1c">blockSystemInput = true（默认禁用）</text>
+  <text x="42" y="209" font-size="10" fill="#475569">offerSkill = true（默认注入 computer-use）</text>
+
+  <!-- Box B: W3 -->
+  <rect x="306" y="94" width="324" height="124" rx="8" fill="#f3e8ff" stroke="#d8b4fe"/>
+  <circle cx="324" cy="112" r="11" fill="#dc2626"/>
+  <text x="324" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">W3</text>
+  <text x="342" y="116" font-size="12" font-weight="700" fill="#581c87">双模工具与隔离持久 PTC</text>
+  <text x="318" y="138" font-size="11" fill="#6b21a8">agentPreset = 'ptc' → 原始 cua + bridge 初始化</text>
+  <text x="318" y="156" font-size="11" fill="#6b21a8">其余 Agent → cua_run_code（私有 PTC 注册表）</text>
+  <text x="318" y="174" font-size="11" fill="#6b21a8">base.isolate('ptcRuntime') 独立 Node 持久进程</text>
+  <text x="318" y="192" font-size="11" fill="#6b21a8">预装 globalThis.cua；tools 仅绑定私有 cua</text>
+  <text x="318" y="209" font-size="10" fill="#475569">ctx.cuaPrograms：release / releaseInputs / 目标缩放</text>
+
+  <!-- Box C: W2 -->
+  <rect x="658" y="94" width="432" height="124" rx="8" fill="#fff7ed" stroke="#fdba74"/>
+  <circle cx="676" cy="112" r="11" fill="#dc2626"/>
+  <text x="676" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">W2</text>
+  <text x="694" y="116" font-size="12" font-weight="700" fill="#9a3412">授权、首次提示与静默输入闸门</text>
+  <text x="670" y="138" font-size="11" fill="#9a3412">首次 getApp 前触发 confirmFirstUse（in-composer 卡片）</text>
+  <text x="670" y="156" font-size="11" fill="#9a3412">ctx.cuaAccess / ApplicationAccess：30s approvalTimeoutMs</text>
+  <text x="670" y="174" font-size="11" fill="#9a3412">cua/operation-submit（emit）与 cua/operation-prepare（parallel）</text>
+  <text x="670" y="192" font-size="11" fill="#9a3412">inputGap 静默检测 + Spaces/遮挡校验 + 失败/取消反序松键</text>
+  <text x="670" y="209" font-size="10" fill="#b91c1c">超时不缓存拒绝：APP_ACCESS_TIMED_OUT / SYSTEM_INPUT_APPROVAL_TIMED_OUT</text>
+
+  <!-- Arrows in Layer 1 -->
+  <line x1="278" y1="156" x2="304" y2="156" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+  <line x1="630" y1="156" x2="656" y2="156" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arr-violet)"/>
+
+  <!-- Layer 2: Native Helpers & Observation Plane -->
+  <rect x="18" y="244" width="1084" height="154" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="34" y="262" font-size="11" font-weight="700" fill="#475569">原生执行、反馈动画与预览协调层</text>
+
+  <!-- Box D: Native Helpers -->
+  <rect x="30" y="272" width="336" height="114" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="198" y="294" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">原生平台 Helper（Unix Socket / Named Pipe）</text>
+  <text x="44" y="314" font-size="11" fill="#7f1d1d">macOS：DSH Computer Use.app（Swift AX / CG / SCK）</text>
+  <text x="44" y="332" font-size="11" fill="#7f1d1d">Windows：dsh-cua-windows.exe（.NET UIA + AUMID 属性）</text>
+  <text x="44" y="350" font-size="11" fill="#7f1d1d">FIFO 全局桌面槽；prepare 指针等待期间释放桌面槽</text>
+  <text x="44" y="368" font-size="10" fill="#991b1b">HeldInputs 追踪键鼠按下，失败/重置/断连按逆序释放</text>
+
+  <!-- Box E: cua-animations -->
+  <rect x="396" y="272" width="330" height="114" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="561" y="294" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">dsh-cua-animations（独立动画进程）</text>
+  <text x="410" y="314" font-size="11" fill="#15803d">dsh-cua-animator：Metal/SkyLight 与 D3D12/WinEvent</text>
+  <text x="410" y="332" font-size="11" fill="#15803d">prepare 发 point 同步等待；submit 结算发 settle 点亮边框</text>
+  <text x="410" y="350" font-size="11" fill="#15803d">向 ctx.appCastOverlays 注册 key: 'cua-pointer'</text>
+  <text x="410" y="368" font-size="10" fill="#166534">仅发 PointerCue 坐标与 startedAt，不额外录屏</text>
+
+  <!-- Box F: app-cast Host -->
+  <rect x="756" y="272" width="334" height="114" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="923" y="294" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">dsh-app-cast（Host 预览协调服务）</text>
+  <text x="770" y="314" font-size="11" fill="#1e40af">订阅打开回合内的 cua/operation-submit（15 fps 默认）</text>
+  <text x="770" y="332" font-size="11" fill="#1e40af">macOS：经 cuaCompanionLauncher 继承录屏授权</text>
+  <text x="770" y="350" font-size="11" fill="#1e40af">AX + WindowServer 双祖先去重；隐藏子窗保留通道</text>
+  <text x="770" y="368" font-size="10" fill="#1e3a8a">汇聚 ctx.appCastOverlays 快照并推送至 Client 订阅流</text>
+
+  <!-- Vertical/Cross Connectors Layer 1 <-> Layer 2 -->
+  <path d="M740,218 L740,234 L198,234 L198,270" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+  <path d="M850,218 L850,234 L561,234 L561,270" fill="none" stroke="#15803d" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-green)"/>
+  <path d="M960,218 L960,270" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-blue)"/>
+  <line x1="726" y1="329" x2="754" y2="329" stroke="#15803d" stroke-width="1.8" marker-end="url(#arr-green)"/>
+  <path d="M366,356 L382,356 L382,254 L742,254 L742,356 L754,356" fill="none" stroke="#475569" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#arr)"/>
+
+  <!-- Layer 3: W4 GPU Shared Texture Pipeline -->
+  <rect x="18" y="412" width="1084" height="148" rx="10" fill="#ecfeff" stroke="#67e8f9"/>
+  <circle cx="38" cy="432" r="11" fill="#dc2626"/>
+  <text x="38" y="436" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">W4</text>
+  <text x="56" y="436" font-size="12" font-weight="700" fill="#155e75">Desktop GPU 帧转发与零 JS 像素拷贝链路（app-cast → frame-forwarding → sharedTexture → Client）</text>
+
+  <!-- Stage 1 -->
+  <rect x="30" y="450" width="234" height="98" rx="8" fill="#ffffff" stroke="#06b6d4"/>
+  <text x="147" y="470" text-anchor="middle" font-size="12" font-weight="700" fill="#0e7490">1. 捕获 Producer 进程</text>
+  <text x="42" y="490" font-size="11" fill="#164e63">dsh-app-cast-helper（SCK / WGC）</text>
+  <text x="42" y="508" font-size="11" fill="#164e63">单调时钟对齐 frameRate 节拍</text>
+  <text x="42" y="526" font-size="10" fill="#475569">持 tx（256-bit 密钥）直传 GPU 句柄</text>
+
+  <!-- Stage 2 -->
+  <rect x="292" y="450" width="248" height="98" rx="8" fill="#ffffff" stroke="#06b6d4"/>
+  <text x="416" y="470" text-anchor="middle" font-size="12" font-weight="700" fill="#0e7490">2. frame-forwarding Receiver</text>
+  <text x="304" y="490" font-size="11" fill="#164e63">独占 Host ctx.sharedTexture.claim()</text>
+  <text x="304" y="508" font-size="11" fill="#164e63">Mach 端口 / Win32 NT 句柄复制与配额</text>
+  <text x="304" y="526" font-size="10" fill="#475569">协议 v2；原生调 dsh_shared_texture_sink_v2</text>
+
+  <!-- Stage 3 -->
+  <rect x="568" y="450" width="250" height="98" rx="8" fill="#ffffff" stroke="#06b6d4"/>
+  <text x="693" y="470" text-anchor="middle" font-size="12" font-weight="700" fill="#0e7490">3. Desktop Main &amp; Preload</text>
+  <text x="580" y="490" font-size="11" fill="#164e63">hop.node → ingress → ImportCache(32)</text>
+  <text x="580" y="508" font-size="11" fill="#164e63">IPC 传 transfer（含 codedSize/visibleRect）</text>
+  <text x="580" y="526" font-size="10" fill="#475569">dshDesktop.textures；GPU 完成才归还信用</text>
+
+  <!-- Stage 4 -->
+  <rect x="846" y="450" width="244" height="98" rx="8" fill="#ffffff" stroke="#06b6d4"/>
+  <text x="968" y="470" text-anchor="middle" font-size="12" font-weight="700" fill="#0e7490">4. Client 悬浮预览与叠层</text>
+  <text x="858" y="490" font-size="11" fill="#164e63">FrameRx.mount → MediaStreamTrack</text>
+  <text x="858" y="508" font-size="11" fill="#164e63">app-cast.overlay 渲染 CSS 虚拟指针</text>
+  <text x="858" y="526" font-size="10" fill="#475569">z-index 65 浮层 + data-dragging 拖拽遮罩</text>
+
+  <!-- Pipeline Arrows -->
+  <line x1="264" y1="499" x2="290" y2="499" stroke="#0e7490" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="540" y1="499" x2="566" y2="499" stroke="#0e7490" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="818" y1="499" x2="844" y2="499" stroke="#0e7490" stroke-width="2" marker-end="url(#arr)"/>
+  <!-- app-cast Host spawns producer / supplies overlay -->
+  <path d="M923,386 L923,402 L147,402 L147,448" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+  <line x1="968" y1="386" x2="968" y2="448" stroke="#15803d" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-green)"/>
+
+  <!-- Layer 4: Watchpoints Strip -->
+  <rect x="18" y="574" width="1084" height="100" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="34" y="594" font-size="12" font-weight="700" fill="#0f172a">架构诊断断点（Watchpoints）</text>
+
+  <text x="34" y="616" font-size="11" font-weight="700" fill="#dc2626">W1 开关与准入：</text>
+  <text x="128" y="616" font-size="11" fill="#334155">Linux 不支持原生 CUA；关闭 ui-cua.enabled 立即撤回工具但保留已存应用授权；provider 显式 blockSystemInput 覆写 UI 开关。</text>
+
+  <text x="34" y="634" font-size="11" font-weight="700" fill="#dc2626">W2 授权与时序：</text>
+  <text x="128" y="634" font-size="11" fill="#334155">未挂 ui-cua 不启用 30s 超时；USER_ACTIVE / DESKTOP_QUEUE_TIMEOUT / WINDOW_OBSCURED / WINDOW_ON_OTHER_SPACE 均在输入前拒发。</text>
+
+  <text x="34" y="652" font-size="11" font-weight="700" fill="#dc2626">W3 隔离运行时：</text>
+  <text x="128" y="652" font-size="11" fill="#334155">cua_run_code 独立于 profile 共享 ptcRuntime；损坏环境可 process.exit(0) 或 cuaPrograms.release() 重建而不丢失应用授权。</text>
+
+  <text x="34" y="668" font-size="11" font-weight="700" fill="#dc2626">W4 GPU 与叠层：</text>
+  <text x="128" y="668" font-size="11" fill="#334155">GPU 进程崩溃或导航触发 invalidated 结算并永久关闭通道为 lost；仅 Desktop 暴露 dshDesktop.textures，普通浏览器优雅退化无预览。</text>
+</svg>

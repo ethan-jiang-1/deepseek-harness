@@ -69,7 +69,9 @@ subagent 是同一模式的另一个例子：一个接口后面，可以是进�
 * [`01-bash-execution.md`](./execution/01-bash-execution.md)：从调用到 sandbox 的五层防御。
 * [`02-native-containment.md`](./execution/02-native-containment.md)：原生 containment 的底层防线。
 * [`03-ssh-execution.md`](./execution/03-ssh-execution.md)：同一契约的远程实现。
-* [`04-new-execution-surface.md`](./execution/04-new-execution-surface.md)：新扩展执行面探讨。
+* [`04-new-execution-surface.md`](./execution/04-new-execution-surface.md)：新扩展执行面与编排 seam 总图。
+* [`05-computer-use-app-cast-and-shared-texture.md`](./execution/05-computer-use-app-cast-and-shared-texture.md)：原生 Computer Use、独立 `cua_run_code`、`app-cast` 叠层与 Desktop GPU 共享纹理前送。
+* [`06-document-deliverables-and-exec-host.md`](./execution/06-document-deliverables-and-exec-host.md)：Office Kit 条件激活、交付物与 `workspace-changes` 分家，以及 `exec-host` 远端守护进程。
 
 ### 3. 委派与编排 (Subagent)
 * [`01-subagent-provider.md`](./subagent/01-subagent-provider.md)：委派 seam 的合同面。
@@ -78,6 +80,7 @@ subagent 是同一模式的另一个例子：一个接口后面，可以是进�
 ### 4. 集成与扩展 (Integration)
 * [`01-egress-proxy.md`](./integration/01-egress-proxy.md)：外部流量治理。
 * [`02-external-ecosystem.md`](./integration/02-external-ecosystem.md)：MCP 与 Hooks 的桥接。
+* [`03-credentials-account-and-connectors.md`](./integration/03-credentials-account-and-connectors.md)：凭据边界、账号与 DeepSeek Auth、聊天导入，以及第三方 Connector 家族。
 
 ## 源码入口
 
@@ -86,6 +89,9 @@ subagent 是同一模式的另一个例子：一个接口后面，可以是进�
 | `packages/shell/` | 执行家族范本 |
 | `packages/fs/` / `subprocess/` / `sandbox/` | 基础执行力 |
 | `packages/ssh/` | 远程 provider |
+| `packages/computer-use/` / `packages/shared-texture/` | 原生 Computer Use、`app-cast` 与 GPU 共享纹理 |
+| `packages/document/` / `packages/deliverables/` / `packages/experimental/exec-host/` | 文档渲染、回合交付物与 `exec-host` 远端守护进程 |
+| `packages/credentials/` / `packages/account/` / `packages/connector/` | 凭据与授权、账号体系与第三方连接器 |
 | `packages/subagent/` | 委派 Seam |
 | `packages/util/http-proxy/` | 进程级代理 (非 Seam) |
 

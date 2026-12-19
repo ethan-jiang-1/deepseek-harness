@@ -14,14 +14,14 @@ provider 全部住在 `packages/experimental/`（见 [`../experimental/00-map.md
 
 - **出货形态**：`@deepseek-ai/dsh-cua-mcp` 是独立 **profile 模板**（`PROFILE_TEMPLATES['cua-mcp']`，`packages/util/official-bundles/src/bundles.ts`，不是可选 bundle）；旧可选包 `@deepseek-ai/dsh-cua-bundle` 已退役。Web/Desktop 内置通过 `packages/bundle/web-app/cua.patch.yml` 挂载：`ui-cua`（`@deepseek-ai/dsh-cua`）在 macOS/Windows 默认 `enabled: true`，并控制 `cua-macos` / `cua-windows`、`frame-forwarding`、`app-cast`、`cua-animations` 的激活。
 - **工具与运行时**：原生 provider 默认 `agentPreset: 'ptc'`、`offerSkill: true`（自动注册 `computer-use` skill）。PTC preset 上的 Agent 获得原生 `cua` 工具，其余 Agent（含 Standard / Creator / Minimal / 无 preset，Chat preset 的白名单除外）通过独立的持久化 Node 环境获得预装全局 `cua` 对象的 `cua_run_code`，并向外发布 `ctx.cuaPrograms`（`release(agent)` / `screenshotRequestTarget(image)`，`packages/computer-use/cua/src/tool-registration.ts`）；窗口预览插件 `app-cast` 发布 `ctx.appCastOverlays`（`packages/computer-use/app-cast/src/index.ts`）供动画等叠加层订阅。
-- **同意与 30 秒自动拒绝**：共享控制面 `ctx.cuaAccess` 负责应用与系统输入授权。在挂载了 `ui-cua` 的 profile 上，应用授权、系统输入授权与首次使用引导提示统一采用 `approvalTimeoutMs: 30_000`（`packages/computer-use/cua/src/config.ts`）：倒计时结束自动拒绝（返回 `APP_ACCESS_TIMED_OUT` / `SYSTEM_INPUT_APPROVAL_TIMED_OUT` 且不持久化拒绝，首次引导超时关闭且不保存，下次选应用再弹），用户在卡片内交互即经 Host 取消过期倒计时。
+- **同意与 30 秒自动拒绝**：共享控制面 `ctx.cuaAccess` 负责应用与系统输入授权。在挂载了 `ui-cua` 的 profile 上，应用授权、系统输入授权与首次使用引导提示统一采用 `approvalTimeoutMs: 30_000`（`packages/computer-use/cua/src/config.ts`）：倒计时结束自动拒绝（返回 `APP_ACCESS_TIMED_OUT` / `SYSTEM_INPUT_APPROVAL_TIMED_OUT` 且不持久化拒绝，首次引导超时关闭且不保存，下次选应用再弹），用户在卡片内交互即经 Host 取消过期倒计时。完整机制、安静输入保护、held-input 纪律与 GPU 共享纹理链路见 [`05-computer-use-app-cast-and-shared-texture.md`](./05-computer-use-app-cast-and-shared-texture.md)。
 
 ## 人机交互与阻塞超时：userQuestions
 
 `ctx.userQuestions` 的 Definition 与实现合并在 `UserQuestionService extends TypertRemoteService`（`packages/interaction/user-questions/src/index.ts`），面向模型的工具在 `tool-ask-user`，UI answerer 挂在 Agent-scoped waterfall `user-questions/request` 上。它同时支撑两种超时语义：
 
 - **前台限时等待（`askTimed()`）**：用于定时 `ask_user_question`；前台倒计时到期转为 `{ pending: true, callId }` 返回模型，问题留在 `userQuestions` projection 的 `continued` 状态，后续用户通过 `@Remote answer()` 以 `user-question-reply` 消息 steer 回会话。
-- **阻塞超时（`ask({ ..., timeoutMs })`）**：用于 CUA 授权等不得进入 `continued` 列表的阻塞请求（避免共享观察者代答）。由 `QuestionDeadline`（`packages/interaction/user-questions/src/question-deadline.ts`）持有 Host 侧计时器；Client 通过 `@Remote({ mode: 'stream' }) watchTimeout(agent, id, signal)` 观察剩余时长而不暂停倒计时，一旦用户交互即调用 `@Remote holdTimeout(agent, id)` 永久关闭超时并保持问题可答；未 hold 而到期时以 `UserQuestionError` code `ASK_TIMED_OUT` 拒绝。
+- **阻塞超时（`ask({ ..., timeoutMs })`）**：用于 CUA 授权等不得进入 `continued` 列表的阻塞请求（避免共享观察者代答）。由 `QuestionDeadline`（`packages/interaction/user-questions/src/question-deadline.ts`）持有 Host 侧计时器；Client 通过 `@Remote({ mode: 'stream' }) watchTimeout(agent, id, signal)` 观察剩余时长而不暂停倒计时，一旦用户交互即调用 `@Remote holdTimeout(agent, id)` 永久关闭超时并保持问题可答；未 hold 而到期时以 `UserQuestionError` code `ASK_TIMED_OUT` 拒绝。完整协议、竞态栅栏与各入口降级行为见 [`08-user-questions-and-blocking-timeouts.md`](../../tools-prompt-llm/08-user-questions-and-blocking-timeouts.md)。
 
 ## 语音输入：speechToText 与 speechController
 
@@ -31,7 +31,7 @@ provider 全部住在 `packages/experimental/`（见 [`../experimental/00-map.md
 
 ## 账号登录态：deepseekAccount
 
-Definition 与实现收拢于具体服务 `DeepSeekAccount extends TypertRemoteService`（`packages/account/deepseek-account/src/index.ts`；原抽象分离包 `deepseek-account-platform` 与 `api/account-controller` 已撤除）：登录授权、`getPlatformSession`、账号态直接经 `@deepseek-ai/dsh-deepseek-account/remote` 暴露给 Web 与桌面 UI；推理解析侧 `llm-deepseek-account` 每次请求调共享解析器 `resolveDeepSeekAccountToken(ctx, connection.baseURL)`（`packages/llm/llm-deepseek-account/src/index.ts`），取不到即抛 `ACCOUNT_SIGN_IN_REQUIRED`、不落回 key；裸 key 仍走 `llm-deepseek-api-key` 独立行。listing 请求、缓存与 listed-catalog 解析仍在共享传输（`packages/llm/llm-deepseek/src/listing.ts`、`listing-cache.ts`、`listed-catalog.ts`）。`apps/desktop-host/src/platform-session.ts` 消费 `getPlatformSession`。
+Definition 与实现收拢于具体服务 `DeepSeekAccount extends TypertRemoteService`（`packages/account/deepseek-account/src/index.ts`；原抽象分离包 `deepseek-account-platform` 与 `api/account-controller` 已撤除）：登录授权、`getPlatformSession`、账号态直接经 `@deepseek-ai/dsh-deepseek-account/remote` 暴露给 Web 与桌面 UI；推理解析侧 `llm-deepseek-account` 每次请求调共享解析器 `resolveDeepSeekAccountToken(ctx, connection.baseURL)`（`packages/llm/llm-deepseek-account/src/index.ts`），取不到即抛 `ACCOUNT_SIGN_IN_REQUIRED`、不落回 key；裸 key 仍走 `llm-deepseek-api-key` 独立行。listing 请求、缓存与 listed-catalog 解析仍在共享传输（`packages/llm/llm-deepseek/src/listing.ts`、`listing-cache.ts`、`listed-catalog.ts`）。`apps/desktop-host/src/platform-session.ts` 消费 `getPlatformSession`。凭据优先级、`ctx.authorization`、`ctx.deepseekAuth`、聊天导入与 7 家官方连接器的完整机制见 [`03-credentials-account-and-connectors.md`](../integration/03-credentials-account-and-connectors.md)。
 
 ## MCP resources 的独立面：mcpResources
 
@@ -45,7 +45,7 @@ Definition 即实现：`OfficeKit` 继承 `TypertRemoteService`（`packages/docu
 
 三个包、两个 durable 事件。`tool-present` 注册 `present` 工具（`inject = ['tools', 'fs', 'agents', 'workingDirectory']`，`packages/deliverables/tool-present/src/index.ts`）：模型用一次调用声明已存在的源文件为最终交付物，引用进 tool result 持久化（硬上限 Config `maxFiles` 默认 8）。同组另有 `deliverable-file-references` 提供可复用文件引用提取。
 
-`workspace-changes`（`inject = ['subprocess', 'fs']`，`packages/deliverables/workspace-changes/src/index.ts`）提供 `ctx.workspaceChanges`（`ctx.provide`）。机制：turn 开始/结束各做一次 git working-tree 快照，围绕每次文件工具编辑再做 whole-file capture 覆盖 git 看不到的路径（工作区外临时根里的 scratch 文件与 gitlink 内容被排除，`src/recorder.ts`）；结算时 append `workspace/changes` 会话事件，**事件只带 turn 号**（事件类型声明 `src/types.ts`），行数摘要与逐文件对比留在 Host 侧，由 `workspaceChanges.summary()` / `diff()` 按事件 seq 在 Session 存续期内供读。不在 git 仓库里时退化为只列文件工具编辑；subagent 会话不记录（`eligible()`）。消费者是 Client 的 `ui-deliverables`（`packages/client/ui-deliverables/src/client/turn-deliverables.ts`、`changes-summary.ts`、`present-open.ts`）。机制归属 session-and-loop 专题的会话事件面，见 [`../session-and-loop/00-map.md`](../../session-and-loop/00-map.md)。
+`workspace-changes`（`inject = ['subprocess', 'fs']`，`packages/deliverables/workspace-changes/src/index.ts`）提供 `ctx.workspaceChanges`（`ctx.provide`）。机制：turn 开始/结束各做一次 git working-tree 快照，围绕每次文件工具编辑再做 whole-file capture 覆盖 git 看不到的路径（工作区外临时根里的 scratch 文件与 gitlink 内容被排除，`src/recorder.ts`）；结算时 append `workspace/changes` 会话事件，**事件只带 turn 号**（事件类型声明 `src/types.ts`），行数摘要与逐文件对比留在 Host 侧，由 `workspaceChanges.summary()` / `diff()` 按事件 seq 在 Session 存续期内供读。不在 git 仓库里时退化为只列文件工具编辑；subagent 会话不记录（`eligible()`）。消费者是 Client 的 `ui-deliverables`（`packages/client/ui-deliverables/src/client/turn-deliverables.ts`、`changes-summary.ts`、`present-open.ts`）。Document 条件激活、交付物不注册消息投影的原因以及 `exec-host` 远端守护进程机制见 [`06-document-deliverables-and-exec-host.md`](./06-document-deliverables-and-exec-host.md)。
 
 ## 编排面：plugin_manager 与 config-editor
 

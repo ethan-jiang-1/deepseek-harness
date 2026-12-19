@@ -22,6 +22,7 @@
 | 工具执行流 | 遵循 Pipeline 契约（pre → execute → post） | [`02`](./02-tool-pipeline-approval-and-timeouts.md) |
 | 系统提示词稳定性 | 前缀稳定，section 按顺序组装 | [`01`](./01-prompt-section-order-and-prefix-stability.md) |
 | 模型可见数据 | 所有模型看见的数据，必须能在 session log 重建 | [`03`](./03-system-prompts-as-session-surface-nodes.md) |
+| 用户提问与阻塞超时 | `ctx.userQuestions` 独立于 `ctx.approval`；阻塞超时由 Host 独占裁决，前景计时经持久投影承接迟到回复 | [`08`](./08-user-questions-and-blocking-timeouts.md) |
 
 ## 阅读路径与机制查找
 
@@ -36,6 +37,7 @@
 | 结算与回放 | [`05`](./05-streaming-chunks-and-attempt-settlement.md) |
 | 图像/文件块 | [`06`](./06-file-and-image-content-projection.md) |
 | Skill 目录没变，正文或实际方法却变了 | [`07`](./07-skill-input-lifecycle.md)：发现、两条加载路径、正文更新与历史保留 |
+| 用户提问通道、子 Agent 拒问、阻塞超时与前景计时等待 | [`08`](./08-user-questions-and-blocking-timeouts.md)：`ctx.userQuestions` 边界、`QuestionDeadline` 与 `askTimed` |
 
 ---
 > 承重词按 `canon/GLOSSARY.md` 的 DSH 原文用；本页自己的分类与指标不是 DSH 的词。

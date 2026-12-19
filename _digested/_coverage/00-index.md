@@ -23,14 +23,14 @@
 | [`delegation-and-orchestration/preset-composition-and-contract-placement/`](../delegation-and-orchestration/preset-composition-and-contract-placement/00-map.md) | 能力面怎么组合、怎么收窄、合同放哪、深度与通知怎么叠加。 | 7 | 7 | 0 | 0 |
 | [`delegation-and-orchestration/completion-and-observation/`](../delegation-and-orchestration/completion-and-observation/00-map.md) | 五个完成时刻、谱系、状态三分、workflow 可复现性，及后续图投影与证据分层。 | 8 | 8 | 0 | 0 |
 | [`delegation-and-orchestration/design-perspectives/`](../delegation-and-orchestration/design-perspectives/00-map.md) | 为什么是这个形状、外部叙事逐条对照、九条陷阱。 | 5 | 5 | 0 | 0 |
-| [`capability-seams/`](../capability-seams/00-map.md) | 同一能力有多个实现时怎么换而不改调用方；从 bash 到 SSH、MCP、hooks 与新执行面。 | 11 | 11 | 0 | 0 |
+| [`capability-seams/`](../capability-seams/00-map.md) | 同一能力有多个实现时怎么换而不改调用方；从 bash 到 SSH、MCP、hooks 与新执行面。 | 14 | 14 | 0 | 0 |
 | [`plugin-system/`](../plugin-system/00-map.md) | 插件系统的三个轴：有什么、怎么成树、怎么走完一生；对外暴露另见 two-tree-runtime。 | 1 | 1 | 0 | 0 |
 | [`plugin-system/composition/`](../plugin-system/composition/00-map.md) | 一份 profile 怎么叠成运行中的插件树；dump、HMR、启动窗口与首屏交接。 | 6 | 6 | 0 | 0 |
 | [`plugin-system/lifecycle/`](../plugin-system/lifecycle/00-map.md) | 插件从打包到卸载的七段；安装、启动、首启、配置、诊断、信任与端到端。 | 13 | 13 | 0 | 0 |
 | [`plugin-system/inventory/`](../plugin-system/inventory/00-map.md) | 现成包、服务与工具的横切清单、复用出路与分类法。 | 6 | 6 | 0 | 0 |
 | [`runtime-integrity/`](../runtime-integrity/00-index.md) | Config 的同步解析、缺省与复合语义，以及设置、序列化、JSON Schema 和目录各自的保证范围。 | 5 | 5 | 0 | 0 |
 | [`experimental/`](../experimental/00-map.md) | 已评估但未承诺产品支持的实验能力：Python 子进程、Agent Teams、Inspector。 | 5 | 5 | 0 | 0 |
-| [`tools-prompt-llm/`](../tools-prompt-llm/00-map.md) | 模型每一步看见什么：工具清单、系统提示词、历史投影与内容块。 | 8 | 8 | 0 | 0 |
+| [`tools-prompt-llm/`](../tools-prompt-llm/00-map.md) | 模型每一步看见什么：工具清单、系统提示词、历史投影与内容块。 | 9 | 9 | 0 | 0 |
 | [`surfaces-entrypoints/`](../surfaces-entrypoints/00-map.md) | 人/程序从哪里进：CLI、headless、Web、ACP、SDK、桌面，以及它们复用的 runtime spine。 | 4 | 4 | 0 | 0 |
 | [`test-strategy/`](../test-strategy/00-map.md) | DSH 怎么测：资产分布与成本、防漏机制、选层决策程序、CI 门禁、快照机制，以及插件项目的测试契约。 | 16 | 16 | 0 | 0 |
 | [`development-flow/`](../development-flow/00-map.md) | DSH 的决策文档怎么立项、落地、忘记与回写：两轴路径编码、三生命周期义务、三个 leaf 门禁、状态转换的改写纪律、归档四分法与封印、命名与工程习惯、元环回写、六类执法者与诚实缺口。 | 11 | 11 | 0 | 0 |
@@ -217,6 +217,9 @@
 | [`integration/02-external-ecosystem`](../capability-seams/integration/02-external-ecosystem.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 | [`execution/03-ssh-execution`](../capability-seams/execution/03-ssh-execution.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 | [`execution/04-new-execution-surface`](../capability-seams/execution/04-new-execution-surface.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`execution/05-computer-use-app-cast-and-shared-texture`](../capability-seams/execution/05-computer-use-app-cast-and-shared-texture.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`execution/06-document-deliverables-and-exec-host`](../capability-seams/execution/06-document-deliverables-and-exec-host.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`integration/03-credentials-account-and-connectors`](../capability-seams/integration/03-credentials-account-and-connectors.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `plugin-system/`
 
@@ -296,6 +299,7 @@
 | [`05-streaming-chunks-and-attempt-settlement`](../tools-prompt-llm/05-streaming-chunks-and-attempt-settlement.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 | [`06-file-and-image-content-projection`](../tools-prompt-llm/06-file-and-image-content-projection.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 | [`07-skill-input-lifecycle`](../tools-prompt-llm/07-skill-input-lifecycle.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
+| [`08-user-questions-and-blocking-timeouts`](../tools-prompt-llm/08-user-questions-and-blocking-timeouts.md) | mechanism | 已核验 | 22a53e17f6 | 页面声明 |
 
 ### `surfaces-entrypoints/`
 
@@ -413,6 +417,14 @@
 | 配置字段级落点：`compaction-basic` 的 `thresholdRatio`、`tool-fs` 的 `applyPatch` 等逐键明细 | `docs/config-catalog.md` | 机制页有落点（`tools-prompt-llm/03`、`capability-seams/execution/04-new-execution-surface.md`），字段名不逐一收录 |
 | 既有范围选择未展开的面：`ctx.shellEnv` 的 DSH_* 注册表、`ctx.sessionSkillCatalog`（Host 侧 skills namespace 适配器）、`identity/anonymous-user-id`、`compaction/command-compact` | `packages/shell/shell-env/`、`packages/api/session-controller/src/skill-catalog.ts`（`SessionSkillCatalog`）、`packages/identity/anonymous-user-id/`、`packages/compaction/command-compact/` | 机制近邻有承载（`capability-seams/execution/01-bash-execution.md` bash 链、`runtime-profiles/01-web.md` 的 ui-skill、遥测事实行、`tools-prompt-llm/03` 压缩机制） |
 | `native/` 的 Windows job 名与 source-of-record 表述 | `native/README.md`、`.github/workflows/node-addon-system.yml` | 区域级已覆盖，未到 job 级 |
-| `client/hmr`、`client/locale`、`client/store` 等平台包的内部机制 | 各自 package README | 属客户端基础设施，`two-tree-runtime/client/` 的 rules 覆盖其对外纪律 |
+| `client/locale`、`client/store` 等平台包的内部机制 | 各自 package README | 属客户端基础设施，`two-tree-runtime/client/` 的 rules 覆盖其对外纪律（`client/hmr` 已由 `two-tree-runtime/client/tree/04` 展开） |
 | ssh 各 provider 的逐行传输合同（master channel、TLS-PSK、心跳租约的深读） | `packages/ssh/`、`capability-seams/execution/03-ssh-execution.md`（本语料已有族级页） | 已有族级机制页；逐条 wire 细节待有需要再扩 |
-| browser-use / computer-use driver 的内部契约（stagehand-native / MCP 挂载细节） | `packages/browser-use/`、`packages/computer-use/`、`capability-seams/execution/04-new-execution-surface.md`（地图页） | 同上——地图先行，深读待该面有真实使用压力 |
+| browser-use 与实验 CUA driver 的内部契约（stagehand-native / MCP 挂载细节） | `packages/browser-use/`、`packages/experimental/browser-use-runtime/`、`packages/experimental/computer-use-cua-driver-native/`、`capability-seams/execution/04-new-execution-surface.md` | 地图先行，原生 CUA 家族已由 `capability-seams/execution/05-computer-use-app-cast-and-shared-texture.md` 成页，其余实验驱动待有使用压力再扩 |
+| Forge 代码评审与 Worktree 深入实现（GitHub/GitLab 评审流、分支生命周期） | `packages/experimental/forge/`、`packages/experimental/forge-github/`、`packages/experimental/forge-gitlab/`、`packages/experimental/worktree/`、`docs/subsystems/forge.md`、`docs/subsystems/worktrees.md` | 属可选实验包，`experimental/00-map.md` 与 `capability-seams/execution/04` 已列清定位与工具入口，逐 provider 细则留给权威子系统文档 |
+| IM 自动化连接器家族（Lark / QQ / Telegram 适配与 8 个 `im_*` 工具） | `packages/experimental/im/`、`packages/experimental/im-connector/`、`docs/subsystems/im.md` | 属可选实验包，已登记于 `experimental/00-map.md`，协议与适配器细则归子系统文档 |
+| 插件市场索引生成、推荐卡片与动作卡（`pluginMarket`、`actionCards`、`creation/plugin-recommendations`） | `packages/boot/plugin-market/`、`packages/interaction/action-cards/`、`packages/extensions/creation-recommendations/`、`packages/extensions/plugin-recommendations/`、`apps/plugin-market-generator/` | 机制面较薄，`capability-seams/execution/04` 已覆盖 `ctx.pluginMarket`，索引生成与推荐卡片细则以包 README 为权威 |
+| 会话检索（`session-query` / SQLite FTS）、`session-reference` 与工具输出落盘 `spill` | `packages/session-query/`、`packages/context/session-reference/`、`packages/spill/`、`docs/subsystems/session-query.md`、`docs/subsystems/session-reference.md`、`docs/subsystems/spill.md` | 检索与落盘各自自包含，已有完整子系统文档，语料仅在关联机制页旁及 |
+| 语音、朗读、推理翻译、LiveShare、Sidechat、Timeline 与 Auto-Review 实验束 | `docs/subsystems/voice-input.md`、`docs/subsystems/read-aloud.md`、`docs/subsystems/translation.md`、`docs/subsystems/liveshare.md`、`packages/experimental/` 对应包 | 全部属可选实验能力，`experimental/00-map.md` 与 `capability-seams/execution/04` 已登记家族映射与入口 |
+| 持久化终端 PTY 面板与远端控制器（`terminal-panel`、`terminalController`） | `packages/terminal/`、`packages/experimental/terminal-panel/`、`packages/api/terminal-controller/`、`docs/subsystems/terminal.md` | `capability-seams/execution/01` 与 `runtime-profiles/04-sdk-minimal.md` 已覆盖 PTY 执行链，Web 面板与远端控制器留给子系统文档 |
+| 设备中枢与二维码远程配对（`deviceHub`、`remoteConnection`） | `packages/host/device-hub/`、`packages/client/remote-connection/`、`packages/client/ui-device-info/` | 属多端配对功能，自挂 Remote 已登记于 `two-tree-runtime/remote/gateway/02`，配对协议细则留给包 README |
+| 桌面发布器、Web 服务器路由细则、原生 `landlock-run` 与 OTel / 反馈上传细则 | `apps/desktop-publisher/`、`packages/host/webserver/`、`docs/subsystems/web-server.md`、`native/landlock-run/`、`packages/telemetry/otel/`、`packages/host/product-telemetry-otel/`、`packages/feedback/`、`docs/subsystems/otel.md`、`docs/subsystems/feedback.md` | 运行主干已在 `two-tree-runtime/`、`surfaces-entrypoints/03`、`capability-seams/execution/02`、`harness-idea/09` 覆盖，发行管道与遥测字段留给各自权威文档 |

@@ -967,6 +967,27 @@
           "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
           "source": "page"
+        },
+        {
+          "file": "execution/05-computer-use-app-cast-and-shared-texture.md",
+          "role": "mechanism",
+          "status": "reverified",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+          "source": "page"
+        },
+        {
+          "file": "execution/06-document-deliverables-and-exec-host.md",
+          "role": "mechanism",
+          "status": "reverified",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+          "source": "page"
+        },
+        {
+          "file": "integration/03-credentials-account-and-connectors.md",
+          "role": "mechanism",
+          "status": "reverified",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+          "source": "page"
         }
       ]
     },
@@ -1381,6 +1402,13 @@
           "role": "mechanism",
           "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "status": "reverified",
+          "source": "page"
+        },
+        {
+          "file": "08-user-questions-and-blocking-timeouts.md",
+          "role": "mechanism",
+          "status": "reverified",
+          "verifiedAt": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
           "source": "page"
         }
       ]
