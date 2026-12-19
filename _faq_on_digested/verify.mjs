@@ -17,6 +17,7 @@
  * numbers and baseline-sync review stay a documented manual step (00-index.md).
  */
 
+import { createHash } from 'node:crypto'
 import {
   existsSync,
   readFileSync,
@@ -43,6 +44,16 @@ const decoder = new TextDecoder('utf-8', { fatal: true })
 // verification baseline, not in the URL. Event and discussion permalinks are not content addressing:
 // a commit or discussion identifier names one immutable event, so those stay allowed.
 const dshExternalUrl = /^https:\/\/github\.com\/deepseek-ai\/deepseek-harness\/(?:(?:blob|tree)\/master(?:[/?#]|$)|(?:commit|discussions|issues|pull)\/)/
+const dshMasterPathUrl = /^https:\/\/github\.com\/deepseek-ai\/deepseek-harness\/(blob|tree)\/master\/([^#?]+)(?:#([^?]+))?$/
+const isDshRepo = (() => {
+  try {
+    const pkg = JSON.parse(readFileSync(resolve(repositoryRoot, 'package.json'), 'utf8'))
+    return pkg?.name === '@deepseek-ai/dsh-root'
+  } catch {
+    return false
+  }
+})()
+const localAbsoluteUrl = /^(?:\/(?:Users|home|var|tmp|opt|etc)\/|[A-Za-z]:\\)/
 const failures = []
 const warnings = []
 
@@ -304,16 +315,83 @@ function pathInsideRepository(path) {
   return fromRoot !== '..' && !fromRoot.startsWith(`..${process.platform === 'win32' ? '\\' : '/'}`) && !isAbsolute(fromRoot)
 }
 
+function exactLineCount(absPath) {
+  const raw = readFileSync(absPath, 'utf8')
+  if (raw.length === 0) return 0
+  return (raw.endsWith('\n') ? raw.slice(0, -1) : raw).split('\n').length
+}
+
+function checkDshMasterUrl(path, line, url) {
+  if (!isDshRepo) return
+  const match = dshMasterPathUrl.exec(url)
+  if (match === null) return
+  const kind = match[1]
+  const rawTarget = decodedPart(match[2].replace(/\/+$/, ''))
+  if (rawTarget === undefined || rawTarget.includes('<') || rawTarget.includes('>')) return
+  if (/^_(?:digested|faq_on_digested|dsh_plugin_agent_ready_development|misc)(?:\/|$)/.test(rawTarget)) {
+    report(path, line, `DSH upstream master URL must not point to local research corpus directory: ${JSON.stringify(url)}`)
+    return
+  }
+  const rawFragment = match[3] === undefined ? undefined : decodedPart(match[3])
+  const abs = resolve(repositoryRoot, rawTarget)
+  if (!pathInsideRepository(abs) || !existsSync(abs)) {
+    report(path, line, `DSH master link target does not exist in repo: ${JSON.stringify(url)}`)
+    return
+  }
+  const stat = statSync(abs)
+  if (kind === 'blob' && !stat.isFile()) {
+    report(path, line, `DSH blob/master link targets a directory (use tree/master): ${JSON.stringify(url)}`)
+    return
+  }
+  if (kind === 'tree' && !stat.isDirectory()) {
+    report(path, line, `DSH tree/master link targets a file (use blob/master): ${JSON.stringify(url)}`)
+    return
+  }
+  if (rawFragment === undefined || !stat.isFile()) return
+  const lineMatch = /^L(\d+)(?:-L(\d+))?$/.exec(rawFragment)
+  if (lineMatch !== null) {
+    const total = exactLineCount(abs)
+    const start = Number.parseInt(lineMatch[1], 10)
+    const end = lineMatch[2] ? Number.parseInt(lineMatch[2], 10) : start
+    if (start < 1 || end > total) {
+      report(path, line, `DSH master link line anchor out of range (file has ${total} lines): ${JSON.stringify(url)}`)
+    }
+    return
+  }
+  if (extname(abs).toLowerCase() === '.md') {
+    const anchors = markdownAnchors(abs)
+    if (!anchors.has(rawFragment) && !anchors.has(rawFragment.toLowerCase())) {
+      report(path, line, `DSH master link fragment does not exist on target: ${JSON.stringify(url)}`)
+    }
+  }
+}
+
 function checkMarkdownLinks(path, source) {
+  const localRel = relative(corpusRoot, path)
+  const allowDigestedMention = localRel === '00-index.md' || localRel === '00-baseline.md' || localRel === 'CORPUS-CHARTER.md'
+  const isResearchNote = /(?:^|\/)research(?:-[^/]+)?\.md$/.test(localRel)
   for (const { line, text } of activeMarkdownLines(source)) {
+    if (!allowDigestedMention && /(?<![a-z0-9_])_digested\//.test(text)) {
+      report(path, line, 'corpus page must not reference _digested/ (even in inline code); stay self-contained')
+    }
     for (const rawUrl of markdownUrls(text)) {
       // Older entries cite sources as `file.md:47`; the line suffix is a
       // citation, not part of the path, so strip it before resolving.
       const lineSuffix = rawUrl.match(/^(.+):(\d+)$/)
       const url = lineSuffix === null ? rawUrl : lineSuffix[1]
+      if (localAbsoluteUrl.test(url)) {
+        if (isResearchNote) {
+          warnings.push(`${displayPath(path)}${line === undefined ? '' : `:${line}`}: machine-local absolute path in research note (left unverified): ${JSON.stringify(rawUrl)}`)
+        } else {
+          report(path, line, `link must not embed a machine-local absolute path: ${JSON.stringify(rawUrl)}`)
+        }
+        continue
+      }
       if (isExternal(url)) {
         if (url.includes('github.com/deepseek-ai/deepseek-harness/') && !dshExternalUrl.test(url)) {
           report(path, line, `DSH link must target the default branch, not a tag or commit: ${JSON.stringify(rawUrl)}`)
+        } else {
+          checkDshMasterUrl(path, line, url)
         }
         continue
       }
@@ -388,17 +466,104 @@ const retiredTerms = [
 const topicRetiredTerms = new Map([['26_harness-distribution', ['DSH 发行版']]])
 const termPolicyMarker = 'term-policy'
 const frozenTerminology = new Set()
+const retired030Patterns = [
+  { pattern: /\b(?:dsh-)?tool-executor-(?:native|ptc)\b/, label: 'tool-executor-* (renamed to tool-registry-*)' },
+  { pattern: /\bcordis_inspect_(?:list|query)\b/, label: 'cordis_inspect_list/query (merged into cordis_inspect)' },
+  { pattern: /\bworking-directory\/change\b/, label: 'working-directory/change (replaced by workspace-root/change)' },
+  { pattern: /\bdocs\/(?:module-graph|event-producer-consumer|graph-atlas)\.md\b/, label: 'retired committed graph doc' },
+  { pattern: /\bdsh-tool-office\b|\boffice_(?:render|convert|recalculate)\b/, label: 'office_* tool (renamed to document_*)' },
+  { pattern: /\bverify-(?:module-graph|dependency-catalog)\b/, label: 'non-existent verify-module-graph/verify-dependency-catalog gate' },
+]
+const svgExtraRetiredPatterns = [
+  { pattern: /\b24\.9\b/, label: 'stale Node 24.9 floor (now ^24.22.3 || >=26.13.1)' },
+  { pattern: /\bworking_directory\b/, label: 'deleted working_directory tool' },
+  { pattern: /\btool-office\b/, label: 'renamed tool-office package (now tool-document)' },
+  { pattern: /四个内置模式|四份 YAML/, label: 'stale 4-mode preset label (now 5 built-in presets incl. Chat)' },
+]
+const retirementNoteMarkers = [/已删/, /移除/, /退役/, /改名/, /合并/, /旧/, /原/, /历史/, /升级/, /不再/, /弃用/, /忽略/]
+
+function checkSvgXml(path, source) {
+  const trimmed = source.trim()
+  if (!trimmed.startsWith('<svg') && !trimmed.startsWith('<?xml')) {
+    report(path, 1, 'SVG must start with <svg or <?xml')
+    return
+  }
+  const stack = []
+  let index = 0
+  while (index < source.length) {
+    const open = source.indexOf('<', index)
+    if (open === -1) break
+    const textSlice = source.slice(index, open)
+    for (let i = 0; i < textSlice.length; i += 1) {
+      if (textSlice[i] === '&' && !/^&(?:amp|lt|gt|quot|apos|#[0-9]+|#x[0-9a-fA-F]+);/.test(textSlice.slice(i))) {
+        report(path, source.slice(0, index + i).split('\n').length, 'invalid or unterminated XML entity in SVG')
+        break
+      }
+    }
+    if (source.startsWith('<!--', open)) {
+      const end = source.indexOf('-->', open + 4)
+      if (end === -1) { report(path, source.slice(0, open).split('\n').length, 'unterminated XML comment in SVG'); return }
+      index = end + 3
+      continue
+    }
+    if (source.startsWith('<?', open)) {
+      const end = source.indexOf('?>', open + 2)
+      if (end === -1) { report(path, source.slice(0, open).split('\n').length, 'unterminated XML processing instruction in SVG'); return }
+      index = end + 2
+      continue
+    }
+    const end = source.indexOf('>', open + 1)
+    if (end === -1) { report(path, source.slice(0, open).split('\n').length, 'unterminated XML tag in SVG'); return }
+    const tag = source.slice(open + 1, end)
+    if (tag.startsWith('/')) {
+      const name = tag.slice(1).trim()
+      if (stack.at(-1) !== name) report(path, source.slice(0, open).split('\n').length, `closing </${name}> does not match <${stack.at(-1) ?? 'none'}>`)
+      else stack.pop()
+    } else if (!/\/\s*$/.test(tag)) {
+      const name = tag.match(/^\s*([A-Za-z_:][A-Za-z0-9_.:-]*)/)?.[1]
+      if (name !== undefined) stack.push(name)
+    }
+    index = end + 1
+  }
+  if (stack.length > 0) report(path, undefined, `unclosed SVG XML tag <${stack.at(-1)}>`)
+}
+
+function checkCharterCopies() {
+  const charter = resolve(corpusRoot, 'CORPUS-CHARTER.md')
+  if (!existsSync(charter)) return
+  const expected = createHash('sha256').update(readFileSync(charter)).digest('hex')
+  for (const sibling of ['_digested', '_dsh_plugin_agent_ready_development', '_misc']) {
+    const copy = resolve(repositoryRoot, sibling, 'CORPUS-CHARTER.md')
+    if (!existsSync(copy)) continue
+    const actual = createHash('sha256').update(readFileSync(copy)).digest('hex')
+    if (actual !== expected) report(copy, undefined, 'charter copy differs from _faq_on_digested/CORPUS-CHARTER.md')
+  }
+}
+
 function checkTerminology(path, source) {
   const localPath = relative(corpusRoot, path)
   if (frozenTerminology.has(localPath)) return
+  const isSvg = extname(path) === '.svg'
   const retired = [...retiredTerms]
   for (const [prefix, terms] of topicRetiredTerms) {
     if (localPath.startsWith(`${prefix}${sep}`)) retired.push(...terms)
   }
-  source.split('\n').forEach((line, index) => {
+  const lines = source.split('\n')
+  lines.forEach((line, index) => {
     if (line.includes(termPolicyMarker)) return
     for (const term of retired) {
       if (line.includes(term)) report(path, index + 1, `retired term ${JSON.stringify(term)}`)
+    }
+    const window = lines.slice(Math.max(0, index - 1), index + 2).join('\n')
+    for (const { pattern, label } of retired030Patterns) {
+      if (pattern.test(line) && (isSvg || !retirementNoteMarkers.some(marker => marker.test(window)))) {
+        report(path, index + 1, `retired 0.3.0 symbol/path without retirement marker: ${label}`)
+      }
+    }
+    if (isSvg) {
+      for (const { pattern, label } of svgExtraRetiredPatterns) {
+        if (pattern.test(line)) report(path, index + 1, `stale SVG content: ${label}`)
+      }
     }
   })
 }
@@ -467,6 +632,7 @@ function registryEntries(source, heading, numberPattern) {
       line: row.line,
       number: Number.parseInt(match[1], 10),
       label: cells[0].trim(),
+      cells: cells.map(c => c.trim()),
       urls: [...markdownUrls(maskInlineCode(row.text))],
     })
   }
@@ -516,8 +682,21 @@ function checkRegistration(allFiles) {
       if (!existsSync(path)) report(resolve(corpusRoot, directory), undefined, `topic directory has no ${required}: ${directory}`)
     }
   }
+  const currentBaselineTag = baselineSource.match(/\|\s*`baseline`\s*\|\s*`(dsh-v[^`]+)`/u)?.[1]
+  const allowedBaselineStatuses = new Set(['reverified', 'carried', 'unrecorded'])
   for (const entry of baselineEntries) {
     if (!topics.has(entry.number)) report(baselinePath, entry.line, `verification row names a missing topic: ${String(entry.number)}`)
+    const verifiedCell = entry.cells[1]?.replace(/^`+|`+$/g, '').trim()
+    // Support both 4-column (篇|verifiedAt|status|说明) and 5-column (篇|role|verifiedAt|status|说明) tables.
+    const hasRoleColumn = entry.cells.length >= 5
+    const verifiedTag = (hasRoleColumn ? entry.cells[2] : verifiedCell)?.replace(/^`+|`+$/g, '').trim()
+    const status = (hasRoleColumn ? entry.cells[3] : entry.cells[2])?.replace(/^`+|`+$/g, '').trim()
+    if (!allowedBaselineStatuses.has(status)) {
+      report(baselinePath, entry.line, `invalid verification status ${JSON.stringify(status)} for topic ${String(entry.number)}`)
+    }
+    if (status === 'reverified' && currentBaselineTag !== undefined && verifiedTag !== currentBaselineTag) {
+      report(baselinePath, entry.line, `topic ${String(entry.number)} is marked reverified at ${JSON.stringify(verifiedTag)}, which differs from current baseline ${JSON.stringify(currentBaselineTag)}; mark carried or reverify`)
+    }
   }
 
   // Orphan pages: a page inside a topic directory must be reachable from some other page.
@@ -567,14 +746,16 @@ function checkRegistration(allFiles) {
     }
   }
 
-  // The baseline tag has exactly one home; citing pages must not restate it.
+  // The baseline tag has exactly one home; citing pages must not restate it or inline rc-delta narration.
   const baselineTag = /\bdsh-v\d+\.\d+/u
+  const rcDeltaNarration = /\b0\.[23]\.\d+-(?:rc|alpha)\.\d+\s*起/u
   for (const path of allFiles) {
     if (baselineOwners.has(relative(corpusRoot, path))) continue
     const source = decodeText(path)
     if (source === undefined) continue
     source.split('\n').forEach((line, index) => {
       if (baselineTag.test(line)) report(path, index + 1, 'current baseline tag belongs in 00-baseline.md only')
+      if (rcDeltaNarration.test(line)) report(path, index + 1, 'inline RC delta narration belongs in 00-baseline.md, not citing pages')
     })
   }
 }
@@ -593,10 +774,15 @@ for (const path of files) {
 // Figure labels are prose too: a renamed concept must not survive in an SVG caption.
 for (const path of corpusFiles(corpusRoot, ['.svg'])) {
   const source = decodeText(path)
-  if (source !== undefined) checkTerminology(path, source)
+  if (source !== undefined) {
+    checkFileEnding(path, source)
+    checkSvgXml(path, source)
+    checkTerminology(path, source)
+  }
 }
 
 checkRegistration(files)
+checkCharterCopies()
 
 if (failures.length > 0) {
   console.error(`_faq_on_digested verification failed with ${failures.length} problem(s):`)

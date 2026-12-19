@@ -76,7 +76,8 @@ for (const corpus of corpora) {
         pathHits += 1
         return
       }
-      const total = readFileSync(abs, 'utf8').split('\n').length
+      const rawText = readFileSync(abs, 'utf8')
+      const total = rawText.length === 0 ? 0 : (rawText.endsWith('\n') ? rawText.slice(0, -1) : rawText).split('\n').length
       const end = linePart.includes('-') ? parseInt(linePart.split('-')[1], 10) : parseInt(linePart, 10)
       if (end > total) {
         overflow.push(`${label} (file has ${total} lines)`)

@@ -107,7 +107,7 @@ const dshExternalUrl = /^https:\/\/github\.com\/deepseek-ai\/deepseek-harness\/(
 - `00-map.md`：概念、问题入口、阅读顺序、边界。不放机制细节、基线、轮次注记。
 - 编号页：当前行为、不变量、失败面、源码入口。不放历史、计数、基线。
 - playbook / 实测页：可复现步骤、脚手架模板与实测原文；日期标为 `T`，不得冒充当前基线。
-- 每页在清单里登记 `role`（`map` / `mechanism` / `playbook` / `experiment` / `governance`）、`verifiedAt`、`status`（`reverified` / `carried` / `unrecorded`）。`carried` 不得写成「已按当前基线核验」。
+- 每页在清单里登记 `role`（`map` / `mechanism` / `playbook` / `experiment` / `analysis` / `governance`）、`verifiedAt`、`status`（`reverified` / `carried` / `unrecorded`）。`carried` 不得写成「已按当前基线核验」。
 
 ## 八、改语料前先自问
 

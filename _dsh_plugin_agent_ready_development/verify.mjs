@@ -19,6 +19,19 @@ import { fileURLToPath } from 'node:url'
 
 const corpusRoot = dirname(fileURLToPath(import.meta.url))
 const repositoryRoot = dirname(corpusRoot)
+const repoRootArgIndex = process.argv.indexOf('--repo-root')
+const dshRepoRoot = repoRootArgIndex !== -1 && process.argv[repoRootArgIndex + 1]
+  ? resolve(process.argv[repoRootArgIndex + 1])
+  : repositoryRoot
+const isDshRepo = (() => {
+  try {
+    const pkg = JSON.parse(readFileSync(resolve(dshRepoRoot, 'package.json'), 'utf8'))
+    return pkg?.name === '@deepseek-ai/dsh-root'
+  } catch {
+    return false
+  }
+})()
+const dshMasterPathUrl = /^https:\/\/github\.com\/deepseek-ai\/deepseek-harness\/(blob|tree)\/master\/([^#?]+)(?:#([^?]+))?$/
 const decoder = new TextDecoder('utf-8', { fatal: true })
 const failures = []
 const forbiddenResearchReferences = [
@@ -41,13 +54,21 @@ const readerAuditLeakagePatterns = [
   /(?:产品源码|专题|本页)基线\s*[：:]/u,
   /现行(?:源码与文档)?核验基线/u,
   /本轮已(?:逐一|完成|复核|核对)/u,
+  /\b0\.[23]\.\d+(?:-(?:rc|alpha)\.\d+)?\s*(?:起|已删除|已合并)/u,
+  /(?:历史见提交|见提交)\s*`?[0-9a-f]{7,40}`?/u,
+]
+const svgRetiredPatterns = [
+  { pattern: /\bcordis_inspect_(?:list|query)\b|cordis_inspect_\*/, reason: 'SVG uses retired cordis_inspect_* tool name (now single tool cordis_inspect)' },
+  { pattern: /\b(?:Node\s+)?24\.9\b/, reason: 'SVG uses stale Node 24.9 floor (now ^24.22.3 || >=26.13.1)' },
+  { pattern: /\bmodule[- ]graph\b/i, reason: 'SVG cites retired committed module-graph doc (now on-demand CLI gen-module-graph)' },
+  { pattern: /\bdsh-tool-executor-(?:native|ptc)\b|\btool-executor-(?:native|ptc)\b/, reason: 'SVG uses renamed tool-executor-* package name (now tool-registry-*)' },
 ]
 const readerVolatileCountPatterns = [
   /\b(?:[0-9]+|[一二三四五六七八九十百]+)\s*个\s*(?:rescoped\s+Cordis\s*包|子树|repository\s+development\s+Skills)/iu,
   /proposed\s*目录有\s*[0-9]+\s*篇/u,
   /implemented\s*[0-9]+.*archived\s*[0-9]+/iu,
 ]
-const allowedInventoryRoles = new Set(['map', 'mechanism', 'playbook', 'experiment', 'governance'])
+const allowedInventoryRoles = new Set(['map', 'mechanism', 'playbook', 'experiment', 'analysis', 'governance'])
 const allowedInventoryStatuses = new Set(['reverified', 'carried', 'unrecorded'])
 const volumeBoundaryMaps = [
   '01-general-repo-harness/00-map.md',
@@ -443,6 +464,112 @@ function checkAntiDriftGovernance() {
         report(mapPath, undefined, `volume boundary charter 00-map.md is missing required anti-drift section (${label})`)
       }
     }
+    const figuresDir = resolve(dirname(mapPath), 'figures')
+    if (existsSync(figuresDir) && statSync(figuresDir).isDirectory()) {
+      const actualSvgCount = readdirSync(figuresDir).filter(name => extname(name) === '.svg').length
+      const declared = mapSource.match(/仅服务本卷正文的\s*(\d+)\s*张|配图\s*(\d+)\s*张|(\d+)\s*张\s*(?:SVG|架构图|配图)/u)
+      const countText = declared?.[1] ?? declared?.[2] ?? declared?.[3]
+      if (countText !== undefined && Number.parseInt(countText, 10) !== actualSvgCount) {
+        report(mapPath, undefined, `00-map.md declares ${countText} SVG figure(s), but ${relative(corpusRoot, figuresDir).replaceAll(sep, '/')} contains ${actualSvgCount}`)
+      }
+    }
+  }
+}
+
+function exactLineCount(absPath) {
+  const raw = readFileSync(absPath, 'utf8')
+  if (raw.length === 0) return 0
+  return (raw.endsWith('\n') ? raw.slice(0, -1) : raw).split('\n').length
+}
+
+function checkDshMasterUrl(path, line, url) {
+  if (!isDshRepo) return
+  const match = dshMasterPathUrl.exec(url)
+  if (match === null) return
+  const kind = match[1]
+  const rawTarget = decodedPart(match[2].replace(/\/+$/, ''))
+  if (rawTarget === undefined || rawTarget.includes('<') || rawTarget.includes('>')) return
+  if (/^_(?:digested|faq_on_digested|dsh_plugin_agent_ready_development|misc)(?:\/|$)/.test(rawTarget)) {
+    report(path, line, `DSH upstream master URL must not point to local research corpus directory: ${JSON.stringify(url)}`)
+    return
+  }
+  const rawFragment = match[3] === undefined ? undefined : decodedPart(match[3])
+  const abs = resolve(dshRepoRoot, rawTarget)
+  const relFromRepo = relative(dshRepoRoot, abs)
+  if (relFromRepo === '..' || relFromRepo.startsWith(`..${sep}`) || isAbsolute(relFromRepo) || !existsSync(abs)) {
+    report(path, line, `DSH master link target does not exist in repo: ${JSON.stringify(url)}`)
+    return
+  }
+  const stat = statSync(abs)
+  if (kind === 'blob' && !stat.isFile()) {
+    report(path, line, `DSH blob/master link targets a directory (use tree/master): ${JSON.stringify(url)}`)
+    return
+  }
+  if (kind === 'tree' && !stat.isDirectory()) {
+    report(path, line, `DSH tree/master link targets a file (use blob/master): ${JSON.stringify(url)}`)
+    return
+  }
+  if (rawFragment === undefined || !stat.isFile()) return
+  const lineMatch = /^L(\d+)(?:-L(\d+))?$/.exec(rawFragment)
+  if (lineMatch !== null) {
+    const total = exactLineCount(abs)
+    const start = Number.parseInt(lineMatch[1], 10)
+    const end = lineMatch[2] ? Number.parseInt(lineMatch[2], 10) : start
+    if (start < 1 || end > total) {
+      report(path, line, `DSH master link line anchor out of range (file has ${total} lines): ${JSON.stringify(url)}`)
+    }
+    return
+  }
+  if (extname(abs).toLowerCase() === '.md') {
+    const anchors = markdownAnchors(abs)
+    if (!anchors.has(rawFragment) && !anchors.has(rawFragment.toLowerCase())) {
+      report(path, line, `DSH master link fragment does not exist on target: ${JSON.stringify(url)}`)
+    }
+  }
+}
+
+function expandBraces(pattern) {
+  const match = /\{([^{}]+)\}/.exec(pattern)
+  if (match === null) return [pattern]
+  const out = []
+  for (const alt of match[1].split(',')) {
+    const next = `${pattern.slice(0, match.index)}${alt}${pattern.slice(match.index + match[0].length)}`
+    out.push(...expandBraces(next))
+  }
+  return out
+}
+
+function checkTriggerPathsInRepo(maintenancePath, source) {
+  if (!isDshRepo) return
+  const lines = source.split('\n')
+  const start = lines.findIndex(line => /^##\s+5\.\s+重审触发路径/.test(line))
+  if (start === -1) return
+  for (let index = start + 1; index < lines.length; index += 1) {
+    const line = lines[index]
+    if (/^##\s+/.test(line)) break
+    if (!line.trimStart().startsWith('- ')) continue
+    // Stop scanning prose inside parentheses that explicitly mark historical deletions.
+    const activePart = line.replace(/（[^）]*已删[^）]*）/gu, '')
+    for (const match of activePart.matchAll(/`([^`]+)`/g)) {
+      const raw = match[1].trim()
+      if (raw.includes('verify-*.ts')) continue
+      if (!raw.includes('/') && raw.endsWith('.ts')) {
+        const scriptAbs = resolve(dshRepoRoot, 'scripts', raw)
+        if (!existsSync(scriptAbs)) {
+          report(maintenancePath, index + 1, `script trigger in §5 does not exist under scripts/: ${JSON.stringify(raw)}`)
+        }
+        continue
+      }
+      if (!raw.includes('/') && !raw.endsWith('.md')) continue
+      for (const expanded of expandBraces(raw)) {
+        const cleaned = expanded.replace(/\/\*\*$/, '').replace(/\/\*$/, '').replace(/\/+$/, '')
+        if (!cleaned || cleaned.includes('*')) continue
+        const abs = resolve(dshRepoRoot, cleaned)
+        if (!existsSync(abs)) {
+          report(maintenancePath, index + 1, `trigger path in §5 does not exist in repo: ${JSON.stringify(expanded)}`)
+        }
+      }
+    }
   }
 }
 
@@ -493,6 +620,7 @@ function checkMarkdown(path, source) {
     for (const url of markdownUrls(text)) {
       if (isExternal(url)) {
         if (!dshExternalUrl.test(url)) report(path, line, `external link must target the DSH repository: ${JSON.stringify(url)}`)
+        else checkDshMasterUrl(path, line, url)
         continue
       }
       const parts = linkParts(url)
@@ -715,6 +843,11 @@ function checkSvg(path, source) {
     if (source.includes(forbidden)) report(path, undefined, `references sibling research corpus ${JSON.stringify(forbidden)}`)
   }
   checkForbiddenContent(path, source)
+  source.split('\n').forEach((line, index) => {
+    for (const { pattern, reason } of svgRetiredPatterns) {
+      if (pattern.test(line)) report(path, index + 1, reason)
+    }
+  })
 
   const stack = []
   const rects = []
@@ -881,6 +1014,8 @@ function checkMarkdownInventory(markdownPaths) {
   }
   const source = decodeText(maintenancePath)
   if (source === undefined) return
+  const headerReviewDate = source.match(/复核日期[：:]\s*(\d{4}-\d{2}-\d{2})/u)?.[1]
+  checkTriggerPathsInRepo(maintenancePath, source)
   const activeLines = activeMarkdownLines(source)
   let tableFound = false
   const recordedPaths = new Map()
@@ -922,6 +1057,9 @@ function checkMarkdownInventory(markdownPaths) {
         }
         if (!allowedInventoryStatuses.has(status)) {
           report(maintenancePath, rowLine, `invalid inventory status ${JSON.stringify(status)} for ${JSON.stringify(rawRel)}`)
+        }
+        if (status === 'reverified' && headerReviewDate !== undefined && verifiedAt !== headerReviewDate) {
+          report(maintenancePath, rowLine, `inventory status is reverified for ${JSON.stringify(rawRel)} but verifiedAt (${verifiedAt}) !== header review date (${headerReviewDate}); mark carried or reverify`)
         }
         const resolved = resolve(corpusRoot, rawRel)
         if (!pathInsideCorpus(resolved) || extname(resolved) !== '.md') {

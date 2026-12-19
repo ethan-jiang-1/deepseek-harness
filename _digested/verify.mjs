@@ -34,6 +34,15 @@ const decoder = new TextDecoder('utf-8', { fatal: true })
 // edits every citing file on each synchronization. Edition facts belong in the sentence that states the
 // verification baseline, not in the URL. Event and discussion permalinks are not content addressing.
 const dshExternalUrl = /^https:\/\/github\.com\/deepseek-ai\/deepseek-harness\/(?:(?:blob|tree)\/master(?:[/?#]|$)|(?:commit|discussions|issues|pull)\/)/
+const dshMasterPathUrl = /^https:\/\/github\.com\/deepseek-ai\/deepseek-harness\/(blob|tree)\/master\/([^#?]+)(?:#([^?]+))?$/
+const isDshRepo = (() => {
+  try {
+    const pkg = JSON.parse(readFileSync(resolve(repositoryRoot, 'package.json'), 'utf8'))
+    return pkg?.name === '@deepseek-ai/dsh-root'
+  } catch {
+    return false
+  }
+})()
 const failures = []
 const catalogPath = resolve(corpusRoot, 'catalog.json')
 const coveragePath = resolve(corpusRoot, '_coverage', '00-index.md')
@@ -300,12 +309,67 @@ function pathInsideRepository(path) {
   return fromRoot !== '..' && !fromRoot.startsWith(`..${process.platform === 'win32' ? '\\' : '/'}`) && !isAbsolute(fromRoot)
 }
 
+function exactLineCount(absPath) {
+  const raw = readFileSync(absPath, 'utf8')
+  if (raw.length === 0) return 0
+  return (raw.endsWith('\n') ? raw.slice(0, -1) : raw).split('\n').length
+}
+
+function checkDshMasterUrl(path, line, url) {
+  if (!isDshRepo) return
+  const rel = relative(corpusRoot, path)
+  if (rel.startsWith('_change_log/')) return
+  const match = dshMasterPathUrl.exec(url)
+  if (match === null) return
+  const kind = match[1]
+  const rawTarget = decodedPart(match[2].replace(/\/+$/, ''))
+  if (rawTarget === undefined || rawTarget.includes('<') || rawTarget.includes('>')) return
+  if (/^_(?:digested|faq_on_digested|dsh_plugin_agent_ready_development|misc)(?:\/|$)/.test(rawTarget)) {
+    report(path, line, `DSH upstream master URL must not point to local research corpus directory: ${JSON.stringify(url)}`)
+    return
+  }
+  const rawFragment = match[3] === undefined ? undefined : decodedPart(match[3])
+  const abs = resolve(repositoryRoot, rawTarget)
+  if (!pathInsideRepository(abs) || !existsSync(abs)) {
+    report(path, line, `DSH master link target does not exist in repo: ${JSON.stringify(url)}`)
+    return
+  }
+  const stat = statSync(abs)
+  if (kind === 'blob' && !stat.isFile()) {
+    report(path, line, `DSH blob/master link targets a directory (use tree/master): ${JSON.stringify(url)}`)
+    return
+  }
+  if (kind === 'tree' && !stat.isDirectory()) {
+    report(path, line, `DSH tree/master link targets a file (use blob/master): ${JSON.stringify(url)}`)
+    return
+  }
+  if (rawFragment === undefined || !stat.isFile()) return
+  const lineMatch = /^L(\d+)(?:-L(\d+))?$/.exec(rawFragment)
+  if (lineMatch !== null) {
+    const total = exactLineCount(abs)
+    const start = Number.parseInt(lineMatch[1], 10)
+    const end = lineMatch[2] ? Number.parseInt(lineMatch[2], 10) : start
+    if (start < 1 || end > total) {
+      report(path, line, `DSH master link line anchor out of range (file has ${total} lines): ${JSON.stringify(url)}`)
+    }
+    return
+  }
+  if (extname(abs).toLowerCase() === '.md') {
+    const anchors = markdownAnchors(abs)
+    if (!anchors.has(rawFragment) && !anchors.has(rawFragment.toLowerCase())) {
+      report(path, line, `DSH master link fragment does not exist on target: ${JSON.stringify(url)}`)
+    }
+  }
+}
+
 function checkMarkdownLinks(path, source) {
   for (const { line, text } of activeMarkdownLines(source)) {
     for (const url of markdownUrls(text)) {
       if (isExternal(url)) {
         if (url.includes('github.com/deepseek-ai/deepseek-harness/') && !dshExternalUrl.test(url)) {
           report(path, line, `DSH link must target the default branch, not a tag or commit: ${JSON.stringify(url)}`)
+        } else {
+          checkDshMasterUrl(path, line, url)
         }
         continue
       }
@@ -523,7 +587,7 @@ function checkOrphanPages() {
     const topic = segments.length === 3 ? `${segments[0]}/${segments[1]}` : segments[0]
     const filename = segments[segments.length - 1]
     if (orphanExemptPrefixes.includes(segments[0]) || orphanExemptNames.has(filename)) continue
-    if (!/^0[1-9]/.test(filename)) continue
+    if (!/^\d{2}/.test(filename)) continue
     const basename = filename.replace(/\.md$/, '')
     let referenced = false
     for (const [other, source] of sources) {
@@ -554,12 +618,26 @@ const retiredTerms = [
   'cordis_stop',
   'cordis_undefine',
   'cordis_inspect_self',
+  'cordis_inspect_list',
+  'cordis_inspect_query',
   'followup_task',
-  'session-persistence-sqlite',
   'composeLive',
   'watchUserPatches',
   'healProfilesModuleFallback',
   'agent/session-start',
+  'dsh-tool-executor-native',
+  'dsh-tool-executor-ptc',
+  'dsh-client-ui-rewind',
+  'dsh-cua-bundle',
+  'ui-settings-plugin-inventory',
+  'dsh-experimental-ptc-runtime-python',
+  'dsh-tool-office',
+  'prepareContinuable',
+  'foldRequestHeader',
+  'SystemPromptProjection',
+  'docs/graph-atlas\\.md',
+  'docs/module-graph\\.md',
+  'docs/event-producer-consumer\\.md',
 ]
 const retirementMarkers = [
   /退役/,
@@ -575,17 +653,21 @@ const retirementMarkers = [
   /已随 0\.1\.7/,
   /~~/,
   /0008 复核/,
+  /RETIRED_BUNDLES/,
+  /移除/,
+  /不再存在/,
 ]
 
 function checkRetiredTerms(files) {
   for (const path of files) {
-    if (extname(path) !== '.md') continue
+    const ext = extname(path)
+    if (ext !== '.md' && ext !== '.svg') continue
     const rel = relative(corpusRoot, path)
-    if (rel.startsWith('_change_log') || rel.startsWith('_coverage')) continue
+    if (rel.startsWith('_change_log') || rel.startsWith('_coverage') || rel === 'CORPUS-CHARTER.md' || rel === 'REDESIGN.md') continue
     const lines = readFileSync(path, 'utf8').split('\n')
     // A page whose head carries a 0008 状态注记 declaring the rename is
     // annotated for the whole page (mechanism pages keep pre-rename anchors).
-    const pageAnnotated = lines.slice(0, 3).some(line => line.includes('状态注记') && line.includes('改名'))
+    const pageAnnotated = ext === '.md' && lines.slice(0, 3).some(line => line.includes('状态注记') && line.includes('改名'))
     for (let index = 0; index < lines.length; index += 1) {
       const line = lines[index]
       for (const term of retiredTerms) {
@@ -594,6 +676,70 @@ function checkRetiredTerms(files) {
         const window = lines.slice(Math.max(0, index - 2), index + 3).join('\n')
         if (retirementMarkers.some(marker => marker.test(window))) continue
         report(path, index + 1, `retired term ${term.replace(/\\\\/g, '')} asserted without a nearby retirement annotation`)
+      }
+    }
+  }
+}
+
+/**
+ * In a DSH repository checkout, verify that bare backticked repo paths and
+ * `@deepseek-ai/dsh-*` package names in active pages still resolve on disk.
+ */
+function checkRepoReferences(files) {
+  if (!isDshRepo) return
+  const realPackages = new Set(['@deepseek-ai/dsh-root'])
+  function collectPackages(dir) {
+    if (!existsSync(dir)) return
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === 'node_modules' || entry.name === '.git') continue
+      const full = resolve(dir, entry.name)
+      if (entry.isDirectory()) collectPackages(full)
+      else if (entry.name === 'package.json') {
+        try {
+          const pkg = JSON.parse(readFileSync(full, 'utf8'))
+          if (typeof pkg?.name === 'string') realPackages.add(pkg.name)
+        } catch {
+          // Skip malformed fixture package.json files.
+        }
+      }
+    }
+  }
+  for (const rootDir of ['packages', 'vendor', 'apps', 'native/system', 'website']) {
+    collectPackages(resolve(repositoryRoot, rootDir))
+  }
+  const examplePkgPattern = /(?:example|demo|my-|hello|foo|acme|custom|your-|kanban|company|plugin-name|sample|benchmarks$)/
+  const pkgPattern = /@deepseek-ai\/dsh-[a-z0-9-]+/g
+  const backtickPathPattern = /`((?:packages|apps|docs|scripts|\.agents|\.github|vendor|snapshots|python|native)\/[A-Za-z0-9_./@-]+?)(?::\d+(?:-\d+)?)?(?:#[^`]+)?`/g
+  const skipPathPattern = /[*<>{}]|\.\.\.|(?:^|\/)(?:NN|yyyy|YYYY|foo|bar|my-|example|sample|rfc|rfcs|incidents|audit-0)/
+
+  for (const path of files) {
+    const ext = extname(path)
+    if (ext !== '.md' && ext !== '.svg') continue
+    const rel = relative(corpusRoot, path)
+    if (rel.startsWith('_change_log/') || rel === '_coverage/00-corpus-maintenance.md' || rel === 'CORPUS-CHARTER.md' || rel === 'REDESIGN.md') continue
+    const source = readFileSync(path, 'utf8')
+    const allLines = source.split('\n')
+    const lineItems = ext === '.md'
+      ? activeMarkdownLines(source)
+      : allLines.map((text, idx) => ({ line: idx + 1, text }))
+    for (const { line, text } of lineItems) {
+      const window = allLines.slice(Math.max(0, line - 3), line + 2).join('\n')
+      if (retirementMarkers.some(marker => marker.test(window))) continue
+      for (const match of text.matchAll(pkgPattern)) {
+        const pkgName = match[0]
+        if (pkgName.endsWith('-') || examplePkgPattern.test(pkgName)) continue
+        if (!realPackages.has(pkgName)) {
+          report(path, line, `unknown workspace package ${JSON.stringify(pkgName)} (deleted or renamed in repo)`)
+        }
+      }
+      if (ext !== '.md') continue
+      for (const match of text.matchAll(backtickPathPattern)) {
+        const targetRel = match[1].replace(/\/+$/, '')
+        if (skipPathPattern.test(targetRel) || targetRel.startsWith('apps/desktop/.desktop-build/')) continue
+        const abs = resolve(repositoryRoot, targetRel)
+        if (!existsSync(abs)) {
+          report(path, line, `backticked repo path does not exist: ${JSON.stringify(targetRel)}`)
+        }
       }
     }
   }
@@ -914,7 +1060,7 @@ function checkClaimRegister() {
   return { claims: entries.length, metrics: metrics.length }
 }
 
-const catalogRoles = new Set(['map', 'mechanism', 'playbook', 'experiment', 'analysis'])
+const catalogRoles = new Set(['map', 'mechanism', 'playbook', 'experiment', 'analysis', 'governance'])
 const catalogStatuses = new Set(['reverified', 'carried', 'unrecorded', 'needs-recheck'])
 const catalogSources = new Set(['page', 'topic', 'matrix'])
 
@@ -1022,6 +1168,9 @@ function checkCatalog(files) {
         } else if (!commitExists(page.verifiedAt)) {
           report(catalogPath, undefined, `${topic.dir}/${page.file}: verifiedAt does not exist: ${page.verifiedAt}`)
         }
+      }
+      if (page.status === 'reverified' && baseline && typeof baseline.commit === 'string' && page.verifiedAt !== baseline.commit) {
+        report(catalogPath, undefined, `${topic.dir}/${page.file}: status is reverified but verifiedAt (${String(page.verifiedAt)}) !== baseline.commit (${baseline.commit}); mark carried or reverify`)
       }
     }
   }
@@ -1138,7 +1287,7 @@ function checkBaselineDeclarations(files) {
       if (/基线\s*`?[0-9a-f]{7,40}/.test(line) || /[0-9a-f]{7,40}`?\s+基线/.test(line) || /\bNEW\s*基线/.test(line)) {
         report(path, index + 1, 'a commit or NEW tag is presented as a baseline; keep the only baseline in catalog.json')
       }
-      if (/当前\s*`?0\.2\.[0-9]+-rc\.[0-9]+/.test(line)) {
+      if (/当前\s*`?0\.[23]\.[0-9]+-(?:alpha|rc)\.[0-9]+/.test(line)) {
         report(path, index + 1, 'inline RC baseline label in mechanism page; keep versions in catalog.json')
       }
     }
@@ -1160,6 +1309,9 @@ function checkCorpusHygiene(files) {
         if (/<text[^>]*>.*\*\*.*\*\*/.test(lines[index])) {
           report(path, index + 1, 'SVG <text> contains literal Markdown **bold** markers')
         }
+        if (/<text[^>]*>.*(?:(?:packages|apps|docs|scripts|vendor)\/[^\s<"]+:\d+|\b(?:bundles|webserver|architecture)\.[a-z]+:\d+)/.test(lines[index])) {
+          report(path, index + 1, 'SVG <text> pins a brittle :line reference; use file + symbol only')
+        }
       }
       continue
     }
@@ -1176,7 +1328,7 @@ function checkCorpusHygiene(files) {
       if (/\b(NEW|OLD)\b/.test(text)) {
         report(path, line, 'historical span token NEW/OLD belongs in _change_log/, not mechanism pages')
       }
-      if (/本跨度/.test(text) || /(?:^|\D)(?:0006|0007|0008|0009)\s*(?:起|复核|时代|独立反查|是复核)/.test(text)) {
+      if (/本跨度/.test(text) || /(?:^|\D)00(?:0[6-9]|1\d)\s*(?:起|复核|时代|独立反查|是复核)/.test(text)) {
         report(path, line, 'maintenance round narration belongs in _change_log/ or _coverage/, not mechanism pages')
       }
     }
@@ -1214,6 +1366,7 @@ checkCorpusHygiene(files)
 claimRegister = checkClaimRegister()
 checkOrphanPages()
 checkRetiredTerms(files)
+checkRepoReferences(files)
 checkCanonQuotes()
 
 if (failures.length > 0) {

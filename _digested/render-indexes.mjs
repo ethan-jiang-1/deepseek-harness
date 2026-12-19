@@ -35,6 +35,7 @@ const roleLabels = {
   playbook: 'playbook',
   experiment: 'experiment',
   analysis: 'analysis',
+  governance: 'governance',
 }
 
 /** Escape a value for a Markdown table cell. */
