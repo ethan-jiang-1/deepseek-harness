@@ -38,7 +38,7 @@
 
 - **文件名日期**：填该议题**首次提出**的日期（按 Git 历史），不是实现合入日或归档日。
 - **禁止集中索引**：[`scripts/agent-note-tree.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/agent-note-tree.ts) 显式拦截任何 `INDEX.md`。原因是手工或生成的集中目录既重复了路径元信息，又会让毫不相干的 PR 在同一个索引文件上频繁冲突、对 Coding Agent 造成过期误导；目录结构加仓库检索本身就是清单。
-- **交叉引用**：Note 之间互引一律写相对 Markdown 链接（如 `[sandbox](../../implemented/feature/2026-07-06-sandbox.md)`），绝不写裸文件名或编号，保证门禁可验且移动目录时可追踪。
+- **交叉引用**：Note 之间互引一律写相对 Markdown 链接（如引用活跃篇 `[ptc](../../implemented/feature/2026-06-15-ptc.md)` 或引用历史归档 `[sandbox](../../archived/feature/2026-07-06-sandbox.md)`），绝不写裸文件名或编号，保证门禁可验且移动目录时可追踪。
 
 ### 2. 三个生命周期与六个封闭分类怎么选？
 
@@ -66,9 +66,9 @@
 因为 DSH 文档实行中英双语同权（[`docs/i18n/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/i18n/README.md)），一篇 Note 在同目录下固定落盘为三个文件：
 
 ```text
-2026-09-16-sandbox-same-mode.md          ← 英文正文（格式门禁直接校验）
-2026-09-16-sandbox-same-mode.zh.md       ← 中文对侧（与英文逐节对应，可先写中文再译英文）
-2026-09-16-sandbox-same-mode.i18n.yaml   ← 逐章节内容块哈希记录（由脚本自动生成）
+2026-06-15-ptc.md          ← 英文正文（格式门禁直接校验）
+2026-06-15-ptc.zh.md       ← 中文对侧（与英文逐节对应，可先写中文再译英文）
+2026-06-15-ptc.i18n.yaml   ← 逐章节内容块哈希记录（由脚本自动生成）
 ```
 
 写 `.zh.md` 时最容易踩错的是**哪些保留英文、哪些必须翻译**（[`scripts/translation-brief.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/translation-brief.ts) 按英文侧标题生成 slug 键，但靠章节深度对齐两侧文本）：
@@ -80,7 +80,7 @@
 两边改完后，跑一条命令刷新 `.i18n.yaml` 并验证门禁：
 
 ```sh
-pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-16-sandbox-same-mode.md
+pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-06-15-ptc.md
 pnpm run doc-sync
 ```
 

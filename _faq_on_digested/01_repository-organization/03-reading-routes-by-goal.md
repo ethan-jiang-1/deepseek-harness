@@ -1,6 +1,6 @@
 # 03 · 按目标选阅读路线：不同目的的人打开仓库先看哪几步？
 
-面对三百多个包，最忌讳按目录字母序从 `acp/` 一路往下硬读到 `workspace/`——那样只会看一堆孤立的注册代码，完全串不起运行时的因果。最高效的读法是**先花 15 分钟建好全局坐标，再按你手头的具体问题挑一条路线追到底**。
+面对四百多个包，最忌讳按目录字母序从 `acp/` 一路往下硬读到 `workspace/`——那样只会看一堆孤立的注册代码，完全串不起运行时的因果。最高效的读法是**先花 15 分钟建好全局坐标，再按你手头的具体问题挑一条路线追到底**。
 
 ---
 
@@ -10,7 +10,7 @@
 
 1. **根 [`AGENTS.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/AGENTS.md)**：花 3 分钟扫完顶层目录表、常用命令和核心编码铁律。
 2. **[`docs/architecture.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.md)**：顺着章节标题理清骨架——Cordis → Profiles & Bundles → Core → Events → Turn Flow → Session Log → Capability Seams。
-3. **[`packages/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/README.md)**：快速浏览五十多个领域组各自管什么，做到“遇事知道去翻哪个组的 `README.md`”。
+3. **[`packages/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/README.md)**：快速浏览 56 个领域组各自管什么，做到“遇事知道去翻哪个组的 `README.md`”。
 4. **[`packages/bundle/base/cordis.patch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/base/cordis.patch.yml)**：看一眼真实默认底座是怎么把一个个独立包挂成插件行的。
 5. **终端敲一行 `pnpm dsh --profile web --dump-config`**：亲眼看看所有配置层合并完之后，你的机器真正启动的是哪张列表。
 

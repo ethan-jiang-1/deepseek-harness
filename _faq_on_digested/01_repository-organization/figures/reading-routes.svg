@@ -8,7 +8,7 @@
   </defs>
 
   <rect width="1180" height="710" rx="8" fill="#f8fafc"/>
-  <text x="590" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">按目标选阅读路线：别按字母序硬啃三百多个包</text>
+  <text x="590" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">按目标选阅读路线：别按字母序硬啃四百多个包</text>
   <text x="590" y="56" text-anchor="middle" font-size="12.5" fill="#475569">先用 15 分钟建立全局坐标，再顺着你手头的具体问题挑一条路线追到底。</text>
 
   <!-- 零：前 15 分钟五步坐标 -->
@@ -29,7 +29,7 @@
   <text x="80" y="277" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#2563eb">→ core/session（SessionEventMap + deriveMessages 日志重建）</text>
   <text x="62" y="314" fill="#1e3a8a">适用：摸清 Turn / Step 边界、流式输出、上下文投影与断点重连恢复。</text>
   <text x="62" y="336" fill="#475569">关键铁律：模型可见输入必进会话日志（model-visible ⟺ logged）。</text>
-  <text x="62" y="358" font-size="11" fill="#64748b">配套索引：docs/event-producer-consumer.md · docs/persistence-catalog.md</text>
+  <text x="62" y="358" font-size="11" fill="#64748b">配套索引：docs/persistence-catalog.md · pnpm gen-doc-graphs 按需打印事件表</text>
 
   <!-- 路线二 -->
   <rect x="608" y="190" width="536" height="186" rx="12" fill="#f0fdf4" stroke="#86efac"/>
@@ -55,8 +55,8 @@
   <rect x="608" y="396" width="536" height="186" rx="12" fill="#fdf4ff" stroke="#e879f9"/>
   <text x="634" y="426" font-size="15" font-weight="700" fill="#86198f">路线四：想看“Web 前后端怎么通信、卡片数据从哪来”</text>
   <rect x="634" y="442" width="484" height="52" rx="7" fill="#ffffff" stroke="#d946ef"/>
-  <text x="652" y="463" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="700" fill="#701a75">packages/client/ui-*（插槽组件）→ ctx.remote 或 ctx.resources</text>
-  <text x="652" y="483" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#a21caf">→ api/* · host/* 控制器 → 会话日志 / sessionProjections / settings</text>
+  <text x="652" y="463" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" fill="#701a75">packages/client/ui-*（插槽组件）→ ctx.remote 或 ctx.resources</text>
+  <text x="652" y="483" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#a21caf">→ api/* · host/* 控制器 → 会话日志 / sessionProjections / settings</text>
   <text x="634" y="520" fill="#701a75">适用：调试聊天卡片、右侧面板或设置项，打通从 React 组件到宿主的链路。</text>
   <text x="634" y="542" fill="#475569">两条通路：会话流走 session-controller follow；其余事件走白名单转发。</text>
   <text x="634" y="564" font-size="11" fill="#64748b">联调验证：跑 apps/web/tests/ 真实组装测试，单包单测不覆盖跨端接线。</text>

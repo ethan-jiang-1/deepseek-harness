@@ -14,7 +14,7 @@
   <rect x="28" y="82" width="844" height="88" rx="9" fill="#ffffff" stroke="#cbd5e1"/>
   <text x="48" y="108" font-size="13" font-weight="700" fill="#1e3a8a">① 运行时底座层（Runtime Carrier）</text>
   <text x="48" y="132" font-size="11" fill="#334155">可选载体：本机 Node + 全局 @deepseek-ai/dsh · 官方 Desktop 内置运行时 · 容器镜像 · Python SDK wheel</text>
-  <text x="48" y="152" font-size="10" fill="#64748b">决定 Node 版本把关（&gt;=24.9.0）、安装包公证签名、自动更新源与离线依赖载荷</text>
+  <text x="48" y="152" font-size="10" fill="#64748b">决定 Node 版本把关（^24.22.3 || &gt;=26.13.1）、安装包公证签名、自动更新源与离线依赖载荷</text>
 
   <rect x="888" y="82" width="244" height="88" rx="9" fill="#eef2ff" stroke="#c7d2fe"/>
   <text x="908" y="108" font-size="11" font-weight="700" fill="#3730a3">负责方：底座提供者</text>
@@ -26,7 +26,7 @@
   <!-- Layer 2 -->
   <rect x="28" y="192" width="844" height="88" rx="9" fill="#ffffff" stroke="#cbd5e1"/>
   <text x="48" y="218" font-size="13" font-weight="700" fill="#1e3a8a">② Profile 组合清单层（$DSH_HOME/profiles/&lt;name&gt;/）</text>
-  <text x="48" y="242" font-size="11" fill="#334155">三类模式：官方 CLI 模板（web / headless / sdk / acp） · 派生自命名 Profile（kanban） · 桌面独占（desktop）</text>
+  <text x="48" y="242" font-size="11" fill="#334155">三类模式：7 个官方 CLI 模板（web / headless / sdk* / acp / cua-mcp） · 自命名 Profile · 桌面独占（desktop）</text>
   <text x="48" y="262" font-size="10" fill="#64748b">由 package.json 的有序 dsh.profile.bundles 与单 Profile 级 cordis.patch.yml 组成</text>
 
   <rect x="888" y="192" width="244" height="88" rx="9" fill="#eef2ff" stroke="#c7d2fe"/>

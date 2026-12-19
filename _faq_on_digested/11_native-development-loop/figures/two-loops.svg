@@ -94,7 +94,7 @@
   <text x="884" y="132" font-size="14.5" font-weight="700" fill="#166534">把“省心”拆回两个主语</text>
   <text x="884" y="160" font-size="12.5" font-weight="700" fill="#15803d">1. 日常使用者（Web / CLI）</text>
   <text x="884" y="182" font-size="11.5" fill="#334155">工作区内直接读写，越权才弹窗；</text>
-  <text x="884" y="202" font-size="11.5" fill="#334155">强制先读后改，技能按需加载。</text>
+  <text x="884" y="202" font-size="11.5" fill="#334155">可选护栏防错改，技能按需加载。</text>
   <text x="884" y="234" font-size="12.5" font-weight="700" fill="#15803d">2. 仓库维护者（主仓研发）</text>
   <text x="884" y="256" font-size="11.5" fill="#334155">人只管切窄切片、审关键证据；</text>
   <text x="884" y="276" font-size="11.5" fill="#334155">双语配对与门禁细节由内圈消化。</text>

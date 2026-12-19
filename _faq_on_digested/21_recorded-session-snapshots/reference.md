@@ -69,11 +69,12 @@
 若需在当前检出树上复核主仓 `snapshots/` 的场景数量与 Git 跟踪字节规模，可直接运行以下只读命令：
 
 ```sh
-# 统计各入口快照场景数与 JSONL / override / sidecar 数量
+# 统计各入口快照场景目录数、叠加配置数与 JSONL / override 数量
 find snapshots -name snapshot.yml | wc -l
+find snapshots -name cordis.snapshot.yml | wc -l
 find snapshots -name '*.jsonl' | wc -l
 find snapshots -name 'replay.override*.json' | wc -l
 
 # 按 Git blob 真实字节统计 snapshots/ 占用（避免磁盘 4KB 块对齐虚高）
-git ls-tree -r -l HEAD snapshots | awk '{sum += $4} END {printf "%.2f MB (%d files)\n", sum/1024/1024, NR}'
+git ls-tree -r -l HEAD snapshots | awk '{sum += $4} END {printf "%.2f MiB (%d files)\n", sum/1024/1024, NR}'
 ```

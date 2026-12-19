@@ -95,14 +95,14 @@ domain: workspace (version 2)
 
 ## 四、从启动跟随到对话中途切目录：完整运行联动
 
-把时间轴拉长，从宿主进程启动、浏览器连上流，到用户在某轮对话里让模型切换工作目录，三条数据链互不干扰：
+把时间轴拉长，从宿主进程启动、浏览器连上流，到宿主在会话运行途中移动工作目录，三条数据链各司其职：
 
-![Host 启动引导、Client 增量跟随与会话内切目录联动](./figures/05-boot-and-follow.svg)
+![Host 启动引导、Client 增量跟随与宿主切换工作目录联动](./figures/05-boot-and-follow.svg)
 
 1. **Host 启动阶段一次成形**：`WorkspaceRegistry` 强制等待 `storageDomain` 与 `sessionPersistence` 双双就绪后才开始初始化（绝不把“持久化还没挂好”误判成“历史为空”而提前写下 `initialized: true`），依次完成崩溃标记恢复、完整性校验和首次历史 `bootstrap`。
 2. **Client 流式跟随与断线自愈**：浏览器订阅 [`workspace/follow`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/api/workspace-controller/src/index.ts)，首帧拿到完整的 `baseline` 快照，后续只收 `upsert`、`remove`、`order`、`archived`、`pinned` 增量帧（若远程访问权限变更导致可见范围收缩，则收到整包替换的 `replace` 帧）。客户端在内存里为已删工作区保留删除标记，防止在途旧请求把刚删掉的工作区“诈尸”写回；一旦网络断线重连，直接用新一代 `baseline` 整份覆盖，不依赖补齐断线期间丢失的帧。
-3. **对话中途调用 `working_directory` 切目录时发生什么？**
-   假设你在 `repo-a` 工作区下新建了一个会话（`SessionHeader.cwd = "/work/repo-a"`），聊到第三轮时（0.3.0 起 `working_directory` 工具已删除，改由主机操作移动目录）：
-   - [`ctx.workingDirectory.set`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/working-directory.md) 通过文件系统校验 `/work/repo-b` 存在后，往该会话日志追加一条 `working-directory/change` 事件，并在下一轮请求的用户上下文快照里向模型注入 `Current working directory: "/work/repo-b".`（不改动稳定的系统提示词前缀，保护 KV 缓存复用）。
-   - 此后该会话里的相对路径文件读写、新拉起的命令子进程、`AGENTS.md` 指令发现与技能扫描全部切到 `/work/repo-b`（此前已打开的持久终端仍保留各自进程目录；如果后来 `/work/repo-b` 被删掉，`ctx.workingDirectory.ensure` 会自动回退到仍存在的原始项目 `/work/repo-a`）。
-   - **与此同时，`SessionHeader.cwd` 依然是 `"/work/repo-a"`**：因此 [`sandboxPolicy`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/sandbox/sandbox-policy/README.md) 在 `workspace-write` 模式下免审可写的根依然锁在 `/work/repo-a`（模型若直接改 `/work/repo-b` 里的文件会触发沙箱拦截与提权审批），`workspace.json` 更是连一个字节都不会变——该会话在左侧边栏里稳稳留在原来的 `repo-a` 工作区下。
+3. **宿主中途调用 `ctx.workingDirectory.set()` 切换工作目录时发生什么？**
+   假设你在 `repo-a` 工作区下新建了一个会话（`SessionHeader.cwd = "/work/repo-a"`），运行途中由**宿主侧操作**（例如创建并切入 Git worktree、forge 面板或 SDK `setWorkingDirectory` / `set_working_directory`；模型本身没有切目录工具）调用 `ctx.workingDirectory.set(agent, "/work/repo-b")`：
+   - [`ctx.workingDirectory.set`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/working-directory.md) 通过文件系统校验 `/work/repo-b` 存在后，往该会话日志追加一条 **`workspace-root/change`** 事件（历史旧日志里的 `working-directory/change` 事件已无写入方且读取时会被忽略），并在下一轮请求的用户上下文快照里向模型注入变更通知与 `Current working directory: "/work/repo-b".`（不改动稳定的系统提示词前缀，保护 KV 缓存复用）。
+   - **安全与视图根整体随行**：[`ctx.sandboxPolicy.resolve({ session })`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/sandbox/sandbox-policy/README.md) 直接读取 `ctx.workingDirectory.get(session)`，因此 **`workspace-write` 沙箱可写边界、右侧 Files 文件树与目录列表（`workspaceFiles`）以及每轮变更摘要（`workspace-changes`）全部跟着迁到 `/work/repo-b`**，连同相对路径文件读写、新拉起的子进程、`AGENTS.md` 指令发现与技能扫描一并生效（正因如此，绝不能允许模型自行调用工具移动该目录；此前已打开的持久终端保留各自进程目录，且若 `/work/repo-b` 之后被删，`ctx.workingDirectory.ensure` 会自动回退到仍存在的原始项目 `/work/repo-a`）。
+   - **原始项目身份与侧栏归属保持不动**：`SessionHeader.cwd` 依然是不可变的 `"/work/repo-a"`，`workspace.json` 连一个字节都不会写——除非显式经 `ctx.workspaceRegistry` 调整挂接，否则该会话在左侧边栏里仍稳稳留在原来的 `repo-a` 工作区名册下。

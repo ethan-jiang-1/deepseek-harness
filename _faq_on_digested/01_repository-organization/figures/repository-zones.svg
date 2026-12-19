@@ -35,7 +35,7 @@
   <text x="624" y="202" font-size="14" font-weight="700" fill="#1e40af">2. 可复用产品能力</text>
   <rect x="624" y="216" width="236" height="32" rx="6" fill="#dbeafe" stroke="#60a5fa"/>
   <text x="742" y="237" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="700" fill="#1e40af">packages/&lt;group&gt;/&lt;pkg&gt;/</text>
-  <text x="624" y="272" fill="#1e3a8a">五十多个业务领域组：承载接口定义、后端实现、模型工具、策略与前端插件。</text>
+  <text x="624" y="272" fill="#1e3a8a">56 个业务领域组、443 个包：承载接口定义、实现、模型工具、策略与前端。</text>
   <text x="624" y="293" fill="#2563eb">唯一按成熟度划分的特区是 experimental/（评估期能力，无长期兼容承诺）。</text>
 
   <!-- 3. 薄入口与默认组装 -->
@@ -45,7 +45,7 @@
   <text x="119" y="391" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="700" fill="#166534">apps/</text>
   <rect x="186" y="370" width="186" height="32" rx="6" fill="#dcfce7" stroke="#4ade80"/>
   <text x="279" y="391" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="700" fill="#166534">packages/bundle/</text>
-  <text x="64" y="426" fill="#14532d">apps/ 只保留 CLI、Web、Desktop 启动壳，不承载可复用业务逻辑。</text>
+  <text x="64" y="426" fill="#14532d">apps/ 含 6 个薄入口与离线发布/索引工具，不承载可复用业务逻辑。</text>
   <text x="64" y="447" fill="#15803d">默认加载哪些插件全部声明在 packages/bundle/*/cordis.patch.yml。</text>
 
   <!-- 4. 跨语言发行与性能门禁 -->

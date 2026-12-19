@@ -41,9 +41,9 @@ return { count: hits.length, hits }
    - **`subagent`（默认首选）**：子代理从干净的空上下文起步，只看得到你写给它的那段 `prompt`。既省输入 token，又不会把主对话里无关的历史约束混进去干扰判断。
    - **`subagent_fork`**：把父会话**截至目前所有已完成轮次**复制一份快照塞给子代理（注意：**当前正在进行的这一轮不包括在内**，派出去之后父会话新发生的事子代理也看不见）。只在“子任务重度依赖前几轮刚聊出来的上下文细节，重新摘抄一遍太费劲”时才用。
 2. **能不能给子代理单独换预设或小模型**：
-   进程内 `spawn` 出来的 `subagent` 支持单独指定轻量或专用子预设（child preset），在工具行开启 `modelSelectionSettings` 时还能按需切模型（比如主会话统筹，派快模型去做资料搜集）；而 `subagent_fork` 绑定父会话的组合配置，默认不开放模型切换，以保住父历史前缀的缓存命中。
+   进程内 `spawn` 出来的 `subagent` 支持单独指定轻量或专用子预设（child preset），在工具行开启 `modelSelection: true`（可配 `modelDiscovery: true` 注册 `list_subagent_models`）并结合 Host 侧 `/model-selection-settings` 授权路由时还能按需切模型（比如主会话统筹，派快模型去做资料搜集）；而 `subagent_fork` 绑定父会话的组合配置，默认不开放模型切换，以保住父历史前缀的缓存命中。
 3. **异步非阻塞回交，以及本地与外部后端的控制差异**：
-   调用 `subagent` 不会卡在原地傻等，而是立刻返回 `started subagent <childId>`，父模型可以接着干手头别的事；子代理跑完后由运行时自动把最终输出拼成通知塞回父会话（详见 [`docs/subsystems/subagent.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/subagent.md)）。若中途想干预，本地进程内子代理支持 `send_message` 追问、`interrupt_agent` 仅停掉当前轮次（后续仍可恢复）；但通过 `ctx.subagents` 接入的外部 CLI 代理（Codex、Claude Code、ACP、DSH SDK）不支持追问消息，一旦 `interrupt_agent` 就是直接销毁实例，无法续跑。
+   调用 `subagent` 不会卡在原地傻等，而是立刻返回 `started subagent <name>`（子代理相对根会话的全名，如 `agent-1` 或 `reviewer/checker`；该工具不接受 `cwd` 参数，始终在调用方当前工作目录启动），父模型可以接着干手头别的事；子代理跑完后由运行时自动把最终输出拼成通知塞回父会话（详见 [`docs/subsystems/subagent.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/subagent.md)）。若中途想干预，本地进程内子代理支持 `send_message` 追问、冷恢复，以及在 `tool-subagent-control` 开启 `interrupt: true` 时通过 `interrupt_agent` 仅停掉当前轮次（内置预设默认关闭 `interrupt`）；而通过 `ctx.subagents` 接入的外部 CLI 代理（Codex、Claude Code、ACP、DSH SDK）仅支持一次性执行，不接受追问消息。
 4. **默认只给 1 层委派深度（防无限套娃）**：
    [`dsh-subagent`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/subagent/subagent/README.md) 默认 `maxDepth = 1`——被派出去的子代理不能再调 `subagent` 往下招帮手。如果你的拆解方案指望“子代理自己再拆三层”，在第 1 层就会撞上限报错。
 
@@ -64,7 +64,7 @@ return { count: hits.length, hits }
 
 当同一个动作要铺开到一批彼此独立的对象上——比如**审查 40 个文件、把一套新接口迁移到几十处调用点、从五个对立视角交叉核查同一份方案**——挨个手调 `subagent` 会让父对话陷入繁琐的逐条收发循环。这时就轮到 [`tool-workflow`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/workflow/tool-workflow/README.md) 上场了（官方提示词明确划界：只有**用户显式点名**或**大规模多代理独立扇出**时才用它；一两个委派直接调 `subagent`）。
 
-模型现写一段 JS 编排脚本，交给 [`dsh-workflow-ptc`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/workflow/workflow-ptc/README.md) 在独立 Worker 线程中运行，用代码接管并发和结果聚合。脚本内共有三种扇出写法：
+模型现写一段 JS 编排脚本，交给 [`dsh-workflow-ptc`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/workflow/workflow-ptc/README.md) 在受当前会话文件沙箱策略约束的独立 PTC Node 子进程中运行，用代码接管并发和结果聚合。脚本内共有三种扇出写法：
 
 ![三种扇出形状：parallel 是屏障（全部等齐再继续），pipeline 是逐项穿阶段（无跨阶段屏障），手写循环可以在中间根据结果决定下一批节点](./figures/02-fanout-shapes.svg)
 

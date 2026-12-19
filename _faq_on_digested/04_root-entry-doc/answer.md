@@ -25,7 +25,7 @@ DSH 没有去猜“一次给模型看多少背景才刚刚好”这个主观问�
 | [`docs/architecture.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.md) | 准备改 `packages/` 的人与模型 | 装配关系、核心包、主循环、能力接缝与扩展点总图 | 不放单包配置细节，也不展开过去为什么这么选 |
 | [`docs/AGENTS.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/AGENTS.md) | 写/审文档的人与模型 | 文档分层归属（tier taxonomy）、双语规则与字数预算处理顺序 | 不放产品运行期契约 |
 | `packages/<group>/<pkg>/README.md` | 使用或修改该包的人与模型 | 单包契约、配置语义、Model Experience 与已知限制 | 不重复抄写 JSDoc 参数表或自动生成的全局目录 |
-| `docs/*-catalog.md` 等生成目录 | 按需检索者 | 工具、配置、持久化版本、事件生产/消费、模块依赖的穷举索引 | 严禁手改，也不写叙事段落 |
+| `docs/*-catalog.md` 等生成目录 | 按需检索者 | 工具、配置、持久化事件与格式、能力接缝与执行流水线的穷举索引（事件/组合图按需运行 `pnpm gen-doc-graphs --print=...`） | 严禁手改，也不写叙事段落 |
 | `CONTRIBUTING.md` / `SAFETY.md` / `BRAND_GUIDELINES.md` / `THIRD_PARTY_NOTICES.md` | 外部贡献者、运维者、合规审查 | 贡献流程、实验与沙箱边界声明、品牌规范、生成式第三方许可证 | 不进入 agent 常驻指令链 |
 
 实际走读路径只有清晰的两跳：
@@ -40,7 +40,7 @@ AGENTS.md（常驻模型上下文）
   ├─ 常驻底座：版本与持久化红线 + 顶层目录表 + 命令速查 + 核心工程规矩
   └─ 按任务外跳：
        ├─ 查某个包的契约与限制 → packages/<group>/<pkg>/README.md
-       ├─ 查全局工具/配置/事件 → docs/tool-catalog.md / config-catalog.md / event-producer-consumer.md
+       ├─ 查全局工具/配置/持久化事件 → docs/tool-catalog.md / config-catalog.md / persistence-catalog.md（事件生产/消费图按需跑 pnpm gen-doc-graphs --print=event-producer-consumer）
        ├─ 查历史取舍原因       → .agents/notes/
        └─ 查标准落地步骤       → docs/cookbook/ 或 .agents/skills/
 ```
@@ -50,7 +50,7 @@ AGENTS.md（常驻模型上下文）
 ## 二、撑住这张静态地图的三根柱子
 
 1. **一个事实一个家（One home per fact）**：每类信息在文档分层表里有唯一归属，别处只能放链接、不准复述。这样既消灭了“改了一处忘改另一处”的漂移，也让查找方向完全可逆——看问题类型就知道去哪一层翻。
-2. **常驻层设硬字数上限，超限先搬家再瘦身**：[`scripts/doc-budgets.manifest.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/doc-budgets.manifest.json) 把根 `AGENTS.md` 卡在 2,080 词以内、`docs/architecture.md` 卡在 2,410 词以内、`packages/AGENTS.md` 卡在 810 词以内。一旦超标，规定动作依次是 **Relocate（把越界内容迁回真正归属层）→ Condense（压缩本层表述）→ Raise（确需扩容才提上限并在 PR 说明理由）**。
+2. **常驻层设硬字数上限，超限先搬家再瘦身**：[`scripts/doc-budgets.manifest.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/doc-budgets.manifest.json) 把根 `AGENTS.md` 卡在 2,000 词以内、`docs/architecture.md` 卡在 2,410 词以内、`packages/AGENTS.md` 卡在 750 词以内（并对全仓 22 份常驻文档逐一设限）。一旦超标，规定动作依次是 **Relocate（把越界内容迁回真正归属层）→ Condense（压缩本层表述）→ Raise（确需扩容才提上限并在 PR 说明理由）**。
 3. **靠 CI 门禁而不是靠自觉保鲜**：`verify-md-links` 拦断链和空锚点，`verify-*catalog` 拦源码与生成目录脱节，`doc-typecheck` 编译文档里的 TypeScript 代码块，`verify-doc-budgets` 拦超字数，`verify-translation-pairing` 拦中英双语失步。地图坏没坏，提交时机器先报错。
 
 ---
@@ -61,7 +61,7 @@ AGENTS.md（常驻模型上下文）
 
 | 静态文档层 | 运行时怎么进上下文 | 容量怎么兜底 |
 |---|---|---|
-| **L1 常驻入口**（`$DSH_HOME/AGENTS.md` + 根 `AGENTS.md`） | 会话首个 `agent/pre-step` 由 `dsh-agent-instructions` 自动组装注入 | 受必填 `maxBytes` 总字节上限约束；同内容 `CLAUDE.md` 自动去重 |
+| **L1 常驻入口**（`$DSH_HOME/AGENTS.md` + `<agentsHome>/AGENTS.md` + 根 `AGENTS.md`） | 会话首个 `agent/pre-step` 由 `dsh-agent-instructions` 自动组装注入 | 受必填 `maxBytes` 分链字节上限约束（用户全局链与项目链各独立封顶）；同内容 `CLAUDE.md` 自动去重 |
 | **L2 子树规则**（如 `packages/AGENTS.md`、`packages/client/AGENTS.md`） | **触达驱动（touch-driven）**：模型用一等工具 `read`/`write`/`edit` 碰到深层目录后，下一步请求自动追补对应 `AGENTS.md` | 越具体的目录优先级越高；超 `maxBytes` 时先丢宽泛外层并给出可见提示 |
 | **L3 单包与子系统契约**（`package README`、`docs/subsystems/*`） | 不自动推送；由常驻规矩指引模型用 `read` 工具按需读取 | `read` 自带行号与 `offset` / `limit` 分页，避免整吞大文件 |
 | **L4 穷举参考表**（`docs/*-catalog.md` 等生成目录） | 模型用 `grep` / `glob` 按关键词检索命中行，再局部 `read` | 结构化搜索结果限制返回体量，不占常驻窗口 |

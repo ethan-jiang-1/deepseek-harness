@@ -14,7 +14,7 @@
 
 [测试政策](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/testing.md#L53)明确要求的是：每个非平凡的模型、协议或用户可见变化，在同一 PR 新增或更新无密钥录制会话场景。包测试、e2e 和仅 mock 的证据不能替代对应的组装会话。纯内部变化仍需匹配其影响的检查，但不能据此推出一律新增会话录制。
 
-“文档就是 README 或 Agent Note”也不准确。当前行为文档和决策理由有不同归属；[文档分层](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/AGENTS.md#L15)区分包说明、子系统、操作指南和决策记录。Agent Note 不是每次修改的替代文档，机械修改也不自动需要新 Note，见[根规则](https://github.com/deepseek-ai/deepseek-harness/blob/master/AGENTS.md#L155)。
+“文档就是 README 或 Agent Note”也不准确。当前行为文档和决策理由有不同归属；[文档分层](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/AGENTS.md#L15)区分包说明、子系统、操作指南和决策记录。Agent Note 不是每次修改的替代文档，机械修改也不自动需要新 Note，见[根规则](https://github.com/deepseek-ai/deepseek-harness/blob/master/AGENTS.md#L99)。
 
 最需要校准的是“模型输出风格微调，快照立刻报红”。回放消费的是已录制的模型输出，不会重新向线上模型采样。它可以发现当前代码导致请求、工具处理、日志或界面结果偏离该场景预期，**不能主动发现线上模型后来改变了风格或能力**。这种区别在[无密钥与真实 API 政策](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/testing.md#L23)中写得很明确。
 
@@ -32,11 +32,11 @@
 
 ## 三、可执行检查确实重要，但独立 FAQ 不等于产品 CI
 
-主仓确实把许多机械一致性要求接入执行链。例如[门禁清单](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts#L805)组织文档链接、类型抄录、翻译配对、配置目录和持久化变化等检查。[文档部署工作流](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/docs-pages.yml#L74)调用 doc-sync。
+主仓确实把许多机械一致性要求接入执行链。例如[门禁清单](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts#L996)组织文档链接、类型抄录、翻译配对、配置目录和持久化变化等检查。[文档部署工作流](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/docs-pages.yml#L73)调用 doc-sync。
 
-但本目录的[FAQ 校验器](../verify.mjs)是研究语料自己的完整性检查；[目录约定](../00-index.md#验证命令)要求修改后运行它。本次在主仓的执行清单、脚本配置和 CI 文件中没有找到调用它的接线，不能列为 DSH 产品 CI 的既有保障。主仓的[引用检查器](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-repository-references.ts#L15)也明确识别这类研究语料，不把它等同于维护中的产品引用。
+但本目录的[FAQ 校验器](../verify.mjs)是研究语料自己的完整性检查；[目录约定](../00-index.md#验证命令)要求修改后运行它。主仓的执行清单、脚本配置和 CI 文件中均未接入它，不能列为 DSH 产品 CI 的既有保障。主仓的[引用检查器](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-repository-references.ts#L15)也明确识别这类研究语料，不把它等同于维护中的产品引用。
 
-此外，链接和锚点有效只能证明目标存在，无法证明解释正确；生成目录新鲜也不能保证散文中的因果判断正确。本次 Schemastery 研究发现的注释和教程差异，见[具体质量观察](./03-repo-quality-practices.md)。
+此外，链接和锚点有效只能证明目标存在，无法证明解释正确；生成目录新鲜也不能保证散文中的因果判断正确。对照实现核出的注释与教程差异，见[具体质量观察](./03-repo-quality-practices.md)。
 
 值得借鉴的是把某类已知错误做成会失败的检查，并验证检查器确实能拒绝反例；同时明确检查对象、执行入口和未覆盖范围。
 

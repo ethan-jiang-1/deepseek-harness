@@ -69,7 +69,7 @@ DSH 里承接运行数据的原生落点只有三处，按“谁读、谁管生�
 
 | 数据落点 | 适用什么数据 | 标准访问接口 | 核心约束与生命周期 |
 |---|---|---|---|
-| **会话日志**<br>（`$DSH_HOME/sessions/`） | 会话内需要让模型看见的上下文、工具结果与随日志折叠的会话视图 | 既有工具返回、`agent.inject()`、`ctx.sessionProjections`；二进制走 `ctx.attachments` | 严守 **`model-visible ⟺ logged`**（凡进模型请求必能从日志重建）；外部插件不要私造新的 `SessionEventMap` 持久事件，优先复用既有事件 + 同步纯函数投影。 |
+| **会话日志**<br>（`$DSH_HOME/sessions/`） | 会话内需要让模型看见的上下文、工具结果与随日志折叠的会话视图 | 既有工具返回、`agent.inject()`、`ctx.sessionData` / `ctx.sessionProjections`；二进制走 `ctx.attachments` | 严守 **`model-visible ⟺ logged`**（支持默认 JSONL 与可选 SQLite 持久化后端）；外部插件不要私造新的 `SessionEventMap` 持久事件，优先复用既有事件并通过 `ctx.sessionProjections`（异步 `register()` + 同步纯函数 `apply`/`view` 两阶段折叠发布）派生视图。 |
 | **`$DSH_HOME` 托管存储**<br>（非会话全局状态） | 跨会话插件账本/游标、API 密钥、单 profile 可调开关、可丢弃缓存 | 账本：`ctx.storageDomain`（JSON / SQLite）<br>密钥：`ctx.credentials`<br>开关：`Config` + `.volatile()`<br>缓存：`dshCachePath` | 模型不可见；`storageDomain` 自带 schema 与版本校验（版本不匹配直接报错，无自动迁移，卸载插件**不会**自动清理数据）；密钥只存引用、每次使用动态 `resolve`；超长临时输出用 `ctx.spillStore`。 |
 | **工作区文件**<br>（会话 `workingDirectory`） | 用户要直接打开、编辑、提交 Git 或带走的文档、代码与交付产物 | `ctx.fs`（配合 `ctx.workingDirectory`）；向聊天卡片交付走 `present` 工具 | 归用户与项目所有，换项目即换数据；写操作受会话沙箱策略约束，不要在工具里用裸 `node:fs` 绕过 `ctx.fs`；`present` 只记录文件路径、不复制字节。 |
 

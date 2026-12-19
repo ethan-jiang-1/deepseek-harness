@@ -34,7 +34,7 @@
 
 ## 二、对仓库开发者与 Coding Agent：窄证据切片闭环
 
-切到“改 DSH 仓库或开发插件”的视角，画风就变了。[`quality-gates` 决策记录](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-06-11-quality-gates.md) 第一句就交了底：**这个代码库主要是由 Coding Agent 开发的。** 仓库里的十几套 `dsh-*` 技能、门禁和 PR 历史共同指向一套内外双圈配合的工作流：
+切到“改 DSH 仓库或开发插件”的视角，画风就变了。[`quality-gates` 决策记录](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-06-11-quality-gates.md) 第一句就交了底：**这个代码库主要是由 Coding Agent 开发的。** 仓库里的 20 套 `dsh-*` 技能（共 23 个仓库技能）、门禁和 PR 历史共同指向一套内外双圈配合的工作流：
 
 ![两个回路：人类指挥者在外圈切窄片、审最小证据，Agent 执行者在内圈跑完六步闭环](./figures/two-loops.svg)
 

@@ -13,7 +13,7 @@
 | **主对话迅速臃肿，还没开始改代码就频繁触发压缩** | 把几十次搜索/读文件或独立调研硬塞在主会话里做 | 原生工具模式下每次工具原始输出都完整进入当前对话历史 | 纯数据筛选切 `PTC` 预设用 `run_code` 消化；需独立推理的调研拆给 [`subagent`](./01-subagent-vs-workflow-vs-ptc.md) |
 | **主会话卡死二十分钟干等构建，或反复调 `sleep` 查进度** | 长耗时命令走了前台阻塞，或违背纪律手工轮询 | 前台调用会占住当前步；`sleep` 忙等白烧轮次且容易重复发起同一任务 | 发起时开 `run_in_background` 挂入后台 `jobs`，推进其他独立工作，等完成通知回来再收尾 |
 | **多个子任务互相覆盖代码，格式化后文件乱成一团** | 并行子任务未切清物理写边界，或把 `writeScopes` 当成锁 | 底层共享同一工作区文件系统；`agent-team` 的 `writeScopes` 只是重叠告警，拦不住 `bash` 或代码生成器并发写 | 派活前按互不重叠的目录/文件切分职责；耦合紧密的改动改为“并行只读出方案 → 主会话单点落盘” |
-| **把 `workflow` 当持久 DAG 跑长任务，重启全丢或分支间没法通信** | 误以为 `workflow` 支持断点恢复和子代理互发消息 | `workflow-ptc` 在内存 Worker 线程一次性运行，无持久化 journal，子代理间也无消息通道 | 跨重启长线推进改用 [`goal`](./02-agent-team-goal-and-time-axis.md)；多角色双向协商在根会话开启 **Use Agent Teams** 启用 `agent-team` 任务板 |
+| **把 `workflow` 当持久 DAG 跑长任务，重启全丢或分支间没法通信** | 误以为 `workflow` 支持断点恢复和子代理互发消息 | `workflow-ptc` 在独立 PTC Node 子进程中内存态一次性运行，无持久化 journal，子代理间也无消息通道 | 跨重启长线推进改用 [`goal`](./02-agent-team-goal-and-time-axis.md)；多角色双向协商在根会话开启 **Use Agent Teams** 启用 `agent-team` 任务板 |
 | **`agent-team` 任务板挂满 `pending` / `ready` 没人动，`wait_agent` 秒退** | 以为前置依赖完成后会自动派单，或拿 `wait_agent` 当唤醒器 | 引擎只推导 `ready` 状态，**绝不自动启动负责人**；`wait_agent` 也只观察运行中成员，不唤醒空闲成员 | Lead 查完 `team_task_list` 后必须显式调 `send_message` 通知对应队友认领开工 |
 | **`workflow` 脚本顺利返回，复查却静默漏掉好几个文件** | 汇总时漏判 `null` 失败项 | `parallel` / `pipeline` 中单个子代理报错会返回 `null` 而非中断整批运行 | 脚本里显式统计并处理 `null` 项（有界重试或上报失败清单），聚合有效结果时加 `.filter(Boolean)` |
 | **Token 消耗暴涨，每个子任务都在重读大段无关历史** | 随手滥用 `subagent_fork`，或在 `workflow` 每项里塞满长背景 | `fork` 会把父会话已完成轮次整包复制给子代理；宽扇出时每多带 2 KB 背景都会乘以并发项数 | 改用空上下文 `subagent` 只传提炼后的短背景；多阶段批处理改用 `pipeline` 先低成本粗筛再精读 |

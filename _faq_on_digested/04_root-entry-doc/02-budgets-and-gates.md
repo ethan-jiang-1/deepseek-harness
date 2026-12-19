@@ -18,15 +18,17 @@ DSH 的解法是不去考核主观的“好不好懂”，而是把入口质量�
 
 | 受控入口文档 | 当前词数上限（Manifest 口径） | 角色定位 |
 |---|---:|---|
-| `AGENTS.md` | 2,080 words | 全仓常驻指令内核与顶层路由表 |
+| `AGENTS.md` | 2,000 words | 全仓常驻指令内核与顶层路由表 |
 | `docs/architecture.md` | 2,410 words | 改 `packages/` 必读的系统架构总图 |
+| `packages/client/AGENTS.md` | 2,150 words | 客户端组件、样式与本地化子树规范 |
 | `docs/AGENTS.md` | 1,430 words | 文档分层、双语与写作规范入口 |
 | `docs/testing.md` | 1,350 words | 测试分层、快照与本地校验策略 |
-| `packages/README.md` | 994 words | 全仓包分组地图 |
-| `packages/AGENTS.md` | 810 words | `packages/` 子树统一开发规矩 |
+| `packages/README.md` | 1,100 words | 全仓包分组地图 |
+| `.github/AGENTS.md` | 870 words | CI 工作流与审批自动化子树规范 |
+| `packages/AGENTS.md` | 750 words | `packages/` 子树统一开发规矩 |
 | `docs/cordis-primer.md` | 600 words | Cordis 最小概念速成页 |
 
-> 此外，普通子目录 `AGENTS.md` 默认不超过 600 词；每个包的 `README.md` 虽然不设全文总词数死线，但开头的 `## Summary` 段被 [`scripts/verify-package-readme-summaries.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-package-readme-summaries.ts) 严格卡在 100 词以内。
+> `scripts/doc-budgets.manifest.json` 共登记全仓 22 份受控文档（含所有 `AGENTS.md`，新增却未登记的 `AGENTS.md` 会被 `verify-doc-budgets` 直接拒收），其余子树 `AGENTS.md` 上限分布在 120–600 词之间；每个包的 `README.md` 虽不设全文总词数死线，但开头的 `## Summary` 段被 [`scripts/verify-package-readme-summaries.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-package-readme-summaries.ts) 严格卡在 100 词以内。
 
 更关键的是，当一次改动导致某份常驻文档超预算时，[`docs/AGENTS.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/AGENTS.md) 规定了不可跳步的处理顺序：
 
@@ -44,10 +46,10 @@ DSH 的解法是不去考核主观的“好不好懂”，而是把入口质量�
 
 | 层级 | 类比角色 | 代表文件 | 谁来控制体积与质量 |
 |---|---|---|---|
-| **L1 常驻层** | CPU 寄存器 / L1 Cache | 根 `AGENTS.md` | `doc-budgets.manifest.json` 硬上限（<= 2,080 词） |
-| **L2 区域入口层** | L2 Cache | `docs/architecture.md`、子树 `AGENTS.md` | 各自的词数上限（600–2,410 词） |
+| **L1 常驻层** | CPU 寄存器 / L1 Cache | 根 `AGENTS.md` | `doc-budgets.manifest.json` 硬上限（<= 2,000 词） |
+| **L2 区域入口层** | L2 Cache | `docs/architecture.md`、子树 `AGENTS.md` | 各自的词数上限（120–2,410 词，如 `packages/AGENTS.md` <= 750 词、`.github/AGENTS.md` <= 870 词、`packages/client/AGENTS.md` <= 2,150 词） |
 | **L3 按需契约层** | 内存页 | `packages/*/*/README.md`、`docs/subsystems/*.md`、`docs/cookbook/*.md` | Summary <= 100 词门禁 + Model Experience / Known Limitations 结构门禁 |
-| **L4 穷举查询层** | 磁盘索引表 | `docs/tool-catalog.md`、`config-catalog.md`、`event-producer-consumer.md` 等 | 不占人工写作预算，全自动生成 + 无 diff 新鲜度门禁 |
+| **L4 穷举查询层** | 磁盘索引表 | `docs/tool-catalog.md`、`docs/config-catalog.md`、`docs/persistence-catalog.md`、`docs/capability-seams.md` 等（事件/组合图按需通过 `pnpm gen-doc-graphs --print=...` 输出） | 不占人工写作预算，全自动生成 + 无 diff 新鲜度门禁 |
 | **L5 决策与流程层** | 冷备归档与作业手册 | `.agents/notes/`、`.agents/skills/` | 准入门槛 + 冻结归档规则（`archived/` 清单校验） |
 
 ---

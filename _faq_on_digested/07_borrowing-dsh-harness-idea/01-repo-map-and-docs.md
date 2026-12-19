@@ -52,10 +52,10 @@ CLAUDE.md ──(symlink)──> AGENTS.md（常驻铁律 + 顶层目录地图 +
 
 DSH 从静态和运行时两头锁死了这件事：
 
-- **静态字数预算门禁**：[`scripts/doc-budgets.manifest.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/doc-budgets.manifest.json) 搭配 [`scripts/verify-doc-budgets.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-doc-budgets.ts)，直接给 7 份核心常驻文档卡死词数上限。一旦写超变红，规定必须按 **先挪走越界内容（Relocate）→ 再精简措辞（Condense）→ 确实省无可省才准在 PR 里写明理由上调上限（Raise）** 的顺序处理，平时收窄上限还要留出至少 5% 余量。
+- **静态字数预算门禁**：[`scripts/doc-budgets.manifest.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/doc-budgets.manifest.json) 搭配 [`scripts/verify-doc-budgets.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-doc-budgets.ts)，直接给全仓 22 份常驻入口与子树 `AGENTS.md` 文档卡死词数上限（新增未登记的 `AGENTS.md` 直接拒收）。一旦写超变红，规定必须按 **先挪走越界内容（Relocate）→ 再精简措辞（Condense）→ 确实省无可省才准在 PR 里写明理由上调上限（Raise）** 的顺序处理，平时收窄上限还要留出至少 5% 余量。
   - **迁移实操建议**：中小型仓库起步时，把根 `AGENTS.md` 卡在 **300–1,000 英文词（中文约 600–1,800 字）** 最舒服。注意 `wc -w` 按空格分词，遇到纯中文会把整段算成 1 个词——中文仓库写预算脚本时一定要按**字符数（`wc -m`）或非空行数**卡关。
 - **把低频长流程拆进 `SKILL.md` 按需读取**：像“发版前核对”“数据库字段迁移”“排查性能抖动”这类流程，平时根本不需要占上下文。学 DSH 的 [`dsh-pre-push-checks`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-pre-push-checks/SKILL.md) 写成独立技能文件：YAML 头两行 `name` + `description` 写清触发时机（`Use before... / Use when...`），正文每一步配**可直接执行的命令**而非空洞散文。Agent 常驻上下文只看两行摘要，命中任务才读正文（见 [`tool-skill` 说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/tool-skill/README.md)）。
-- **运行时渐进注入（供自研 Agent 宿主参考）**：DSH 自身的 [`agent-instructions`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/context/agent-instructions/README.md) 插件只在开局注入根级指令，子目录 `AGENTS.md` 要等模型用 `read`/`write`/`edit` 真正触达该目录时才动态挂载（`touch-driven`），且自动对软链接去重、受 `maxBytes` 总预算封顶。就算你直接用现成的 Claude Code 或 Cursor，只要静态层做到了“根文件够短 + 细节外链 + 流程进 Skill”，同样能白拿绝大部分省上下文的效果。
+- **运行时渐进注入（供自研 Agent 宿主参考）**：DSH 自身的 [`agent-instructions`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/context/agent-instructions/README.md) 插件只在开局注入用户全局链与项目根至当前工作目录的指令链，更深层的子目录 `AGENTS.md` 要等模型用 `read`/`write`/`edit` 真正触达该目录时才动态挂载（`touch-driven`），且自动对同内容软链接去重、受必填 `maxBytes` 分链字节上限封顶（用户全局链与项目链各独立封顶）。就算你直接用现成的 Claude Code 或 Cursor，只要静态层做到了“根文件够短 + 细节外链 + 流程进 Skill”，同样能白拿绝大部分省上下文的效果。
 
 ---
 

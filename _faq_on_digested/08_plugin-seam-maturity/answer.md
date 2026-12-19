@@ -6,7 +6,7 @@
 
 - **18 条（42.9%）已有 2 个及以上 Provider**：集中分布在底层执行环境（shell / 文件系统 / 子进程 / 沙箱 / 终端）、模型与搜索接入、子智能体委派和基础存储。这些底座再从头重造几乎没有收益。
 - **9 条只有单个 Provider 且 `C ≥ 2`，11 条 `P = 1, C ≤ 1`，另有 4 条在生成表里显示为 0 Provider**。
-- **真正的外部生态缺口不在底层执行，而在外围连接与上层治理**：IM 与通知渠道（本轮新增 `ctx.im`、`ctx.imConnector` 等 service 位 —— 连接器与 IM 已进入产品面，但仍是 `service` 角色而非 seam）、面向模型的长期记忆、丰富的人类审批交互与多方会签，以及跨会话可恢复的持久工作流。
+- **真正的外部生态缺口不在底层执行，而在外围连接与上层治理**：IM 与通知渠道（仓库已有 `ctx.im`、`ctx.imConnector` 等领域服务，但它们仍属 `service` 角色而非三角色可替换 seam）、面向模型的长期记忆、丰富的人类审批交互与多方会签，以及跨会话可恢复的持久工作流。
 
 下面先把这笔账摊开算清楚，再讲哪些直觉容易看走眼、哪些方向值得投入。如果想直接查“怎么在仓库里找现成能力”，可以直接跳读 [`01-finding-existing-capabilities.md`](./01-finding-existing-capabilities.md)。
 
@@ -18,7 +18,7 @@
 
 在 DSH 里，单个插件不叫 seam，**Service Definition（定义接口）+ Service Provider（提供实现）+ Consumer（调用服务）** 三个角色齐备才叫一条 capability seam。判断它成不成熟，光数插件个数不够，得同时看供需两端：
 
-- **供给端（真能无痛换掉吗）**：看有没有第 2 个真实 Provider，并且在切换时上游消费方一行代码不用改。最典型的正例是远程 SSH 执行环境：`fs-ssh`、`subprocess-ssh`、`sandbox-ssh` 共享同一个 [`ctx.ssh`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md) 连接，上层的 `tool-fs` 和 `tool-bash` 原封不动就能把工作目录切到远端机器；本轮新增的 `ctx.execHosts` 把「执行宿主」也纳入 seam。
+- **供给端（真能无痛换掉吗）**：看有没有第 2 个真实 Provider，并且在切换时上游消费方一行代码不用改。最典型的正例是远程 SSH 执行环境：`fs-ssh`、`subprocess-ssh`、`sandbox-ssh` 共享同一个 [`ctx.ssh`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md) 连接，上层的 `tool-fs` 和 `tool-bash` 原封不动就能把工作目录切到远端机器；`ctx.execHosts` 也把「执行宿主」抽象成了拥有 3 个 Provider（`exec-host-local`、`exec-host-ssh`、`exec-host-ssh-config`）的 seam。
 - **需求端（有多少地方在用）**：看消费方覆盖了几个平面（模型工具、前后端 Remote 通信、兼容桥、内部沙箱包装等）。消费面越多，说明接口越不是某一个工具的私有定制。
 - **三个需要警惕的信号**：
   1. **自消费（`P = 1, C = 1` 且在同一个包）**：比如 `ctx.compaction`，接口和唯一调用方都在 `compaction-basic` 里，还没经历过外部实现的检验。
@@ -45,8 +45,8 @@
 
 这组虽然只有一个默认实现，但被多个模块重度依赖，接口已经非常稳定：
 
-- **会话与目录核心**：`ctx.sessionPersistence`（1/8）、`ctx.sessionData`（1/5，新增的会话数据 seam）、`ctx.workingDirectory`（1/16，统一管理会话有效工作目录，供 fs/bash/pwsh/subagent/SDK 消费）、`ctx.sessionQuery`（1/2，SQLite 全文检索与浏览索引）。
-- **任务、附件与构筑**：`ctx.jobs`（1/5，后台任务管理）、`ctx.attachments`（1/4，二进制附件）、`ctx.credentials`（1/3，凭据管理）、`ctx.workflowEngine`（1/2，基于 worker thread 的编排引擎）、`ctx.ptcRuntime`（1/2，PTC 运行时，Python 后端已移除）。
+- **会话与目录核心**：`ctx.sessionPersistence`（1/8）、`ctx.sessionData`（1/5，会话事件数据与 State Map 存储）、`ctx.workingDirectory`（1/16，统一管理会话有效工作目录，供 fs/bash/pwsh/subagent/SDK 等消费）、`ctx.sessionQuery`（1/2，SQLite 全文检索与浏览索引）。
+- **任务、附件与构筑**：`ctx.jobs`（1/5，后台任务管理）、`ctx.attachments`（1/4，二进制附件）、`ctx.credentials`（1/3，凭据管理）、`ctx.workflowEngine`（1/2，基于 worker thread 的编排引擎）、`ctx.ptcRuntime`（1/2，基于 Node 的 PTC 执行运行时）。
 
 ### 3. 单点或演进中的单实现（`P = 1, C ≤ 1`，共 11 条）
 
@@ -81,16 +81,16 @@
    `ctx.approval` 的底座确实很硬：请求与决定成对写审计日志、没挂应答器时自动 fail-closed 拒绝、支持中断取消（见 [`user-approval` README](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/interaction/user-approval/README.md)）。但它的人机交互形态还很窄：前端只有命令确认和 diff 预览，没有结构化表单、多选确认单；而且多个监听器之间没有策略编排（比如“先自动风控、高危再转人工群批”）。缺的不是底层安全栅栏，而是上层交互与审批流。
 
 2. **“seam 越多说明扩展性越好”——要把 `service` 角色一起看。**
-   本轮 `ctx` 从 110 涨到 139，其中 `service` 从 12 涨到 30（连接器、IM、设备、认证等）。这些 `service` 角色不是 seam：它们只有一个实现、也没有预留替换位；把它们当成“可替换能力”会高估扩展面。
+   全仓 140 个 `ctx` 服务中，除了 67 个 `core` 主干服务和 42 条 `seam`，还有 30 个 `service` 角色服务（覆盖连接器、IM、设备目录、认证、遥测等）与 1 个 `bundle` 角色服务（`ctx.agentLoop`）。这些 `service` 角色不是 seam：它们只有一个单一实现、也没有预留多 Provider 替换位；把它们当成“可替换能力”会高估扩展面。
 
 3. **“跨会话工作流已经能用，就不用关注”——恢复与可观测性仍是缺口。**
-   `ctx.workflowEngine` 是单 Provider seam，`ctx.goals` / `ctx.planMode` 等走 `service` 角色；跨会话的持久执行状态、失败恢复与多方会签在 seam 层面仍没有独立的位置。
+   `ctx.workflowEngine` 是单 Provider seam，`ctx.goals` 与 `ctx.planMode` 属于 `core` 角色；跨会话的持久执行状态、失败恢复与多方会签在 seam 层面仍没有独立的位置。
 
 ---
 
 ## 五、真实缺口清单（给外部生态的投入方向）
 
-- **IM 与通知渠道**：本轮新增 `ctx.im` / `ctx.imConnector` / `ctx.connectorAccounts` 等领域服务，但在 seam 表里是 `service` 角色——意味着官方已有实现，但「换一个 IM 供应商」还不是一个三角色齐全的 seam 位置（连接器包 ± 是每个供应商一个 provider）。
+- **IM 与通知渠道**：仓库已有 `ctx.im`、`ctx.imConnector`、`ctx.connectorAccounts` 等 `service` 角色服务以及若干官方连接器包，但它们尚未抽成三角色齐全的可替换 seam；若要统一接入新 IM 或通知渠道，仍缺少协议中立的渠道接缝。
 - **长期记忆 / 跨会话状态**：目前没有独立的 `ctx` 键。
 - **结构化人类审批**：只有 `ctx.approval` 的 waterfall 应答位，没有多步审批流 seam。
 - **多方会签与审批编排**：同上。
@@ -98,7 +98,8 @@
 
 ## 六、怎么查“现成能力”
 
-- 全局 `ctx` 服务：`docs/capability-seams.md`（140 条，角色分 core / seam / service / bundle）
-- 逐包图鉴：`_digested/plugin-system/inventory/02-plugin-catalog.md`
-- 工具能力映射：`docs/tool-catalog.md`（39 个工具包）
-- 完整清单：`_digested/plugin-system/inventory/03-reference-lists.md`
+- 全局 `ctx` 服务：[`docs/capability-seams.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md)（140 条，角色分 `core` / `seam` / `service` / `bundle`）
+- 全部包分组索引：[`packages/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/README.md)（56 个功能组、443 个包）与各组内 `README.md`
+- 工具能力映射：[`docs/tool-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/tool-catalog.md)（39 个工具包）
+- 配置与官方可选清单：[`docs/config-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/config-catalog.md) 与 [`packages/util/official-bundles/src/bundles.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/util/official-bundles/src/bundles.ts)
+- 动手前四步查货架与扩展手册：[`01-finding-existing-capabilities.md`](./01-finding-existing-capabilities.md)、[`docs/cookbook/extension-cookbook.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/extension-cookbook.md) 与 [`docs/cookbook/adding-a-tool.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-tool.md)；外部社区生态参照见 [`research.md`](./research.md)

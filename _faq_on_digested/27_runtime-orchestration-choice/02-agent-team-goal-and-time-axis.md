@@ -6,18 +6,18 @@
 
 ## 一、什么时候对等协作的 `agent-team` 才优于父子委派与 `workflow`？
 
-把 40 个独立文件散出去审计是**批量扇出**，用上一篇的 `workflow` 最顺手；但如果你的场景是“`builder` 改接口、`tester` 同步补用例、`reviewer` 盯边界，三个人要在同一个工作目录里来回发消息商量、按前置依赖认领任务，而且万一中途重启还得接着干”，星形单向汇总的 `workflow` 就无能为力了——这正是转正入列的 [`agent-team`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/team/agent-team/README.md) 要解决的问题。
+把 40 个独立文件散出去审计是**批量扇出**，用上一篇的 `workflow` 最顺手；但如果你的场景是“`builder` 改接口、`tester` 同步补用例、`reviewer` 盯边界，三个人要在同一个工作目录里来回发消息商量、按前置依赖认领任务，而且万一中途重启还得接着干”，星形单向汇总的 `workflow` 就无能为力了——这正是内置在 `packages/team/` 下的 [`agent-team`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/team/agent-team/README.md) 要解决的问题。
 
 ![两种拓扑：workflow 是星形，脚本持循环、child 之间没有边；team 是网状加一块共享任务板，成员复用标准子智能体，任意可达成员可互发，但就绪不会自动派活](./figures/04-topology.svg)
 
 决定启用 `agent-team` 之前，先把它的挂载开关与六条运行铁律看明白：
 
 ### 1. 默认随 `base` 挂载、由根会话 `Use Agent Teams` 按需开启（可与 `subagent` / `workflow` 共存）
-[`agent-team`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/team/agent-team/README.md) 与 [`tool-agent-team`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/team/tool-agent-team/README.md) 已随 [`base/cordis.patch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/base/cordis.patch.yml) 默认挂载，早期独立 Profile `agent-team-profile` 已退役（列入 `RETIRED_BUNDLES`）。新会话默认关闭团队模式（`defaultEnabled: false`），用户在根会话开启 **Use Agent Teams** 后立即释放 `team_task_{create,get,list,update}` 工具；**不再替换普通 `subagent` / `subagent_fork` / `list_agents` / `send_message` / `interrupt_agent` / `wait_agent`**（也不会影响 `workflow`），团队成员直接就是普通可持续子智能体。
+[`agent-team`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/team/agent-team/README.md) 与 [`tool-agent-team`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/team/tool-agent-team/README.md) 随 [`base/cordis.patch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/base/cordis.patch.yml) 默认挂载。新会话默认关闭团队模式（`defaultEnabled: false`），用户在根会话开启 **Use Agent Teams** 后立即释放 `team_task_{create,get,list,update}` 四个任务板工具，同时完整保留标准 `subagent` / `subagent_fork` / `list_agents` / `send_message` / `interrupt_agent` / `wait_agent` 以及 `workflow` 工具，团队成员直接复用普通可持续子智能体。
 
 ### 2. 上手必知的六条硬边界（防空等与踩踏）
 - **根会话是任务板归属与开关权威，强依赖持久会话存储**：根会话通过开关写下 `team/mode` 事件后，同一棵树下的后代继承当前开关；如果没开启持久会话存储（durable session storage），团队功能不会激活。
-- **共享任务板记入会话日志，队员靠标准子智能体工具创建和联络**：默认最多 `256` 个未删除任务（无独立 `maxMembers` 或持久名册 `team/member` 事件），Lead 和队友用 `subagent` / `subagent_fork`、`list_agents`、`send_message`、`interrupt_agent`、`wait_agent` 创建与点对点沟通；只有根会话（Lead）有权把任务 `owner` 指派给自己或树内任一可达的持续子智能体（历史名册记录不构成指派授权）。
+- **共享任务板记入会话日志，队员靠标准子智能体工具创建和联络**：默认最多 `256` 个未删除任务（无单独成员数上限，复用标准子代理池的 `maxActiveSubagents` 并发配额，默认 `8`），Lead 和队友用 `subagent` / `subagent_fork`、`list_agents`、`send_message`、`wait_agent` 等标准工具创建与点对点沟通；只有根会话（Lead）有权把任务 `owner` 指派给自己或树内任一可达的持续子智能体（历史名册记录不构成指派授权）。
 - **前置依赖解开（`ready`）绝不会自动唤醒负责人开工！** 共享任务板在写入时做无环校验和 `expectedRevision` 乐观锁（CAS）冲突检查，读取时自动推导出未阻塞的 `ready` 任务；但 [`tool-agent-team`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/team/tool-agent-team/src/index.ts) 与 `agent-team` 明确规定：就绪解开只代表“现在允许认领了”，**绝不会自动创建或唤醒负责人**。要让空闲队友动起来，Lead 必须显式调 `send_message` 派活，最终交卷前等齐结果。
 - **`wait_agent` 只负责旁观，不负责叫醒**：如果当前没有任何队友处于运行中或启动中，`wait_agent` 会立刻返回无进展；叫醒处于空闲态的队友必须先调 `send_message`。
 - **`writeScopes` 只是告警提示，不是底层文件锁**：任务板上声明的写文件范围能帮队友发现重叠，但挡不住两个人同时开 `bash`、跑格式化工具或代码生成器覆盖同一个文件——物理目录划分仍需由 Lead 在派工时切清。

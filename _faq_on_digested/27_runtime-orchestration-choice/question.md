@@ -2,7 +2,7 @@
 
 ## 问题背景
 
-DSH 里既能在当前会话直接调原生工具或切到 `PTC` 代码模式（`run_code`），又有 `subagent` / `subagent_fork`、又有 `workflow` 编排脚本、还有跨轮续跑的 `goal`、后台与定时机制 `jobs` / `schedule`，外加实验性的多角色 `agent-team` 与 `ralph`。任务跑到一半需要拆活或并发时，开发者和模型最容易在三件事上犯迷糊：
+DSH 里既能在当前会话直接调原生工具或切到 `PTC` 代码模式（`run_code`），又有 `subagent` / `subagent_fork`、又有 `workflow` 编排脚本、还有跨轮续跑的 `goal`、后台与定时机制 `jobs` / `schedule`，外加多角色 `agent-team` 与实验性的 `ralph`。任务跑到一半需要拆活或并发时，开发者和模型最容易在三件事上犯迷糊：
 
 - **容易按外部框架望文生义**：看到 `workflow` 以为是带断点恢复的静态 DAG 工作流，看到 `agent-team` 以为前置任务一完成就会自动唤醒下游队友开工；
 - **混淆了两层决策主体**：有些选项是模型在当前会话随时能调的工具，有些却是**启动会话前由人选定预设或挂载 Bundle** 才生效的运行环境；

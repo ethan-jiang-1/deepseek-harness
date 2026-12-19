@@ -14,7 +14,7 @@
    - **查宿主已有服务与可替换接缝** → 查 [`docs/architecture.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.md) 与自动生成的 [`docs/capability-seams.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md)（查现成能力的四步法见 [FAQ 08](../08_plugin-seam-maturity/01-finding-existing-capabilities.md)）。
 2. **每次加新功能前先过“设计四问”**：
    - **占哪个 `ctx` 键、依赖谁？** 自己的业务流挂独立前缀的服务键；`inject` 只声明抽象 Service Definition，不绑死具体 Provider，更不去篡改 `agent-loop`。
-   - **有没有新增模型可见内容？** 严守 `model-visible ⟺ logged`：凡是拼进模型请求的内容，都必须能从会话日志完整还原（见 [`docs/subsystems/session.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/session.md)）。外部插件优先走标准工具返回与系统提示词段落；若确需通过 `agent.inject` 注入异步通知，须按规范声明 `MessageSourceMap` 类型（旧版 `{ kind: 'plugin' }` 包装已在 V4 会话格式中废除）。
+   - **有没有新增模型可见内容？** 严守 `model-visible ⟺ logged`：凡是拼进模型请求的内容，都必须能从会话日志完整还原（见 [`docs/subsystems/session.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/session.md)）。外部插件优先走标准工具返回与系统提示词段落；若确需通过 `agent.inject` 注入异步通知，须通过 `MessageSourceMap` 类型合并声明自己的 `source.kind`（V4 会话格式在消息准入阶段只接受显式声明的来源类型）。
    - **界面走哪一层？** 先用零前端代码的默认通用兜底卡跑通逻辑，需要保留结构化结果供回放展示时加 `output.presentationMeta`；确需定制视觉时再挂 `dsh.client` 的 `tool.call.toolview` 槽或面板槽位。
    - **最小回归证据是什么？** 动工前先定好哪条单测或组装测试能直接证明这次改动生效。
 
@@ -45,8 +45,8 @@
 3. **Profile 级移除（最彻底）**：执行 `dsh plugin --profile <p> remove <包名>`，同步清掉依赖项与 `dsh.profile.bundles` 条目。
 
 > **排障实战提醒：别盲信“写了 `disabled: true` 就一定摘干净了”**
-> 按 Cordis Loader 的正式机制，`disabled` 会在每次挂载决策时求值，官方 `bundle/base` 也在用它做按平台开关。但在实际使用中曾记录到尚未查明根因的异常现象：在 `~/.dsh/profiles/web/cordis.patch.yml` 中对个别带客户端贡献的行（如 `better-sidebar`、`ui-skill-explorer`）设置 `disabled: true` 时并未生效——Host 侧路由仍在、浏览器端模块依然留在激活列表里；此外 `agent-teams`、`auto-continue` 等行在不同实例间的禁用表现也出现过不一致。
-> 因此，遇到“明明禁用了怎么还在跑”的诡异现象时，**第一步先跑 `dsh --profile <p> --dump-config` 检查最终合并后的实际配置行**；若要彻底排除干扰，直接在测试 Profile 中 `remove` 该包最稳妥。
+> 按 Cordis Loader 的正式机制，`disabled` 会在每次挂载决策时求值，官方 `bundle/base` 也在用它做按平台开关。但实战中仍有三类常见原因会导致改了 `disabled: true` 却看似没生效：一是更后层（如全局 `$DSH_HOME/cordis.patch.yml` 或命令行 `--patch`）对同一 `id` 重新覆盖了开关；二是目标行藏在 `agent-preset` 子树或嵌套 `cordis:include` 内部，根层补丁并未命中；三是当前 Profile 未开启 HMR 或浏览器端模块同步失败（可在 Web 界面的 `Settings → Plugins` 核查同步诊断）。
+> 因此，遇到“明明禁用了怎么还在跑”的异常时，**第一步先跑 `dsh --profile <p> --dump-config` 检查最终合并后的实际配置行**；若要彻底排除干扰，直接在测试 Profile 中 `remove` 该包最稳妥。
 
 ---
 
@@ -69,7 +69,7 @@
 
 ## 四、测试分层与文档纪律：借主仓精髓，裁掉大仓包袱
 
-外部插件仓不需要照搬 DSH 主仓面向 300 多个包的重型门禁（比如双语文档哈希锁、全仓单文件 100% 覆盖率硬卡），按下面这套轻量组合拳落地收益最高：
+外部插件仓不需要照搬 DSH 主仓面向 443 个包的重型门禁（比如双语文档哈希锁、全仓单文件 100% 覆盖率硬卡），按下面这套轻量组合拳落地收益最高：
 
 ### 1. 四层测试按性价比排优先级
 

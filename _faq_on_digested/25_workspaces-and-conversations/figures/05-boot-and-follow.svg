@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>Host 启动引导、Client 增量跟随与会话中途切目录联动</title>
-  <desc>Host 启动时等待持久化就绪、恢复两步写标记、校验完整性并在首次初始化时完成历史 bootstrap；Client 通过 workspace/follow 接收 baseline 与增量帧现算分组；对话中途调用 working_directory 仅写会话事件，不改沙箱根与工作区分组。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" width="1200" height="650" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title>Host 启动引导、Client 增量跟随与宿主切换工作目录联动</title>
+  <desc>Host 启动时等待持久化就绪、恢复两步写标记、校验完整性并在首次初始化时完成历史 bootstrap；Client 通过 workspace/follow 接收 baseline 与增量帧现算分组；宿主操作调用 ctx.workingDirectory.set 写 workspace-root/change 事件，同步移动 workspace-write 沙箱边界、Files 树与变更摘要，而 SessionHeader.cwd 与侧栏工作区分组保持原位。</desc>
   <defs>
     <marker id="arr25e1" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#3b82f6"/>
@@ -9,9 +9,9 @@
       <path d="M0,0 L8,3 L0,6 Z" fill="#22c55e"/>
     </marker>
   </defs>
-  <rect width="1200" height="640" rx="8" fill="#f8fafc"/>
-  <text x="600" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">从启动引导、流式跟随到中途切目录：三条运行链互不串台</text>
-  <text x="600" y="56" text-anchor="middle" font-size="11.5" fill="#475569">Host 启动一次成形；Client 靠 baseline + 增量帧实时投影；会话内切目录走独立的会话事件流</text>
+  <rect width="1200" height="650" rx="8" fill="#f8fafc"/>
+  <text x="600" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">从启动引导、流式跟随到宿主切目录：三条运行链各司其职</text>
+  <text x="600" y="56" text-anchor="middle" font-size="11.5" fill="#475569">Host 启动一次成形；Client 靠 baseline + 增量帧实时投影；宿主移动工作目录走会话事件流并带动沙箱边界</text>
 
   <!-- Left: Host Boot Sequence -->
   <rect x="36" y="82" width="546" height="432" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
@@ -77,9 +77,10 @@
   <text x="658" y="468" font-size="10.5" font-weight="700" fill="#334155">点开会话行：进入独立的 Conversation 事件流投影视图</text>
   <text x="658" y="486" font-size="10" fill="#64748b">聊天消息与当前有效工作目录从该会话自身日志派生，与侧栏分组解耦</text>
 
-  <!-- Bottom: Mid-turn working_directory({ cd }) -->
-  <rect x="36" y="530" width="1128" height="92" rx="10" fill="#fffbeb" stroke="#fcd34d"/>
-  <text x="58" y="556" font-size="12.5" font-weight="700" fill="#92400e">对话中途联动：模型调用 working_directory({ cd: "../repo-b" }) 时发生什么？</text>
-  <text x="58" y="580" font-size="10.5" fill="#334155">1. 会话事件链：ctx.workingDirectory 校验目标目录存在 → 追加 working-directory/change 事件 → 下一轮注入新工作目录提示，相对路径工具与新子进程切至 repo-b。</text>
-  <text x="58" y="602" font-size="10.5" font-weight="700" fill="#991b1b">2. 沙箱与工作区链纹丝不动：SessionHeader.cwd 仍锁在原 repo-a → 越界改 repo-b 文件照常触发沙箱审批，workspace.json 零写入，侧栏稳留原工作区节！</text>
+  <!-- Bottom: Host-initiated ctx.workingDirectory.set() -->
+  <rect x="36" y="528" width="1128" height="106" rx="10" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="58" y="553" font-size="12.5" font-weight="700" fill="#92400e">宿主中途切换目录：仅宿主（worktree / forge / SDK）调 ctx.workingDirectory.set(agent, "/work/repo-b")</text>
+  <text x="58" y="576" font-size="10.5" fill="#991b1b" font-weight="700">1. 安全与视图根整体随行：追加 workspace-root/change → workspace-write 沙箱边界、Files 文件树与变更摘要一并迁至 repo-b（故模型无切目录工具）。</text>
+  <text x="58" y="597" font-size="10.5" fill="#334155">2. 工具与提示上下文更新：下轮注入变更通知与新 cwd 行，相对路径读写、新子进程与指令/技能发现切至 repo-b（已开持久终端保留原目录）。</text>
+  <text x="58" y="618" font-size="10.5" fill="#1e40af" font-weight="700">3. 原始项目与侧栏归属不变：SessionHeader.cwd 仍保持原 repo-a（缺失目录时自动回退恢复），workspace.json 零写入，侧栏稳留原工作区节。</text>
 </svg>

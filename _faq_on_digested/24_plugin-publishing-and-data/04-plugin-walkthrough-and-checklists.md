@@ -77,7 +77,7 @@ acme-dsh-expert-pack/
     "node": "^24.22.3 || >=26.13.1"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.1.0",
+    "@deepseek-ai/cordis": "^4.2.0",
     "@deepseek-ai/dsh-agent-preset": "^0.3.0",
     "@deepseek-ai/dsh-persona": "^0.3.0",
     "@deepseek-ai/dsh-skill": "^0.3.0",
@@ -87,7 +87,7 @@ acme-dsh-expert-pack/
     "@deepseek-ai/dsh-tools": "^0.3.0"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "^4.1.0",
+    "@deepseek-ai/cordis": "^4.2.0",
     "@deepseek-ai/dsh-agent-preset": "^0.3.0",
     "@deepseek-ai/dsh-persona": "^0.3.0",
     "@deepseek-ai/dsh-skill": "^0.3.0",
@@ -215,7 +215,7 @@ DSH_HOME="$VERIFY_HOME" dsh web --no-open
 
 | 已失效或不推荐的写法 | 当前真实状态 | 正确替代方案 |
 |---|---|---|
-| `$DSH_HOME/.agent-presets/<id>/agent.cordis.yml` + `preset.yml` | **无任何读取方**（自 0.1.7 线起已迁出） | 改为 Bundle patch 里插入 `@deepseek-ai/dsh-agent-preset` 行，`plugins` 填原插件数组 |
+| `$DSH_HOME/.agent-presets/<id>/agent.cordis.yml` + `preset.yml` | **无任何读取方** | 改为 Bundle patch 里插入 `@deepseek-ai/dsh-agent-preset` 行，`plugins` 填原插件数组 |
 | `package.json` 里的 `dsh.compatibility` | **非 DSH 字段，源码不读** | 改为顶层 `"engines": { "dsh": ">=0.3.0 <0.4.0" }` |
 | Preset 里的 `modeSelectionEnabled` | **Registry 不声明也不读取** | 直接删除；默认预设由 `agent-preset-registry` 的 `default` 与用户 `selectedDefault` 决定 |
 | 手工编辑 `$DSH_HOME/profiles/web/package.json` | 易破坏 `bundles` 顺序锁与依赖一致性 | 统一走 `dsh plugin --profile <name> add/remove` 或 `plugin_manager` |

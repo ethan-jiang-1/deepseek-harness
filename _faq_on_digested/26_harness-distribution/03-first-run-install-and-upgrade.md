@@ -19,7 +19,7 @@
    - 适合内部工程团队发一键启动脚本或开发机初始化脚本。脚本先检查 `$DSH_HOME/profiles/<name>` 是否存在——**不存在时才调用 `--from-default-profile web` 初始化**（切记每次启动都带 `--from-default-profile` 会把用户后来安装的插件和保存的设置全部洗白！），然后执行 `dsh plugin --profile <name> add` 并拉起服务。
    - 在安装文档里必须明确标出：**该 CLI 命令仅供命令行 Web 模式使用，Desktop 桌面端用户请直接在应用内 Plugins 页安装**。
 3. **容器镜像整包交付**：
-   - 构建期把 Node、指定版本的 `dsh` 以及预装好定制 Bundle 的 Profile 一次性固化在镜像层；运行期把宿主机目录挂载到容器工作目录，把持久化数据卷挂载到容器内的 `$DSH_HOME`，并通过 `--host 0.0.0.0` 配合反向代理或内置鉴权暴露服务。
+   - 构建期把 Node、指定版本的 `dsh` 以及预装好定制 Bundle 的 Profile 一次性固化在镜像层；运行期把宿主机目录挂载到容器工作目录，把持久化数据卷挂载到容器内的 `$DSH_HOME`，通过具体监听网卡地址（如 `--host "$(hostname -i | awk '{print $1}')"`，`dsh web` 拒绝通配地址 `--host 0.0.0.0`）配合 `--public-url`、`--trusted-host` 及反向代理或 TLS 暴露服务。
 4. **独立桌面端重打包的现实成本**：
    - 如果想交付一个换了图标和应用名的独立 Electron 安装包（见 [FAQ 23](../23_standalone-vs-web-release-forms/answer.md)），不仅要维护 `profiles/desktop` 组装和独立 Electron `userData` 目录，还要独立承担 macOS 公证与 Windows 代码签名（见 [`windows-signing`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/windows-signing/README.md)）及自动更新服务器——在做这个决定前，先确认“官方 Desktop + 应用内安装你的 Bundle”是否真的满足不了需求。
 
@@ -43,8 +43,8 @@
 |---|---|---|
 | **1. 定制业务项目目录** | 定制工作台插件 / 用户 | 比如你的工作台配置里记录的看板文件夹路径；DSH 内核对它一无所知，需你主动传给 Workspace 或 Session 接口 |
 | **2. DSH 工作区登记项（`WorkspaceId`）** | `ctx.workspaceRegistry`（`$DSH_HOME`） | 仅用于在左侧边栏展示项目分组并归拢关联会话（UUID 标识）；**不拥有磁盘文件，也不提供模型读写工具** |
-| **3. 会话初始目录（`header.cwd`）** | 会话持久化头（不可变） | 创建 Session 时固化在日志头部，决定会话日志分桶目录名与默认沙箱写根；**一旦创建终身不可修改，换项目等于新建 Session** |
-| **4. 会话当前工作目录** | `ctx.workingDirectory`（随事件演进） | 会话的当前工作目录（0.3.0 起 `working_directory` 工具已删除，改由 `working-directory-context` 提供 cwd 行）；影响后续内置文件/终端工具的相对路径，但**不改变 `header.cwd` 和初始沙箱根** |
+| **3. 会话初始目录（`header.cwd`）** | 会话持久化头（不可变） | 创建 Session 时固化在日志头部，永久记录原始项目来源、日志分桶目录名、Workspace 入组校验门票以及目录消失时的回退恢复目标；**一旦创建终身不可修改**（仅在未挂载 `workingDirectory` 服务时作为沙箱根回退） |
+| **4. 会话当前有效工作目录** | `ctx.workingDirectory`（随事件演进） | 仅由宿主侧操作（`ctx.workingDirectory.set()` 写入 `workspace-root/change` 事件，如 worktree、forge 面板或 SDK；模型无切目录工具，`working-directory-context` 负责请求前校验与 cwd 上下文行）移动；不仅更新后续相对路径与新子进程，**还会同步移动 `workspace-write` 沙箱可写边界、Files 文件树与变更摘要根**，而 `header.cwd` 与左侧工作区分组名册保持不动 |
 
 在出厂默认 Web 首启流程中，若用户尚未登记任何工作区且满足首次使用条件，前端会引导或回退使用宿主默认工作目录（通常位于用户文稿目录下的 `Documents/deepseek-harness/default-workspace`）。同时注意目录选择器的环境差异（[`directory-picker-auto`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/host/directory-picker-auto/README.md)）：本机桌面/本地浏览器可调起操作系统原生文件夹选择框（`pick`），而远程/容器 Web 或自动化测试场景则需切换为网页内目录浏览选择器（`list` / `createDirectory`）。
 

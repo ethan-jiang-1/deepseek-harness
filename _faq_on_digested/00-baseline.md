@@ -9,38 +9,38 @@
 | 项 | 值 |
 |---|---|
 | `baseline` | `dsh-v0.3.0-rc.4`（tag commit `22a53e17f6b4c38096bfa655da76c46f2f9887b3`） |
-| 登记日期 | 2026-12-18 |
-| 含义 | 本轮全量重写与复核时产品树的检出口。各篇具体核验状态与外部/本机时点快照说明见下表 |
+| 登记日期 | 2026-12-19 |
+| 含义 | 本轮全量重写与复核时产品树的检出口。各篇具体核验状态、角色分类（`CORPUS-CHARTER.md` §4/§7）与外部/本机时点快照说明见下表 |
 
 ## 各篇核验状态
 
-`status` 取值：`reverified`（已按当前 `baseline` 工作树逐条复核源码与文档路径）、`carried`（沿用早期实测读数，仅做结构整理）、`unrecorded`（未登记核验点）。
+`role` 取值：`map` / `mechanism` / `playbook` / `experiment` / `analysis` / `governance`；`status` 取值：`reverified`（已按当前 `baseline` 工作树逐条复核源码、SVG 与文档路径）、`carried`（沿用早期实测读数，仅做结构整理）、`unrecorded`（未登记核验点）。
 
-| 篇 | `verifiedAt` 时的基线 | `status` | 说明 |
-|---|---|---|---|
-| 01 目录组织 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
-| 02 hooks 对比 | `dsh-v0.3.0-rc.2` | carried | 2026-12-15 同步轮：已扫描无 0.3.0 相关命中，未逐条重核 |
-| 03 preset 模式 | `dsh-v0.3.0-rc.4` | reverified | 2026-12-18 rc.4 同步轮修订（Chat 收窄组合）；前次 2026-12-15 按 rc.2 复核 |
-| 04 根入口文档 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮：死链重锚（archived/notes、被删生成物链接）与 0.3.0 关键词对齐 |
-| 06 变更落位 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮：死链重锚（archived/notes、被删生成物链接）与 0.3.0 关键词对齐 |
-| 07 借鉴 DSH | `dsh-v0.3.0-rc.2` | carried | 2026-12-15 同步轮：已扫描无 0.3.0 相关命中，未逐条重核 |
-| 08 插件 seam | `dsh-v0.3.0-rc.4` | reverified | 2026-12-18 rc.4 同步轮修订（140 ctx / 42 seam / 42.9%，含 SVG）；前次 2026-12-15 按 rc.2 复核 |
-| 10 重度用户体感 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
-| 11 原生开发闭环 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
-| 13 专家插件仓 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
-| 20 Agent Note 质量 | `dsh-v0.3.0-rc.2` | carried | 2026-12-15 同步轮：已扫描无 0.3.0 相关命中，未逐条重核 |
-| 21 录制会话快照 | `dsh-v0.3.0-rc.4` | reverified | 2026-12-18 rc.4 同步轮修订（532 场景 / 2,344 文件）；前次 2026-12-15 按 rc.2 复核 |
-| 22 规格漂移 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮：死链重锚（archived/notes、被删生成物链接）与 0.3.0 关键词对齐 |
-| 23 发布物形态 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
-| 24 插件发布与数据 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
-| 25 Workspace | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
-| 26 定制工作台发行 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
-| 27 运行时编排 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
-| 28 探针工作法 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
-| 29 keyless 边界 | `dsh-v0.3.0-rc.2` | carried | 2026-12-15 同步轮：已扫描无 0.3.0 相关命中，未逐条重核 |
-| 30 Schemastery 与质量实践 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮：死链重锚（archived/notes、被删生成物链接）与 0.3.0 关键词对齐 |
-| 31 Preset 长期质量 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮按 rc.2 复核并修订（硬数字/包名/结构项） |
-| 32 质量门禁边界与防绕过 | `dsh-v0.3.0-rc.2` | reverified | 2026-12-15 同步轮：死链重锚（archived/notes、被删生成物链接）与 0.3.0 关键词对齐 |
+| 篇 | `role` | `verifiedAt` 时的基线 | `status` | 说明 |
+|---|---|---|---|---|
+| 01 目录组织 | `map` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：6 个 `apps/`、443 包 / 56 组 / 52 双面、7 `PROFILE_TEMPLATES` + Desktop、19 可选 / 7 连接器 Bundle、5 预设、移除已退役落盘图文档并更新 5 张 SVG |
+| 02 hooks 对比 | `mechanism` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：7 CLI Profile + Desktop、`ToolExecutionInput.arguments`、`PreToolDecision.cancel` 与 `agent/created` 串行语义 |
+| 03 preset 模式 | `mechanism` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核与重写：5 预设按 `order: 1..5` 全列对齐（含 `chat` 收窄、`standard` 33/34/35 工具算术与默认开启 `ui-cua`、`minimal` 2 工具、`cordis` 单一 `cordis_inspect` 与 17 篇 `dsh-doc` 指南）及 5 张 SVG 同步 |
+| 04 根入口文档 | `mechanism` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：`doc-budgets.manifest.json` 22 份上限（`AGENTS.md` 2,000 词等）、移除已退役落盘图文档、双根用户全局链与压缩/剪枝路径及 SVG 同步 |
+| 06 变更落位 | `playbook` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：`ci.yml` 10 阻断任务、`ci-windows` 阻断 `windows-coverage`、原生 GitHub `APPROVED` 审查与 Product Approval 门禁 |
+| 07 借鉴 DSH | `playbook` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：22 份预算文档、每链 `maxBytes`、4 节 PR 模板、链接与 SVG 对齐 |
+| 08 插件 seam | `analysis` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：140 `ctx`（67 `core` + 42 `seam` + 30 `service` + 1 `bundle`）、42 seam 四档（18/9/11/4）、`ctx.goals`/`ctx.planMode` 归属 `core`、`web-search-deepseek` 在 `base` 挂载、清除 `_digested/` 引用与 SVG 同步 |
+| 10 重度用户体感 | `analysis` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：单一 `cordis_inspect`、`AgentToolRegistry` 渐进披露、Computer Use 毕业并默认开启、`sessionPersistence(8)`、`fs-observation-policy` 默认关闭及 SVG 同步 |
+| 11 原生开发闭环 | `playbook` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：20 套 `dsh-*` / 共 23 个仓库技能、`adding-a-tool` 与 `ToolStep`/`AgentToolRegistry`/Web 卡片规范及 SVG 同步 |
+| 13 专家插件仓 | `playbook` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：443 包规模、`@deepseek-ai/cordis ^4.2.0`、`settings` 复用插件 `id` 与 5 个内置预设 ID |
+| 20 Agent Note 质量 | `playbook` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：20 套 `dsh-*` / 共 23 个技能、修复两篇已归档 sandbox note 路径与现行 `implemented/` 配对示例 |
+| 21 录制会话快照 | `playbook` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：厘清 390 个 `snapshot.yml` 场景目录（`session 246 / sdk 48 / acp 9 / web 87`，内含 142 个 `cordis.snapshot.yml` 叠层，共 2,344 文件 / 15.10 MiB） |
+| 22 规格漂移 | `analysis` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：17 对 `gen-*/verify-*` + 3 个按需 `gen-*`（共 20）、移除不存在的校验脚本、`docs/AGENTS.md` 无手抄上限、`AGENTS.md` 2,000 词及 SVG 同步 |
+| 23 发布物形态 | `playbook` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：6 个 `apps/`（含 `desktop-publisher`）、默认开启 `ui-cua`、19/2/7 官方 Bundle 分层与 Node `^24.22.3 \|\| >=26.13.1`（含 SVG） |
+| 24 插件发布与数据 | `playbook` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：`ctx.sessionData`、`ctx.sessionProjections` 异步注册与两阶段发布/stopped-unit 隔离、SQLite v3 持久化、`^4.2.0` 与 prerelease semver 规则 |
+| 25 Workspace | `mechanism` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核并纠正安全边界倒置：`working_directory` 工具已删除；主机 `ctx.workingDirectory.set()` 写 `workspace-root/change` 且同步移动 `workspace-write` 沙箱、文件树与变更摘要，而 `SessionHeader.cwd` 与侧栏归属仍锚定原项目（含 2 张 SVG） |
+| 26 定制工作台发行 | `playbook` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：同步 `workspace-root/change` 安全边界、修正 `0.0.0.0` 通配符绑定拒绝与 `sessionIds` 字段、Node `^24.22.3 \|\| >=26.13.1` 与 7 模板（含 SVG） |
+| 27 运行时编排 | `playbook` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：5 种内置预设、`packages/team/` 毕业、`tool-subagent` 无 `cwd` 与返回 `<name>`、`dsh-workflow-ptc` 沙箱化 PTC Node 子进程（含 3 张 SVG） |
+| 28 探针工作法 | `playbook` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：`minimal-preset` 2 工具清单与 33 行 `ui.expected.md` 实录、各快照行数及 SVG 同步 |
+| 29 keyless 边界 | `mechanism` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：`docs/testing.md`、`llm-replay`、假 Key 约定与五档证据边界均与当前源码一致 |
+| 30 Schemastery 与质量实践 | `mechanism` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：`vendor/schemastery` `3.20.1`、修复越界 `AGENTS.md#L99` 与 `run-gates.ts` 行号锚点（历史考证日志保留原采样标注） |
+| 31 Preset 长期质量 | `playbook` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：修复 `persona/src/index.ts#L23-L67` 等锚点、补充 `chat` 预设组合说明、清除正文会话视角措辞（外仓 `ai_dsh_company` 采样与执行日志保留原采样日期） |
+| 32 质量门禁边界与防绕过 | `analysis` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核并重算实测指标：2,079 抑制（1,221 v8 / 512 oxlint / 220 ts-expect-error / 126 jscpd；1,859 零审计 = 89.4%）、106 `verify-*.ts`（61+45）、24 `run-gates` 模式、11 `.oxlintrc` 覆盖、17 生成对、41 工作流、23 技能、修复本地 `../verify.mjs` 链接与 2 张 SVG |
 
 ## 版本号能写在哪
 

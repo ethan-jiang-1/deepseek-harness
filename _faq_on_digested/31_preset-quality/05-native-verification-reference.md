@@ -10,7 +10,7 @@
 | Web `minimal-preset` 录制场景 | 选用 minimal 后的 Session、模型输入及界面输出 | [场景目录](https://github.com/deepseek-ai/deepseek-harness/tree/master/snapshots/web/minimal-preset) |
 | headless `fs-write` 录制场景 | 固定模型调用下的真实文件写入、持久化日志与独立工作区结果 | [场景目录](https://github.com/deepseek-ai/deepseek-harness/tree/master/snapshots/session/fs-write) |
 
-这些资产分别覆盖不同问题；读过实现与本轮执行过测试的范围分开登记在[研究记录](./research-runtime.md#9-本轮补充核验与执行记录)。
+这些资产分别覆盖不同问题；静态源码核对与定向测试实跑范围分开登记在[研究记录](./research-runtime.md#9-补充核验与执行记录)。
 
 ## 一、真实组合测试怎样发现“配置看着没错”？
 
@@ -61,7 +61,7 @@ DSH 的基础要求是 **model-visible means logged**：请求中的输入必须
 
 ## 五、record、replay、refresh 各用于哪种改动？
 
-下表说明仓内模式，不是要求每次改动都更新录制。本轮只执行登记中的定向检查；没有为本专题重新录制模型响应。
+下表说明仓内模式，不是要求每次改动都更新录制；日常检查默认走只读 replay 与定向测试，仅在模型轨迹或期望输入有意变化时按需执行 record/refresh（定向检查记录见[研究记录](./research-runtime.md#9-补充核验与执行记录)）。
 
 | 模式 | 模型来源 | 会更新什么 | 使用条件 |
 |---|---|---|---|
@@ -81,6 +81,6 @@ DSH 的基础要求是 **model-visible means logged**：请求中的输入必须
 
 ## 验证结果怎样解释？
 
-回放通过可以表述为“当前组合在固定模型轨迹下，输入、日志与已声明外部结果符合期望”。当前模型任务通过还需补充任务范围、独立判据和逐例结果。缺凭据而 skip、零适用场景、读取源码和历史报告，都不能计为本轮任务通过。[下一篇](./03-behavior-evaluation.md)继续讨论决策与领域质量，[迭代篇](./04-long-term-development.md)解释如何按改动使用这些证据。
+回放通过可以表述为“当前组合在固定模型轨迹下，输入、日志与已声明外部结果符合期望”。当前模型任务通过还需补充任务范围、独立判据和逐例结果。缺凭据而 skip、零适用场景、读取源码和历史报告，都不能计为该次任务通过。[下一篇](./03-behavior-evaluation.md)继续讨论决策与领域质量，[迭代篇](./04-long-term-development.md)解释如何按改动使用这些证据。
 
 > 核验状态见[核验基线登记](../00-baseline.md)。

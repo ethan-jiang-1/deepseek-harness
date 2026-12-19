@@ -17,7 +17,7 @@
 
 很多完整功能都是**两者组合**出来的：先写一个小巧的 TypeScript 工具插件负责确定性读写和 UI 卡片展示，再配一份 `SKILL.md` 教模型在什么时机调用它、怎么用 `workflow` 脚本批量跑（支持 `agent()`、`pipeline()`、`parallel()`、`phase()`、`log()` 等原语）。
 
-下面以写一个 **TypeScript 工具插件** 为例，完整走一遍仓库内的六步闭环。假设需求是：**给对话加一个 `log_decision` 工具，让模型能随时记录讨论中拍板的决定，并在 Web 界面上渲染成可定位源文件的卡片。**
+下面以写一个 **TypeScript 工具插件** 为例，完整走一遍仓库内的六步闭环。假设需求是：**给对话加一个 `log_decision` 工具，让模型能随时记录讨论中拍板的决定，既向宿主展示器提供可定位源文件的卡片，又把回放元数据落盘供 Web 卡片按槽位渲染。**
 
 ---
 
@@ -41,13 +41,13 @@
 
 ```typescript
 import type { Context } from '@deepseek-ai/cordis'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import { defineTool, ToolArgsError } from '@deepseek-ai/dsh-tools'
 
 export const name = 'tool-decision-log'
 export const inject = ['tools']
 
 export function apply(ctx: Context) {
-  ctx.effect(() => ctx.tools.register(defineTool({
+  ctx.tools.register(defineTool({
     name: 'log_decision',
     description: 'Record a key decision made during the session.',
     parameters: {
@@ -71,8 +71,8 @@ export function apply(ctx: Context) {
       }),
     },
     async execute(args, exec) {
-      if (!/^[a-z][a-z0-9-]*$/.test(args.key)) throw new Error('key must be kebab-case')
-      if (args.title.trim().length === 0) throw new Error('title must not be empty')
+      if (!/^[a-z][a-z0-9-]*$/.test(args.key)) throw new ToolArgsError('key must be kebab-case')
+      if (args.title.trim().length === 0) throw new ToolArgsError('title must not be empty')
       // 写入会话事件流或调用持久化服务，并留意响应 exec.signal 取消信号
       return { key: args.key, saved: true }
     },
@@ -89,16 +89,16 @@ export function apply(ctx: Context) {
         content: summary ? [{ type: 'text', text: summary }] : result.content,
       }
     },
-  })))
+  }))
 }
 ```
 
 写这段代码时，你会直观体会到 DSH 的分工逻辑：
 
-- **框架自动替你派生的部分**：入参基础类型校验、把 JSON Schema 拼进系统提示词、跟着 `ctx.effect()` 自动在卸载时注销工具、连 PTC 代码模式下的 TypeScript SDK 类型声明都顺手生成好了。如果挂进了正式组装层，跑一次生成器就能自动刷新 `docs/tool-catalog.md`。
+- **框架自动替你派生的部分**：`defineTool` 自动包办入参类型校验、把 JSON Schema 拼进系统提示词、按 Cordis effect 在插件卸载时自动注销工具、按 `ToolStep` 固定每步可见工具集合（若工具需随模式按 Agent 渐进披露，则通过 `AgentToolRegistry` 注册），连 PTC 代码模式下的 `ToolArgsMap` / `ToolOutputMap` 类型声明也由同一份 Schema 派生。如果挂进了正式组装层，运行 `pnpm run gen-tool-catalog` 就能自动刷新 `docs/tool-catalog.md`。
 - **必须由作者亲手守住的两条底线**：
-  1. **Schema 表达不了的业务约束在 `execute` 里手检**：比如非空字符串、`kebab-case` 格式、跨字段互斥，以及异步操作对 `exec.signal` 中断信号的响应。
-  2. **UI Presenter 必须是绝对纯函数**：`presentCall` 和 `presentResult` 不仅在实时对话时跑，在**历史会话日志重放**时也会跑。里面严禁读磁盘文件、严禁查当前外部状态、严禁调 `Date.now()`；任何需要在结果卡片上展示的快照信息（比如当时的 diff 摘要），必须在 `output.presentationMeta` 里由执行返回值投影好，经 `result.meta` 随日志存下来并在 `presentResult` 中收窄使用。
+  1. **Schema 表达不了的业务约束在 `execute` 里手检并抛 `HarnessError` 子类**：比如非空字符串、`kebab-case` 格式、跨字段互斥统一抛出 `ToolArgsError`（预期失败抛带稳定错误码的 `HarnessError` 子类，才能在 `tool/result` 上保留结构化 `error.name` 与 `error.code`），同时异步操作必须响应 `exec.signal` 中断信号。
+  2. **UI Presenter 绝对纯函数，且分清 Host 与 Web 两条呈现面**：`presentCall` 和 `presentResult` 同时跑在实时流与历史回放上，严禁做 I/O、读当前外部状态或调 `Date.now()`；需要随结果保存的展示事实必须通过 `output.presentationMeta` 落进 `tool/result.meta`。还要注意，内置 Web 客户端**并不消费** Host 侧的 `presentCall` / `presentResult`——Web 端若需定制专有卡片，须在客户端插件里往 `tool.call.toolview` 槽位注册组件，直接基于原始 `tool/call` / `tool/result` 与 `result.meta` 纯函数派生视图（详见 [`docs/cookbook/adding-a-tool.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-tool.md)）。
 
 ### 第 4 步：跑最小匹配证据——不到一分钟验完核心回归
 

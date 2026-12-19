@@ -18,12 +18,16 @@
 
 ## 二、落点一：会话日志与模型可见状态（`SessionEventMap` + 投影）
 
-DSH 的核心铁律是 **`model-visible ⟺ logged`**：任何拼进模型请求上下文的信息，都必须能从 `$DSH_HOME/sessions/--<normalized-cwd>--/<sessionId>/` 的会话日志里完整重建（见 [`docs/subsystems/session.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/session.md)）。
+DSH 的核心铁律是 **`model-visible ⟺ logged`**：任何拼进模型请求上下文的信息，都必须能从会话持久化日志完整重建（默认由 JSONL 后端落盘在 `$DSH_HOME/sessions/--<normalized-cwd>--/<sessionId>/`，也可显式切换至 `packages/session/` 下的 [`@deepseek-ai/dsh-session-persistence-sqlite`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/session/session-persistence-sqlite/README.md) 后端，以 `SCHEMA_VERSION = 3` 的单事件行表存放在 `<root>/.segments/sessions.sqlite`，见 [`docs/subsystems/session.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/session.md)）。
 
 作为外部插件作者，处理会话态时遵循三条实操准则：
 
 1. **不要私造新的 `SessionEventMap` 持久事件类型**：会话日志格式承担跨版本兼容与 TypeScript / Python 双 SDK 同步投影的契约（非 `ignorable: true` 的未知事件在读取端会触发兼容问题）。外部插件应复用现成的落盘通道——**工具执行返回结果**、**通过 `agent.inject()` 注入的受控上下文消息**，或二进制输入专用的 **`ctx.attachments`**（内容寻址且不可变，必须先持久化拿到引用再写事件，本地后端不做自动垃圾回收）。
-2. **会话内结构化状态用 `ctx.sessionProjections` 折叠派生**：如果你需要在后端或前端展示“本轮对话累计扫了多少文件、当前检查单勾到了第几项”，注册一个同步纯函数投影（[`session-projection.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/session-projection.md)），从既有工具调用与结果事件实时 fold 出状态，并通过 `wire` 暴露给前端卡片。一旦修改投影数据结构，记得递增 `stateVersion`。
+2. **会话内结构化状态基于 `ctx.sessionData` 与 `ctx.sessionProjections` 折叠派生**：
+   - 底层 [`ctx.sessionData`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/session-data/README.md) 维护每个会话的类型化持久数据与 State Map（按只读视图键控状态单元，由前置 `session/event` 监听器顺序推进，首次触达时惰性折叠构建）；
+   - 若需要在后端或前端展示“本轮对话累计扫了多少文件、当前检查单勾到了第几项”，通过 [`ctx.sessionProjections`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/session-projection.md) 注册投影单元：激活阶段**异步 `await ctx.sessionProjections.register(definition)`** 拿回就绪的 `ProjectionHandle<S>`（提供同步 `stateOf(session)`、`readerFor(session)` 与 `dispose()`），而单元内部的 `init` / `apply` / `wire.view` 必须是严格**同步纯函数**；
+   - 每条已提交事件按**两阶段发布**驱动：第一阶段由 `sessionData` 的前置监听器依次对所有注册单元执行 `apply(state, event)`；第二阶段在日志末尾执行 `publishView`，对客户端可见单元按 `Object.is` 比对原始 `wire.view` 引用变化，经 `viewSchema` 校验后触发 `onChanged` 与事件级 `onEventChanged`；
+   - **异常单元局部熔断（stopped unit）**：某个单元的 `apply` 抛错时，只在该会话上停在已接受的前缀处（后续事件不再送入该单元，不波及其他单元）——`getProjections` 返回其前缀视图并在 `meta[key].error` 与 `snapshot.error` 报告错误，`handle.stateOf(session)` 直接抛出该异常，持久化缓存则停留在熔断序号。修改状态结构或折叠语义时须递增 `stateVersion`（缓存失效版本）。
 3. **跨会话检索走只读的 `ctx.sessionQuery`，超长输出走 `ctx.spillStore`**：
    - `ctx.sessionQuery` 提供优先读内存活跃会话、回退读磁盘索引的只读浏览与全文检索（全文能力取决于挂载的查询 Provider），绝不要把它当写入库；
    - 工具产生了几十 KB 的日志或抓包输出时，调用 `ctx.spillStore.saveText(...)` 拿到不透明 locator 给模型按需分段读取——底层落在操作系统临时目录，进程启动后会按 `cleanupPeriodDays` 清理，**不能存用户交付物**。
@@ -41,7 +45,7 @@ DSH 的核心铁律是 **`model-visible ⟺ logged`**：任何拼进模型请求
 - **读写语义**：打开域（`open`）时一次性校验并加载进内存，后续读取是零 I/O 同步内存读；写入按域串行排队，先落盘成功再更新内存并触发进程内 `domain/changed` 事件。
 - **键名可移植约束**：在 `storage-json` 的 `per-record` 布局下，记录键会直接映射成文件名片段，必须严格匹配 **`[a-zA-Z0-9_-]+`**（[`per-record-unit.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/storage/storage-json/src/per-record-unit.ts)）。若业务键是项目绝对路径或 URL，先做 SHA-256 十六进制摘要再当记录键，切勿直接拿原始路径当 key。
 - **版本演进与并发边界**：
-  - **无自动迁移**：打开域时若磁盘版本与代码声明的 `version` 不一致，会直接报 `version-mismatch` 失败（同进程重复打开同名域也会报 `already-open`）。破坏性改表时，要么采用带版本号的新域名（如 `acme.review.v2`）并在启动时显式读取旧域完成迁移，要么在同一版本内保持向后兼容的可选字段。
+  - **无自动迁移器**：打开域时若磁盘版本不在代码声明的 `version`（及可选 `compatibleVersions`）接受集合内，会直接报 `version-mismatch` 失败（同进程重复打开同名域也会报 `already-open`）。破坏性改表时，要么采用带版本号的新域名（如 `acme.review.v2`）并在启动时显式读取旧域完成迁移，要么在同一版本内保持向后兼容的可选字段。
   - **单进程假设**：JSON 后端无跨进程文件锁，SQLite 后端在多进程争抢写时会报 `busy`，`domain/changed` 也只在当前进程内广播——不要让多个活跃 Host 进程同时共享同一个 `$DSH_HOME` 写同一个域。
 - **没有官方“插件私有裸目录”契约**：DSH 核心并没有定义 `$DSH_HOME/plugins/<id>/` 这样的标准目录。除非你引入的第三方原生库强制要求独立 SQLite 文件路径，否则一律优先走 `ctx.storageDomain`；确需自建子目录时，必须在 README 写明完整路径、备份与手动清理方式。
 

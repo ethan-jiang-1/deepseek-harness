@@ -2,7 +2,7 @@
 
 ## 背景困惑
 
-第一次克隆下 DeepSeek Harness（DSH）仓库，很容易被眼前的目录结构绕晕：顶层摆着十几个平行目录，`packages/` 两层嵌套着三百多个细碎的子包，反倒是承载最终入口的 `apps/` 薄得惊人；想顺着一个常见功能找实现，却发现连读写文件都拆成了 `fs`、`fs-local`、`fs-sandbox`、`fs-observation-policy`、`tool-fs` 好几个包。
+第一次克隆下 DeepSeek Harness（DSH）仓库，很容易被眼前的目录结构绕晕：顶层摆着十几个平行目录，`packages/` 两层嵌套着四百多个细碎的子包，反倒是承载最终入口的 `apps/` 薄得惊人；想顺着一个常见功能找实现，却发现连读写文件都拆成了 `fs`、`fs-local`、`fs-sandbox`、`fs-observation-policy`、`tool-fs` 好几个包。
 
 这套目录为什么要摆成这样？磁盘上的文件夹和真正跑起来的进程是什么关系？带着不同目的打开仓库的人，第一眼该从哪条路线读起？
 

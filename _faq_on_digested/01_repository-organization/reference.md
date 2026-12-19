@@ -19,10 +19,10 @@
 
 - [`apps/cli/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/README.md) · [`apps/cli/src/bin.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/src/bin.ts) · [`apps/cli/src/profile-boot.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/src/profile-boot.ts) — `dsh` 命令行分发、Profile 补丁合成与进程生命周期管理
 - [`apps/web/`](https://github.com/deepseek-ai/deepseek-harness/tree/master/apps/web) — 浏览器端最薄挂载入口与组装级 Web 测试（`apps/web/tests/`）
-- [`apps/desktop/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.md) · [`apps/desktop-host/src/index.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop-host/src/index.ts) — Electron 桌面壳与复用 `runProfile` 的私有宿主入口
-- [`packages/boot/app-boot/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/app-boot/README.md) · [`packages/boot/app-boot/src/profile.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/app-boot/src/profile.ts) · [`packages/util/official-bundles/src/bundles.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/util/official-bundles/src/bundles.ts) — Cordis 启动器、`PROFILE_TEMPLATES`、`OPTIONAL_BUNDLES`、`ON_DEMAND_BUNDLES` 与 `RETIRED_BUNDLES` 清单
+- [`apps/desktop/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.md) · [`apps/desktop-host/src/index.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop-host/src/index.ts) · [`apps/desktop-publisher/`](https://github.com/deepseek-ai/deepseek-harness/tree/master/apps/desktop-publisher) — Electron 桌面壳、复用 `runProfile` 的私有宿主入口与私有桌面端发布器
+- [`packages/boot/app-boot/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/app-boot/README.md) · [`packages/boot/app-boot/src/profile.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/app-boot/src/profile.ts) · [`packages/util/official-bundles/src/bundles.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/util/official-bundles/src/bundles.ts) — Cordis 启动器、`PROFILE_TEMPLATES`、`OPTIONAL_BUNDLES`、`ON_DEMAND_BUNDLES`、`CONNECTOR_BUNDLES` 与 `RETIRED_BUNDLES` 清单
 - [`packages/bundle/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/README.md) · [`packages/bundle/base/cordis.patch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/base/cordis.patch.yml) · [`packages/bundle/web-app/cordis.patch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/cordis.patch.yml) — 官方基础与应用级默认插件层
-- [`packages/preset/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/README.md) · [`packages/bundle/web-app/presets/`](https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/bundle/web-app/presets) — 按会话隔离的 Agent Preset 声明与内置四大模式补丁
+- [`packages/preset/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/README.md) · [`packages/bundle/web-app/presets/`](https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/bundle/web-app/presets) — 按会话隔离的 Agent Preset 声明与内置五大模式补丁（`standard`、`chat`、`ptc`、`minimal`、`cordis`）
 
 ---
 
@@ -41,11 +41,11 @@
 
 ## 四、自动生成的全局速查目录（只读查表，勿手改）
 
-- `scripts/gen-module-graph.ts` / `pnpm gen-doc-graphs` — 全仓包级静态依赖图（0.3.0 起不再落盘为 `docs/module-graph.md`）
+- [`scripts/gen-module-graph.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/gen-module-graph.ts) — 通过 `pnpm run gen-module-graph` 按需生成的全仓包级静态 peer 依赖图（支持 `--out <path>`，不提交落盘副本）
 - [`docs/capability-seams.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md) — 全部 `ctx` 服务、Provider 实现方与直接消费方对照表
 - [`docs/tool-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/tool-catalog.md) — 模型可见工具名称、所属包与权限分类总表
 - [`docs/config-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/config-catalog.md) — 各插件 `Config` 可配置字段参考总表
-- `pnpm gen-doc-graphs --print=event-producer-consumer` — 全仓事件生产者与消费者映射表（0.3.0 起不再落盘）
+- [`scripts/gen-doc-graphs.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/gen-doc-graphs.ts) — 生成 `docs/capability-seams.md`，并支持 `pnpm run gen-doc-graphs -- --print event-producer-consumer` 按需输出全仓事件生产者与消费者映射表
 - [`docs/persistence-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/persistence-catalog.md) — 会话持久化事件与存储格式目录
 - [`website/docs.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/website/docs.ts) — 权威 Markdown 文档向文档网站的路由投影清单
 

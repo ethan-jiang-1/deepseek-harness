@@ -26,7 +26,7 @@
 
 翻开 `goal` 子系统自己的架构决策记录（[`2026-07-31-goal-owned-durable-events.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-07-31-goal-owned-durable-events.md)），里面有一句定调的话：**“会话日志始终是唯一的持久权威（The session log remains the only durable authority）。”**
 
-在当前架构中，早期并存过的 SQLite 会话持久化已被移除，全系统统一收口到单后端只追加 JSONL 日志（`session-persistence-jsonl`），由它一对多地支撑起 **7 个核心消费方**（见 [FAQ 08](../08_plugin-seam-maturity/answer.md)）：
+全系统统一采用单后端只追加 JSONL 会话持久化（`session-persistence-jsonl`），由它一对多地支撑起 **8 个核心消费方**（见 [`docs/capability-seams.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md) 与 [FAQ 08](../08_plugin-seam-maturity/answer.md)）：
 
 1. **模型上下文完全由日志纯函数派生**：每次发往大模型的消息列表只从 `session.deriveMessages()` 生成，当轮生效的模型路由、思考档位、系统提示词与工具 Schema 随 `request/header` 一并记入日志（配合组装快照与 TypeScript / Python 双 SDK 投影测试锁死一致性）。
 2. **所有上层控制流都是日志的下游**：`goal/change`、`plan/mode`、`tool-workflow/run-start`、`deliverables/presented`、`image/offload` 全都是 `SessionEventMap` 里的标准事件成员。
@@ -57,7 +57,7 @@
 
 原因在于 DSH 把“产品默认体验”彻底做成了**声明式组装配置**，而不是硬编码进内核的死逻辑（详见 [`app-boot`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/app-boot/README.md) 与 [FAQ 03](../03_preset-modes-specialty/answer.md)）：
 
-1. **为什么“开箱就敢放手用”**：如果 `goal`、`plan`、`workflow`、危险命令审批和超长结果修剪（`tool-result-pruner`）都是需要用户自己去插件市场翻找安装的选配件，绝大多数人在跨过“发现 → 评估 → 配参数”这三道门槛前就放弃了。DSH 通过 `dsh-base` 与 `web-app` 两层基础 Bundle，让每一个新建会话在出生那一刻就自带完整的预算护栏与并发工具箱（同时把 `fs-observation-policy` 等高约束护栏也预打包进 `base` 供开关按需启用）——**好的默认组装本身就是核心产品体验。**
+1. **为什么“开箱就敢放手用”**：如果 `goal`、`plan`、`workflow`、危险命令审批、超长结果修剪（`tool-result-pruner`）和 macOS/Windows 原生桌面操控（`packages/computer-use/`）都是需要用户自己去插件市场翻找安装的选配件，绝大多数人在跨过“发现 → 评估 → 配参数”这三道门槛前就放弃了。DSH 通过 `dsh-base` 与 `web-app` 两层基础 Bundle，让每一个新建会话在出生那一刻就自带完整的预算护栏与并发工具箱（同时把默认关闭的 `fs-observation-policy` 等可选护栏预置进 `base`，按需开关即可启用）——**好的默认组装本身就是核心产品体验。**
 2. **为什么“改起来毫无心理负担”**：因为底层加载顺序严格遵循 `内置 Bundle 层 → Profile 的 cordis.patch.yml → 全局 Home patch → 命令行 --patch 覆盖层`（按条目 `id` 精准寻址，后写覆盖先写）。你既可以在不动任何源码的情况下关掉不想要的行为、微调参数阈值，也可以切到 Creator 模式让 Agent 自己查清运行时槽位并调用 `plugin_manager` 装入新 Bundle。
 
 ---

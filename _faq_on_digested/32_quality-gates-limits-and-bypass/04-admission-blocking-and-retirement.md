@@ -36,8 +36,8 @@ Goodhart 定律说：**当一个测量指标变成优化目标时，它就不再
 
 看 [`scripts/run-gates.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts) 怎么用几十行代码彻底封死这两个漏洞：
 
-1. **先把图校验死再开工**（[`validateGateGraph`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts#L970-L1011)）：区分两种边——`needs`（强语义依赖：前置挂了当前门禁直接标记 `skipped`）与 `after`（纯时序依赖：只等前置结束，不管成败）；用三色 DFS (`complete` / `active` / `path`) 把任何依赖环在第一毫秒打红。
-2. **绝不让 `skipped` 混成绿灯**（第 142 行）：
+1. **先把图校验死再开工**（[`validateGateGraph`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts#L1120-L1175)）：区分两种边——`needs`（强语义依赖：前置挂了当前门禁直接标记 `skipped`）与 `after`（纯时序依赖：只等前置结束，不管成败）；用三色 DFS (`complete` / `active` / `path`) 把任何依赖环在第一毫秒打红。
+2. **绝不让 `skipped` 混成绿灯**（第 151 行）：
    ```ts
    return results.some(
      result => result.gate.allowFailure !== true
@@ -45,18 +45,18 @@ Goodhart 定律说：**当一个测量指标变成优化目标时，它就不再
    ) ? 1 : 0
    ```
    只要不是显式声明 `allowFailure: true` 的观测档，**“没跑成（`skipped`）”和“跑挂了（`failed`）”等价，一律退出码 `1`**。
-3. **防信号伪装成 `passed`**（第 75–78 行与第 1120–1122 行）：一旦 `failFast` 触发 `abort.abort()`，仍在运行的子进程如果在收尾窗口里结束了，即使它捕获信号返回了 `exitCode === 0`，只要 `settled.result.aborted === true`，调度器就强制把它的结果重写为 `skippedByFailFast()` 并丢弃残缺输出——绝不让半截进程留下虚假绿灯。
+3. **防信号伪装成 `passed`**（第 81–84 行与第 1284–1286 行）：一旦 `failFast` 触发 `abort.abort()`，仍在运行的子进程如果在收尾窗口里结束了，即使它捕获信号返回了 `exitCode === 0`，只要 `settled.result.aborted === true`，调度器就强制把它的结果重写为 `skippedByFailFast()` 并丢弃残缺输出——绝不让半截进程留下虚假绿灯。
 
 ### 解剖 B：`verify-no-unknown-casts.ts` + `lint-rule-fingerprint.spec.ts` —— 抗重构的 AST 棘轮与配置指纹
 
 为什么大多数仓库的“存量债务基线”一星期就烂掉？因为它们按**文件名 + 行号**甚至**全仓总数**记账：改个缩进、上面加两行注释，基线就全错位了；或者某人删了 2 处老债、偷偷新塞 2 处，总数没变就混过去了。
 
-DSH [`scripts/verify-no-unknown-casts.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-no-unknown-casts.ts#L25-L66) 的解法非常干净：
+DSH [`scripts/verify-no-unknown-casts.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-no-unknown-casts.ts#L31-L61) 及其共享基线模块 [`scripts/baseline-inventory.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/baseline-inventory.ts#L71-L80) 的解法非常干净：
 - 用 `ts.createSourceFile` 解析完整语法树（排除字符串和注释里的伪匹配）；
 - 找到 `as T` / `<T>` 中目标类型包含 `unknown` 的节点（递归穿透括号类型与联合类型，连 `string | unknown` 也能抓出来）；
 - **提取 AST Token 序列算 SHA-256**（故意剥离 JSDoc 和空白）：
   ```ts
-  function syntaxFingerprint(node: ts.Node, source: ts.SourceFile): string {
+  export function syntaxFingerprint(node: ts.Node, source: ts.SourceFile): string {
     const tokens: string[] = []
     const visit = (child: ts.Node): void => {
       if (ts.isJSDoc(child)) return
@@ -69,11 +69,11 @@ DSH [`scripts/verify-no-unknown-casts.ts`](https://github.com/deepseek-ai/deepse
   ```
 - 按 `file -> { [fingerprint]: count }` 核销：格式化代码、挪行号**零误报**；但只要出现一个未登记指纹，立刻报错指明精确行号；老债还清后还强迫运行 `--prune` 缩减基线，**真正做到只减不增**。
 
-而入口侧的 [`scripts/lint-rule-fingerprint.spec.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/lint-rule-fingerprint.spec.ts#L53-L97) 则把 `.oxlintrc.json` 的每个 profile（`source`/`example`/`test`）按键名排序、把严重度统一成 `0/1/2`、过滤掉 `off` 规则后序列化算 SHA-256 并和常量比对——彻底堵死“顺手改一下配置里某个规则成 warn”的后台偷梁换柱。
+而入口侧的 [`scripts/lint-rule-fingerprint.spec.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/lint-rule-fingerprint.spec.ts#L18-L98) 则把 `.oxlintrc.json` 的 11 个 override 与每个 profile（`source`/`example`/`test`）按键名排序、把严重度统一成 `0/1/2`、过滤掉 `off` 规则后序列化算 SHA-256 并和常量比对——彻底堵死“顺手改一下配置里某个规则成 warn”的后台偷梁换柱。
 
 ### 解剖 C：`oxlint-contract.spec.ts` —— 在隔离沙盒里用“故意犯错的探针”验证门禁本身
 
-门禁脚本本身就是关键基础设施，但最容易犯的错误是“只测它遇到好代码不报错”。[`scripts/oxlint-contract.spec.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/oxlint-contract.spec.ts#L20-L142) 在 `beforeAll` 里把配置文件与源码树复制到系统临时目录（`mkdtemp`），然后动态写入包含**悬空 Promise、超长行、重复函数、废弃 API 调用**的探针文件，调用真实 `oxlint` 二进制执行并断言：
+门禁脚本本身就是关键基础设施，但最容易犯的错误是“只测它遇到好代码不报错”。[`scripts/oxlint-contract.spec.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/oxlint-contract.spec.ts) 在 `beforeAll` 里把配置文件与源码树复制到系统临时目录（`mkdtemp`），然后动态写入包含**悬空 Promise、超长行、重复函数、废弃 API 调用**的探针文件，调用真实 `oxlint` 二进制执行并断言：
 1. 退出码必须为 `1`；
 2. Host 文件和 `.client.ts` 文件各自命中的 `tsconfig` 路径必须完全正确；
 3. 错误输出必须精确包含预期的规则名（例如 `typescript(no-floating-promises)`、`sonarjs(no-identical-functions)`）。
@@ -84,7 +84,7 @@ DSH [`scripts/verify-no-unknown-casts.ts`](https://github.com/deepseek-ai/deepse
 
 下面三套方案不是 DSH 已有的现成脚本，而是把前文“DSH 长处 + 实测漏洞”补齐后、**可以直接放进你自己的 TypeScript/Node 仓库 CI 的实战设计参考**：
 
-### 实战 ①：Diff 级抑制审计器（堵死 DSH 目前漏掉的 1,541 处出口）
+### 实战 ①：Diff 级抑制审计器（堵死 DSH 目前漏掉的 1,859 处出口）
 
 与其一刀切禁用所有 `eslint-disable` / `v8 ignore` / `@ts-expect-error`，不如用 60 行脚本只卡 **`git diff` 增量**：
 

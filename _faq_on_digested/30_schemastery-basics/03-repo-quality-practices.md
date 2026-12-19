@@ -6,7 +6,7 @@
 
 检查选择应从改动会影响的行为开始。单元测试适合隔离解析和局部算法；真实组合测试检查实际入口、依赖注入和生命周期；构建产物测试检查用户实际运行的编译文件；录制会话检查组装后的模型输入和确定性流程；独立效果断言检查磁盘或工作区的最终状态。证据不能互相代替，也不能因为一项检查通过就推断其他层正确。
 
-本页中的“执行检查”指仓库脚本或测试实际运行时会拒绝某类回归；“评审规范”指贡献者仍须查看 diff、判断预期是否正确的要求。可执行检查减少特定错误，但不替人判断新行为是否符合需求。[本地验证流程](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-pre-push-checks/SKILL.md#L27)按变更风险选择命令；本文说明如何匹配证据，不声称下列测试在本次编辑中已运行。
+本页中的“执行检查”指仓库脚本或测试实际运行时会拒绝某类回归；“评审规范”指贡献者仍须查看 diff、判断预期是否正确的要求。可执行检查减少特定错误，但不替人判断新行为是否符合需求。[本地验证流程](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-pre-push-checks/SKILL.md#L27)按变更风险选择命令；本文说明如何匹配证据，具体变动仍须按需实跑并报告实际命令。
 
 这里几个名称都指具体对象：Loader 是把组合文件中的插件行装载起来的组件；fiber 是 Cordis 跟踪一次插件挂载的状态与资源对象；profile 是应用组合及其配置；revision 是设置响应携带、用于检测陈旧写入的修订号；sidecar 是录制会话旁单独保存的提示词或工具 schema 配套文件。下图把工程回归和真实模型验收放在一起，便于后文选择检查。
 
@@ -22,9 +22,9 @@
 
 配置正确不仅取决于字段值是否合法，也取决于谁负责提供该值。例如凭据和服务端点可能由适配器、凭据服务或环境快照解析；在组合文件中直接拼入环境值会绕过这些职责。
 
-[配置来源检查](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-config-source-ownership.ts#L12)扫描列出的应用 YAML、bundle patch、preset patch 和 Python 运行时配置，并用逐行正则拒绝 `apiKey`、`baseURL`、`apiKeyEnv`、`authToken`、`headers` 的普通单行 `!!js` 内联形式。检查接入 [doc-sync](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts#L849)。对应[测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-config-source-ownership.spec.ts#L13)只证明一个 bundle patch 中的内联端点会被拒绝；它不是完整 YAML 解析器，也不能证明所有凭据来源均正确。
+[配置来源检查](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-config-source-ownership.ts#L12)扫描列出的应用 YAML、bundle patch、preset patch 和 Python 运行时配置，并用逐行正则拒绝 `apiKey`、`baseURL`、`apiKeyEnv`、`authToken`、`headers` 的普通单行 `!!js` 内联形式。检查接入 [doc-sync](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts#L1044)。对应[测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-config-source-ownership.spec.ts#L13)只证明一个 bundle patch 中的内联端点会被拒绝；它不是完整 YAML 解析器，也不能证明所有凭据来源均正确。
 
-配置目录生成器检查的是另一种漂移。[生成器](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/gen-config-catalog.ts#L502)从可静态识别的 Schemastery 表达式收集字段路径，并同 Config 类型声明核对；[测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/gen-config-catalog.spec.ts#L73)加入类型中缺失的 schema 字段，断言生成失败。`verify-config-catalog` 的 `--check` 路径由 [doc-sync](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts#L834)调用，比较生成目录和已提交文件，不会替作者修正文档。
+配置目录生成器检查的是另一种漂移。[生成器](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/gen-config-catalog.ts#L502)从可静态识别的 Schemastery 表达式收集字段路径，并同 Config 类型声明核对；[测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/gen-config-catalog.spec.ts#L73)加入类型中缺失的 schema 字段，断言生成失败。`verify-config-catalog` 的 `--check` 路径由 [doc-sync](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts#L1029)调用，比较生成目录和已提交文件，不会替作者修正文档。
 
 该生成器的类型比对是字段路径存在性检查，不比较字段的可空性、默认值、数值范围或转换结果；[lookupPath](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/gen-config-catalog.ts#L399)对无法解析的结构会返回 `unknown`。因此，目录新鲜和字段存在仍须由类型检查、解析实现测试及行为测试补足。
 
@@ -106,7 +106,7 @@ Snapshot 是可重复回放的会话测试，不是屏幕截图。[测试支持 
 
 长期机制应针对事故类别设置独立失败条件：schema 字段漂移由目录检查捕获；真实装配失败由 Loader 测试捕获；错误工具结果由 snapshot guard 拒绝；外部效果由 workspace 或资源断言检查。一个机制无法替代另一机制，因为它们观察的状态不同。静态检查通过、快照可重放、磁盘写入成功都不是功能语义的总证明。
 
-本研究另外记录了 Schemastery 教程与实现之间的局部差异，包括 `required()` 与默认值的交互，以及教程中 `.check()` API 的可用性；细节见[解析语义](./01-schema-and-validation.md)和[研究记录](./research.md)。这属于文档事实核验，不是本次测试已运行的结果。涉及 API 操作的文档应对照源码和测试，执行其声称的操作；链接检查或目录新鲜检查不能验证 API 语义。
+对照实现还可以核出 Schemastery 教程与代码之间的局部差异，包括 `required()` 与默认值的交互，以及教程中 `.check()` API 的可用性；细节见[解析语义](./01-schema-and-validation.md)和[研究记录](./research.md)。这属于静态源码与内存实验核验，而非单靠文档链接或目录新鲜检查能发现的回归。涉及 API 操作的文档应对照源码和测试，执行其声称的操作；链接检查或目录新鲜检查不能验证 API 语义。
 
 ## 七、延伸阅读
 

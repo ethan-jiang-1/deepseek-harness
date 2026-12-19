@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
   <title>从 CLI 与 Desktop 入口到 Host 与 Client 插件树</title>
-  <desc>apps/cli（web / headless / sdk / acp / sdk-minimal）与 apps/desktop（Electron + desktop-host）两条受支持启动入口汇入同一套 runProfile 补丁合成与 app-boot，在 Node 侧构建 Host 插件树，并在 Web/Desktop 形态下驱动浏览器侧 Client 插件树。</desc>
+  <desc>apps/cli（7 套 PROFILE_TEMPLATES：web / headless / sdk / sdk-preset / acp 共享 base，sdk-minimal / cua-mcp 独立）与 apps/desktop（Electron + desktop-host 三层元组）两条受支持启动入口汇入同一套 runProfile 补丁合成与 app-boot，在 Node 侧构建 Host 插件树，并在 Web/Desktop 形态下驱动浏览器侧 Client 插件树。</desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#475569"/>
@@ -15,18 +15,20 @@
   <text x="600" y="56" text-anchor="middle" font-size="12.5" fill="#475569">启动器只管参数解析与进程拉起；无论命令行还是 Electron 桌面版，底层都走同一套 runProfile 补丁合成与 Cordis 加载器。</text>
 
   <!-- 左上：两条启动入口 -->
-  <rect x="30" y="80" width="264" height="58" rx="9" fill="#dbeafe" stroke="#60a5fa"/>
-  <text x="162" y="104" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">CLI 入口 · apps/cli</text>
-  <text x="162" y="124" text-anchor="middle" font-size="10.5" fill="#1e3a8a">web · headless · sdk · acp · sdk-minimal</text>
+  <rect x="24" y="76" width="274" height="64" rx="9" fill="#dbeafe" stroke="#60a5fa"/>
+  <text x="161" y="96" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e40af">CLI 入口 · apps/cli（7 套内置模板）</text>
+  <text x="161" y="114" text-anchor="middle" font-size="10" fill="#1e3a8a">5 套 base：web · headless · sdk · sdk-preset · acp</text>
+  <text x="161" y="130" text-anchor="middle" font-size="10" fill="#1e3a8a">2 套独立：sdk-minimal · cua-mcp</text>
 
-  <rect x="30" y="150" width="264" height="58" rx="9" fill="#e0e7ff" stroke="#818cf8"/>
-  <text x="162" y="174" text-anchor="middle" font-size="13" font-weight="700" fill="#3730a3">桌面入口 · apps/desktop</text>
-  <text x="162" y="194" text-anchor="middle" font-size="11" fill="#312e81">Electron 主进程 → desktop-host</text>
+  <rect x="24" y="148" width="274" height="64" rx="9" fill="#e0e7ff" stroke="#818cf8"/>
+  <text x="161" y="168" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3730a3">桌面入口 · apps/desktop</text>
+  <text x="161" y="186" text-anchor="middle" font-size="10.5" fill="#312e81">Electron 主进程 → desktop-host</text>
+  <text x="161" y="202" text-anchor="middle" font-size="10" fill="#312e81">三层元组：base + web-app + desktop-host</text>
 
-  <line x1="294" y1="109" x2="310" y2="109" stroke="#475569" stroke-width="1.5"/>
-  <line x1="294" y1="179" x2="310" y2="179" stroke="#475569" stroke-width="1.5"/>
-  <line x1="310" y1="109" x2="310" y2="179" stroke="#475569" stroke-width="1.5"/>
-  <line x1="310" y1="144" x2="328" y2="144" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="298" y1="108" x2="314" y2="108" stroke="#475569" stroke-width="1.5"/>
+  <line x1="298" y1="180" x2="314" y2="180" stroke="#475569" stroke-width="1.5"/>
+  <line x1="314" y1="108" x2="314" y2="180" stroke="#475569" stroke-width="1.5"/>
+  <line x1="314" y1="144" x2="328" y2="144" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
 
   <!-- 补丁合成 -->
   <rect x="334" y="84" width="296" height="120" rx="9" fill="#f3e8ff" stroke="#c4b5fd"/>
@@ -60,17 +62,17 @@
 
   <!-- 左：单轮与协议表面 -->
   <rect x="36" y="248" width="404" height="236" rx="12" fill="#f0fdf4" stroke="#86efac"/>
-  <text x="238" y="276" text-anchor="middle" font-size="15" font-weight="700" fill="#166534">命令行与协议形态（headless · sdk · acp）</text>
+  <text x="238" y="276" text-anchor="middle" font-size="14.5" font-weight="700" fill="#166534">命令行与协议形态（headless · sdk · acp 等）</text>
 
   <rect x="58" y="294" width="360" height="86" rx="8" fill="#ffffff" stroke="#4ade80"/>
-  <text x="238" y="318" text-anchor="middle" font-weight="700" fill="#14532d">共享 dsh-base 宿主底座</text>
+  <text x="238" y="318" text-anchor="middle" font-weight="700" fill="#14532d">共享 dsh-base 宿主底座（5 套模板共用）</text>
   <text x="238" y="340" text-anchor="middle" fill="#15803d">session · agent-loop · llm · tools · 沙箱与审批</text>
-  <text x="238" y="361" text-anchor="middle" font-size="11" fill="#475569">（注：sdk-minimal 不叠 dsh-base，单用最精简显式树）</text>
+  <text x="238" y="361" text-anchor="middle" font-size="10.5" fill="#475569">（sdk-minimal 与 cua-mcp 不叠 dsh-base，各自独立成树）</text>
 
   <rect x="58" y="394" width="360" height="72" rx="8" fill="#dcfce7" stroke="#4ade80"/>
   <text x="238" y="418" text-anchor="middle" font-weight="700" fill="#166534">表面入口插件接管进程生命周期</text>
-  <text x="238" y="440" text-anchor="middle" font-size="11.5" fill="#15803d">headless 跑完单轮即退出 · sdk 供 TS/Python JSON-RPC</text>
-  <text x="238" y="458" text-anchor="middle" font-size="11.5" fill="#15803d">acp 面向外部自动化客户端提供标准协议服务</text>
+  <text x="238" y="440" text-anchor="middle" font-size="11" fill="#15803d">headless 单轮退出 · sdk / sdk-preset 供 TS/Python JSON-RPC</text>
+  <text x="238" y="458" text-anchor="middle" font-size="11" fill="#15803d">acp 面向自动化客户端 · cua-mcp 暴露 Computer Use MCP</text>
 
   <!-- 中：Web 与 Desktop 宿主表面 -->
   <rect x="468" y="248" width="436" height="236" rx="12" fill="#eff6ff" stroke="#93c5fd"/>
@@ -79,7 +81,7 @@
   <rect x="490" y="294" width="392" height="86" rx="8" fill="#ffffff" stroke="#60a5fa"/>
   <text x="686" y="318" text-anchor="middle" font-weight="700" fill="#1e3a8a">共享 dsh-base + dsh-web-app</text>
   <text x="686" y="340" text-anchor="middle" fill="#2563eb">host/webserver · api/gateway · session-controller</text>
-  <text x="686" y="361" text-anchor="middle" font-size="11" fill="#475569">Desktop 仅由 desktop-host 绑定本地随机端口跑同一套 Web 宿主</text>
+  <text x="686" y="361" text-anchor="middle" font-size="10.5" fill="#475569">Desktop 追加 desktop-host 成三层元组，本地随机端口跑同一 Web 宿主</text>
 
   <rect x="490" y="394" width="392" height="72" rx="8" fill="#dbeafe" stroke="#60a5fa"/>
   <text x="686" y="418" text-anchor="middle" font-weight="700" fill="#1e40af">跨进程 / 跨端通信通道</text>
@@ -130,5 +132,5 @@
   <text x="1011" y="600" text-anchor="middle" fill="#a16207">在单个会话 scope 内按模式</text>
   <text x="1011" y="618" text-anchor="middle" font-size="11" fill="#854d0e">组装工具集、提示词与 isolate</text>
 
-  <text x="600" y="684" text-anchor="middle" font-size="12" fill="#475569">Web、Headless、SDK、ACP 与 Desktop 并非五套独立 Agent：它们只是在不同入口表面上复用同一套 packages/ 核心实现。</text>
+  <text x="600" y="684" text-anchor="middle" font-size="12" fill="#475569">7 套内置 Profile 模板与 Desktop 并非各自重写 Agent：它们只是在不同入口表面上复用同一套 packages/ 核心实现。</text>
 </svg>

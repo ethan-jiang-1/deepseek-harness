@@ -42,9 +42,9 @@ DSH 根目录最直观的设计是把**人类访客**和**coding agent**从第�
 | **`.agents/notes/`** | 重大技术决策的起因、放弃的备选方案与复盘依据 | 当前使用说明、迁移待办清单 |
 | **`.agents/skills/`** | 可按需唤起的多步作业流程与评审检查单 | 产品运行期契约（不能把产品规范只藏在 skill 里） |
 | **`packages/*/*/README.md`** | 该包的职责契约、配置含义、Model Experience（模型/Token/KV 影响）与已知限制 | 逐函数重复 JSDoc，或手抄全局生成目录 |
-| **生成式目录（`docs/*-catalog.md` 等）** | 从源码提取的工具表、配置表、持久化表、事件图与依赖图 | 任何人工手改或解释性长文 |
+| **生成式目录（`docs/*-catalog.md` 等）** | 从源码提取的工具表、配置表、持久化目录、能力接缝图与执行流水线图（事件/组合图按需通过 `pnpm gen-doc-graphs --print=...` 输出） | 任何人工手改或解释性长文 |
 
-一旦“写在哪里”有了唯一答案，模型遇到陌生任务时“去哪里查”也就不用靠猜了：改包看该包 `README.md`，看全局怎么串起来翻 `architecture.md`，查全仓谁发了某个事件搜 `event-producer-consumer.md`，查某条反直觉约束当初防什么坑翻 `.agents/notes/`。
+一旦“写在哪里”有了唯一答案，模型遇到陌生任务时“去哪里查”也就不用靠猜了：改包看该包 `README.md`，看全局怎么串起来翻 `architecture.md`，查持久化事件与格式翻 `docs/persistence-catalog.md`，查全仓谁发了某个事件按需跑 `pnpm gen-doc-graphs --print=event-producer-consumer`，查某条反直觉约束当初防什么坑翻 `.agents/notes/`。
 
 ---
 

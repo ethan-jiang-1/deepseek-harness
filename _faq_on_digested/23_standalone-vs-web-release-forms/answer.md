@@ -41,7 +41,7 @@
 
 ## 三、插件安装与开发期免发版路线速览
 
-正式装插件不管走哪扇门（Plugins 页手动添加、Discover 第三方 JSON 索引、On-demand Official 官方按需开关、Creator 模式让模型代装，或 `dsh plugin` 命令行），最终都是由宿主机 pnpm 写进目标 Profile。而在本地开发调试时，不必发 npm 包即可按四档由轻到重注入（详见 [`02` 篇](./02-plugin-install-and-dev-bypass.md)）：
+正式装插件不管走哪扇门（Plugins 页手动添加、Discover 第三方 JSON 索引、官方扩展列表——含 19 个随装可选的 `OPTIONAL_BUNDLES`、2 个按需子智能体 `ON_DEMAND_BUNDLES` 与 7 个按需连接器 `CONNECTOR_BUNDLES`，而 macOS/Windows 桌面操控 `ui-cua` 已内置于 `dsh-web-app` 默认开启——Creator 模式让模型代装，或 `dsh plugin` 命令行），最终都是由宿主机 pnpm 写进目标 Profile。而在本地开发调试时，不必发 npm 包即可按四档由轻到重注入（详见 [`02` 篇](./02-plugin-install-and-dev-bypass.md)）：
 
 - **单次临时覆盖（最轻）**：启动时挂 `dsh web --patch ./overlay.yml`（位于四层配置最顶端，关掉进程即恢复原状；可用 `--dump-config` 静态验真）。
 - **跨 Profile 持久覆盖**：写进 `$DSH_HOME/cordis.patch.yml`（优先级高于单个 Profile 的 `cordis.patch.yml`，常用于首次启动前全局关掉桌面遥测）。

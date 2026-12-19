@@ -1,6 +1,6 @@
 # 01 · Desktop 与 CLI/Web 各做到哪一步：架构分界、平台支持与社区反馈
 
-很多人第一次看仓库里的 `apps/` 目录，会看到 `cli`、`web`、`desktop`、`desktop-host`、`plugin-market-generator` 五个子包，再加上文档里不时出现的 `standalone` 字样，容易搞不清官方到底发了几套软件。本篇把两份真实应用发布物的工程成熟度、操作系统边界、隔离关系和社区反馈一次摊开。
+很多人第一次看仓库里的 `apps/` 目录，会看到 `cli`、`web`、`desktop`、`desktop-host`、`desktop-publisher`、`plugin-market-generator` 六个子包，再加上文档里不时出现的 `standalone` 字样，容易搞不清官方到底发了几套软件。本篇把两份真实应用发布物的工程成熟度、操作系统边界、隔离关系和社区反馈一次摊开。
 
 ---
 
@@ -10,7 +10,7 @@
 
 - **`sdk-minimal` 的“standalone bundle”**：指 [`docs/architecture.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.md#application-launch) 里不依赖 `dsh-base` 的精简 SDK Profile 模板，不是独立安装包。
 - **会话日志里的“standalone events”**：指 [`docs/subsystems/session.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/session.md) 中挂在对话轮次之外的独立事件记录。
-- **`plugin-market-generator` 与 Python wheel**：前者只是构建插件市场静态索引的工具；Python SDK 的运行包里面装的依然是同一个 `dsh` CLI 启动器。
+- **`desktop-publisher`、`plugin-market-generator` 与 Python wheel**：`desktop-publisher` 负责桌面端私有发布元数据、灰度与官网发布，`plugin-market-generator` 用于构建插件市场静态索引，都不是终端用户安装的第三套应用；Python SDK 的运行包里面装的依然是同一个 `dsh` CLI 启动器。
 
 真正面向用户分发、能“装成应用”的只有 **Desktop** 和 **CLI / Web（`@deepseek-ai/dsh`）**。两者并不是“桌面壳自己定一套版本号、内核另走一套”，而是遵循严格的**同版本整体发布**原则——[`apps/desktop/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.md#key-technical-decisions) 明确写明 Electron 壳与 `@deepseek-ai/dsh` 永远保持完全相同的版本号，哪怕桌面壳一行代码没改，内核升级就是一次完整的 Desktop 发版。
 
@@ -19,6 +19,7 @@
 1. **Desktop 把整套运行环境全包圆了**
    - **渲染与通信**：Electron 主进程加载打包好的 `dsh-app://app/` 前端资源，子进程以 `ELECTRON_RUN_AS_NODE=1` 拉起共享的 Profile 运行器（`desktop-host`），默认监听 `127.0.0.1` 的操作系统随机端口（因此绝不会跟本地 `dsh web` 的 `3080` 端口撞车）。HTTP 与 WebSocket 请求经过主进程认证后转发给该 Host，渲染层拿不到任何裸文件系统、Shell 或原始 Electron IPC 权限。
    - **自带离线工具链**：安装包内嵌独立的 Node.js、pnpm 以及预装好 `numpy`、`pandas`、`python-docx`、`python-pptx`、`openpyxl`、`Pillow` 等依赖库的 Python 环境。首次触发 `load_workspace_dependencies` 工具时，这套环境会直接离线解压到 `$DSH_HOME/dsh-runtimes/dsh-primary-runtime` 下供 Office 技能和工作区脚本使用，完全不要求用户电脑装过 Node 或 Python。
+   - **内置桌面操控与三类官方可选扩展**：在 `dsh-web-app`（Web 与 Desktop 共用）中，桌面操控（Computer Use / `ui-cua` via `cua.patch.yml`）在 macOS 与 Windows 上**默认开启**（`enabled: true`，并默认注册内置 `computer-use` 技能），不再属于需额外开启的可选包；其余官方扩展统一登记在 [`@deepseek-ai/dsh-official-bundles`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/util/official-bundles/src/bundles.ts) 中，分为 **19 个随安装包附带、默认关闭的可选 Bundle（`OPTIONAL_BUNDLES`）**、**2 个按需安装的官方子智能体 Bundle（`ON_DEMAND_BUNDLES`：`subagent-claude-code`、`subagent-codex`）** 以及 **7 个按需单独安装的官方连接器 Bundle（`CONNECTOR_BUNDLES`：`feishu`、`wecom`、`dingtalk`、`tencent-meeting`、`notion`、`tencent-docs`、`linear`）**。
    - **生命周期与更新闭环**：支持关闭窗口退驻后台（Windows 带系统托盘与首次隐藏提示，macOS 留驻 Dock）；按 `⌘Q` 或点退出前会向 Host 查询是否有运行中的智能体、排队消息或定时提醒并弹窗确认。后台按约 10 分钟（±20% 抖动，失败指数退避至 1 小时）轮询更新源；点重启安装前会先锁定新请求、排空在途任务，若停机或替换失败会自动恢复当前版本的 Host。
 2. **CLI / Web 轻量复用你本机的 Node 环境**
    - 通过 `npm install -g @deepseek-ai/dsh`（或 `pnpm add -g`）装进你当前的 Node 环境（如 nvm 目录）。

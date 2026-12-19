@@ -12,7 +12,7 @@
 
   <rect width="1200" height="560" rx="8" fill="#f8fafc"/>
   <text x="600" y="36" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">workflow 脚本的三种扇出形状</text>
-  <text x="600" y="58" text-anchor="middle" fill="#64748b">在 Worker 线程里用 JS 代码接管并发与聚合——无需预先声明静态 DAG 图</text>
+  <text x="600" y="58" text-anchor="middle" fill="#64748b">在沙箱化 PTC Node 子进程里用 JS 代码接管并发与聚合——无需预先声明静态 DAG 图</text>
 
   <!-- Left: parallel -->
   <rect x="40" y="80" width="360" height="410" rx="10" fill="#eff6ff" stroke="#bfdbfe"/>
@@ -98,8 +98,8 @@
   <text x="988" y="320" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">按发现动态追加下一批</text>
   <text x="988" y="336" text-anchor="middle" font-size="10" fill="#b45309">if / for / 重试均由代码掌控</text>
 
-  <path d="M888,323 C842,323 842,252 900,252" fill="none" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ar)"/>
-  <text x="824" y="292" font-size="10" fill="#b45309">按需迭代</text>
+  <path d="M888,323 C854,323 854,252 900,252" fill="none" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ar)"/>
+  <text x="812" y="292" font-size="10" fill="#b45309">按需迭代</text>
 
   <text x="824" y="382" fill="#475569" font-size="10.5">失败粒度：异常捕获与有界重试由脚本自行控制；</text>
   <text x="824" y="402" fill="#475569" font-size="10.5">共享单次运行 1000 child 与并发槽位配额。</text>

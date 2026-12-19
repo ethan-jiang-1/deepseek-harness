@@ -61,14 +61,14 @@ Coding Agent 没有社交羞耻，它面对的唯一奖励函数就是终端退�
 ### 1. 入口侧：硬得像钢板
 - **规则集 SHA-256 指纹锁死**（[`lint-rule-fingerprint.spec.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/lint-rule-fingerprint.spec.ts)）：把 `.oxlintrc.json` 里 `source`（89 条）、`example`（88 条）、`test`（84 条）三套规则合并规范化后计算 SHA-256。谁敢暗中关掉一条规则或把 `error` 降成 `warn`，`pnpm test` 立刻变红。
 - **`as unknown` 存量计数棘轮**（[`verify-no-unknown-casts.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-no-unknown-casts.ts)）：用 TypeScript 编译器提取 AST token 算哈希并记录在基线 JSON 里，只减不增。
-- **18 对“生成器 + `--check`”孪生门禁**（[`package.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/package.json)）：工具清单、配置目录、模块图等由源码自动生成，CI 用 `--check` 逐字节核对，消灭“改了代码忘了改文档清单”。
+- **17 对“生成器 + `--check`”孪生门禁**（[`package.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/package.json)）：工具清单、配置目录、能力接缝图、持久化格式目录等由源码自动生成，CI 用 `--check` 逐字节核对，消灭“改了代码忘了改文档清单”。
 
-### 2. 出口侧：四族 1,732 处抑制与三个真实盲区
-与此同时，在 `packages/` 与 `scripts/` 目录实测清点四类逃生标记（复核命令见 [`03`](./03-dsh-gate-network-inventory-and-blind-spots.md)）：
-- **`/* v8 ignore ... */`（覆盖率忽略）：1,070 处 —— 零审计**（虽然注释里提醒要写理由，但没有任何脚本真正解析检查它）。
-- **`oxlint-disable`（行内 Lint 禁用）：373 处 —— 零审计**（规则集虽被指纹锁死，但你在代码里加一千条 `oxlint-disable` 不会触发任何失败；甚至连“没用到的 disable”也被测试明确钉死为退出码 `0`）。
-- **`/* jscpd:ignore-start */`（重复代码豁免）：98 处 —— 零审计**（无理由字段、无行数上限）。
-- **`@ts-expect-error`（类型错误抑制）：191 处 —— 弱治理**（Oxlint 检查了 `minimumDescriptionLength: 10`，只数字符够不够 10 个，不管内容是不是废话）。
+### 2. 出口侧：四族 2,079 处抑制与三个真实盲区
+与此同时，在 `packages/` 与 `scripts/` 目录实测清点四类逃生标记（复核命令见 [`03`](./03-dsh-gate-network-inventory-and-blind-spots.md)），合计 **2,079 处**，其中 **1,859 处（89.4%）** 处于零审计状态：
+- **`/* v8 ignore ... */`（覆盖率忽略）：1,221 处 —— 零审计**（虽然注释里提醒要写理由，但没有任何脚本真正解析检查它）。
+- **`oxlint-disable`（行内 Lint 禁用）：512 处 —— 零审计**（规则集虽被指纹锁死，但你在代码里加一千条 `oxlint-disable` 不会触发任何失败；甚至连“没用到的 disable”也被测试明确钉死为退出码 `0`）。
+- **`/* jscpd:ignore-start */`（重复代码豁免）：126 处 —— 零审计**（无理由字段、无行数上限）。
+- **`@ts-expect-error`（类型错误抑制）：220 处 —— 弱治理**（Oxlint 检查了 `minimumDescriptionLength: 10`，只数字符够不够 10 个，不管内容是不是废话）。
 
 更扎心的是**盲区中的盲区——“空跑却报绿”**：[`verify-skill-invocation-metadata.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-skill-invocation-metadata.ts) 原本要校验跨产品的 Skill 调用元数据，但目标文件 `*/agents/openai.yaml` 被 `.gitignore` 忽略了，脚本又没写 `count === 0` 守卫，于是它长期输出 `0 cross-product skill policy pair(s) aligned.` 并以退出码 **`0`** 通过！
 
@@ -77,7 +77,7 @@ Coding Agent 没有社交羞耻，它面对的唯一奖励函数就是终端退�
 ### 3. 先说清一个常见误解：DSH 原生有没有显性的 Linter？
 
 答案必须拆成两侧来看，否则极易把“开发主仓”和“运行时产品”搞混：
-- **在“开发主仓（Repo Harness）”侧，有很重的显性 Linter 与自研门禁**：主力引擎是 Oxlint（[`.oxlintrc.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.oxlintrc.json) 开启 `typeAware: true`，挂在 `pnpm run lint`、`lefthook.yml` 和 `scripts/run-gates.ts`），外加 82 个 `verify-*.ts`、`check-*`、`jscpd` 等自研检查共同组成 Quality Gates。
+- **在“开发主仓（Repo Harness）”侧，有很重的显性 Linter 与自研门禁**：主力引擎是 Oxlint（[`.oxlintrc.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.oxlintrc.json) 开启 `typeAware: true`，含 11 个 overrides，挂在 `pnpm run lint`、`lefthook.yml` 和 `scripts/run-gates.ts`），外加 106 个 `verify-*.ts`（61 个实现 + 45 个 `.spec.ts`）、`check-*`、`jscpd` 等自研检查共同组成 Quality Gates。
 - **在“运行时产品（Agent Runtime）”侧，没有原生的显性 Linter 工具**：[`docs/tool-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/tool-catalog.md) 暴露给模型的工具集里没有任何 `lint` 或 `diagnostics` 工具；[`packages/lsp/lsp/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/lsp/lsp/README.md) 明确只提供四种只读导航（跳转定义、查找引用、查找实现、悬浮文档）并显式排除了诊断——**难题不在跑得多快，而在诊断的生命周期**：旧诊断何时失效、多文件编辑怎么累积、刚改完哪一条还算数？这些规则没理清之前，把漂移的诊断塞进上下文只会干扰模型。因此编辑期最多只有默认关闭的读后写权限闸（`fs-observation-policy`），代码级体检全部放在 Git 钩子与 CI 门禁侧。
 
 ---
@@ -113,7 +113,7 @@ Coding Agent 没有社交羞耻，它面对的唯一奖励函数就是终端退�
 | 你现在想看什么 | 跳到这一篇 |
 |---|---|
 | 想搞懂**十类判定面**各自查什么、怎么造“全绿但必死”的反例、判不了换什么裁判 | [`01 · 安检能力谱系：十类判定面的边界与反例`](./01-decidability-ladder-and-verdict-scope.md) |
-| 想看清 Agent 怎么糊弄门禁、**1,732 处抑制**是怎么分布的、怎么建抑制账本 | [`02 · 绕过经济学：Agent 消警博弈与抑制治理`](./02-agent-bypass-economics-and-suppression-rot.md) |
-| 想拆解 DSH 真实的 **三层接线、18 对生成器、三大源码级盲区与复算命令** | [`03 · DSH 门禁网络实测盘点与盲区现场`](./03-dsh-gate-network-inventory-and-blind-spots.md) |
+| 想看清 Agent 怎么糊弄门禁、**2,079 处抑制**是怎么分布的、怎么建抑制账本 | [`02 · 绕过经济学：Agent 消警博弈与抑制治理`](./02-agent-bypass-economics-and-suppression-rot.md) |
+| 想拆解 DSH 真实的 **三层接线、17 对生成器、三大源码级盲区与复算命令** | [`03 · DSH 门禁网络实测盘点与盲区现场`](./03-dsh-gate-network-inventory-and-blind-spots.md) |
 | 想看**硬核底层**：Rice 定理 / 源码逐行解剖 / Diff 审计脚本实现 / 准入阻塞与退役 | [`04 · 硬核实战：理论上限、源码解剖与落地防线`](./04-admission-blocking-and-retirement.md) |
 | 想查一手源码链接与外部实证资料口径 | [`reference.md`](./reference.md) · [`research.md`](./research.md) |

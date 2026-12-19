@@ -1,96 +1,102 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 660" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>Standard 模式：40 个工具 Schema 分组、三个隔离组与安全收口边界</title>
-  <desc>左列列出 Standard 模式在完整组装下由 e2e 测试逐项锁死的 40 个工具 Schema（八组）；中列展示三个 isolate 隔离组与默认满配上下文输入；右列说明刻意挡在门外的能力及 web_fetch 的闭环放行判据。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 690" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title>Standard 模式：冷启动 33 项工具分组、环境附加与按需披露全景</title>
+  <desc>左列列出 Standard 模式冷启动 33 项工具（关 CUA、含搜索；关搜索 32；默认 CUA +1 cua_run_code；Desktop 主运行时 +1 load_workspace_dependencies）及按需渐进披露工具；中列展示三个 isolate 隔离组与满配上下文输入；右列说明刻意收口能力与风险闭环准入判据。</desc>
 
-  <rect width="1240" height="660" rx="8" fill="#f8fafc"/>
-  <text x="620" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Standard 模式：40 个工具 Schema 全景、隔离组与安全收口判据</text>
-  <text x="620" y="56" text-anchor="middle" font-size="12.5" fill="#475569">工具清单由 shipped-composition.e2e.ts 与 web-agent-presets.e2e.ts 锁死（38 项 + glob/grep）；它是其余模式的基准契约。</text>
+  <rect width="1240" height="690" rx="8" fill="#f8fafc"/>
+  <text x="620" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Standard 模式：冷启动 33 项工具全景、隔离组与安全收口判据</text>
+  <text x="620" y="56" text-anchor="middle" font-size="12.5" fill="#475569">冷启动清单由 web-agent-presets.e2e.ts（31 + glob/grep）与 shipped-composition.e2e.ts（无搜索 30 + glob/grep）逐项锁死。</text>
 
-  <!-- 左列：40 个工具（8 组） -->
-  <rect x="36" y="78" width="380" height="492" rx="12" fill="#eff6ff" stroke="#93c5fd"/>
-  <text x="226" y="106" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1e40af">完整 Web 组装的 40 个工具（八组）</text>
+  <!-- 左列：冷启动 33 项 + 附加/按需 -->
+  <rect x="36" y="78" width="380" height="524" rx="12" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="226" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af">冷启动 33 项（关 CUA · 含搜索凭证）</text>
 
-  <rect x="56" y="122" width="340" height="72" rx="8" fill="#ffffff" stroke="#60a5fa"/>
-  <text x="74" y="144" font-weight="700" fill="#1e3a8a">1. 终端（1）+ 2. 文件与搜索（7）</text>
-  <text x="74" y="165" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#334155">bash/pwsh · read · read_image · edit · write</text>
-  <text x="74" y="183" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#475569">working_directory · glob · grep（内置 ripgrep）</text>
+  <rect x="56" y="120" width="340" height="68" rx="8" fill="#ffffff" stroke="#60a5fa"/>
+  <text x="72" y="141" font-weight="700" fill="#1e3a8a">1. 终端（1）+ 2. 文件与搜索（7）</text>
+  <text x="72" y="160" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#334155">bash/pwsh · read · read_image · edit · write</text>
+  <text x="72" y="177" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#475569">apply_patch（随 edit）· glob · grep（内置 rg）</text>
 
-  <rect x="56" y="204" width="340" height="72" rx="8" fill="#ffffff" stroke="#60a5fa"/>
-  <text x="74" y="226" font-weight="700" fill="#1e3a8a">3. 后台任务（3）+ 4. 定时调度（4）</text>
-  <text x="74" y="247" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#334155">job_list · job_output · job_kill</text>
-  <text x="74" y="265" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#475569">schedule_list · create · edit · view</text>
+  <rect x="56" y="196" width="340" height="66" rx="8" fill="#ffffff" stroke="#60a5fa"/>
+  <text x="72" y="217" font-weight="700" fill="#1e3a8a">3. 后台任务（3）+ 4. 定时调度（4）</text>
+  <text x="72" y="236" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#334155">job_list · job_output · job_kill</text>
+  <text x="72" y="253" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#475569">schedule_list · create · edit · view</text>
 
-  <rect x="56" y="286" width="340" height="72" rx="8" fill="#ffffff" stroke="#60a5fa"/>
-  <text x="74" y="308" font-weight="700" fill="#1e3a8a">5. 长任务推进（5）</text>
-  <text x="74" y="329" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#334155">create_goal · get_goal · update_goal</text>
-  <text x="74" y="347" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#475569">exit_plan_mode · todo_write</text>
+  <rect x="56" y="270" width="340" height="68" rx="8" fill="#ffffff" stroke="#60a5fa"/>
+  <text x="72" y="291" font-weight="700" fill="#1e3a8a">5. 长任务推进（4）+ 6. 委派与编排（7）</text>
+  <text x="72" y="310" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#334155">create/get/update_goal · todo_write</text>
+  <text x="72" y="327" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.6" fill="#475569">subagent×2 · list_agents/models · wait/send · workflow</text>
 
-  <rect x="56" y="368" width="340" height="76" rx="8" fill="#f0fdf4" stroke="#4ade80"/>
-  <text x="74" y="390" font-weight="700" fill="#166534">6. 子智能体委派、队伍与编排（11）</text>
-  <text x="74" y="411" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#14532d">subagent · fork · list_agents · list_models</text>
-  <text x="74" y="430" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#15803d">wait_agent · send_msg · workflow · team_task×</text>
+  <rect x="56" y="346" width="340" height="72" rx="8" fill="#ffffff" stroke="#60a5fa"/>
+  <text x="72" y="367" font-weight="700" fill="#1e3a8a">7. 联网（2）+ 8. 技能 / 探查 / 交付 / 管理（5）</text>
+  <text x="72" y="386" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#334155">web_fetch · web_search（凭证就绪时）</text>
+  <text x="72" y="404" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.4" fill="#334155">skill · cordis_inspect · present · ask_user · plugin_mgr</text>
 
-  <rect x="56" y="454" width="340" height="96" rx="8" fill="#ffffff" stroke="#60a5fa"/>
-  <text x="74" y="476" font-weight="700" fill="#1e3a8a">7. 联网（2）+ 8. 技能/办公/交付/管理（7）</text>
-  <text x="74" y="497" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#334155">web_search · web_fetch · office_*×3</text>
-  <text x="74" y="516" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#334155">skill · present · ask_user · plugin_mgr</text>
-  <text x="74" y="536" font-size="11" fill="#64748b">带 dsh-doc；plugin_manager 需 profileContext</text>
+  <rect x="56" y="426" width="340" height="76" rx="8" fill="#f0fdf4" stroke="#4ade80"/>
+  <text x="72" y="447" font-weight="700" fill="#166534">运行环境附加（常见 34 / 35 项）</text>
+  <text x="72" y="467" font-size="11" fill="#14532d">· macOS/Win 默认 ui-cua → +1 cua_run_code（34）</text>
+  <text x="72" y="487" font-size="11" fill="#15803d">· Desktop 主运行时 → +1 load_workspace_deps（35）</text>
+
+  <rect x="56" y="510" width="340" height="76" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <text x="72" y="531" font-weight="700" fill="#334155">按需渐进披露（不占冷启动列表）</text>
+  <text x="72" y="551" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#475569">exit_plan_mode · document_{render,convert,recalc}</text>
+  <text x="72" y="571" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#475569">team_task_{create,list,get,update} · MCP 资源工具</text>
 
   <!-- 中列：三个 isolate 隔离组 + 满配上下文 -->
-  <rect x="434" y="78" width="372" height="492" rx="12" fill="#fefce8" stroke="#fde047"/>
-  <text x="620" y="106" text-anchor="middle" font-size="14.5" font-weight="700" fill="#854d0e">三个 isolate 隔离组与满配提示词</text>
+  <rect x="434" y="78" width="372" height="524" rx="12" fill="#fefce8" stroke="#fde047"/>
+  <text x="620" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#854d0e">三个 isolate 隔离组与满配提示词</text>
 
-  <rect x="454" y="122" width="332" height="84" rx="8" fill="#ffffff" stroke="#fde047"/>
-  <text x="472" y="146" font-weight="700" fill="#854d0e">① planning（isolate: planMode）</text>
-  <text x="472" y="168" fill="#475569">把 /plan 只读探索纪律圈在当前预设内，</text>
-  <text x="472" y="188" fill="#475569">进出计划模式绝不污染同进程其他会话。</text>
+  <rect x="454" y="120" width="332" height="86" rx="8" fill="#ffffff" stroke="#fde047"/>
+  <text x="472" y="144" font-weight="700" fill="#854d0e">① planning（isolate: planMode）</text>
+  <text x="472" y="166" fill="#475569">把 /plan 只读探索纪律圈在当前预设内，</text>
+  <text x="472" y="186" fill="#475569">进出计划模式绝不污染同进程其他会话。</text>
 
-  <rect x="454" y="218" width="332" height="96" rx="8" fill="#ffffff" stroke="#fde047"/>
+  <rect x="454" y="218" width="332" height="98" rx="8" fill="#ffffff" stroke="#fde047"/>
   <text x="472" y="242" font-weight="700" fill="#854d0e">② compaction（isolate: compaction 等）</text>
   <text x="472" y="264" fill="#475569">独立托管自动压缩、/compact 命令与长输出</text>
   <text x="472" y="284" fill="#475569">裁剪器（单次超 8,192 字符时留头 4,096</text>
-  <text x="472" y="302" font-size="11" fill="#64748b">+ 尾 1,024 字符）。</text>
+  <text x="472" y="303" font-size="11" fill="#64748b">+ 尾 1,024 字符）。</text>
 
-  <rect x="454" y="326" width="332" height="88" rx="8" fill="#ffffff" stroke="#fde047"/>
-  <text x="472" y="350" font-weight="700" fill="#854d0e">③ delegation（isolate: workflowEngine）</text>
-  <text x="472" y="372" fill="#475569">让子智能体池与受沙箱约束的 workflow-ptc</text>
-  <text x="472" y="392" fill="#475569">脚本引擎在组内协同，跨预设彼此隐身。</text>
+  <rect x="454" y="328" width="332" height="90" rx="8" fill="#ffffff" stroke="#fde047"/>
+  <text x="472" y="352" font-weight="700" fill="#854d0e">③ delegation（isolate: workflowEngine）</text>
+  <text x="472" y="374" fill="#475569">让子智能体池与受沙箱约束的 workflow-ptc</text>
+  <text x="472" y="394" fill="#475569">脚本引擎在组内协同，跨预设彼此隐身。</text>
 
-  <rect x="454" y="426" width="332" height="124" rx="8" fill="#fffbeb" stroke="#facc15"/>
-  <text x="472" y="450" font-weight="700" fill="#854d0e">默认上下文输入（全开基线）</text>
-  <text x="472" y="474" fill="#713f12">· persona：注入 {{model}} 身份前缀</text>
-  <text x="472" y="496" fill="#713f12">· agent-instructions：读 AGENTS.md（≤64KB）</text>
-  <text x="472" y="518" fill="#713f12">· time-context 时间段与动态环境快照</text>
-  <text x="472" y="538" font-size="11" fill="#a16207">（Minimal 模式做减法时会将这三项全部剥离）</text>
+  <rect x="454" y="430" width="332" height="156" rx="8" fill="#fffbeb" stroke="#facc15"/>
+  <text x="472" y="454" font-weight="700" fill="#854d0e">默认上下文与技能输入（全开基线）</text>
+  <text x="472" y="478" fill="#713f12">· persona：注入 {{model}} 编码身份前缀</text>
+  <text x="472" y="500" fill="#713f12">· agent-instructions：读 AGENTS.md（≤64KB）</text>
+  <text x="472" y="522" fill="#713f12">· time-context 时间段与完整环境快照</text>
+  <text x="472" y="544" fill="#713f12">· 内置技能：dsh-doc + dsh-upgrade-plugin</text>
+  <text x="472" y="566" font-size="11" fill="#a16207">　（默认 CUA 另经 offerSkill: true 注 computer-use）</text>
 
-  <!-- 右列：刻意收起的高危能力 -->
-  <rect x="824" y="78" width="380" height="492" rx="12" fill="#fef2f2" stroke="#fca5a5"/>
-  <text x="1014" y="106" text-anchor="middle" font-size="14.5" font-weight="700" fill="#991b1b">刻意挡在默认门外的能力（安全判据）</text>
+  <!-- 右列：刻意收口能力与正向对照 -->
+  <rect x="824" y="78" width="380" height="524" rx="12" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="1014" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">刻意挡在默认门外的能力（安全判据）</text>
 
-  <rect x="844" y="122" width="340" height="104" rx="8" fill="#ffffff" stroke="#fca5a5"/>
-  <text x="862" y="146" font-weight="700" fill="#991b1b">✕ cordis_inspect_* · plugin_market</text>
-  <text x="862" y="168" fill="#7f1d1d">探查工具执行模型 JS 无沙箱约束；市场工具</text>
-  <text x="862" y="188" fill="#7f1d1d">默认写死 disabled: true，仅在 Creator 开放；</text>
-  <text x="862" y="208" font-size="11" fill="#991b1b">plugin_manager 经 danger 审批按条件开放。</text>
+  <rect x="844" y="120" width="340" height="106" rx="8" fill="#ffffff" stroke="#fca5a5"/>
+  <text x="862" y="144" font-weight="700" fill="#991b1b">✕ plugin_market（写死 disabled: true）</text>
+  <text x="862" y="166" fill="#7f1d1d">外部插件市场检索仅在 Creator 预设按条件开放</text>
+  <text x="862" y="186" fill="#7f1d1d">（且需另装可选市场扩展包）；而 plugin_manager</text>
+  <text x="862" y="206" font-size="11" fill="#991b1b">经 danger-full-access 单次审批保护后条件启用。</text>
 
-  <rect x="844" y="238" width="340" height="90" rx="8" fill="#ffffff" stroke="#fca5a5"/>
+  <rect x="844" y="238" width="340" height="96" rx="8" fill="#ffffff" stroke="#fca5a5"/>
   <text x="862" y="262" font-weight="700" fill="#991b1b">✕ mcp_* 外部服务工具</text>
   <text x="862" y="284" fill="#7f1d1d">外部 MCP Server 在 ctx.shell 之外独立</text>
   <text x="862" y="304" fill="#7f1d1d">拉起子进程，默认沙箱管不到，需用户显式挂载。</text>
 
-  <rect x="844" y="340" width="340" height="90" rx="8" fill="#ffffff" stroke="#fca5a5"/>
-  <text x="862" y="364" font-weight="700" fill="#991b1b">✕ ralph 无人值守自治循环</text>
-  <text x="862" y="386" fill="#7f1d1d">多轮无人监督运行且依赖子任务自报完成，</text>
-  <text x="862" y="406" fill="#7f1d1d">不进默认交互模式，按需安装 ralph-bundle。</text>
+  <rect x="844" y="346" width="340" height="96" rx="8" fill="#ffffff" stroke="#fca5a5"/>
+  <text x="862" y="370" font-weight="700" fill="#991b1b">✕ ralph 无人值守自治循环</text>
+  <text x="862" y="392" fill="#7f1d1d">多轮无人监督运行且依赖子任务自报完成，</text>
+  <text x="862" y="412" fill="#7f1d1d">不进默认交互模式，按需安装 ralph-bundle。</text>
 
-  <rect x="844" y="442" width="340" height="108" rx="8" fill="#f0fdf4" stroke="#86efac"/>
-  <text x="862" y="466" font-weight="700" fill="#166534">✓ 正向对照：为什么 web_fetch 默认上桌？</text>
-  <text x="862" y="488" fill="#14532d">宿主补齐“公网地址强制校验（防内网 SSRF）</text>
-  <text x="862" y="508" fill="#14532d">+ 一次性人工审批”后，模型自选 URL 的外发</text>
-  <text x="862" y="528" fill="#14532d">风险闭环受控，因此正式纳入默认工具集。</text>
+  <rect x="844" y="454" width="340" height="132" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="862" y="478" font-weight="700" fill="#166534">✓ 正向对照：web_fetch 与 cordis_inspect</text>
+  <text x="862" y="500" fill="#14532d">· web_fetch 补齐公网地址校验与一次性审批后</text>
+  <text x="862" y="520" fill="#14532d">　风险闭环受控，正式纳入默认工具集；</text>
+  <text x="862" y="542" fill="#14532d">· cordis_inspect 严格只读（不执行模型脚本、</text>
+  <text x="862" y="562" fill="#14532d">　不改配置），因此 Standard 与 Creator 共用。</text>
 
   <!-- 底部总结 -->
-  <rect x="36" y="588" width="1168" height="52" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
-  <text x="620" y="611" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">准入铁律：能不能进 Standard，不看功能炫不炫，只看默认沙箱与审批管道能不能把风险闭环关住</text>
-  <text x="620" y="630" text-anchor="middle" font-size="11.5" fill="#475569">日常编码甚至写临时脚本批量处理文件，直接用 Standard 就够；只有想省掉几十轮读取占用的上下文窗口时才需切 PTC。</text>
+  <rect x="36" y="618" width="1168" height="54" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="620" y="641" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">准入铁律：能不能进 Standard，不看功能炫不炫，只看默认沙箱与审批管道能不能把风险闭环关住</text>
+  <text x="620" y="661" text-anchor="middle" font-size="11.5" fill="#475569">日常编码甚至写临时脚本批量处理文件，直接用 Standard 就够；只有想省掉几十轮读取占用的上下文窗口时才需切 PTC。</text>
 </svg>

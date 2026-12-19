@@ -12,7 +12,7 @@
 
   <rect width="1180" height="650" rx="8" fill="#f8fafc"/>
   <text x="590" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">借鉴 DSH 的仓库治理：三条低成本支柱与分步接入路线</text>
-  <text x="590" y="62" text-anchor="middle" font-size="12.5" fill="#475569">普通项目无需照搬 Cordis 插件树与三百包结构；把地图、默认轨道与秒级门禁立起来即可拿走八成收益</text>
+  <text x="590" y="62" text-anchor="middle" font-size="12.5" fill="#475569">普通项目无需照搬 Cordis 插件树与数百包结构；把地图、默认轨道与秒级门禁立起来即可拿走八成收益</text>
 
   <!-- Left Column: Three Pitfalls -->
   <rect x="36" y="88" width="468" height="392" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>

@@ -83,5 +83,5 @@
   <text x="644" y="432" fill="#475569" font-size="10.5">子代理跑完同样只回传最终结论，不把中间工具记录倒回父会话。</text>
   <text x="644" y="462" fill="#b45309" font-size="10.5" font-weight="700">适合：重度依赖前几轮刚聊出的上下文细节、摘抄成本太高的子任务。</text>
 
-  <text x="600" y="534" text-anchor="middle" font-size="11" fill="#64748b">一句话：subagent 省输入 token 且干净隔离，subagent_fork 省背景转述；两者都异步返回 childId 并在完成时投递通知</text>
+  <text x="600" y="534" text-anchor="middle" font-size="11" fill="#64748b">一句话：subagent 省输入 token 且干净隔离，subagent_fork 省背景转述；两者都异步返回子代理名并在完成时投递通知</text>
 </svg>

@@ -69,7 +69,7 @@
 
   <rect x="444" y="346" width="272" height="60" rx="7" fill="#ffffff" stroke="#4ade80"/>
   <text x="580" y="370" text-anchor="middle" font-weight="700" fill="#166534">package.json · peerDependencies</text>
-  <text x="580" y="392" text-anchor="middle" fill="#15803d">自动生成 docs/module-graph.md</text>
+  <text x="580" y="392" text-anchor="middle" fill="#15803d">pnpm gen-module-graph 按需生成依赖图</text>
 
   <text x="580" y="442" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">边界提醒</text>
   <text x="580" y="464" text-anchor="middle" fill="#334155">同组相邻 ≠ 互相直接 import</text>

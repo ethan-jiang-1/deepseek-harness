@@ -39,8 +39,10 @@
 - **全局目录解析**：[`packages/util/home-paths/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/util/home-paths/README.md)（`$DSH_HOME` 与 `$DSH_AGENTS_HOME` / `~/.agents` 双根分工）
 - **会话与持久化日志**：
   - [`docs/subsystems/session.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/session.md) 与 [`docs/subsystems/persistence.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/persistence.md)
-  - [`packages/session/session-persistence-jsonl/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/session/session-persistence-jsonl/README.md)（追加式世代日志与 zstd 压缩布局）
-  - [`docs/subsystems/session-projection.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/session-projection.md)（`ctx.sessionProjections` 同步纯函数折叠与 `stateVersion`）
+  - [`packages/core/session-data/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/session-data/README.md)（`ctx.sessionData` 会话数据视图与 State Map）
+  - [`packages/session/session-persistence-jsonl/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/session/session-persistence-jsonl/README.md)（默认追加式世代日志与 zstd 压缩布局）
+  - [`packages/session/session-persistence-sqlite/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/session/session-persistence-sqlite/README.md)（位于 `packages/session/` 的可选 SQLite Segment 存储后端，`SCHEMA_VERSION = 3`，支持 SQL 查询与冷归档）
+  - [`docs/subsystems/session-projection.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/session-projection.md)（`ctx.sessionProjections` 异步 `register()`、同步纯函数 `apply`/`view` 两阶段折叠发布、stopped unit 隔离与 `stateVersion`）
   - [`docs/subsystems/session-query.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/session-query.md)（`ctx.sessionQuery` 只读浏览与搜索）
 - **非会话托管存储（`storage` / `storage-domain`）**：
   - [`docs/subsystems/storage.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/storage.md) 与 [`packages/storage/storage-domain/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/storage/storage-domain/README.md)

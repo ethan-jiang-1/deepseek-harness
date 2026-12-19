@@ -2,7 +2,7 @@
 
 刚翻开 `packages/` 时，很多人会有两个疑问：为什么不直接平铺成 `packages/foo`？为什么不按后端常见的 `services/ · tools/ · controllers/ · ui/` 分目录，反而把一个文件读写功能拆成七八个小包？
 
-答案其实很实在：**平铺三百多个包根本找不到北；按技术层分目录，每次改一项业务能力就得跨四个大文件夹来回跳。** DSH 选用 `packages/<group>/<pkg>/` 两层结构，第一层解决**“这块业务归谁管”**，第二层解决**“哪个环节能单独换掉而不牵连别人”**。
+答案其实很实在：**平铺 443 个包根本找不到北；按技术层分目录，每次改一项业务能力就得跨四个大文件夹来回跳。** DSH 选用 `packages/<group>/<pkg>/` 两层结构（56 个组、443 个包），第一层解决**“这块业务归谁管”**，第二层解决**“哪个环节能单独换掉而不牵连别人”**。
 
 ---
 
@@ -21,7 +21,7 @@
 | `packages/fs/fs-sandbox` | **Service Provider（实现方）** | 在本地 IO 之上套入工作区沙箱围栏与权限检查，对外依然提供同一个 `ctx.fs` |
 | `packages/ssh/fs-ssh` | **跨组 Provider（实现方）** | 通过共享的 `ctx.ssh` 连接读写远端机器文件——因为它跟 `subprocess-ssh`、`sandbox-ssh` 共用同一套 SSH 连接底座，维护归属放在 `packages/ssh/` |
 | `packages/fs/fs-observation-policy` | **Policy（策略守卫）** | 监听 `fs/*` 事件实现“未读先改报 `FS_NOT_OBSERVED`”和文件版本防覆盖校验，不污染工具代码 |
-| `packages/fs/tool-fs` | **Consumer（模型工具消费方）** | 向 `ctx.tools` 注册 `read`、`read_image`、`write`、`edit`，内部只调抽象的 `ctx.fs` |
+| `packages/fs/tool-fs` | **Consumer（模型工具消费方）** | 向 `ctx.tools` 注册 `read`、`read_image`、`write`、`edit`、`apply_patch`，内部只调抽象的 `ctx.fs` |
 | `packages/fs/tool-str-replace-editor` | **相邻 Consumer** | 另一套面向模型的编辑工具（`view / create / str_replace / insert`），同样只依赖 `ctx.fs` |
 | `packages/fs/tool-fs-search` | **相邻 Consumer（不乱扩接口）** | 提供 `glob` 和 `grep`，但它直接调 `ctx.subprocess` 跑打包好的 `ripgrep`，**不强迫所有 `ctx.fs` 实现方自己手写一套全文搜索** |
 | `packages/deliverables/tool-present` | **跨组 Consumer** | 把生成好的文件路径登记为本轮会话交付物，归属在专门管交付物的 `deliverables/` 组 |
@@ -73,7 +73,7 @@ packages/<group>/<pkg>/
 
 - **`packages/core/` vs `packages/session/` vs `packages/session-query/`**：
   - `core/` 是主干契约层（`scope` 作用域原语、内存活会话 `session`、提示词组装 `system-prompt`、工具管道 `tools`、`agent` 接口与默认驱动 `agent-loop`）。
-  - `core/session-store` 管内存里的追加日志（提供 `ctx.sessions`）与 `deriveMessages()` 消息历史投影（0.3.0 起 `core/session` 只是类型与纯函数库，`session-store` 是插件）；至于“怎么存盘”，交给了隔壁 `packages/session/`（由 `session-persistence-jsonl` 按不可变世代文件落盘，配齐 `v0→v1→v2→v3→v4` 相邻迁移包，外加增量状态投影 `ctx.sessionProjections`、标题生成与遥测）。而跨会话全文搜索需要建 SQLite FTS5 索引，消费者完全不同，所以又独立成 `packages/session-query/`（注意：非会话类的通用键值/表存储则在 `packages/storage/`，那里仍有 `storage-sqlite` 后端）。
+  - `core/session` 是纯类型与校验函数库（承载事件/头类型、类型守卫与纯辅助函数），`core/session-store` 是实际挂载的插件，提供 `ctx.sessions` 内存追加日志与 `deriveMessages()` 消息历史投影；至于“怎么存盘”，交给了隔壁 `packages/session/`（默认由 `session-persistence-jsonl` 按不可变世代文件落盘，配齐 `v0→v1→v2→v3→v4` 相邻迁移包，并可选 `session-persistence-sqlite`，外加增量状态投影 `ctx.sessionProjections`、标题生成与遥测）。而跨会话全文搜索需要建 SQLite FTS5 索引，消费者完全不同，所以又独立成 `packages/session-query/`（注意：非会话类的通用键值/表存储则在 `packages/storage/`，那里也有 `storage-sqlite` 后端）。
 - **Web 前后端的四组拍档（`host/` · `client/` · `api/` · `typert/`）**：
   DSH 没有搞一个笼统的 `frontend/` 和 `backend/`，而是把职责拆成四组：`host/` 管 Node 侧 HTTP 静态服务、原生目录选择器和本机打开应用；`client/` 管浏览器侧 Cordis 壳、连接、资源模型（`ctx.resources`）和几十个 `ui-*` 界面插件；`api/` 管前后端共用的网关与会话/工作区/设置等业务控制器；`typert/` 管跨端类型反射生成。客户端从服务端拿状态固定走两条路：**会话历史与流式输出走 `api/session-controller` 的 `follow` 流；其余宿主事件走 `api/remotes` 明确白名单化的 `API_REMOTE_FORWARDED_EVENTS`**。
 
@@ -81,13 +81,14 @@ packages/<group>/<pkg>/
 
 ## 三、别把“实验包”和“可选包”混为一谈
 
-`packages/` 下五十多个组全都按业务领域划分，**唯独 [`packages/experimental/`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/experimental/README.md#status) 是按成熟度划分的特区**。仓库在成熟度、默认开关和安装方式上分得很细，查包时对照下面这张表就不会迷糊：
+`packages/` 下 56 个组里有 55 个按业务领域划分，**唯独 [`packages/experimental/`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/experimental/README.md#status) 是按成熟度划分的特区**。仓库在成熟度、默认开关和安装方式上分得很细，查包时对照下面这张表就不会迷糊：
 
 | 维度 / 清单位置 | 它代表什么意思 | 典型例子 |
 |---|---|---|
 | **`packages/experimental/*`**（成熟度边界） | 整套公开能力仍在评估期，**不承诺长期产品兼容**（随时可能改接口或下线，但代码质量、安全、文档与测试门禁一点不松） | `hooks-claude-code`、`webhook`、`voice-input-bundle`、`inspector`、`worktree` 等 |
-| **`OPTIONAL_BUNDLES`**（[`official-bundles/src/bundles.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/util/official-bundles/src/bundles.ts)） | **随安装包一起出货、但默认关闭**的官方可选功能包，用户在 Web 插件管理页的 Official 栏点一下开关就能启用 | `session-search`、`terminal-bundle`、`cot-translation-bundle`、`auto-review`、`tool-worktree` 等 16 项 |
-| **`ON_DEMAND_BUNDLES`**（[`official-bundles/src/bundles.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/util/official-bundles/src/bundles.ts)） | 安装包体积大或带外部运行时，**默认不随主包预装、启用时按需下载安装**的官方 bundle | `subagent-claude-code`、`subagent-codex` |
+| **`OPTIONAL_BUNDLES`**（[`official-bundles/src/bundles.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/util/official-bundles/src/bundles.ts)） | **随安装包一起出货、但默认关闭**的官方可选功能包，用户在 Web 插件管理页点一下开关就能启用 | `timeline`、`session-search`、`terminal-bundle`、`cot-translation-bundle`、`auto-review`、`tool-worktree`、`client-ui-connectors`、`client-ui-exec-host` 等 19 项 |
+| **`ON_DEMAND_BUNDLES`**（[`official-bundles/src/bundles.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/util/official-bundles/src/bundles.ts)） | 安装包体积大或带外部运行时，**默认不随主包预装、启用时按需下载安装**的官方 bundle | `subagent-claude-code`、`subagent-codex` 共 2 项 |
+| **`CONNECTOR_BUNDLES`**（[`official-bundles/src/bundles.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/util/official-bundles/src/bundles.ts)） | 与 DSH 同版本发布但**默认不随主包携带、由用户按需单独安装**的官方第三方连接器 bundle，其元数据内嵌于 `OFFICIAL_CONNECTOR_CATALOG` | `feishu`、`wecom`、`dingtalk`、`tencent-meeting`、`notion`、`tencent-docs`、`linear` 共 7 项 |
 | **`PRODUCT_PACKAGE_POLICY`**（[`scripts/product-package-policy.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/product-package-policy.ts)） | **成熟度已转正（不在 `experimental/` 里）**，但因需要额外配置凭据/服务或属于 SDK/构建/测试底座而**不进默认运行树**的包 | `ssh/*`、`lsp/*`、`storage-sqlite`、`sdk/client`、`test-support/*` 等 |
 
 一句话分清：**`experimental` 讲的是“稳不稳定、保不保修”；`optional` 讲的是“默认开不开、要不要用户手动选”。** 门禁脚本强制检查每一个不在 `experimental/` 里的包：要么被默认产品树实际挂载，要么必须在 `product-package-policy.ts` 里写明正当角色，绝不允许仓库里躺着无人认领的僵尸包。
@@ -102,4 +103,4 @@ packages/<group>/<pkg>/
 - **`tsconfig.client.json`（Client 编译面）**：继承带 DOM 与 JSX 配置的 `tsconfig.base.client.json`，汇总 `packages/client/*`、`apps/web` 与前端测试。
 - **为什么绝不能合二为一？** 因为 Host 插件和 Client 插件都大量使用 TypeScript 的 `declare module '@deepseek-ai/cordis'` 往 `Context` 接口上挂载服务（甚至两边都有同名键，但一边是服务端控制器、另一边是浏览器代理对象）。一旦放进同一个 `ts.Program`，声明合并就会当场冲突报错。
 
-在这套规则下，普通包只登记进其中一个聚合面；而横跨前后端边界的 **31 个宿主/客户端双面桥接包**（如 `api/remotes`、`api/gateway`、`api/session-controller`、`api/workspace-controller`、`client/connection`、`session-query/session-log-export`、`deliverables/deliverable-file-references` 等）则把包根下的 `tsconfig.json` 做成纯引用空壳（solution-only），显式拆出 `tsconfig.host.json` 和 `tsconfig.client.json` 两份叶子配置，让两边各自只编译属于自己的那一面。构建时，总是先跑 Host 侧编译并用 Typert 生成前后端通信所需的 `/remote` 类型声明，随后 Client 侧包才能顺畅完成类型检查与打包。
+在这套规则下，普通包只登记进其中一个聚合面；而横跨前后端边界的 **52 个宿主/客户端双面桥接包**（如 `api/remotes`、`api/gateway`、`api/session-controller`、`api/workspace-controller`、`client/connection`、`session-query/session-log-export`、`deliverables/deliverable-file-references` 等）则把包根下的 `tsconfig.json` 做成纯引用空壳（solution-only），显式拆出 `tsconfig.host.json` 和 `tsconfig.client.json` 两份叶子配置，让两边各自只编译属于自己的那一面。构建时，总是先跑 Host 侧编译并用 Typert 生成前后端通信所需的 `/remote` 类型声明，随后 Client 侧包才能顺畅完成类型检查与打包。

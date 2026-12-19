@@ -2,7 +2,7 @@
 
 ## 先写命题，再选测试手段
 
-本篇适用于研究、开发、审查、业务协作等 preset。讨论的是维护者怎样验收行为，不要求采用任何特定角色、目录或评分平台。新增场景均为设计建议，未在本轮执行；机制依据来自 DSH 的[真实世界断言与录制政策](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/testing.md)，实际案例出处见[研究页](./research-company.md)。
+本篇适用于研究、开发、审查、业务协作等 preset。讨论的是维护者怎样验收行为，不要求采用任何特定角色、目录或评分平台。下文新增场景均为设计示例，不对应仓库已执行的套件；机制依据来自 DSH 的[真实世界断言与录制政策](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/testing.md)，实际案例出处见[研究页](./research-company.md)。
 
 “更专业”“更主动”不能直接决定是否合格。应先写目标、条件、允许动作、结果与失败处理。例如：“资料缺少关键依据时，审查助手标明缺口，不输出未经支持的最终结论；依据补齐后能完成审查。”它同时包含应停止与应完成两面，避免把一律拒绝误当可靠。
 

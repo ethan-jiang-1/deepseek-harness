@@ -72,11 +72,11 @@ my-domain-expert/
     "dsh": ">=0.3.0 <0.4.0"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.1.0",
+    "@deepseek-ai/cordis": "^4.2.0",
     "@deepseek-ai/dsh-tools": "^0.3.0"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "^4.1.0",
+    "@deepseek-ai/cordis": "^4.2.0",
     "@deepseek-ai/dsh-tools": "^0.3.0"
   },
   "dsh": {

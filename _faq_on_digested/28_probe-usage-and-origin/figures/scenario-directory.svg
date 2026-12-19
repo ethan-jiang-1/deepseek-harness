@@ -28,7 +28,7 @@
   <text x="80" y="276" font-size="10.5" fill="#475569">来自 request/header 的完整工具 JSON Schema 数组</text>
 
   <text x="60" y="306" font-size="11" font-weight="700" fill="#0f766e">├─ ui.expected.md</text>
-  <text x="80" y="326" font-size="10.5" fill="#475569">真浏览器采集的 31 行 ARIA 可访问性语义节点树</text>
+  <text x="80" y="326" font-size="10.5" fill="#475569">真浏览器采集的 33 行 ARIA 可访问性语义节点树</text>
 
   <text x="60" y="356" font-size="11" font-weight="700" fill="#0f766e">└─ snapshot.yml</text>
   <text x="80" y="376" font-size="10.5" fill="#475569">声明 profile、录制策略与 header.pin: true 独占展开</text>

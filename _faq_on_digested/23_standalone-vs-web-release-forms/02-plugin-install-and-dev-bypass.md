@@ -20,7 +20,7 @@
 |---|---|---|---|
 | 1 | 侧栏 **Plugins → Add plugin** | 用户点按钮 / 内置 pnpm | 支持填 npm 包名与版本、Git 仓库地址、本地 `.tgz` 或**宿主机绝对路径**；安装前先调 `inspect` 预检并自动探测 npm 官方源与 `npmmirror` 备用源；装完可直接点 **Enable now** |
 | 2 | **Discover**（开启实验组件 Custom plugin markets 后） | 用户点选索引条目 / 内置 pnpm | 官方不预置任何索引源，需自行添加符合格式的第三方市场 JSON URL，选中后走与第 1 条相同的安装流 |
-| 3 | **On-demand Official**（官方与实验按需列表） | 用户点开关或安装 / 内置 pnpm | 正式打包版自动拉取与当前 DSH 同版本的 `package@<version>`；源码开发态（`dev:desktop`）则自动改为 `link:<工作区包目录>` |
+| 3 | **官方可选与按需列表**（`OPTIONAL_BUNDLES` 19 项 / `ON_DEMAND_BUNDLES` 2 项 / `CONNECTOR_BUNDLES` 7 项） | 用户点开关或安装 / 内置 pnpm | 随安装附带的 19 个可选包可直接开关；按需官方子智能体（2 项）与连接器（7 项）在正式打包版自动拉取与当前 DSH 同版本的 `package@<version>`，源码开发态（`dev:desktop`）自动改为 `link:<工作区包目录>`（注：macOS/Windows 的桌面操控 `ui-cua` 已内置于 `dsh-web-app` 默认开启） |
 | 4 | **Creator 模式**（调用 `plugin_manager` 工具） | 模型发起（需用户审批或 `danger` 权限）/ 内置 pnpm | 让智能体在本地写完插件后直接安装启用，返回结果自带是否需要重启及原因 |
 | 5 | **Desktop 自带命令行**（`Manage dsh Command…` 安装后） | 终端敲 `dsh plugin --profile desktop add <spec>` / 内置 pnpm | **必须先启动过一次 Desktop 初始化目录，并在完全退出 Desktop 释放写锁后执行**；用 npm 全局装的 `dsh` 执行此命令会被直接拒绝 |
 | 6 | 手动编辑 `profiles/desktop/` 配置 | 开发者手改文件 | 运行期间 Electron 持有 Profile 写锁；适合排查或写入简单开关，开启 HMR 时保存即触发重载，否则重启生效 |

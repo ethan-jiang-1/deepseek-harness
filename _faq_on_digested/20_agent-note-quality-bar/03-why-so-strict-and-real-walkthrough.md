@@ -32,7 +32,7 @@
 - **Git 提交历史与 PR 描述（只写本次增量）**：这一回具体改了哪几个文件、为什么要发这笔变更、本地跑过了哪些验证命令？
 - **GitHub Issue（只写未来待办）**：哪些已知问题或后续演进还没做、归谁跟进？
 
-翻遍 `.agents/skills/` 你还会发现一个很有意思的现象：**仓库里有十几套 `dsh-*` 技能，唯独没有一套叫“怎么写 Agent Note”的技能。** 这不是漏写了，而是刻意把质量要求拆成了互不重叠的三层：
+翻遍 `.agents/skills/` 你还会发现一个很有意思的现象：**仓库里有 20 套 `dsh-*` 技能（共 23 个仓库技能），唯独没有一套叫“怎么写 Agent Note”的技能。** 这不是漏写了，而是刻意把质量要求拆成了互不重叠的三层：
 
 ![Agent Note 质量要求的三层治理分工](./figures/ownership-layers.svg)
 
@@ -95,10 +95,10 @@ with no approval events and checks the resulting file.
 ```
 
 3. **同提交完成取代互链与合同刷新**：
-   - **取代检查（Supersession Check）**：搜出旧沙箱主记录 `2026-07-06-sandbox.md`，确认属于**部分取代**，于是在同一个提交里同步修改了旧沙箱 Note 的中英三件套，双向写明新边界；
+   - **取代检查（Supersession Check）**：搜出当时活跃的旧沙箱主记录 `2026-07-06-sandbox.md`（现已封存于 [`archived/feature/2026-07-06-sandbox.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/feature/2026-07-06-sandbox.md)），确认属于**部分取代**，于是在同一个提交里同步修改了旧沙箱 Note 的中英三件套，双向写明新边界；
    - **刷新当前合同与测试证据**：同步更新 `sandbox` 与 `tool-bash` 两个包的双语 `README`，补齐 `escalation.spec.ts`、`tool-fs` / `tool-bash` 消费端单测，并录制 `snapshots/acp/fs-same-mode/` 无密钥快照；
    - **跑通门禁**：执行 `pnpm run verify-translation-pairing --write ...` 与 `pnpm run doc-sync` 一次全绿合入。
-4. **生命周期收尾**：半个月后，这项局部行为边界已由单测、快照和包文档彻底焊稳，不再需要留在活跃树指导后续设计，于是按五步归档法迁入 [`archived/feature/2026-09-16-sandbox-same-mode.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/feature/2026-09-16-sandbox-same-mode.md)，加上 `Archived: 2026-09-30` 永久封存。
+4. **生命周期收尾**：半个月后，这项局部行为边界及原沙箱主记录均已由单测、快照和包文档彻底焊稳，不再需要留在活跃树指导后续设计，于是按五步归档法一同迁入 [`archived/feature/2026-09-16-sandbox-same-mode.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/feature/2026-09-16-sandbox-same-mode.md) 与 [`archived/feature/2026-07-06-sandbox.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/feature/2026-07-06-sandbox.md)，加上 `Archived: 2026-09-30` 永久封存。
 
 ---
 

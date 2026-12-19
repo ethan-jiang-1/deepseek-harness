@@ -29,7 +29,7 @@ plugins:
       projectDir: .
 ```
 
-六个内置 profile 默认都不挂载这两个桥插件，必须显式启用。
+七个内置 CLI profile 模板（及 Electron 桌面端）默认都不挂载这两个桥插件，必须显式启用。
 
 ### 路线 B：直接写一个原生 Cordis 插件（原生扩展点）
 
@@ -43,9 +43,12 @@ export const name = 'guard-rm'
 export const inject = ['tools']
 
 export function apply(ctx: Context) {
-  // 1. 审批/拦截瀑布流：可返回 allow / deny / ask，委托下游必须调 next()
+  // 1. 审批/拦截瀑布流：可返回 allow / deny / ask / cancel，委托下游必须调 next()
   ctx.on('tools/pre-execute', async (exec, next) => {
-    if (exec.name === 'bash' && String(exec.args.command ?? '').includes('rm -rf /')) {
+    const args = typeof exec.arguments === 'object' && exec.arguments !== null
+      ? (exec.arguments as Record<string, unknown>)
+      : undefined
+    if (exec.name === 'bash' && String(args?.command ?? '').includes('rm -rf /')) {
       return { kind: 'deny', reason: 'Blocked destructive root removal.' }
     }
     return next()
@@ -53,7 +56,10 @@ export function apply(ctx: Context) {
 
   // 2. 单调硬护栏：只允许放行（undefined）或拒绝（reason），不受监听器注册顺序影响
   ctx.tools.guard((exec) => {
-    if (exec.name === 'write' && String(exec.args.path ?? '').endsWith('.env')) {
+    const args = typeof exec.arguments === 'object' && exec.arguments !== null
+      ? (exec.arguments as Record<string, unknown>)
+      : undefined
+    if (exec.name === 'write' && String(args?.path ?? '').endsWith('.env')) {
       return 'Writing .env directly is forbidden by policy.'
     }
   })
@@ -72,9 +78,9 @@ Claude Code 和 Codex 的钩子本质上是“在配置文件里挂外部进程�
 
 | 原生扩展点 | 对应 CC / Codex 事件 | 这一阶段能做什么（与不能做什么） |
 |---|---|---|
-| `agent/created` | `SessionStart` | 串行初始化生命周期通知（携带 `SessionStartSource`）；可通过 `agent.inject()` 注入初始上下文，但**不能阻止会话创建** |
+| `agent/created` | `SessionStart` | 串行初始化生命周期钩子（携带 `SessionStartSource`，按序 await 后才完成创建）；可通过 `agent.inject()` 注入初始上下文，无结构化 `reject` 决策（仅在监听器抛错时令创建失败） |
 | `agent/pre-step` | `UserPromptSubmit`（覆盖更广：每步前都触发，不止首条用户消息） | 瀑布流返回 `PreStepDecision`：`enter`（替换或追加本步进入模型的完整消息批）或 `reject`（直接拦下，不打开 step、不留模型可见消息） |
-| `tools/pre-execute` | `PreToolUse` | 瀑布流返回 `allow` / `deny`（带理由）/ `ask`（走审批 seam，fail-closed，仅单次放行） |
+| `tools/pre-execute` | `PreToolUse` | 瀑布流返回 `allow` / `deny`（带理由）/ `ask`（走审批 seam，fail-closed，仅单次放行）/ `cancel` |
 | `ctx.tools.guard()` | 两家均无直接对应 | **单调只拒（deny-only）**：任何 guard 返回拒绝理由即终止调用，后续监听器无法把已拒绝的操作“复活” |
 | `tools/execute` | 两家均无直接对应 | 包裹实际工具派发（适合做超时、重试、耗时统计），可派生子 `AbortSignal`，但不能删掉取消信号 |
 | `tools/post-execute` | `PostToolUse` | 可拦截结果并附带反馈、替换模型可见内容或结构化值、追加 `additionalContexts` |

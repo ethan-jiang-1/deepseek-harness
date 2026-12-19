@@ -34,7 +34,7 @@ DSH_HOME="$TMP_HOME" pnpm dsh --profile kanban-smoke --dump-config | grep -E "fa
 |---|---|---|
 | 用 `--from-default-profile web` 初始化自命名 Profile 并追加定制 Bundle | **原生支持** | 生成独立的 `profiles/<name>/package.json`，内置 `dsh-base` / `dsh-web-app` 从 DSH 底座解析，外部 Bundle 从该 Profile 的 `node_modules` 解析。 |
 | 重复对已有 Profile 传 `--from-default-profile` | **危险覆盖** | 实测会直接用模板覆盖掉该 Profile 已安装的外部 `dependencies`、`bundles` 列表及用户保存的 `cordis.patch.yml`！启动脚本必须先判目录是否存在。 |
-| 启动插件在后台幂等注册 Workspace 并创建绑定指定 Preset 的 Session | **原生支持** | 同路径重复调 `workspaceController.create` 幂等返回同一 `workspaceId`；接着调 `sessionController.create({ workspaceId, agentPreset })` 会自动把新会话挂入 `attachedSessionIds`。 |
+| 启动插件在后台幂等注册 Workspace 并创建绑定指定 Preset 的 Session | **原生支持** | 同路径重复调 `workspaceController.create` 幂等返回同一 `workspaceId`；接着调 `sessionController.create({ workspaceId, agentPreset })` 会自动把新会话挂入工作区名册 `sessionIds`。 |
 | 调 `session.create` 时同时传 `workspaceId` 和 `cwd` | **当场拒绝** | 直接报错 `gateway/bad-request`（`session.create accepts workspaceId or cwd, not both`）。两者只能二选一。 |
 | 后端创建了新 Session，指望已打开的浏览器自动切过去 | **不会自动切换** | 实测老客户端保持原有选中会话，全新客户端也只按自身空白会话逻辑挑选；必须由前端客户端扩展显式调用 `openSession(sessionId)`。 |
 | 在 `preset-standard` 上写局部 Patch 只往 `config.plugins` 追加一个工具 | **不支持（整块替换）** | 普通插件行的 `config` 不做内层数组合并；局部写 `config: { plugins: [...] }` 会把原行的 `id`、`name` 和其余默认工具全部冲掉。请插入独立的 `preset-<id>` 行。 |

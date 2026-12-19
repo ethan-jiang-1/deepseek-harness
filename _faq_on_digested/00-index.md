@@ -61,7 +61,7 @@ _faq_on_digested/
 |---|---|---|
 | 01 | [DSH 的目录为什么这样组织，第一次进仓应该怎么读？](./01_repository-organization/question.md) | [仓库全景导览：顶层六大职责分区、`apps/` 薄壳原则、`packages/<group>/<pkg>/` 二级拆包逻辑，以及静态目录 / 包依赖图 / 运行时三层插件树的对照读法](./01_repository-organization/answer.md) |
 | 02 | [DSH 有没有类似 Claude Code / Codex 的 hooks 机制？三家怎么比？](./02_hooks-vs-claude-code-codex/question.md) | [两层 Hooks 体系：原生强类型拦截扩展点（`agent/pre-step`、`tools/pre-execute`、`ctx.tools.guard()`）+ 复用存量 `hooks.json` 的实验兼容桥，附三家配置/控制力/审计横向对照与选型边界](./02_hooks-vs-claude-code-codex/answer.md) |
-| 03 | [五个内置模式（Standard / PTC / Minimal / Creator / Chat）各自特殊在哪？](./03_preset-modes-specialty/question.md) | [不改一行 Agent 主循环，靠五份声明式 `*.patch.yml` 在同进程 `scope` / `isolate` 中拼出五种模式：`standard`（`profileContext` 下 32 个工具 Schema）常规主力、`run_code` 代码聚合、极简裸测基线、`cordis` 自扩展工坊与 0.3.0 新增 `chat` 简洁聊天](./03_preset-modes-specialty/answer.md) |
+| 03 | [五个内置模式（Standard / Chat / PTC / Minimal / Creator）各自特殊在哪？](./03_preset-modes-specialty/question.md) | [不改一行 Agent 主循环，靠五份声明式 `*.patch.yml` 在同进程 `scope` / `isolate` 中拼出五种模式：`standard`（无 CUA 时 33 个、macOS/Windows 默认开 `ui-cua` 时 34 个、Desktop 35 个原生工具 Schema）常规主力、`chat` 简洁聊天（白名单收窄到 `web_search`/`web_fetch`）、`ptc`（`run_code` 代码聚合）、`minimal`（2 工具裸测基线）与 `cordis`（自扩展工坊）](./03_preset-modes-specialty/answer.md) |
 | 04 | [根入口文档：这张地图怎么画出来，跑起来又怎么被消费？](./04_root-entry-doc/question.md) | [静态建图与运行时消费闭环：`README` / `AGENTS` 人机分流、“一个事实一个家”分层、词数预算与五道门禁 + 运行时 `dsh-agent-instructions` 触达推入、工具按需拉取与压力压缩回收](./04_root-entry-doc/answer.md) |
 | 06 | [在 DSH 里改一处功能，从想法到合入主干会落成哪些文件？哪些是每次必交的？](./06_change-landing-path/question.md) | [交付落位全景：中间“原子三件套”（代码 + 当前状态文档 + 会报红的行为证据）每次必交，两头载体按需启用；附 7 文件 UI 小改与 Web capability seam 双案例对看及人机权限边界](./06_change-landing-path/answer.md) |
 | 07 | [外部项目想借鉴 DSH 让 coding agent 不糊涂、不乱发挥，该抄什么、别照搬什么？](./07_borrowing-dsh-harness-idea/question.md) | [跨项目可迁移骨架：外置可寻址地图、阻力最小的默认接线轨道、秒级非零退出的可执行检查；附中小业务仓 / 多模块仓裁剪对照表与 Day 1 → Month 1+ 分步落地路线](./07_borrowing-dsh-harness-idea/answer.md) |
@@ -71,17 +71,17 @@ _faq_on_digested/
 | 13 | [团队要开发一套“领域专家”DSH 插件，独立仓库应该怎么组织与日常联调？](./13_expert-plugin-repo-organization/question.md) | [领域专家插件仓组织：五个核心决策 × 四种仓库摆法对比（首选“单包起步 + `vendor/dsh` 子模块钉 tag”的方案 A），配套免发版热调试、双 `$DSH_HOME` 物理隔离与第 0 天命名防坑指南](./13_expert-plugin-repo-organization/answer.md) |
 | 20 | [Agent Note 到底什么时候才该写、为什么要把格式与归档卡得这么严？](./20_agent-note-quality-bar/question.md) | [Agent Note 实战标准：日常局部/UI 改动默认免写，唯有持久设计取舍才写；详解四段骨架、`Alternatives considered` 核心作用、同 PR 取代检查与 `archived/` 永久哈希封存规则](./20_agent-note-quality-bar/answer.md) |
 | 21 | [`snapshots/` 录制会话快照为什么主仓离不开？外部插件仓到底需不需要建？](./21_recorded-session-snapshots/question.md) | [录制会话快照指南：复盘 `postmortem 0001` 组装盲区与 `@deepseek-ai/dsh-llm-replay` 复用方法，给出四类仓库选型表、四步测试阶梯，以及警惕 `postmortem 0002`“快照替 bug 背书”的独立断言铁律](./21_recorded-session-snapshots/answer.md) |
-| 22 | [Spec 越堆越多、项目左晃右晃：上下文腐化与规格漂移，DSH 机理上防住了什么？](./22_spec-drift-and-context-rot/question.md) | [防腐化与防漂移三层防线：运行时会话投影与记账压缩、仓库“事实原地刷 / 决定不篡改 / 取代检查 / 归档移出搜索”治理、18 对生成目录门禁，并坦诚划出机器查不出的语义盲区](./22_spec-drift-and-context-rot/answer.md) |
+| 22 | [Spec 越堆越多、项目左晃右晃：上下文腐化与规格漂移，DSH 机理上防住了什么？](./22_spec-drift-and-context-rot/question.md) | [防腐化与防漂移三层防线：运行时会话投影与记账压缩、仓库“事实原地刷 / 决定不篡改 / 取代检查 / 归档移出搜索”治理、17 对生成目录门禁，并坦诚划出机器查不出的语义盲区](./22_spec-drift-and-context-rot/answer.md) |
 | 23 | [Desktop 桌面端与 CLI/Web 两份发布物各做到哪一步？插件怎么装，怎么搭隔离实验环境与升级 CLI？](./23_standalone-vs-web-release-forms/question.md) | [两份官方发布物对比：可执行与插件按 Profile 天然隔离、用户数据按 `$DSH_HOME` 默认共享；涵盖平台支持边界、6 种装插件入口、四层免发版覆盖、双根实验室隔离与全局 CLI 升级脚本](./23_standalone-vs-web-release-forms/answer.md) |
 | 24 | [写一个 DSH 插件或智能体，怎么才算能发布？只读定义与运行期数据各自该放哪？](./24_plugin-publishing-and-data/question.md) | [插件作者发布与数据指南：`dsh.bundle.patch` 唯一可启用交付物、六道安装运行检查与 `engines.dsh` 规则、随包只读 Preset/Skill 注册，以及会话日志 / `$DSH_HOME` 托管存储 / 工作区文件三块数据落点](./24_plugin-publishing-and-data/answer.md) |
-| 25 | [Workspace 到底是不是启动时的目录？为什么有的会话进了分组、有的掉进 Ungrouped？](./25_workspaces-and-conversations/question.md) | [Workspace 与侧栏归组真相：拆清进程 `cwd`、不可变 `SessionHeader.cwd`、可变 `ctx.workingDirectory` 与 `workspace.json` 登记簿四件事，讲透四道显式 `attach` 入组门与前端 `Ungrouped` 差集计算](./25_workspaces-and-conversations/answer.md) |
+| 25 | [Workspace 到底是不是启动时的目录？为什么有的会话进了分组、有的掉进 Ungrouped？](./25_workspaces-and-conversations/question.md) | [Workspace 与侧栏归组真相：拆清进程 `cwd`、不可变 `SessionHeader.cwd`、由主机 `ctx.workingDirectory.set()` 驱动且同步移动 `workspace-write` 沙箱/文件树/变更摘要的活动工作目录与 `workspace.json` 登记簿四件事，讲透四道显式 `attach` 入组门与前端 `Ungrouped` 差集计算](./25_workspaces-and-conversations/answer.md) |
 | 26 | [想基于 DSH 给团队交付一套定制工作台（如看板应用），哪些归属必须自己设计？](./26_harness-distribution/question.md) | [定制工作台与发行组装：以 Kanban Studio 为锚点过滤 90% 只需发单 Bundle 的场景，拆解入口封装、Profile 叠层、`$DSH_HOME` 隔离、设置优先级、首启绑定与升级回退六项归属及四层回读自检](./26_harness-distribution/answer.md) |
 | 27 | [Agent 跑到一半，该调 `subagent`、`workflow`、`PTC`、`goal` 还是 `agent-team`？运行时编排怎么选？](./27_runtime-orchestration-choice/question.md) | [运行时编排选型手册：先切开会话前环境装配与会话中模型选工具两层主体，再用一张全候选对比表走通五个实战岔口、正交叠用模式与异常/迁移排障](./27_runtime-orchestration-choice/answer.md) |
 | 28 | [常听人说“打个探针看一眼”，探针是 DSH 的内置机制，还是一套排障工作法？](./28_probe-usage-and-origin/question.md) | [探针实证工作法：厘清源码同名 `probe` 自检函数与围绕会话日志取证的工作法，结合 `system/message` / `request/header` 分离等细节拆解 4 个主仓真实探针实例与防自欺铁律](./28_probe-usage-and-origin/answer.md) |
 | 29 | [`keyless` 在 DSH 测试体系里到底按什么判据界定？它能证明什么、证不了什么？](./29_keyless-meaning-boundaries/question.md) | [`keyless` 唯一判据与边界：只看单次运行有没向真实模型服务商发请求（塞 `*-no-call` 假 Key、跑 `refresh` 写盘都算 `keyless`），解析 `record + replay` 如何破除组装盲区及五档测试证据上限](./29_keyless-meaning-boundaries/answer.md) |
 | 30 | [Schemastery 是什么，DSH 又怎样把相关质量做好？](./30_schemastery-basics/question.md) | [可执行配置声明：类型与运行时解析、Standard Schema、volatile 即时更新、设置与 JSON Schema 分工；附主仓真实装配/失败恢复/文档防漂移做法，以及对质量体系归纳的逐项核验](./30_schemastery-basics/answer.md) |
 | 31 | [怎样定义、配置和验证 Agent Preset，并在长期开发中维持高质量？](./31_preset-quality/question.md) | [以 DSH 原生机制维护 preset：真实组合、模型输入快照、固定模型流与真实工具回放、独立工作区验收、source/artifact 检查及开发迭代闭环；配 SVG 和原生 skill 开发走查，company-pack 作为补充案例](./31_preset-quality/answer.md) |
-| 32 | [质量门禁和 Linter 到底能证明什么？DSH 原生有没有内置 Linter，往 Agent 仓库加检查怎么才不会被绕过？](./32_quality-gates-limits-and-bypass/question.md) | [质量门禁的证明边界、绕过经济学与硬核防线：配 5 张图，先拆清「开发仓有 Oxlint + 门禁网、运行时产品无原生 Linter」，再讲透 `postmortem 0001`/`0002`「绿灯只管一道门」、三条 Agent 消警近道与 1,732 处抑制缺口、DSH 三层接线与 `0 aligned` 盲区，以及 Rice 定理、`run-gates.ts` / AST 棘轮源码解剖与 Diff 抑制审计方案](./32_quality-gates-limits-and-bypass/answer.md) |
+| 32 | [质量门禁和 Linter 到底能证明什么？DSH 原生有没有内置 Linter，往 Agent 仓库加检查怎么才不会被绕过？](./32_quality-gates-limits-and-bypass/question.md) | [质量门禁的证明边界、绕过经济学与硬核防线：配 5 张图，先拆清「开发仓有 Oxlint + 门禁网、运行时产品无原生 Linter」，再讲透 `postmortem 0001`/`0002`「绿灯只管一道门」、三条 Agent 消警近道与 2,079 处抑制缺口（1,859 处零审计）、DSH 三层接线与 `0 aligned` 盲区，以及 Rice 定理、`run-gates.ts` / AST 棘轮源码解剖与 Diff 抑制审计方案](./32_quality-gates-limits-and-bypass/answer.md) |
 
 ### 历史编号演进说明
 
@@ -113,11 +113,11 @@ node _faq_on_digested/verify.mjs
 ```
 
 该脚本自动检查：
-- 严格 UTF-8 编码、LF 换行符与文件末尾**恰好一个**换行符；
-- 所有相对路径、图片引用与 Markdown `#anchor` 锚点可解析；
-- 禁止链接 `_digested/`，并校验指向 `deepseek-ai/deepseek-harness` 的 URL 符合 `master` 或不可变事件规范；
-- 拦截 `.md` 与 `.svg` 图表中的已退役自造术语；
+- 严格 UTF-8 编码、LF 换行符、文件末尾**恰好一个**换行符与 SVG 基础 XML 合法性；
+- 所有相对路径、图片引用与 Markdown `#anchor` 锚点可解析；在仓库内运行时同步核验指向 `deepseek-ai/deepseek-harness` `blob/master/` 与 `tree/master/` 的路径、文件/目录形态、标题锚点与行号范围；
+- 禁止引用 `_digested/`（含内联反引号）、禁止上游 `master` 链接指向本地研究语料目录、禁止在研究页外留本机绝对路径，并核验 4 份 `CORPUS-CHARTER.md` 字节一致；
+- 拦截 `.md` 与 `.svg` 图表中的已退役术语、过时 0.3.0 符号与版本增量旁白；
 - **注册双射**：磁盘上的每个专题目录在 `00-index.md` 的「已有问题」表里恰好登记一次，每条登记都指向存在且带 `question.md` / `answer.md` 的目录；反向也不允许登记了却没有目录；
-- **基线唯一**：每个专题在 `00-baseline.md` 的「各篇核验状态」表里恰好一行；当前基线 tag 只许出现在 `00-baseline.md`（`CORPUS-CHARTER.md` 的反例除外），正文复制一份即失败；
+- **基线唯一与状态诚实**：每个专题在 `00-baseline.md` 的「各篇核验状态」表里恰好一行，且 `status = reverified` 时 `verifiedAt` 必须等于当前 `baseline`；当前基线 tag 只许出现在 `00-baseline.md`（`CORPUS-CHARTER.md` 的反例除外），正文复制一份即失败；
 - **孤儿页**：专题目录内的每一页都必须被语料内另一个文件链接到；
 - **表格列数**：每行单元格数必须与表头一致（跳过代码围栏，`\|` 视为内容）。

@@ -30,7 +30,7 @@
 排查后的处理动作只有两种：
 
 - **完全取代（Full Supersession）**：旧决定的机制与理由已被新篇完全覆盖或推翻，在同一 PR 里按 [`dsh-archive-agent-notes`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-archive-agent-notes/SKILL.md) 流程将旧三件套封存进 `archived/`（或按上节完全合并规则清理），并把活跃文档里的入站链接改指新篇。
-- **部分取代（Partial Supersession）**：旧决定的主体仍然有效，新篇只改了其中一条分支（例如 `2026-09-16-sandbox-same-mode` 只放宽了 `2026-07-06-sandbox` 里重复同级模式的拦截，而沙箱隔离与逐次提权审批依然有效），此时两篇都留在活跃树，互相加上明确链接并同步修准各自陈述的当前事实。
+- **部分取代（Partial Supersession）**：旧决定的主体仍然有效，新篇只改了其中一条分支（例如历史案例 [`archived/feature/2026-09-16-sandbox-same-mode.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/feature/2026-09-16-sandbox-same-mode.md) 在活跃期只放宽了 [`archived/feature/2026-07-06-sandbox.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/feature/2026-07-06-sandbox.md) 里重复同级模式的拦截，而沙箱隔离与逐次提权审批依然有效），此时两篇都留在活跃树，互相加上明确链接并同步修准各自陈述的当前事实。
 
 ---
 

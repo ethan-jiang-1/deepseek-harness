@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1180" height="780" viewBox="0 0 1180 780" role="img" aria-labelledby="title desc">
   <title id="title">Agent 绕过经济学：决策分岔与 DSH 入口/出口不对称实测</title>
-  <desc id="desc">展示 Coding Agent 面对红灯时如何在认真修根因与三条低成本绕过路径之间做代价选择，并在下方以实测数据对比 DSH 守住的入口侧与敞开的 1,732 处出口标记。</desc>
+  <desc id="desc">展示 Coding Agent 面对红灯时如何在认真修根因与三条低成本绕过路径之间做代价选择，并在下方以实测数据对比 DSH 守住的入口侧与敞开的 2,079 处出口标记。</desc>
   <defs>
     <marker id="arrowS" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
       <path d="M0,0 L9,3.5 L0,7 Z" fill="#64748b"/>
@@ -74,7 +74,7 @@
 
     <rect x="64" y="504" width="382" height="50" rx="8" fill="#ffffff" stroke="#a7f3d0"/>
     <text x="80" y="525" font-size="13" font-weight="700" fill="#0f172a">规则集 SHA-256 指纹</text>
-    <text x="80" y="544" font-size="11.5" fill="#475569">source(89)/example(88)/test(84) 改一条选项就红</text>
+    <text x="80" y="544" font-size="11.5" fill="#475569">11 overrides · source(89)/example(88)/test(84)</text>
 
     <rect x="64" y="564" width="382" height="50" rx="8" fill="#ffffff" stroke="#a7f3d0"/>
     <text x="80" y="585" font-size="13" font-weight="700" fill="#0f172a">as unknown AST 计数棘轮</text>
@@ -86,27 +86,27 @@
 
     <!-- Right box: Exit Open -->
     <rect x="494" y="454" width="646" height="236" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
-    <text x="518" y="486" font-size="15.5" font-weight="700" fill="#9f1239">出口侧：合计 1,732 处抑制标记（1,541 处完全无审计）</text>
+    <text x="518" y="486" font-size="15.5" font-weight="700" fill="#9f1239">出口侧：合计 2,079 处抑制标记（1,859 处零审计，占 89.4%）</text>
 
     <!-- Bars -->
     <text x="518" y="528" font-size="12.5" font-weight="700" fill="#334155">v8 ignore 覆盖率忽略</text>
-    <rect x="690" y="512" width="320" height="22" rx="4" fill="#dc2626"/>
-    <text x="1020" y="528" font-size="12.5" font-weight="700" fill="#991b1b">1,070 处 · 零审计</text>
+    <rect x="690" y="512" width="300" height="22" rx="4" fill="#dc2626"/>
+    <text x="1000" y="528" font-size="12.5" font-weight="700" fill="#991b1b">1,221 处 · 零审计</text>
     <text x="518" y="544" font-size="11" fill="#64748b">仅注释里说要写理由，无任何脚本检查</text>
 
     <text x="518" y="574" font-size="12.5" font-weight="700" fill="#334155">oxlint-disable 行内禁用</text>
-    <rect x="690" y="558" width="112" height="22" rx="4" fill="#dc2626"/>
-    <text x="812" y="574" font-size="12.5" font-weight="700" fill="#991b1b">373 处 · 零审计</text>
+    <rect x="690" y="558" width="126" height="22" rx="4" fill="#dc2626"/>
+    <text x="826" y="574" font-size="12.5" font-weight="700" fill="#991b1b">512 处 · 零审计</text>
     <text x="518" y="590" font-size="11" fill="#64748b">连「未使用禁用」都被 spec 钉死为退出码 0</text>
 
     <text x="518" y="620" font-size="12.5" font-weight="700" fill="#334155">@ts-expect-error 抑制</text>
-    <rect x="690" y="604" width="58" height="22" rx="4" fill="#d97706"/>
-    <text x="758" y="620" font-size="12.5" font-weight="700" fill="#b45309">191 处 · 弱治理</text>
+    <rect x="690" y="604" width="54" height="22" rx="4" fill="#d97706"/>
+    <text x="754" y="620" font-size="12.5" font-weight="700" fill="#b45309">220 处 · 弱治理</text>
     <text x="518" y="636" font-size="11" fill="#64748b">只检 10 字符长度，写 10 个空格或废话照过</text>
 
     <text x="518" y="666" font-size="12.5" font-weight="700" fill="#334155">jscpd:ignore 克隆豁免</text>
-    <rect x="690" y="650" width="30" height="22" rx="4" fill="#dc2626"/>
-    <text x="730" y="666" font-size="12.5" font-weight="700" fill="#991b1b">98 处 · 零审计</text>
+    <rect x="690" y="650" width="31" height="22" rx="4" fill="#dc2626"/>
+    <text x="731" y="666" font-size="12.5" font-weight="700" fill="#991b1b">126 处 · 零审计</text>
     <text x="518" y="682" font-size="11" fill="#64748b">无理由字段、无区间行数上限</text>
 
     <!-- Bottom Insight -->

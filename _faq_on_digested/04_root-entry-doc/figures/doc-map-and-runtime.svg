@@ -26,13 +26,13 @@
 
   <!-- L1 -->
   <rect x="58" y="170" width="504" height="56" rx="7" fill="#ffffff" stroke="#60a5fa"/>
-  <text x="76" y="193" font-weight="700" fill="#1e40af">L1 常驻路由内核 · 根 AGENTS.md（≤ 2,080 词）</text>
+  <text x="76" y="193" font-weight="700" fill="#1e40af">L1 常驻路由内核 · 根 AGENTS.md（≤ 2,000 词）</text>
   <text x="76" y="213" font-size="11.5" fill="#475569">顶层目录表 · 常用命令 · 1–3 行工程铁律 + 外跳链接（拒写长篇教程与摘要）</text>
 
   <!-- L2 -->
   <rect x="58" y="234" width="504" height="56" rx="7" fill="#ffffff" stroke="#60a5fa"/>
   <text x="76" y="257" font-weight="700" fill="#1e40af">L2 区域入口与子树规矩 · architecture.md + 子树 AGENTS.md</text>
-  <text x="76" y="277" font-size="11.5" fill="#475569">architecture.md（≤ 2,410 词）总图 · packages/**/AGENTS.md（≤ 600–810 词）</text>
+  <text x="76" y="277" font-size="11.5" fill="#475569">architecture.md（≤ 2,410 词）总图 · packages/AGENTS.md（≤ 750 词）等子树规矩</text>
 
   <!-- L3 -->
   <rect x="58" y="298" width="504" height="56" rx="7" fill="#ffffff" stroke="#93c5fd"/>
@@ -41,8 +41,8 @@
 
   <!-- L4 -->
   <rect x="58" y="362" width="504" height="56" rx="7" fill="#ffffff" stroke="#93c5fd"/>
-  <text x="76" y="385" font-weight="700" fill="#1e3a8a">L4 自动生成穷举目录 · docs/*-catalog.md · module-graph</text>
-  <text x="76" y="405" font-size="11.5" fill="#475569">工具表、Config 表、事件生产/消费、持久化清单（源码自动提取，严禁手改）</text>
+  <text x="76" y="385" font-weight="700" fill="#1e3a8a">L4 自动生成穷举目录 · docs/*-catalog.md · gen-doc-graphs</text>
+  <text x="76" y="405" font-size="11.5" fill="#475569">工具表、Config 表、持久化目录、能力接缝图与按需事件/组合图（严禁手改）</text>
 
   <!-- L5 -->
   <rect x="58" y="426" width="504" height="56" rx="7" fill="#ffffff" stroke="#93c5fd"/>
@@ -71,9 +71,9 @@
   <!-- 1. Push -->
   <rect x="678" y="122" width="504" height="144" rx="9" fill="#ffffff" stroke="#60a5fa"/>
   <text x="700" y="148" font-size="13.5" font-weight="700" fill="#1e40af">① 推入（Push）· dsh-agent-instructions</text>
-  <text x="700" y="174" fill="#334155">· 首步基线：首个 agent/pre-step 自动注入 $DSH_HOME + 根 AGENTS.md</text>
+  <text x="700" y="174" fill="#334155">· 首步基线：首个 agent/pre-step 注入用户全局链 + 项目根至 cwd 指令链</text>
   <text x="700" y="196" fill="#334155">· 触达追补：模型用 read / write / edit 碰到深层目录后追补子目录 AGENTS.md</text>
-  <text x="700" y="218" fill="#475569">· 容量硬顶：必填 maxBytes 预算，超限优先保留最具体深层目录规则</text>
+  <text x="700" y="218" fill="#475569">· 容量硬顶：必填 maxBytes 分链封顶，链内超限优先保留最具体深层目录规则</text>
   <text x="700" y="240" font-size="11" fill="#64748b">· 缓存友好：同内容 CLAUDE.md 自动去重；恢复会话直接复用前缀，不跑后台文件监听</text>
 
   <line x1="930" y1="266" x2="930" y2="286" stroke="#16a34a" stroke-width="1.8" marker-end="url(#arrowGreen)"/>

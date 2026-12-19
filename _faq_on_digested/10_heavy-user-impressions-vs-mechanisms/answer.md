@@ -29,7 +29,7 @@
 ### 2. 体感二：声明式组装与 Creator 自扩展，让“边用边改”没有门槛
 
 - **先校对现状（很多早期痛点现已开箱即用）**：三层多路并行、代码 Diff 与 Markdown 渲染、轮末变更审查与显式 `present` 交付卡（[`ui-deliverables`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/ui-deliverables/README.md)）、右侧停靠栏（[`ui-sidebar-right`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/ui-sidebar-right/README.md)），乃至右栏内的 **Word / PPT（本地转 PDF）、Excel（浏览器表格引擎）、PDF、图片与沙箱 HTML 预览**（[`ui-sidebar-documentpreview`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/ui-sidebar-documentpreview/README.md) 配合 [`skill-office`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-office/README.md)）如今均已正式内置。
-- **为什么重度用户依然爱自己改**：DSH 把同款扩展能力全摆在了明面上——零代码写 `.agents/skills/` 固化工作流套路、写两行 `cordis.patch.yml` 开关内置面板（如打开 Web 右栏浏览器），直到切进 **Creator 模式**（`cordis` preset：用只读 `cordis_inspect_*` 查清宿主服务与前端实况槽位，配内置开发技能写包，再经审批门控的 [`plugin_manager`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/plugin-manager/README.md) 安装并通过 HMR 热生效；早期的纯内存试验工具 `cordis_define` / `cordis_run` 已退回底层程序化 runner）。
+- **为什么重度用户依然爱自己改**：DSH 把同款扩展能力全摆在了明面上——零代码写 `.agents/skills/` 固化工作流套路、写两行 `cordis.patch.yml` 开关内置面板（如打开 Web 右栏浏览器），直到切进 **Creator 模式**（`cordis` preset：用只读 `cordis_inspect` 查清宿主服务、配置 Schema 与前端实况槽位，配内置开发技能写包，再经审批门控的 [`plugin_manager`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/plugin-manager/README.md) 安装并通过 HMR 热生效）。
 
 ### 3. 体感三：原生多模态附件流与真实环境反馈，替代纯文本空想推理
 

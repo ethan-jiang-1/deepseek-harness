@@ -13,7 +13,7 @@
 | 常见痛点 | 烂在哪一层 | DSH 靠什么接住 |
 |---|---|---|
 | **上下文腐化** | 单次会话的模型可见消息面（`surface`） | 只追加日志 + 纯函数投影；`compaction` 只遮蔽不删底账，重写摘要时主动淘汰过期结论；`goal/plan` 状态外置 |
-| **规格漂移** | 仓库里的文档、清单与粘贴代码 | 一个事实一个家、`docs/` 只写现在；18 对目录生成器配 `--check` 门禁（加 `verify-persistence-changes --check`）、死链与类型块等价校验 |
+| **规格漂移** | 仓库里的文档、清单与粘贴代码 | 一个事实一个家、`docs/` 只写现在；17 对 `gen-*/verify-*` 新鲜度门禁（全仓 20 个 `gen-*`，另加独立门禁 `verify-persistence-changes --check`）、死链与类型块等价校验 |
 | **方向反复** | 架构决策的版本化方式 | 事实原地刷新，**决定绝不原地篡改**；每写新 Note 同 PR 强制做取代检查（Supersession Check） |
 | **存量堆积** | 规则与历史记录的总体积 | 局部修改默认免写 Note；常驻文档设词数红线；老记录哈希封存进 `archived/` 并移出默认全文检索 |
 
@@ -57,8 +57,8 @@
 
 光靠文档倡议一定会烂，DSH 把能机械核对的规则全写成了非零退出的检查（详见 [`03-gates-limits-and-borrowing.md`](./03-gates-limits-and-borrowing.md)）：
 
-- **能算出来的清单绝不手抄**：工具、配置、Cordis 服务、持久化格式、Session 格式、CLI 帮助、工作流宿主页、第三方声明与官方 Bundle 等 **18 对生成器 + 校验脚手架**（另加 1 个单独的 `verify-persistence-changes --check` 与 1 个纯生成器）全部由源码提取——改了源码忘刷新目录，或者手改生成文件，门禁直接报红。
-- **`pnpm run doc-sync` 守住结构与容量**：集中拦截本地 Markdown 死链、TS 注释里失效的文档路径、文档代码块里粘贴过期的 TS 类型（`verify-type-equiv`）、常驻入口文档超字数预算（如根 `AGENTS.md` 硬上限 2080 词）、`implemented/` Note 残留未来时标题，以及篡改 `archived/` 封存文件。
+- **能算出来的清单绝不手抄**：工具、配置、Cordis 服务与接缝图、持久化格式、Session 格式、CLI 帮助、工作流宿主页、第三方声明与官方 Bundle 等 **17 对 `gen-*/verify-*` 生成与校验脚手架**（连同 3 个按需执行的无 `--check` 生成脚本 `gen-module-graph`、`gen-dependency-catalog`、`gen-translation-brief`，全仓共 20 个 `gen-*`；另加 1 个独立门禁 `verify-persistence-changes --check`）全部由源码提取——改了源码忘刷新目录，或者手改生成文件，门禁直接报红。
+- **`pnpm run doc-sync` 守住结构与容量**：集中拦截本地 Markdown 死链、TS 注释里失效的文档路径、文档代码块里粘贴过期的 TS 类型（`verify-type-equiv`）、常驻入口文档超字数预算（如根 `AGENTS.md` 硬上限 2,000 词）、`implemented/` Note 残留未来时标题，以及篡改 `archived/` 封存文件。
 - **行为与数据世代只增不抹**：模型或界面可见行为变化必须同步更新无密钥录制快照（[`snapshots/`](https://github.com/deepseek-ai/deepseek-harness/blob/master/snapshots/AGENTS.md)）；持久化格式变更只追加新世代并强制登记 `docs/persistence-changes/` 确认记录。
 
 ---
@@ -71,8 +71,8 @@
    门禁能查死链、查哈希、查生成物新不新，但**没有任何脚本能判断“A 文档第 3 段和 B Note 的文字是不是在唱反调”**。就连双语配对门禁（[`docs/i18n/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/i18n/README.md)）也直白写明：只查哈希和段落骨架，审不了两边意思对不对。
 2. **“忘了同步改散文”与“压根没建升级指南”查不出**
    改了代码逻辑但没碰类型签名时，忘了改包 `README` 的文字说明门禁不会报警；破坏性变更要求立刻写升级指南，但 `verify-upgrade-guides` 只检查**已存在**指南的格式——如果你压根没建那个目录，脚本直接绿灯放行。
-3. **散文里的手写数字照样会漂移**
-   哪怕在专门立规矩的 `docs/AGENTS.md` 里，正文手写的预算目标（如 `architecture.md ≤ 2,400`、`testing.md 1,300`）与机器真正执行的 [`doc-budgets.manifest.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/doc-budgets.manifest.json) 上限（`2410`、`1350`）之间留有余量差，也没有门禁去核对这两组数。
+3. **自由散文里的手写数字依然没有自动校验**
+   虽然仓库已经把常驻文档的词数目标与硬上限统一收口到唯一清单 [`scripts/doc-budgets.manifest.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/doc-budgets.manifest.json)（[`docs/AGENTS.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/AGENTS.md) 正文不再手抄具体数值），但只要指南、包 `README` 或分析散文里手工引用了未纳入生成器或清单的阈值、计数与默认行为，代码变动后依然存在静默脱节风险。
 4. **没落盘的口头转向谁也救不了，运行时也没有语义裁判**
    只在聊天里说一句“换个方向”却没改 `goal` 也没写进仓库，压缩一过照样淡化；运行时 `goal` 驱动器也明确声明没有独立的跑偏评估器（`No independent evaluator`），方向对不对最终仍靠人拍板。
 
@@ -84,7 +84,7 @@
 |---|---|
 | 会话日志投影、`compaction` 记账遮蔽、`goal / plan / todo` 差异、按需加载与运行时有损边界 | [`01-runtime-context-hygiene.md`](./01-runtime-context-hygiene.md) |
 | 文档防烂铁律、Note 取代检查与冻结归档机制，以及 6 个真实架构掉头（Git 可查）怎么记账 | [`02-repo-governance-and-pivots.md`](./02-repo-governance-and-pivots.md) |
-| 18 对生成器与 `doc-sync` 门禁清单、机器查不出的 5 个盲区，以及插件仓 / 传统业务项目的实操抄法 | [`03-gates-limits-and-borrowing.md`](./03-gates-limits-and-borrowing.md) |
+| 17 对生成器校验（20 个 `gen-*` 脚本）与 `doc-sync` 门禁清单、机器查不出的 5 个盲区，以及插件仓 / 传统业务项目的实操抄法 | [`03-gates-limits-and-borrowing.md`](./03-gates-limits-and-borrowing.md) |
 | 本篇涉及的 DSH 权威文件链接与历史转向提交本地复核命令 | [`reference.md`](./reference.md) |
 | 延伸：单笔变更的交付载体分工 / Agent Note 写作门槛 / 外部仓库怎么低成本借这套思路 | [FAQ 06](../06_change-landing-path/answer.md) · [FAQ 20](../20_agent-note-quality-bar/answer.md) · [FAQ 07](../07_borrowing-dsh-harness-idea/answer.md) |
 

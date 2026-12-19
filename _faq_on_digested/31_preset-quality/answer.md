@@ -27,11 +27,11 @@ DSH 主仓已有一套具体的开发纪律：从真实 profile 加载组合，�
 
 Host 在后文只表示加载这些组合的宿主及其共享服务；revision 表示一次定义对应的、进程内存活的插件组合。首次出现其他内部名词时会解释用途，不要求先学习所有 Service API。[架构说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.md#profiles-and-bundles)和[声明实现](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/src/index.ts)是这些对象的原生出处。
 
-## 二、从内置 minimal 看：为什么 YAML 本身还不够？
+## 二、从内置 minimal 与 chat 看：为什么 YAML 本身还不够？
 
 内置 [minimal 配置](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/presets/minimal.patch.yml)同时做了几件事：persona 的 `complete: true` 让给定文字成为完整系统提示词，`includeRuntimeContext: false` 抑制可选运行上下文，必需的运行上下文仍保留；文件工具保留图像读取；持久 shell 和压缩服务放在各自隔离组中。平台条件还会改变实际激活的 shell 行。
 
-所以，“minimal 有一段简短 persona”不足以描述产品。原生 [Web preset 组合测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L451-L508)加载真实 Web 配置，再断言系统提示词只有预期段落，工具集恰为 `bash`、`read_image`（0.3.0 `working_directory` 已删除），且压缩命令和服务查找符合预期。**精确集合断言能发现静默漏装；只查某个工具存在则不能。** 本轮执行范围见[研究记录](./research-runtime.md#9-本轮补充核验与执行记录)。
+所以，“minimal 有一段简短 persona”不足以描述产品。原生 [Web preset 组合测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L478-L504)加载真实 Web 配置，再断言系统提示词只有预期段落，工具集恰为 `bash`、`read_image`，且压缩命令和服务查找符合预期。**精确集合断言能发现静默漏装；只查某个工具存在则不能。** 另一组对照是内置 [chat 配置](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/presets/chat.patch.yml)：它同样设 `complete: true` 与 `includeRuntimeContext: false`，但额外挂载 `optional-working-directory-context`（`required: false`）从模型上下文省去工作目录行（宿主仍照常校验目录），并通过 `tool-registry-native` 的 `allow: [web_search, web_fetch]` 把暴露与可调用工具严格收口到两项网络工具——即便宿主或 Agent 另行注册了其他工具，[chat 快照测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/web/tests/chat-preset.snapshot.ts#L79-L95)仍断言最终请求只包含 `web_fetch`、`web_search`。具体核验范围与实跑记录见[研究记录](./research-runtime.md#9-补充核验与执行记录)。
 
 还有一个迭代陷阱：更新 preset 定义后，现存 Agent 可以继续使用旧 revision；磁盘 skill 的正文却在加载时重读。用旧聊天检查新配置，或把 preset ID 当作所有输入的版本锁，都可能得出错误结论。[对象与职责](./01-definition-and-lifecycle.md)先解释开发对象；更新和恢复时点另查[生命周期参考](./06-lifecycle-reference.md)。
 

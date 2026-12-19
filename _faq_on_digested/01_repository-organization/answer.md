@@ -12,18 +12,18 @@ DSH 没有采用传统的 `controllers / services / utils` 技术分层目录，
 
 ![DSH 仓库顶层职责分区](./figures/repository-zones.svg)
 
-不用一上来背三百多个包名，先把顶层十几个目录按职责边界归成六块就清爽了：
+不用一上来背四百多个包名，先把顶层十几个目录按职责边界归成六块就清爽了：
 
 | 分区 | 对应目录 | 一句话记住它管什么 |
 |---|---|---|
 | **1. 框架与原生底座** | `vendor/`、`native/` | 钉死上游版本并本地维护的 Cordis 插件框架，以及 Linux Landlock / POSIX `flock` 原生扩展；有独立同步与发版规矩，别当普通业务包随手改 |
-| **2. 可复用产品能力** | `packages/<group>/<pkg>/` | 仓库真正的主体：五十多个领域组承载接口定义、后端实现、模型工具、执行策略与前端插件；唯一例外是按成熟度收拢实验能力的 `experimental/` |
+| **2. 可复用产品能力** | `packages/<group>/<pkg>/` | 仓库真正的主体：56 个领域组、443 个包承载接口定义、后端实现、模型工具、执行策略与前端插件；唯一例外是按成熟度收拢实验能力的 `experimental/` |
 | **3. 薄入口与默认组装** | `apps/`、`packages/bundle/` | `apps/` 只管命令行解析、拉起宿主与前端挂载点；默认装哪些插件全写在 `packages/bundle/*/cordis.patch.yml` 里 |
 | **4. 跨语言发行与性能门禁** | `python/`、`benchmarks/` | Python SDK 与捆绑运行时载体，以及由根 `vitest.bench.config.ts` 编排的仓库级性能门禁 |
 | **5. 文档与工程治理** | `docs/`、`website/`、`scripts/`、`.agents/`、`.github/` | 只写当前状态的权威文档（`website/` 只做路由投影）、生成器与校验门禁、架构决策记录（Agent Notes）与 CI 流水线 |
 | **6. 录制快照与可选配置** | `snapshots/`、`apps/cli/config/examples/`、`patches/` | 真实会话回放快照（JSONL）、用 `dsh --patch` 按需挂载的示例配置层，以及第三方依赖补丁 |
 
-为什么 `apps/` 薄得像层纸？因为 DSH 立了死规矩：**只有命名的 `dsh` profile 才能启动受支持的 Node 应用**（桌面端也只是由 Electron 私有宿主调同一套 `runProfile` 启动完整 Web 应用）。把业务逻辑全留在 `packages/`，才能让 Web、Headless、TypeScript/Python SDK、ACP 和 Desktop 五种形态共用同一套底层实现。
+为什么 `apps/` 薄得像层纸？因为 DSH 立了死规矩：**只有命名的 `dsh` profile 才能启动受支持的 Node 应用**（桌面端也只是由 Electron 私有宿主调同一套 `runProfile` 启动完整 Web 应用）。把业务逻辑全留在 `packages/`，才能让 7 套内置 profile 模板（`web`、`headless`、`sdk`、`sdk-preset`、`acp`、`sdk-minimal`、`cua-mcp`）以及 Electron `desktop` 形态共用同一套底层实现。
 
 ---
 
@@ -43,12 +43,12 @@ DSH 没有采用传统的 `controllers / services / utils` 技术分层目录，
   ├── fs-local/                 # Provider：基础本地文件系统实现
   ├── fs-sandbox/               # Provider：套上工作区沙箱围栏的本地实现
   ├── fs-observation-policy/    # Policy：监听 fs/* 事件强制“先读后改”与版本防覆盖
-  ├── tool-fs/                  # Consumer：向模型暴露 read / write / edit 工具
+  ├── tool-fs/                  # Consumer：向模型暴露 read / read_image / write / edit / apply_patch 工具
   └── tool-fs-search/           # 相邻 Consumer：调 ctx.subprocess 跑 ripgrep 搜索
   ```
 
   但目录挨着不代表互相调用——同在 `fs/` 组里的 `tool-fs` 绝不会直接 import `fs-local`。
-- **包依赖图（谁认识谁的接口）**：工具消费方（`tool-fs`）和具体实现（`fs-local`、`fs-sandbox`、跨组的 `ssh/fs-ssh`）都只依赖中间的服务定义包（`fs`）。全仓静态依赖由 `scripts/gen-module-graph.ts` 自动生成（0.3.0 起不再落盘为 `docs/module-graph.md`）。
+- **包依赖图（谁认识谁的接口）**：工具消费方（`tool-fs`）和具体实现（`fs-local`、`fs-sandbox`、跨组的 `ssh/fs-ssh`）都只依赖中间的服务定义包（`fs`）。全仓静态 peer 依赖图通过 `pnpm run gen-module-graph` 按需生成，服务关系与各类契约索引则由 [`docs/capability-seams.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md)、[`docs/persistence-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/persistence-catalog.md)、[`docs/config-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/config-catalog.md) 与 [`docs/tool-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/tool-catalog.md) 承载。
 - **运行时插件树（这次到底挂了谁）**：包躺在磁盘上不代表进程加载了它。实际跑哪些插件，由 `bundle → profile → $DSH_HOME/cordis.patch.yml → --patch` 从空列表逐层合成；敲一行 `pnpm dsh --profile web --dump-config` 就能看到合成后的真实配置。
 
 ### 2. 源码平面 vs 产物平面（附双编译面）

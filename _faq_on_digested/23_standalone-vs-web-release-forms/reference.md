@@ -25,6 +25,7 @@
 
 ### 3. 插件管理、市场规范与 `$DSH_HOME` 数据布局
 - [`packages/boot/plugin-manager/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/plugin-manager/README.md) — 插件安装/卸载/启停、发布版 `package@<version>` 与源码开发态 `link:` 源切换、双源回退（官方 npm 与 `npmmirror`）、pnpm 11 `pendingBuilds` 脚本审批、失败回滚及 `engines.dsh` 版本兼容与豁免机制。
+- [`packages/util/official-bundles/src/bundles.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/util/official-bundles/src/bundles.ts) 与 [`packages/bundle/web-app/cua.patch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/cua.patch.yml) — 7 套内置 CLI Profile 模板、19 个 `OPTIONAL_BUNDLES`、2 个 `ON_DEMAND_BUNDLES`、7 个 `CONNECTOR_BUNDLES`，以及 macOS/Windows 默认开启的内置桌面操控（`ui-cua`）。
 - [`packages/client/ui-plugin-manager/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/ui-plugin-manager/README.md) — 侧栏 Plugins 页面交互说明。
 - [`docs/user/guide/plugin-market.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.md) — 自定义插件市场索引格式及官方不内置索引源（`"DSH ships no index source"`）的说明。
 - [`docs/user/develop/basic/publish.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.md) — 本地 `link:`、`.tgz` 与外部仓库安装验证方法。

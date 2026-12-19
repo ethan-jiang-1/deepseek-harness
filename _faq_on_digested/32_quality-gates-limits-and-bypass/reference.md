@@ -37,7 +37,7 @@
 |---|---|
 | 规则集被按 profile 钉死（启用规则数 + 规范化规则集 SHA-256） | [`scripts/lint-rule-fingerprint.spec.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/lint-rule-fingerprint.spec.ts) |
 | 类型注释抑制的最短描述长度；属性级禁用与替代建议 | [`.oxlintrc.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.oxlintrc.json) |
-| `as unknown` 断言的基线计数棘轮 | [`scripts/verify-no-unknown-casts.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-no-unknown-casts.ts) · [`scripts/no-unknown-casts.baseline.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/no-unknown-casts.baseline.json) |
+| `as unknown` 断言的基线计数棘轮 | [`scripts/verify-no-unknown-casts.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-no-unknown-casts.ts) · [`scripts/baseline-inventory.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/baseline-inventory.ts) · [`scripts/no-unknown-casts.baseline.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/no-unknown-casts.baseline.json) |
 | 克隆豁免区间的匹配形态（无结构化理由、无审计） | [`.jscpd.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.jscpd.json) |
 | 覆盖率忽略注释的「必须带理由」只存在于注释与归档记录 | [`vitest.config.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/vitest.config.ts) · [`2026-06-11-quality-gates.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-06-11-quality-gates.md)（历史归档） |
 | 未被使用的抑制只给 warning；一个 spec 显式断言它不让命令失败 | [`.oxlintrc.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.oxlintrc.json) · [`scripts/oxlint-contract.spec.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/oxlint-contract.spec.ts) |

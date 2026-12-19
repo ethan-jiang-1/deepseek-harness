@@ -13,7 +13,7 @@
 
 注意这里刻意去掉了“修改哪些内部函数”以及“验收测试清单”（测试证据统一放到后续 PR 的 `Testing` 节里交卷）。这样即使编码中途发现内部实现路径要换，最初对齐的外部目标也不会跑偏。
 
-**机器什么时候强制查 Issue？** 打开 [`.github/issue-management/rules.mjs`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/issue-management/rules.mjs) 里的 `requiresPullRequestPolicy()` 就能看到精确判据：只有当一个 PR **不是草稿（`!isDraft`）、作者不是机器人（`!automated`），并且已经发起或收到了 Review** 时，策略脚本才会强制要求 PR 正文至少关联一个同仓库 Issue（`Fixes #NN` 或 `Related #NN`）。同时，脚本只校验关联和标签元数据齐全，不会去替人评判 Motivation 写得好不好。
+**机器什么时候强制查 Issue？** 打开 [`.github/issue-management/rules.mjs`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/issue-management/rules.mjs) 里的 `requiresPullRequestPolicy()` 就能看到精确判据：只有当一个 PR **不是草稿（`!isDraft`）、作者不是机器人（`!automated`），并且已经发起或收到了 Review** 时，策略脚本才会强制要求 PR 正文至少关联一个同仓库 Issue（如 `Fixes #N` 或 `Refs #N`）。同时，脚本只校验关联和标签元数据齐全，不会去替人评判 Motivation 写得好不好。
 
 ---
 
@@ -32,11 +32,9 @@ archived/     ← 已失去未来决策参考价值的冻结历史（不再作�
 
 只有跨子系统的大改动、需要先对齐方向再投入开发的工作，才会先提一份 `proposed/` Note。它的固定章节是 `Problem / Proposal / Alternatives considered / Acceptance criteria / Risks`。其中最值钱的是 **`Alternatives considered`（考虑过并淘汰的备选方案）**——它逼着作者（尤其是 Coding Agent）交代清楚“为什么没走另外两条看似可行的路”，防止后来人反复翻旧账。
 
-### 2. 现行写入门槛（别用老皇历！）
+### 2. 现行写入门槛
 
-翻历史材料时很容易看到一句已经被废止的旧规矩：~~“每个非平凡变更都必须附带 Agent Note”~~。在早期实践中，团队发现“非平凡”根本没法划界，结果导致大量普通功能改动为了合规硬凑流水账 Note。
-
-提交 [`730bcc7c85`](https://github.com/deepseek-ai/deepseek-harness/commit/730bcc7c85) 把 [`.agents/notes/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/README.md#when-to-write-one) 的门槛正式收窄为：**只有当代码、测试和现有文档无法解释背后的持久设计理由时，才在同一 PR 新增或更新 Agent Note；机械修改与局部调整（包括局部 UI 呈现与交互改动）一律豁免。**（详见 [FAQ 20](../20_agent-note-quality-bar/answer.md)。）
+现行准入规则由 [`.agents/notes/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/README.md#when-to-write-one) 明确限定（由历史提交 [`730bcc7c85`](https://github.com/deepseek-ai/deepseek-harness/commit/730bcc7c85) 收窄确立）：**只有当代码、测试和现有文档无法解释背后的持久设计理由时，才在同一 PR 新增或更新 Agent Note；机械修改与局部调整（包括局部 UI 呈现与交互改动）一律豁免。** 这样避免普通功能改动为了合规硬凑流水账 Note（详见 [FAQ 20](../20_agent-note-quality-bar/answer.md)）。
 
 拿仓库里两笔真实提交并排一比就彻底明白了：
 

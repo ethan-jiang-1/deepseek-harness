@@ -11,7 +11,7 @@
 ## 第一阶：词法与语法（①②）—— 机器看得见“长相”，看不见“意图”
 
 ### ① 词法 / 格式（Token、空白、表格列数）
-- **DSH 怎么做**：Oxlint `@stylistic/*`（缩进、单引号、行宽 140）、`git diff --cached --check`（尾随空白）、[`verify.mjs`](https://github.com/deepseek-ai/deepseek-harness/blob/master/_faq_on_digested/verify.mjs) 的表格列数检查。
+- **DSH 怎么做**：Oxlint `@stylistic/*`（缩进、单引号、行宽 140）、`git diff --cached --check`（尾随空白）、[`verify.mjs`](../verify.mjs) 的表格列数检查。
 - **绿灯只保**：排版统一、Markdown 表格不会因为少写一个 `|` 而错位渲染。
 - **工程定位**：格式检查的价值是**消除代码评审里的口水仗、减少无效 diff**，不是保证逻辑正确。能自动 `--fix` 的就直接格式化，不要拿来充当质量指标。
 
@@ -90,7 +90,7 @@
   这一刀直接防住了 [`postmortem 0002`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/postmortem/0002-js-expression-disabled-filesystem-tools.md) 那种“工具全坏了，刷新快照顺手把错录成新基准”的自证闭环；测试政策还额外加了硬约束：**不信模型自述“我写好了”，重新从磁盘读取文件字节对比**（[`Verify the world, not the self-report`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/testing.md#verify-the-world-not-the-self-report)）。
 
 ### ⑩ 协议 / 一致性套件（MUST 条款合规）
-- **核心防呆法则**：统计协议通过率时，**绝对不能把跳过的用例从分母里拿掉**。DSH 的 [`scripts/run-gates.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts#L142) 把这做成硬代码：非 `allowFailure` 的门禁只要是 `failed` **或 `skipped`**，整轮结果直接返回 `1`。
+- **核心防呆法则**：统计协议通过率时，**绝对不能把跳过的用例从分母里拿掉**。DSH 的 [`scripts/run-gates.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts#L151) 把这做成硬代码：非 `allowFailure` 的门禁只要是 `failed` **或 `skipped`**，整轮结果直接返回 `1`。
 
 ---
 

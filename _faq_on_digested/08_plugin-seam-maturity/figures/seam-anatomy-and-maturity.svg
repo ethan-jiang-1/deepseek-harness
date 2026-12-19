@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 660" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" role="img" aria-labelledby="title desc">
   <title id="title">DSH 插件接缝全景：三角色 Capability Seam 契约与 42 条接缝四档成熟度</title>
-  <desc id="desc">左侧展示一条完整 capability seam 的 Service Definition、Provider、Consumer 三角色解耦关系（以 ctx.fs 为例）；右侧展示全仓 140 个 ctx 服务收敛到 42 条可替换 seam 后的四档成熟度（18、9、10、4）及高优外部生态缺口。</desc>
+  <desc id="desc">左侧展示一条完整 capability seam 的 Service Definition、Provider、Consumer 三角色解耦关系（以 ctx.fs 为例）；右侧展示全仓 140 个 ctx 服务收敛到 42 条可替换 seam 后的四档成熟度（18、9、11、4）及高优外部生态缺口。</desc>
   <defs>
     <marker id="arrowBlue" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
       <path d="M0,0 L9,3.5 L0,7 Z" fill="#2563eb"/>
@@ -43,7 +43,7 @@
   <rect x="306" y="284" width="230" height="130" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
   <text x="324" y="310" font-size="13.5" font-weight="700" fill="#92400e">Consumer（调用消费方）</text>
   <text x="324" y="334" font-size="12" fill="#334155">· tool-fs（注入 ctx.fs）</text>
-  <text x="324" y="356" font-size="12" fill="#334155">提供 read / write / edit</text>
+  <text x="324" y="356" font-size="11.5" fill="#334155">read / write / edit / apply_patch</text>
   <text x="324" y="378" font-size="12" fill="#334155">不感知底层跑在本机或远端</text>
   <text x="324" y="401" font-size="11" font-weight="700" fill="#92400e">消费面越广，接口越通用稳定</text>
 
@@ -59,7 +59,7 @@
 
   <!-- Funnel Box -->
   <rect x="600" y="130" width="524" height="58" rx="8" fill="#eef2ff" stroke="#818cf8"/>
-  <text x="862" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#312e81">全仓 140 个 ctx 服务 = 67 core + 41 seam + 30 service + 1 bundle</text>
+  <text x="862" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#312e81">全仓 140 个 ctx 服务 = 67 core + 42 seam + 30 service + 1 bundle</text>
   <text x="862" y="175" text-anchor="middle" font-size="11.5" fill="#4338ca">筛除内部主干与独立服务后，设计用来插拔替换的 capability seam 共 42 条</text>
 
   <line x1="862" y1="188" x2="862" y2="210" stroke="#64748b" stroke-width="2" marker-end="url(#arrowSlate)"/>
@@ -72,7 +72,7 @@
   <!-- Tier 2 -->
   <rect x="600" y="290" width="524" height="68" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
   <text x="618" y="314" font-size="13" font-weight="700" fill="#1e40af">2. 单实现挑大梁的核心底座（P = 1, C ≥ 2）：9 条</text>
-  <text x="618" y="338" font-size="11.5" fill="#334155">sessionPersistence(1/7) · workingDirectory(1/6) · jobs(1/5)</text>
+  <text x="618" y="338" font-size="11.5" fill="#334155">workingDirectory(1/16) · sessionPersistence(1/8) · sessionData(1/5) · jobs(1/5)</text>
 
   <!-- Tier 3 -->
   <rect x="600" y="366" width="524" height="68" rx="8" fill="#fffbeb" stroke="#fcd34d"/>

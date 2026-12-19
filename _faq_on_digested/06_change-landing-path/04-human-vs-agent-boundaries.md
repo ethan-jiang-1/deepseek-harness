@@ -26,7 +26,7 @@
 4. **触发受控专用工作流**
    比如全量文档双语翻译技能 `dsh-translate-docs`，在 `AGENTS.md` 里明令禁止 Agent 自作主张顺手调用，只有人类显式下令时才允许跑。
 5. **最终语义背书与合入主干**
-   虽然语义级 Code Review 本身既可以由人做、也可以先让 Review Agent 帮着挑刺，但针对人类作者 PR 的治理策略（Issue 关联、审批配置 `approval-policy.json`）以及最终按下 Merge 让分支进入 `master`，责任人始终是人类维护者。
+   虽然语义级 Code Review 本身既可以由人做、也可以先让 Review Agent 帮着挑刺，但针对人类作者 PR 的治理策略（Issue 关联、[`.github/review-ownership/approval-policy.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/review-ownership/approval-policy.json) 驱动的原生团队 `20755048` 加权 `APPROVED` 审批与 Product Approval 门禁）以及最终按下 Merge 让分支进入 `master`，责任人始终是人类维护者。
 
 ---
 

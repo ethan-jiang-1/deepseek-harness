@@ -75,7 +75,7 @@ snapshots/web/minimal-preset/
   ```text
   You are a helpful software engineer assistant.
   ```
-- [`tool-schemas.expected.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/snapshots/web/minimal-preset/tool-schemas.expected.json) 里则是极简模式下仅保留的 2 个工具（`bash`、`read_image`）及其精确参数定义（0.3.0 `working_directory` 已删除）。
+- [`tool-schemas.expected.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/snapshots/web/minimal-preset/tool-schemas.expected.json) 里则是极简模式下仅保留的 2 个工具（`bash`、`read_image`）及其精确参数定义。
 
 再看主仓 [`packages/test-support/session-snapshot/src/suite.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/test-support/session-snapshot/src/suite.ts) 是怎么从原始日志里提取这两样东西的：
 
@@ -112,14 +112,14 @@ export function systemPromptPrecedesRequests(rawLog: string): boolean {
 
 ### ④ 省掉了什么猜测
 
-一旦把这两份请求侧产物抽成纯文本，哪怕几十个插件叠在一起，**“开启某个插件到底往模型请求里塞了什么、挤掉了什么”就变成了一条肉眼可见的 `diff` 命令**。比如直接对比主仓默认 Web 模式（[`fresh-round-trip`](https://github.com/deepseek-ai/deepseek-harness/blob/master/snapshots/web/fresh-round-trip/system-prompt.expected.md)，35 行）和开启 PTC 代码编排模式（[`optional-string-editor`](https://github.com/deepseek-ai/deepseek-harness/blob/master/snapshots/web/optional-string-editor/system-prompt.expected.md)，953 行）的系统提示词：
+一旦把这两份请求侧产物抽成纯文本，哪怕几十个插件叠在一起，**“开启某个插件到底往模型请求里塞了什么、挤掉了什么”就变成了一条肉眼可见的 `diff` 命令**。比如直接对比主仓默认 Web 模式（[`fresh-round-trip`](https://github.com/deepseek-ai/deepseek-harness/blob/master/snapshots/web/fresh-round-trip/system-prompt.expected.md)，41 行）和开启 PTC 代码编排模式（[`optional-string-editor`](https://github.com/deepseek-ai/deepseek-harness/blob/master/snapshots/web/optional-string-editor/system-prompt.expected.md)，1602 行）的系统提示词：
 
 ```sh
 diff -u snapshots/web/fresh-round-trip/system-prompt.expected.md \
         snapshots/web/optional-string-editor/system-prompt.expected.md
 ```
 
-一眼就能看到 PTC 模式不仅在开头插入了“`run_code` 是唯一可直接调用的工具”，撤掉了独立的 `workflow` 提示段，还在末尾追加了九百多行供 `run_code` 内部调用的 TypeScript SDK 类型声明——半句源码都不用猜。
+一眼就能看到 PTC 模式不仅在开头插入了“`run_code` 是唯一可直接调用的工具”，撤掉了独立的 `workflow` 提示段，还在末尾追加了一千五百多行供 `run_code` 内部调用的 TypeScript SDK 类型声明——半句源码都不用猜。
 
 ---
 
@@ -133,12 +133,13 @@ diff -u snapshots/web/fresh-round-trip/system-prompt.expected.md \
 
 ### ② 拿回来什么
 
-整份 `ui.expected.md` 共 **31 行**，把页面上真正渲染出来的导航栏、工具卡片、回复正文和底栏状态完整列了出来：
+整份 `ui.expected.md` 共 **33 行**，把页面上真正渲染出来的导航栏、工具卡片、回复正文和底栏状态完整列了出来：
 
 ```yaml
 - banner:
   - navigation "Session hierarchy": Use the bash tool to
   - text: Minimal mode
+  - button "Session panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
@@ -150,6 +151,7 @@ diff -u snapshots/web/fresh-round-trip/system-prompt.expected.md \
 - status: Completed
 - button "Completed in {{duration}}" [expanded]
 - button "Ran commands" [expanded]
+- button "Context injection runtime-context"
 - button "Bash printf 'MINIMAL_BASH_CARD_OK\\n'" [expanded]
 - text: "IN { \"command\": \"printf 'MINIMAL_BASH_CARD_OK\\\\n'\" } OUT MINIMAL_BASH_CARD_OK [Command finished with exit code 0]"
 - button "Inspect"

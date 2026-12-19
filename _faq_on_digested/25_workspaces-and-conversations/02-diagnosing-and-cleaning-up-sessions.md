@@ -49,7 +49,7 @@
 
 - **清理侧栏视觉噪音：直接用归档（Archive）**。当前 DSH 产品没有提供“物理永久删除单条会话”的按钮（这是为了保护历史审计链完整）。对于跑废的测试对话或留在 `Ungrouped` 里的旧记录，直接在行菜单点**归档**，它就会从默认列表中干净消失；万一以后想翻看，随时能在筛选器里切出“已归档”恢复原位。
 - **清理废弃或重复的工作区节：直接在界面移除工作区**。如果某个旧项目不再维护，在工作区菜单点删除即可去掉这一节；若它名册里还有不想在 `Ungrouped` 看到的旧会话，**先归档那些会话、再移除工作区**，侧栏就会干干净净。
-- **原始项目目录永久删除后，如何拯救卡住的旧会话？** 如果一个会话的当前有效目录和创建时的 `SessionHeader.cwd` 双双在磁盘上消失，提示词组装阶段会拒绝任何新的模型轮次（连纯聊天也会拦下）。此时如果不想在磁盘上重建原路径，可以通过 TypeScript SDK 的 `setWorkingDirectory`（或 Python SDK 的 `set_working_directory`、宿主 `ctx.workingDirectory.set`）把它的有效工作目录显式指派到一个现存的绝对路径上，即可继续对话。
+- **原始项目目录永久删除后，如何拯救卡住的旧会话？** 如果一个会话的当前有效目录和创建时的 `SessionHeader.cwd` 双双在磁盘上消失，提示词组装阶段会拒绝任何新的模型轮次（连纯聊天也会拦下）。此时如果不想在磁盘上重建原路径，可以通过宿主侧入口——TypeScript SDK 的 `setWorkingDirectory`、Python SDK 的 `set_working_directory` 或宿主插件调用 `ctx.workingDirectory.set`——写入 `workspace-root/change` 把它的有效工作目录显式指派到一个现存的绝对路径上，即可继续对话（注意：此举会同步把该会话的 `workspace-write` 沙箱可写边界、Files 文件树与变更摘要根迁至新路径，请务必指派受信任的目标目录；`SessionHeader.cwd` 与侧栏工作区分组名册本身保持不变）。
 - **两条绝对红线**：
   1. **不要在 Web / Desktop 运行期间手改 `$DSH_HOME/storages/workspace.json`**：它既没有跨进程文件锁，又受严格 Schema 与 `pendingMutation` 完整性校验保护——运行中手改极易被内存写回覆盖，改错一个字段或漏改 `workspaceIds` 顺序还会导致下次启动直接报损坏拒绝加载。
   2. **不要进 `$DSH_HOME/sessions/` 随手 `rm -rf` 单个会话文件夹**：会话摘要与检索还关联着 SQLite 投影缓存（`session_projcache` 等）以及 `workspace.json` 里的名册/置顶/归档数组，裸删底层目录会留下悬空索引。

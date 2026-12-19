@@ -71,18 +71,18 @@ async function loadProfile(path: string): Promise<Profile> {
 
 ---
 
-## 三、DSH 实测现场：入口焊死，出口敞开（1,732 处标记全样本分析）
+## 三、DSH 实测现场：入口焊死，出口敞开（2,079 处标记全样本分析）
 
 在 DSH 仓库基线提交上运行统计命令（可随时复算：`git grep -n -E 'oxlint-disable|v8 ignore|jscpd:ignore-start|@ts-expect-error' -- packages scripts`），四族抑制标记的实测规模与治理差距极其悬殊：
 
 | 抑制族 | 实测行数 | 入口守卫做了什么 | 出口审计现状 |
 |---|---|---|---|
-| `v8 ignore`（覆盖率忽略） | **1,070** | `vitest.config.ts` 注释引用了测试政策，称“必须写原因” | **零审计**：测试政策里根本没收这条规则，没有任何脚本解析过 `v8 ignore` |
-| `oxlint-disable`（Lint 禁用） | **373** | `lint-rule-fingerprint.spec.ts` 用 SHA-256 钉死了全部规则集 | **零审计**：新加 1,000 条 `oxlint-disable` 不会红；连未使用的禁用也被 `oxlint-contract.spec.ts` 钉死为 `exit=0` |
-| `@ts-expect-error`（TS 抑制） | **191** | `.oxlintrc.json` 配置 `minimumDescriptionLength: 10` | **弱治理**：只数说明够不够 10 个字符，写 10 个占位符照样放行 |
-| `jscpd:ignore-start`（克隆豁免） | **98** | `.jscpd.json` 识别成对注释区间 | **零审计**：没有理由字段要求，没有行数上限 |
+| `v8 ignore`（覆盖率忽略） | **1,221** | `vitest.config.ts` 注释引用了测试政策，称“必须写原因” | **零审计**：测试政策里根本没收这条规则，没有任何脚本解析过 `v8 ignore` |
+| `oxlint-disable`（Lint 禁用） | **512** | `lint-rule-fingerprint.spec.ts` 用 SHA-256 钉死了全部规则集 | **零审计**：新加 1,000 条 `oxlint-disable` 不会红；连未使用的禁用也被 `oxlint-contract.spec.ts` 钉死为 `exit=0` |
+| `@ts-expect-error`（TS 抑制） | **220** | `.oxlintrc.json` 配置 `minimumDescriptionLength: 10` | **弱治理**：只数说明够不够 10 个字符，写 10 个占位符照样放行 |
+| `jscpd:ignore-start`（克隆豁免） | **126** | `.jscpd.json` 识别成对注释区间 | **零审计**：没有理由字段要求，没有行数上限 |
 
-**合计 1,732 处抑制标记，其中 1,541 处（89%）处于零审计状态。**
+**合计 2,079 处抑制标记，其中 1,859 处（89.4%）处于零审计状态。**
 
 把现实源码抽两条出来对比，差异一目了然：
 
@@ -90,11 +90,11 @@ async function loadProfile(path: string): Promise<Profile> {
 // 好的抑制（带明确架构原因，可审查）：packages/api/gateway/src/access.ts:126
 // oxlint-disable-next-line typescript/no-unnecessary-condition -- domain packages merge resource kinds into TypertResourceMap.
 
-// 裸奔的抑制（零理由、为什么能合法？没人拦）：packages/api/gateway/src/client/stream-client.ts:319
+// 裸奔的抑制（零理由、为什么能合法？没人拦）：packages/api/gateway/src/client/stream-client.ts:355
 // oxlint-disable-next-line typescript/prefer-promise-reject-errors
 ```
 
-DSH 这种“入口焊死（删一条规则就红、多一条 `as unknown` 就红）、出口放开”的设计，初衷是**“能机械判的进红灯，判不了理由真假的留给人看”**。问题不在“允许抑制”，而在于**没有把这 1,541 处缺口登记成任何自动化账目**——当人类 Reviewer 忙起来、或者 Agent 连续提交几十个文件时，没有人能肉眼察觉 diff 里顺手多出了三条 `oxlint-disable` 或两段 `v8 ignore start`。
+DSH 这种“入口焊死（删一条规则就红、多一条 `as unknown` 就红）、出口放开”的设计，初衷是**“能机械判的进红灯，判不了理由真假的留给人看”**。问题不在“允许抑制”，而在于**没有把这 1,859 处缺口登记成任何自动化账目**——当人类 Reviewer 忙起来、或者 Agent 连续提交几十个文件时，没有人能肉眼察觉 diff 里顺手多出了三条 `oxlint-disable` 或两段 `v8 ignore start`。
 
 ---
 

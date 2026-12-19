@@ -56,7 +56,7 @@ dsh --profile dev web --port 3081   # 错开日常 Web 端口（默认 3080）�
 | **工具 wire 名** | **机器身份** | 建议短横线或下划线短名；组合内唯一 | **逐字写入会话 JSONL 的 `tool/call` 事件**；同时是 `tool.call.toolview` 槽位与工具白名单键 | **历史会话重放断裂**：旧日志里的调用匹配不到工具，专属 Web 卡片与权限过滤同步失配 |
 | **`SessionEventMap` 事件名** | **机器身份** | 须通过类型合并声明；全局命名空间 | 直接写进会话 JSONL 日志；非 `ignorable` 事件要求读取方必认识 | **最重**：不认识旧事件名会直接拒绝读取旧会话，触发版本迁移级负担（外部插件尽量别自造底层事件） |
 | **`preset id`** | **机器身份** | 必填稳定标识（`config.id`）；重复 ID 在挂载期直接报错 | 会话绑定记录按该 ID 恢复预设；前端按该 ID 查显示文案 | 用户历史会话找不到原绑定预设，恢复时报错拒绝 |
-| **`settings` 命名空间** | **机器身份** | `[a-z0-9-]` 小写字母数字连字符（见 [`settings` README](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/settings/settings/README.md)） | 用户修改后的个人设置按该命名空间持久化落盘 | 用户保存过的旧配置变成无人认领的孤儿数据 |
+| **`settings` 表单命名空间** | **机器身份** | 复用激活 Profile 中唯一寻址插件行的本地 `id`（见 [`settings` README](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/settings/settings/README.md)） | 用户通过设置页修改的 `.volatile()` 配置字段按该 `id` 写回 Profile 或 Home 级 `cordis.patch.yml` | 改了插件行 `id` 后，用户既有配置覆盖会与新插件行脱节 |
 | **Client `slot` 名** | **机器身份** | `<domain>.<entry>.<hole>` 三段式（见 [`packages/client/AGENTS.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/AGENTS.md)） | 客户端插件之间的槽位注册与消费契约 | 提供方与消费方脱钩；若误占官方已声明域会在加载期直接报错 |
 | **工具与参数的 `description`** | **行为中间层** | 自然语言说明 | 不当持久化主键，但**每次请求都会发给模型看** | 不破坏旧日志兼容，但会直接改变模型调用时机与传参质量，须按行为变更做回归验证 |
 | **包标题 / 预设显示名 / 面板文案** | **展示外皮** | 走本地化元数据与多语言字典（`t`） | 仅在界面渲染时读取，不进持久引用键 | **零兼容代价**，品牌升级或文案润色随时可改 |
@@ -72,7 +72,7 @@ dsh --profile dev web --port 3081   # 错开日常 Web 端口（默认 3080）�
 
 - **包作用域与核心服务**：`@deepseek-ai/*` 归官方工作区包所有；`ctx.agents` 等核心服务名与十四种基础会话事件名（`turn/start` 等）归宿主内核所有。
 - **内置 Profile 名**：`web`、`headless`、`sdk`、`sdk-preset`、`sdk-minimal`、`acp`、`cua-mcp` 以及桌面端专用的 `desktop` 为官方保留模板名；你自己的开发测试 Profile 可以自由起名（如 `dev`、`legal-dev`）。
-- **内置五大 Preset ID**：`standard`、`ptc`、`cordis`、`minimal`、`chat`（0.3.0 新增）。若非刻意编写覆盖补丁，新建专家预设必须避开这五个 ID，否则会在挂载期因重复声明直接失败。
+- **内置五大 Preset ID**：`standard`、`ptc`、`cordis`、`minimal`、`chat`。若非刻意编写覆盖补丁，新建专家预设必须避开这五个 ID，否则会在挂载期因重复声明直接失败。
 - **`package.json` 的 `bin` 字段**：严禁插件包声明可执行 `bin`——所有运行形态统一由 `dsh` Profile 启动。
 - **`package.json` 的 `dsh.*` 字段键**：DSH 规范只认 `dsh.bundle`、`dsh.profile`、`dsh.client` 与 `manifestVersion`（版本范围认顶层 `engines.dsh`），不要在 `dsh` 下自造私有配置键。
 
@@ -82,7 +82,7 @@ dsh --profile dev web --port 3081   # 错开日常 Web 端口（默认 3080）�
 
 1. **包名**：`@你的组织/dsh-legal-review`（带 `dsh-` 前缀方便社区检索与识别）；
 2. **插件行 `id` 与 `preset id`**：Preset ID 定为 `legal-review`，Bundle 里的插件行统一用 `legal-review-host`、`preset-legal-review`；
-3. **服务键、设置命名空间与客户端槽位域**：分别对齐为 `ctx.legalReview`、`legal-review`（settings namespace）和 `legalReview.*`（slot 首段域名）；
+3. **服务键与客户端槽位域**：分别对齐为 `ctx.legalReview` 与 `legalReview.*`（slot 首段域名）；设置表单自动复用插件行 `id`（如 `legal-review-host`）承载 `.volatile()` 配置字段；
 4. **产品中文名、Logo 与宣传语**：全部放进本地化字典与 `package.json` 展示元数据，留到上线前一天再慢慢打磨也完全来得及。
 
 这套“锁死底层机器 ID、放开上层展示外皮”的做法并非 DSH 独创——VS Code（`publisher.name` vs `displayName`）、Obsidian（`id` vs `name`）、Claude Code（`name` vs `displayName`）和 MCP Registry 全都遵循同一条铁律（五个主流生态的一手规则对照见 [`research.md`](./research.md#四跨生态命名与标识规则对照)）。

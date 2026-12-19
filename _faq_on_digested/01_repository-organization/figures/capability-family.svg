@@ -65,7 +65,7 @@
 
   <rect x="810" y="218" width="292" height="98" rx="7" fill="#ffffff" stroke="#fb923c"/>
   <text x="956" y="242" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="700" fill="#9a3412">packages/fs/tool-fs</text>
-  <text x="956" y="265" text-anchor="middle" fill="#c2410c">向 ctx.tools 注册 read / write / edit 等</text>
+  <text x="956" y="265" text-anchor="middle" font-size="11" fill="#c2410c">注册 read / read_image / write / edit / apply_patch</text>
   <text x="956" y="286" text-anchor="middle" fill="#c2410c">内部只调 ctx.fs，不绑死本地或远端后端</text>
   <text x="956" y="305" text-anchor="middle" font-size="11" fill="#64748b">（兄弟包 tool-str-replace-editor 同理）</text>
 

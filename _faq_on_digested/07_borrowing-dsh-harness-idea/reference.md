@@ -18,7 +18,7 @@
 
 - **决策记录生命周期、准入门槛与四段骨架**：[`.agents/notes/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/README.md)
 - **归档与清理判定流程**：[`.agents/skills/dsh-archive-agent-notes/SKILL.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-archive-agent-notes/SKILL.md)
-- **PR 交付三栏模板**：[`.github/pull_request_template.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/pull_request_template.md)
+- **PR 交付四节模板**：[`.github/pull_request_template.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/pull_request_template.md)（`Motivation`、`Changes`、`Testing` 与 `AI Usage`）
 - **正反真实历史提交对照**：
   - 局部 UI 呈现修改豁免决策记录（模型选择器显示原始 ID，7 文件原子闭环）：提交 [`5124a2a310`](https://github.com/deepseek-ai/deepseek-harness/commit/5124a2a310a904d28118609c41d89f26440b946b)（PR [`#5004`](https://github.com/deepseek-ai/deepseek-harness/pull/5004)）
   - 含持久设计取舍与 5 条被否备选方案必写记录（静默超时回收卡死 `pnpm` 子进程）：提交 [`ccaa0dc11c`](https://github.com/deepseek-ai/deepseek-harness/commit/ccaa0dc11c) 与对应归档记录 [`2026-09-23-bounded-pnpm-runs.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/bug-fix/2026-09-23-bounded-pnpm-runs.md)

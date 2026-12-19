@@ -41,15 +41,15 @@
   <!-- Row 2: Surface Cockpit & Runtime Guards -->
   <rect x="36" y="232" width="542" height="142" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
   <text x="56" y="260" font-size="14" font-weight="700" fill="#1e3a8a">表层驾驶舱：plan 审批拍板 + goal 自动续轮状态机</text>
-  <text x="56" y="288" font-size="12" fill="#334155">· plan-mode：方案卡点 Approve 才动工；切模式不改工具表以保缓存</text>
+  <text x="56" y="288" font-size="12" fill="#334155">· plan-mode：方案卡点 Approve 才动工；首次进计划按 Agent 披露 exit_plan_mode</text>
   <text x="56" y="314" font-size="12" fill="#334155">· goal：最多 256 轮接力 · 每轮重注目标并核验真实现场 · 前 3 轮禁早退</text>
   <text x="56" y="340" font-size="11.5" fill="#475569">· 重启或分叉后自动续跑开关强制归零（disarmed），须人类恢复才继续</text>
 
   <rect x="602" y="232" width="542" height="142" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
   <text x="622" y="260" font-size="14" font-weight="700" fill="#0f172a">运行期即时编排、视觉验真与确定性护栏</text>
   <text x="622" y="288" font-size="12" fill="#334155">· workflow：把获批方案当场写成一次性 JS 脚本并发扇出子任务</text>
-  <text x="622" y="314" font-size="12" fill="#334155">· read_image + 右栏预览：内容寻址存图、附缩放坐标倍率、人机对账</text>
-  <text x="622" y="340" font-size="11.5" fill="#475569">· 确定性护栏：先读后改校验 + spill 落盘 / 结果修剪 / compaction 控预算</text>
+  <text x="622" y="314" font-size="12" fill="#334155">· read_image + CUA + 右栏预览：存图附倍率、macOS/Win 默认桌面操控</text>
+  <text x="622" y="340" font-size="11.5" fill="#475569">· 确定性护栏：spill / 结果修剪 / compaction（fs-observation-policy 默认关）</text>
 
   <!-- Connectors Row 2 -> Row 3 -->
   <line x1="214" y1="374" x2="214" y2="424" stroke="#64748b" stroke-width="2" marker-end="url(#arrowSlate)"/>
@@ -57,11 +57,12 @@
   <line x1="966" y1="374" x2="966" y2="424" stroke="#64748b" stroke-width="2" marker-end="url(#arrowSlate)"/>
 
   <!-- Row 3: 3 Structural Pillars -->
-  <text x="44" y="412" font-size="13" font-weight="700" fill="#0f172a">托住全局的三根底层基础设施支柱（反例验证：关掉 goal / plan 后依然完好无损）</text>
+  <rect x="280" y="386" width="620" height="24" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="590" y="402" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">托住全局的三根底层基础设施支柱（反例验证：关掉 goal / plan 后依然完好无损）</text>
 
   <rect x="36" y="428" width="356" height="144" rx="10" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5"/>
   <text x="56" y="456" font-size="13.5" font-weight="700" fill="#312e81">1. 只追加 JSONL 会话日志底座</text>
-  <text x="56" y="482" font-size="11.5" fill="#334155">ctx.sessionPersistence（支撑 7 大消费方）</text>
+  <text x="56" y="482" font-size="11.5" fill="#334155">ctx.sessionPersistence（支撑 8 大消费方）</text>
   <text x="56" y="506" font-size="11.5" fill="#334155">严守 model-visible ⟺ logged 唯一持久权威</text>
   <text x="56" y="530" font-size="11.5" fill="#334155">跨步记忆外置落盘，前端卡片纯函数回放</text>
   <text x="56" y="554" font-size="11" font-weight="700" fill="#4338ca">断电不丢现场，小模型无需硬背历史</text>
@@ -77,7 +78,7 @@
   <text x="808" y="456" font-size="13.5" font-weight="700" fill="#86198f">3. 声明式分层组装与热扩展</text>
   <text x="808" y="482" font-size="11.5" fill="#334155">Bundle → Profile → Preset → --patch</text>
   <text x="808" y="506" font-size="11.5" fill="#334155">出厂预装完整护栏，按 id 覆写无需改内核</text>
-  <text x="808" y="530" font-size="11.5" fill="#334155">Creator 模式查槽位 + plugin_manager 热装</text>
+  <text x="808" y="530" font-size="11.5" fill="#334155">Creator 模式 cordis_inspect + 热装插件</text>
   <text x="808" y="554" font-size="11" font-weight="700" fill="#a21caf">同时解释“开箱即用”与“随手好改”</text>
 
   <!-- Footer Summary -->
