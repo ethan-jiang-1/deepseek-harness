@@ -40,7 +40,7 @@
 | [`07-push-merge-stacked-prs.md`](./07-push-merge-stacked-prs.md) | branch rewrite（分支改写）与 Stacked Pull Requests（依赖式 PR 栈） | **插件仓按需裁剪**（多人/多代理拆栈协作时采用；单人小仓走普通单分支 PR 即可） | GraphQL stack membership、partial landing |
 | [`08-example-web-seam.md`](./08-example-web-seam.md) | git 历史能够证明和不能证明哪些流程事实 | **通用高价值迁移**（理解代码库考古与交付切片的证据边界） | 历史 commit 与现行格式差异 |
 | [`09-intake-and-work-items.md`](./09-intake-and-work-items.md) | 意图从哪里进来：外部 Discussions 边界、Issue 模板、Project 生命周期、标签分工与非 Issue 意图载体 | **插件仓按需裁剪**（必借“按外部可观察行为提需求”，免抄主仓标签与外部 PR 禁令） | policy 函数细节、模板演进史 |
-| [`10-approval-gate.md`](./10-approval-gate.md) | merge 的真实门槛：weighted approval 加权批准、`/delegate` 积分转移与 branch rules | **仅主仓治理样本**（多维护者大型仓库的 `blame` 归属积分制，独立小仓无需复制） | blame 分类器、委托的完整状态机 |
+| [`10-approval-gate.md`](./10-approval-gate.md) | merge 的真实门槛：ruleset `27532727` 原生机器团队审批（加权积分、Product Approval 门禁与 `/delegate` 委托） | **仅主仓治理样本**（多维护者大型仓库的 `blame` 归属积分与产品审批制，独立小仓无需复制） | blame 分类器、委托的完整状态机 |
 | [`11-release-sequences-and-publish-lanes.md`](./11-release-sequences-and-publish-lanes.md) | merge 之后怎样上线：三条 release 序列、bump 与 tag、rehearsal 与 publish 分离、各发布 lane | **插件仓按需裁剪**（必借“每 PR 无凭据打包安装预演 + 人工受控发布”，免抄多语言家族序列） | registry 三态参数、Desktop/Python 细节 |
 | [`12-agent-contract-evidence.md`](./12-agent-contract-evidence.md) | agent 看见的请求、可回放会话、外部世界；改行为、修 bug、新守卫三种情况下红灯各表示什么 | **通用高价值迁移**（不信自报验外部世界、新守卫必须先看红灯再撤回） | 代际文件名、snapshot 命令参数 |
 

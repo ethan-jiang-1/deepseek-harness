@@ -31,7 +31,10 @@ function run(root) {
 function reject(label, relativePath, change, diagnostic) {
   const root = fixture()
   const path = join(root, relativePath)
-  writeFileSync(path, change(readFileSync(path, 'utf8')))
+  const original = readFileSync(path, 'utf8')
+  const mutated = change(original)
+  assert.notEqual(mutated, original, `${label}: mutation must change ${relativePath}`)
+  writeFileSync(path, mutated)
   const result = run(root)
   assert.equal(result.status, 1, `${label}: invalid input must exit 1\n${result.output}`)
   assert.match(result.output, diagnostic, `${label}: report the targeted rule`)
@@ -91,7 +94,7 @@ reject('mistranslated dead code in SVG', '03-dsh-sdlc-reference/figures/three-re
   source => source.replace('待删除的死代码', '该死的代码'),
   /contains literal mistranslation of dead code/)
 reject('SVG text overflowing enclosing card rect', '03-dsh-sdlc-reference/figures/evidence-routing.svg',
-  source => source.replace('build · snapshots · artifacts', 'build · snapshots · artifacts · extra-wide-card-overflow'),
+  source => source.replace('build · snapshots · web', 'build · snapshots · web · extra-wide-card-overflow'),
   /SVG <text> .* overflows enclosing <rect>/)
 reject('SVG text overflowing root viewBox', '01-general-repo-harness/figures/two-harnesses.svg',
   source => source.replace('</svg>', '  <text x="10" y="25" font-size="24">THIS UNBOUNDED HEADING INTENTIONALLY OVERFLOWS BEYOND VIEWBOX RIGHT EDGE BY FAR MORE THAN A THOUSAND PIXELS</text>\n</svg>'),
@@ -152,4 +155,16 @@ reject('Volume 3 reference page missing external applicability callout', '03-dsh
 reject('missing high-signal anti-boilerplate rule in corpus AGENTS.md', 'AGENTS.md',
   source => source.replaceAll('拒绝四平八稳', '保持温和笼统'),
   /AGENTS\.md must retain the high-signal anti-boilerplate rule/)
+reject('version-diff narration leaked into reader page', '01-general-repo-harness/06-runtime-inspection.md',
+  source => `${source}\n0.3.0 起该工具合并为单个入口。\n`,
+  /reader page leaks internal round\/baseline audit note/)
+reject('stale reverified date older than header review date', '_coverage/00-corpus-maintenance.md',
+  source => source.replace(/^(\| `00-index\.md` \| map \| )\d{4}-\d{2}-\d{2}( \| reverified \|)$/m, '$12026-01-01$2'),
+  /inventory status is reverified.*!== header review date/)
+reject('mismatched SVG count declared in volume 00-map.md', '01-general-repo-harness/00-map.md',
+  source => source.replace('仅服务本卷正文的 13 张', '仅服务本卷正文的 12 张'),
+  /00-map\.md declares 12 SVG figure\(s\), but 01-general-repo-harness\/figures contains 13/)
+reject('stale Node 24.9 floor leaked into SVG', '03-dsh-sdlc-reference/figures/evidence-routing.svg',
+  source => source.replace('Node 24.22.3 / 26', 'Node 24.9 / 26'),
+  /SVG uses stale Node 24\.9 floor/)
 console.log(`Verifier acceptance tests passed; ${caseCount} isolated copies retained at ${testRoot}.`)

@@ -20,21 +20,22 @@
 | **`ctx.tools`** | `@deepseek-ai/dsh-tools` | 注册模型可见工具、执行参数校验、免费桥接 PTC 模式，并串联五层执行策略与审计管线 |
 | **`ctx.commands`** | `@deepseek-ai/dsh-commands` | 注册 `/name` 人类直接交互命令（含可选附件准入与 `command/run`、`command/done` 日志），**不消耗模型推理轮次** |
 | **`ctx.systemPrompt`** | `@deepseek-ai/dsh-system-prompt` | 通过 `section()` 按稳定顺序或作用域遮蔽贡献系统提示词片段，保护前缀 KV Cache 稳定性 |
-| **`ctx.fs`** + **`ctx.workingDirectory`** | `@deepseek-ai/dsh-fs`、`@deepseek-ai/dsh-working-directory` | 感知当前会话有效工作目录、自动受宿主沙箱策略（本地/SSH/受限写）约束的文件读写；替代裸 `node:fs` 直写用户工作区 |
+| **`ctx.fs`** + **`ctx.workingDirectory`** | `@deepseek-ai/dsh-fs`、`@deepseek-ai/dsh-working-directory`（配 `@deepseek-ai/dsh-working-directory-context`） | 感知当前会话有效工作目录、自动受宿主沙箱策略约束的文件读写（替代裸 `node:fs`）；`dsh-working-directory-context` 负责在请求前调用 `ensure()` 并贡献 `Current working directory:` 运行时上下文行；宿主调用 `ctx.workingDirectory.set()` 会写入 `workspace-root/change` 事件并同步移动 `workspace-write` 沙箱边界（模型无权自行移动工作目录，既有子进程保留原目录） |
 | **`ctx.shell`** / **`ctx.subprocess`** | `@deepseek-ai/dsh-shell`、`@deepseek-ai/dsh-subprocess` | 受沙箱包装、信号升级终止与进程树生命周期保护的 Shell 或子进程执行；替代裸 `child_process.spawn` 防孤儿进程泄漏 |
 | **`ctx.jobs`** | `@deepseek-ai/dsh-jobs` | 将长耗时命令或后台流注册为宿主受管后台任务（自动对接 `job_list` / `job_read` / `job_kill` 与会话销毁清理） |
-| **`ctx.approval`** + **`ctx.userQuestions`** | `@deepseek-ai/dsh-user-approval`、`@deepseek-ai/dsh-user-questions` | `ctx.approval` 在无回答器时默认安全拒绝（fail-closed）地请求高危动作单次放行；`ctx.userQuestions` 在各端界面挂起等待人类结构化回答 |
+| **`ctx.approval`** + **`ctx.userQuestions`** | `@deepseek-ai/dsh-user-approval`、`@deepseek-ai/dsh-user-questions` | `ctx.approval` 在无回答器时默认安全拒绝（fail-closed）地请求高危动作单次放行；`ctx.userQuestions` 挂起等待人类结构化回答，支持宿主阻塞超时 `ask({ ..., timeoutMs })`（配套 `@Remote` `watchTimeout` / `holdTimeout`，超时抛 `ASK_TIMED_OUT`）、前台限时等待 `askTimed()`（超时转 `{ pending: true, callId }` 待后续 `answer()` 注入），并拒绝委派子代理调用（`DELEGATED_CALLER`） |
 | **`ctx.credentials`** | `@deepseek-ai/dsh-credentials` | 配置文件只存凭据引用，每次操作按需解析最新密钥值（密钥轮换无需重启，且图形设置页读取自动脱敏） |
-| **`ctx.sessions`** + **`ctx.sessionProjections`** | `@deepseek-ai/dsh-session-store`（0.3.0 起提供 `ctx.sessions`）、`@deepseek-ai/dsh-session-projection` | 访问仅追加会话事件流，或注册按水位线增量折叠并由宿主自动缓存快照的每会话派生状态 |
+| **`ctx.sessionData`** | `@deepseek-ai/dsh-session-data`（定义库）、`@deepseek-ai/dsh-session-data-persisted`（提供方） | 创建、打开与分叉会话底层数据（`create` / `open` / `fork`）并持有全局 **State Map**（按会话数据视图增量折叠注册状态）；是 `SessionProjectionRegistry`、`SystemPrompt` 与 `AgentLoop` 激活的**必选依赖** |
+| **`ctx.sessions`** + **`ctx.sessionProjections`** | `@deepseek-ai/dsh-session-store`（类型定义在 `@deepseek-ai/dsh-session`）、`@deepseek-ai/dsh-session-projection` | `ctx.sessions` 访问仅追加会话事件流与 `@messageProjection` 注册；`ctx.sessionProjections` 提供异步 `await register(def)` 返回独立可读的 `ProjectionHandle<S>`，通过 `getProjections()` / `getProjectionsFromCache()` 读取一致快照，单会话异常单元会隔离停在最后接受前缀并在 `ProjectionSnapshot.meta` / `error` 中上报，视图变更通知仅在批量尾水位线（`event.seq === session.seq - 1`）发布 |
 | **`ctx.storageDomain`** | `@deepseek-ai/dsh-storage-domain` | 存储**跨会话或非会话级**的类型化持久业务数据（如插件自有索引或工作区级元数据），避免污染单次会话 JSONL 日志 |
 | **`ctx.agents`** + **`ctx.subagents`** | `@deepseek-ai/dsh-agent`、`@deepseek-ai/dsh-subagent` | `ctx.agents` 管理顶层会话 Agent 句柄与消息入队；`ctx.subagents` 统一调度进程内 `fork`/`spawn` 或进程外子代理后端 |
 | **`ctx.llm`** | `@deepseek-ai/dsh-llm` | 注册新的大模型供应商流式适配器（`LlmAdapter`），或发起与具体供应商解耦的模型流式请求 |
 
 （注：工具返回文本过大时的自动截断落盘已由宿主默认挂载的 `dsh-spill-policy` + `ctx.spillStore` 在 `tools/post-execute` 阶段自动接管，普通工具插件无需手写大文本落盘器。）
 
-## 2. 配方一：生产级模型工具（`defineTool`）的四个进阶契约
+## 2. 配方一：生产级模型工具（`defineTool`）的五个进阶契约
 
-写一个玩具工具只需要 `execute` 返回字符串；而写一个在 CLI、Web GUI、长会话回放与 **PTC（Programmatic Tool Calling）代码编排模式**下都滴水不漏的生产级工具，必须吃透 [`docs/cookbook/adding-a-tool.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-tool.md) 的四条核心机制：
+写一个玩具工具只需要 `execute` 返回字符串；而写一个在 CLI、Web GUI、长会话回放、多执行宿主与 **PTC（Programmatic Tool Calling）代码编排模式**下都滴水不漏的生产级工具，必须吃透 [`docs/cookbook/adding-a-tool.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-tool.md) 与 [`packages/core/tools/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/tools/README.md) 的五条核心机制：
 
 ### 1. 返回结构化无损 JSON 值（Canonical Value），免费打通 PTC 模式
 
@@ -63,11 +64,17 @@
 
 当后台监听器或外部回调需要往某个活会话追加一条供下一轮模型读取的通知时，调用 `@deepseek-ai/dsh-llm` 的 `createUserMessage(...)` 构造带稳定 `MessageId` 的冻结消息后传入 `agent.inject(createUserMessage({ content, source: { kind: 'deploy-watcher', deploymentId } }))`（注意它只入账上下文，不会主动唤醒处于空闲态的 Agent，且需 `try/catch` 防御已销毁的 Agent）。**特别注意版本红线**：现行 Session Format V4 已彻底废弃早年的 `{ kind: 'plugin', plugin: '<name>' }` 通用包装并在准入时直接报错拒绝；你的插件必须通过 TypeScript declaration merging 向 `@deepseek-ai/dsh-llm` 的 `MessageSourceMap` 显式声明自己的 `kind` 键（可混合 `ContextFormed` 以携带折叠通知摘要）！
 
+### 5. 执行宿主声明（`host`）、工具指引（`guidance`）与按 Agent 条件披露（`AgentToolRegistry`）
+
+- **`host?: 'bound' | 'explicit' | 'independent'`（`ToolHostMode`）**：声明 `execute()` 与目标执行机的关系。**默认省略**表示该工具仅运行在本地宿主，一旦某次调用指向非本地执行宿主，管线会在策略层之前直接以 `HostUnsupportedError`（`HOST_UNSUPPORTED`）拒绝而绝不静默回退到本地；`'bound'` 表示工具在调用选定的执行宿主上运行并从 `exec.host`（`ToolHostTarget { id, cwd? }`）读取目标；`'explicit'` 表示工具在自身参数中显式接收宿主；`'independent'` 表示调用不绑定特定机器（如计划、问答、Web 或自定位工具），后两者永不绑定目标宿主并在任意宿主选择下照常执行。
+- **`guidance?: ToolGuidance`**：可将历史遗留的伴生系统提示词段随 `ctx.tools.register()` 绑定到同一 effect，仅在当前作用域解析到该工具定义时按字面渲染（受 `restrict()` 屏蔽或被更近作用域同名工具遮蔽时自动隐藏）。**新工具不建议新增 `guidance`**——凡模型调用决策所需信息，直接写进工具 `description` 与 `parameters.<key>.description`。
+- **按 Agent 状态动态条件披露工具（`AgentToolRegistry`）**：若某批工具的可用性取决于单个 Agent 的动态状态（如模型路由、凭据状态、模式或预设切换），切勿反手把工具挂进全局 `ctx.tools.register()` 再到处用 `restrict()` 堵漏；应从 `@deepseek-ai/dsh-tools/pipeline` 实例化 `AgentToolRegistry`，先将工具注册到该实例并通过 `ctx.tools.include(registry)` 引入当前作用域，随后在 Agent 创建/恢复、插件加载（针对已有 Agent）、状态变更以及空白会话 `agent-preset/selected` 切换时调用 `registry.set(agent, names)` 精确更新该 Agent 可见的工具名集合（无作用域视图仍列出全部已注册工具，因此 `tools.restrict()` 与 `toolOrder` 可预先引用它们；每个模型步开始前由 `ToolStep` 冻结本步可见工具集）。
+
 ```ts
 import type { Context } from '@deepseek-ai/cordis'
 import type { ContextFormed } from '@deepseek-ai/dsh-llm'
 import type {} from '@deepseek-ai/dsh-fs'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import { defineTool, ToolArgsError } from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-working-directory'
 
 // 若需使用 agent.inject(createUserMessage(...)) 注入异步通知，必须合并声明专属 source kind（V4 严禁旧式 kind:'plugin'）
@@ -84,6 +91,7 @@ export function apply(ctx: Context) {
   ctx.tools.register(defineTool({
     name: 'create_deploy_manifest',
     description: 'Write a validated deploy manifest under the session working directory.',
+    // 省略 host 表示仅限本地宿主执行（远端目标会在策略前直接报 HOST_UNSUPPORTED）
     parameters: {
       service: { type: 'string', required: true, description: 'Target service slug' },
       replicas: { type: 'number', description: 'Desired replica count (positive integer)' },
@@ -110,7 +118,7 @@ export function apply(ctx: Context) {
     async execute(args, exec) {
       const replicas = args.replicas ?? 1
       if (!Number.isInteger(replicas) || replicas < 1) {
-        throw new Error('replicas must be a positive integer')
+        throw new ToolArgsError(['replicas must be a positive integer'])
       }
       const cwd = exec.agent === undefined
         ? undefined
@@ -180,11 +188,11 @@ export function apply(ctx: Context) {
 
 如果你的团队要把 DSH 嵌入自家 IM 机器人、内部 IDE 管道，或接入私有部署的大模型网关，则走最后两条标准底座轨道：
 
-1. **外部协议桥接器（以官方 [`packages/acp/acp`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/acp/acp/README.md) 为黄金标杆）**：插件 `inject = ['agents', 'sessions', 'sessionPersistence']`，通过 `ctx.agents.create()` / `resume()` 获取 `AgentHandle`。收到外部用户输入时调用 `agent.followup(...)` 并立即返回入队回执（**切勿试图靠把某条 `MessageId` 和某一次 `turn/end` 硬凑成一对一 RPC 请求——Agent 忙碌态与回合边界是独立事件流**）；流式增量展示监听 `agent/assistant-stream`，已提交权威结果监听 `session/event`；连接断开或停机时调用 `await handle.dispose()` 确保停止在途轮次并排空落盘。
+1. **外部协议桥接器（以官方 [`packages/acp/acp`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/acp/acp/README.md) 为黄金标杆）**：插件 `inject = ['agents', 'llm', 'sessionPersistence', 'sessions']`，通过 `ctx.agents.create()` / `resume()` 获取 `AgentHandle`。收到外部用户输入时调用 `agent.followup(...)` 并立即返回入队回执（**切勿试图靠把某条 `MessageId` 和某一次 `turn/end` 硬凑成一对一 RPC 请求——Agent 忙碌态与回合边界是独立事件流**）；流式增量展示监听 `agent/assistant-stream`，已提交权威结果监听 `session/event`；连接断开或停机时调用 `await handle.dispose()` 确保停止在途轮次并排空落盘。
 2. **自定义大模型供应商适配器（详见 [`docs/cookbook/adding-an-llm-adapter.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-an-llm-adapter.md)）**：继承 `@deepseek-ai/dsh-llm` 的 `LlmAdapter`，实现 `resolveModel()` 与异步生成器 `stream(options)`，在激活时调用 `ctx.llm.registerAdapter(['my-provider'], adapter)` 并在卸载 disposer 中注销（测试替身版的最小代码已在 [`06 · 无 Key 回放测试`](./06-plugin-gate-and-ci-harness.md#第三阶基于公开-llmadapter-的无-key-脚本化会话回放--独立-workspaceexpected-oracle) 完整给出）。
 
 ## 证据入口
 
 - DSH [`docs/capability-seams.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md)：源码自动生成的全量宿主 `ctx.<service>` 注册键、权威定义包、实现包与消费方图谱。
 - DSH [`docs/cookbook/extension-cookbook.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/extension-cookbook.md) 与 [`docs/cookbook/adding-a-tool.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-tool.md)：扩展机制映射总表、`output.schema` 无损 JSON 与 PTC 免费桥接、CLI 纯函数卡片 vs Web `presentationMeta`/`tool.call.toolview` 双轨机制、后台 `ctx.jobs.start()` 与 V4 `MessageSourceMap` 规则。
-- DSH [`docs/subsystems/commands.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/commands.md)、[`packages/core/tools/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/tools/README.md#extension-points) 与 [`packages/acp/acp/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/acp/acp/README.md)：人类斜杠命令契约、五层工具扩展点语义与外部协议驱动器标杆实现。
+- DSH [`docs/subsystems/commands.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/commands.md)、[`packages/core/tools/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/tools/README.md#extension-points)、[`packages/core/session-data/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/session-data/README.md)、[`packages/context/working-directory-context/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/context/working-directory-context/README.md)、[`packages/interaction/user-questions/src/index.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/interaction/user-questions/src/index.ts)、[`packages/session/session-projection/src/index.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/session/session-projection/src/index.ts) 与 [`packages/acp/acp/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/acp/acp/README.md)：人类斜杠命令契约、五层工具扩展点与 `AgentToolRegistry` / `host` 语义、`ctx.sessionData` State Map、工作目录上下文、定时/阻塞用户问答、会话投影句柄与外部协议驱动器标杆实现。

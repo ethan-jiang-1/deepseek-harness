@@ -35,4 +35,4 @@
 | [`00-index.md`](./00-index.md) | 读者实战总入口：传统仓库遇上 Agent 的退化机理、六大正交生存问题路由表与 `01`–`12` 全卷导读 |
 | [`01-follow-a-fresh-agent.md`](./01-follow-a-fresh-agent.md) 至 [`09-platform-and-multi-repo-legibility.md`](./09-platform-and-multi-repo-legibility.md)、[`11-spec-drift-and-decision-metabolism.md`](./11-spec-drift-and-decision-metabolism.md) | 通用机制解剖层：零历史六步回路、知识唯一归属与双轨目录、按需 `SKILL.md`、爆炸半径四级阶梯、八类反劣化门禁、动态可检查四面镜、机器六大盲区、仓库分类学与代码契约、多仓平台协同可读性、长周期防规格漂移与决策代谢 |
 | [`10-agent-ready-repo-blueprint.md`](./10-agent-ready-repo-blueprint.md)、[`12-brownfield-repo-migration.md`](./12-brownfield-repo-migration.md) | 通用落地手册层：新建空仓四件套起步模板与三级规模裁剪表（`10`）、存量业务老仓 10 项体检打分表与三阶段指纹棘轮改造实战（`12`） |
-| [`figures/`](./figures/00-index.md) | 仅服务本卷正文的 12 张通用架构与机制 SVG 图示 |
+| [`figures/`](./figures/00-index.md) | 仅服务本卷正文的 13 张通用架构与机制 SVG 图示 |

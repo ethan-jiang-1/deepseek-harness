@@ -215,7 +215,7 @@ export function assertAllEntriesActive(ctx: Context): void {
 
 外部插件仓没有 DSH 主仓内部的录制快照引擎，怎样在没有 `DEEPSEEK_API_KEY` 的常规 PR CI 里完整验证**“真实 `AgentLoop` 组装请求 → 模型看见正确的工具 Schema 与提示词 → 模型发起工具调用 → 插件修改工作区文件 → 会话日志完整落账”**？
 
-答案是直接继承公开包 `@deepseek-ai/dsh-llm` 的 `LlmAdapter` 编写一个 35 行的确定性 `ScriptedLlmAdapter`，将其与公开的核心运行时包（`dsh-llm`、`dsh-session-projection`、`dsh-session`、`dsh-system-prompt`、`dsh-tools`、`dsh-tool-registry-native`、`dsh-agent`、`dsh-agent-loop`）一起挂载，最后对照只读的 `tests/fixtures/write-note/workspace.expected/` 目录核验外部世界状态：
+答案是直接继承公开包 `@deepseek-ai/dsh-llm` 的 `LlmAdapter` 编写一个 35 行的确定性 `ScriptedLlmAdapter`，将其与公开的核心运行时包（`dsh-llm`、`dsh-session`、`dsh-session-store`、`dsh-session-data`、`dsh-session-data-persisted`、`dsh-session-projection`、`dsh-system-prompt`、`dsh-tools`、`dsh-tool-registry-native`、`dsh-agent`、`dsh-agent-loop`）按依赖顺序一起挂载——特别注意必须在 `SessionStore` 之后立即挂载 `PersistedSessionDataService`（提供 `ctx.sessionData`，未挂载持久化后端时自动纯内存运行），否则依赖 `sessionData` 的 `SessionProjectionRegistry`、`SystemPrompt`、`AgentRegistry` 与 `AgentLoop` 会全部停留在 `PENDING` 并在 `ctx.agents.create(...)` 处崩溃——最后对照只读的 `tests/fixtures/write-note/workspace.expected/` 目录核验外部世界状态：
 
 ```ts
 import { cp, mkdtemp, readFile, rm } from 'node:fs/promises'
@@ -227,9 +227,10 @@ import AgentRegistry from '@deepseek-ai/dsh-agent'
 import AgentLoop from '@deepseek-ai/dsh-agent-loop'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import LlmRuntime, { createUserMessage, LlmAdapter, type GenerateOptions, type LlmResolvedModelInfo, type StreamChunk, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import SessionStore from '@deepseek-ai/dsh-session-store'
 import type { SessionId } from '@deepseek-ai/dsh-session'
+import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import SessionStore from '@deepseek-ai/dsh-session-store'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
@@ -300,16 +301,17 @@ describe('keyless scripted-turn replay with independent workspace oracle', () =>
     ])
 
     ctx = new Context()
-    // 按公开核心栈顺序挂载真实运行时（唯独替换最外层 LlmAdapter）
+    // 按公开核心栈依赖顺序挂载真实运行时（唯独替换最外层 LlmAdapter；必须挂载 PersistedSessionDataService 提供 ctx.sessionData）
     await ctx.plugin(LlmRuntime)
     ctx.llm.registerAdapter(['scripted'], adapter)
-    await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SessionStore)
+    await ctx.plugin(PersistedSessionDataService)
+    await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SystemPrompt, {})
-    await ctx.plugin(ToolRuntime, {})
+    await ctx.plugin(ToolRuntime)
     await ctx.plugin(NativeToolRegistry)
     await ctx.plugin(AgentRegistry)
-    await ctx.plugin(AgentLoop)
+    await ctx.plugin(AgentLoop, {})
     await ctx.plugin(myNotePlugin, { rootDir: workDir })
 
     const sessionId = brandString<SessionId>('replay-session-1')
@@ -430,6 +432,6 @@ description: Use before bumping version, updating engines.dsh or @deepseek-ai/* 
 ## 证据入口
 
 - DSH [`docs/testing.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/testing.md) 与 [`snapshots/AGENTS.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/snapshots/AGENTS.md)：真实入口组合测试、仅替换最外层 `LlmAdapter`、负例证明（Prove-Red）与只读 `workspace.expected/` Oracle 规范。
-- DSH [`docs/user/develop/practice/llm-adapter.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/practice/llm-adapter.md)、[`packages/core/agent/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/agent/README.md) 与 [`packages/core/agent-loop/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/agent-loop/README.md)：公开 `LlmAdapter` 流式协议、`ctx.agents.create()` / `followup()` / `whenIdle()` 驱动接口与最小核心服务组合栈。
+- DSH [`docs/user/develop/practice/llm-adapter.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/practice/llm-adapter.md)、[`packages/core/agent/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/agent/README.md)、[`packages/core/agent-loop/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/agent-loop/README.md) 与 [`packages/session/session-data-persisted/src/index.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/session/session-data-persisted/src/index.ts)：公开 `LlmAdapter` 流式协议、`ctx.agents.create()` / `followup()` / `whenIdle()` 驱动接口与含 `PersistedSessionDataService` 的最小核心服务组合栈。
 - DSH [`docs/cookbook/adding-a-remote-api.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-remote-api.md) 与 [`docs/cookbook/adding-a-settings-card.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-settings-card.md)：`TestRemote` 客户端测试替身与 `lib/client.js` 构建产物校验契约。
 - DSH [`docs/user/develop/basic/publish.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.md) 与 [`.agents/skills/cordis-styling-nitpicking/SKILL.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/cordis-styling-nitpicking/SKILL.md)：`dsh.bundle` 打包安装检查项与生命周期 P0 竞态审查方法。

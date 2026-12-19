@@ -36,7 +36,7 @@ Remote head 已前进就让 push 失败，重新读取状态；raw `--force` 永
 
 改写不只为追新 trunk。一次改动本身落错了位置时，仓库的规则是回去修**引入它的那一层**，而不是在它上面叠一个修正 PR：
 
-> **Choose PR history deliberately.** Split independent changes and fix the introducing PR before propagation. Standalone/stack branches may merge-forward or rebase.
+> **Choose PR history deliberately.** Split independent changes and fix the introducing PR before propagation. Rebase branches with `rerere.enabled`; merge-forward only on the PR author's explicit request, keeping in-progress checkpoints. Rewrites use `--force-with-lease`, abort on remote movement, never raw `--force`.
 >
 > — DSH [`AGENTS.md` 的 Conventions 节](https://github.com/deepseek-ai/deepseek-harness/blob/master/AGENTS.md#conventions)。独立改动分开落地；错误的来源层修正后再向上推进。改写仍受上一节的 lease 约束。
 
@@ -56,10 +56,10 @@ Remote head 已前进就让 push 失败，重新读取状态；raw `--force` 永
 
 ## 4. 只在需要时刷新
 
-Live merge state 或 repository rules 要求更新 trunk 时，二选一：
+Live merge state 或 repository rules 要求更新 trunk 时，**默认走启用 `rerere` 的 rebase**（先开启 `git config rerere.enabled true`，并在暂存前人工检查每一处重放的冲突决议）；**merge-forward 仅在 PR 作者明确要求时使用**：
 
-- **Native cascading rebase**：`gh stack sync` 可能改写并推送每层；冲突进入 `gh stack rebase`，解决、验证后用 `gh stack push` 发布；
-- **Incremental merge-forward**：先把 trunk merge 到最底受影响层，再 bottom-to-top 把更新后的 parent merge 进 child；base 在进行中前进时先保留 checkpoint，再合入新 tip。
+- **默认 · Native cascading rebase**：若本地尚未跟踪远端栈，先 `gh stack checkout <pr-or-stack>`，再执行 `gh stack sync`（命令可能改写并带租约保护地推送每个活动层）；冲突进入 `gh stack rebase`，解决并验证后用 `gh stack push` 发布；若 checkout 或 sync 报告本地与远端栈结构分歧，应中止并询问用户，不自动重建；
+- **例外 · Incremental merge-forward（仅在 PR 作者明确要求时）**：先把 trunk merge 到最底受影响层，再 bottom-to-top 把更新后的 parent merge 进 child 并正常 push；若 base 在进行中前进，先保留中间 checkpoint 再合入新 tip。
 
 不要因为存在 refresh 命令就无条件改写 branch。`gh stack sync` 的 publication-before-validation 例外要求 sync 前 clean worktree、记录 official order 与 exact heads；返回后重查 stack，逐层重算 scope 并验证。全部通过前不得 merge 或声称 ready。
 
@@ -92,6 +92,6 @@ Branch deletion 是独立最后一步：对应 PR 已 `MERGED`，且 `gh pr list
 - DSH [`dsh-pre-push-checks` skill](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-pre-push-checks/SKILL.md)：普通 push、history rewrite 和 `gh stack sync` 后的证据顺序。
 - DSH [`dsh-merging-stacked-prs` skill](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-merging-stacked-prs/SKILL.md)：官方 membership、link、sync、merge 与落地后验证流程。
 - DSH [stack review guide](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/responding-to-pr-review-on-a-stack.md)：review 修复怎样沿依赖层传播。
-- DSH [根 `AGENTS.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/AGENTS.md)：允许的 merge-forward、rebase、lease 与 history 规则。
+- DSH [根 `AGENTS.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/AGENTS.md)：默认启用 `rerere.enabled` 的 rebase、仅作者明确要求时的 merge-forward、lease 与 history 规则。
 - DSH [Native stacks Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-08-02-native-github-stacks-and-optional-rebases.md)：为什么同仓依赖链必须交给 GitHub 官方 stack。
 - DSH [Incremental retargeting Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-07-26-incremental-pr-base-retargeting.md)：merge-forward 时怎样保留中间 checkpoint 并逐层推进。

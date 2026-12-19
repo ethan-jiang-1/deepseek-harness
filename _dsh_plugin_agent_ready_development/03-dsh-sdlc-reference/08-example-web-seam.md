@@ -10,7 +10,7 @@ Web capability seam（Web 能力 seam）的 git 历史直接证明了“提案 �
 >
 > — DSH Web capability seam Agent Note 的 [“Problem”](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-06-24-web-capability-seam.md#problem) 与 [“Decision”](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-06-24-web-capability-seam.md#decision)。这两句给出案例真正拥有的设计问题和已交付决定；git 历史只用来核对它在各 commit 中处于什么状态。
 
-![Web seam 记录从 proposal 到现行 Agent Note 的四个 commit](./figures/web-seam-history.svg)
+![Web seam 历史记录从 proposal 到 Agent Note 迁移的四个 commit](./figures/web-seam-history.svg)
 
 ## 1. 四个 commit 各自提供什么证据
 
@@ -56,11 +56,11 @@ Web capability seam（Web 能力 seam）的 git 历史直接证明了“提案 �
 | push 前运行了哪些命令 | 不能；commit 不记录本地 command evidence |
 | 哪些 CI jobs 通过 | 不能；需要对应 GitHub run 状态 |
 | 是否完成代码、README、architecture、tests 和 decision record 的共同交付 | 能；同一 commit tree 可核对 |
-| 当前 Web seam 的 authoritative rationale 在哪里 | 能；现行 Agent Note 路径可核对 |
+| Web seam 的原始设计决策记录落点在哪里 | 能；已封存的归档 Agent Note 路径可核对（当前行为由 `docs/subsystems/web.md`、`docs/capability-seams.md` 与 `packages/web/` 拥有） |
 
-## 5. 现行记录
+## 5. 归档历史记录与现行权威的分界
 
-当前文件是 DSH 的 [`.agents/notes/archived/architecture/2026-06-24-web-capability-seam.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-06-24-web-capability-seam.md)，使用 `Agent Note` 标题、`Status: implemented`、`Decision`、`Testing`、`Alternatives considered` 和 `Consequences`。它是当前 rationale owner；旧 commit 只用于解释记录怎样到达现行位置。
+该决策记录现位于冻结归档路径 [`.agents/notes/archived/architecture/2026-06-24-web-capability-seam.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-06-24-web-capability-seam.md)，保留 `Agent Note` 标题、`Status: implemented`、`Archived:` 归档日期，以及 `Decision`、`Testing`、`Alternatives considered` 和 `Consequences`。按 [Reference 01](./01-agent-note-lifecycle.md) 的归档规则，它是**永久冻结的历史决策快照，不再作为当前行为的权威来源**；Web seam 的现行架构、契约与实现分别由 [`docs/subsystems/web.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/web.md)、[`docs/capability-seams.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md) 与 [`packages/web/`](https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/web) 拥有，旧 commit 只用于解释这份历史记录怎样走到归档前的位置。
 
 ## 怎样复核历史样本
 
@@ -70,6 +70,7 @@ Web capability seam（Web 能力 seam）的 git 历史直接证明了“提案 �
 
 ## 证据入口
 
-- DSH [当前 Web seam Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-06-24-web-capability-seam.md)：现行 rationale、三角色职责、provider selection 和稳定 tool schema 决定。
-- DSH [Agent Note 规则](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/README.md)：当前 lifecycle 与 implemented 正文格式，用来解释历史文件为什么不能充当现行规范。
+- DSH [已归档的 Web seam Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-06-24-web-capability-seam.md)：冻结的历史决策记录（原始三角色职责、provider selection 和稳定 tool schema 决定；非当前行为权威）。
+- DSH [Web Access 子系统参考](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/web.md) 与 [Capability Seams 图谱](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md)：Web capability seam 的现行公开契约与服务关系。
+- DSH [Agent Note 规则](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/README.md)：当前 lifecycle、归档冻结语义与 implemented 正文格式，用来解释历史文件为什么不能充当现行规范。
 - DSH [Web packages](https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/web)：Definition、Providers、Consumer、README 与 tests 的当前源码落点。

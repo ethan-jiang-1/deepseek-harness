@@ -52,7 +52,7 @@ DSH 主仓 `.agents/skills/` 将高频复杂判断收敛为若干组专门工作
 | 任务领域 | DSH 仓库开发 Skills 样本 | 封装的核心判断逻辑 |
 |---|---|---|
 | **决策新陈代谢与简化** | `dsh-archive-agent-notes`、`dsh-find-simplifications`、`agent-experience` | 按“未来决策指导价值”而非字数或年龄裁决去留；识别死代码与过度抽象；经入口指针共享工具与上下文设计准则 |
-| **文档、PR 撰写与破坏性变更** | `dsh-doc-writing`、`dsh-prose-standard`、`dsh-trim-cot-leakage`、`dsh-translate-docs`、`dsh-create-upgrade-guide`、`dsh-pr-description` | 维护单事实归属、kind 元数据与双语行对齐；剥离会话推理残渣；破坏外部表面时产出升级指南；按四段结构与 AI Usage 级别规范编写 PR 正文 |
+| **文档、公开内容、PR 与破坏性变更** | `dsh-doc-writing`、`dsh-prose-standard`、`dsh-trim-cot-leakage`、`dsh-translate-docs`、`dsh-public-content-check`、`dsh-create-upgrade-guide`、`dsh-pr-description` | 维护单事实归属、kind 元数据与双语行对齐；剥离会话推理残渣；核查公开内容准确性与非公开信息披露边界并撰写 PR 公开影响声明；破坏外部表面时产出升级指南；按四段结构与 AI Usage 级别规范编写 PR 正文 |
 | **界面体验、视觉与环境** | `dsh-client-ui-ux`、`dsh-responsive-ui`、`dsh-official-plugin-artwork`、`dsh-cua-macos-signing` | 约束视觉 token 复用、窄屏防截断与键盘可达性、官方图标比例与设计师准入，以及源码运行 Computer Use 时的个人固定签名私钥 |
 | **故障与状态恢复契约** | `dsh-error-handling`、`dsh-session-projection` | 区分可自愈业务错误与配置期致命错误，明确错误归属与隔离半径；规范新建或扩展 `SessionProjection` 水位线折叠 |
 | **交付选测、评审与性能** | `dsh-pre-push-checks`、`dsh-code-review`、`dsh-merging-stacked-prs`、`dsh-ci-test-reliability`、`dsh-speed-up-perf`、`cordis-styling-nitpicking`、`record-browser-gif` | 按 diff 选最小可信本地检查、堆叠 PR 同步校验、排查并发/时钟/端口抖动、审计插件生命周期竞态、录制真实界面演示 |

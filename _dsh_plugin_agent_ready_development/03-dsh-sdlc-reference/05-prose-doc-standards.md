@@ -22,13 +22,14 @@ DSH 把“现在是什么”和“为什么这样决定”分开维护：当前 
 | `docs/subsystems/` | 子系统 types、semantics 与生成的 Cordis API |
 | `docs/persistence-changes/` | 持久化类型变更的唯一 ack 入口：类型变更声明、发布对比与历史格式 schema（`docs/AGENTS.md` 的 Persistence history 行） |
 | `.agents/notes/` | 现行决策记录：为什么、放弃了什么、需要什么验证 |
-| `docs/defensive-patterns/` | 本仓库在 review 中执行的规则，按 artifact 分页：一页通用 bug 类，加各域页面 |
+| `docs/defensive-patterns/` | 本仓库在 review 中执行的规则，按 artifact 分页：一页通用 bug 类，加各域页面（不放写代码的设计规则，后者归 `docs/core-guidelines/`） |
+| `docs/core-guidelines/` | 面向写代码的编号设计规则，按领域分文件（general、frontend、backend、data exchange、prompt），遵循其规则 G.1 格式 |
 | `docs/postmortem/` | 事故故事——唯一允许 war story 叙事的层 |
 | `docs/cookbook/` | 带编号验证步骤的 how-to |
 | `docs/user/` | 面向产品的指南，由文档站发布 |
 | package README | 每个包的 config、行为、失败、限制、extension points 与 Model Experience |
 | `docs/development.md` | 贡献者上手、日常工作流与 CI 摘要 |
-| 生成的 reference（`subsystems/` 的 cordis-surface 区域、`tool-catalog`、`config-catalog`、`persistence-catalog`、`module-graph`、`cli-help`） | 从 source 重新生成、带 freshness 门禁的穷举英文源 |
+| 生成的 reference（`subsystems/` 的 cordis-surface 区域、`cordis-api/context.md` 的 Cordis core API 与 inherited 层、`tool-catalog`、`config-catalog`、`persistence-catalog`、`cli-help`） | 从 source 重新生成、带 freshness 门禁的穷举英文源 |
 | Skills（`.agents/skills/`） | 可复用工作流与专门决策标准 |
 
 高层文档只概括直接子项的 purpose、responsibility 和 high-level behavior；更低层细节链接到 owning descendant。生成目录改 owner source 或 generator，不能手改产物。

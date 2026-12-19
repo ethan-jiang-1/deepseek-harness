@@ -77,18 +77,20 @@ dsh-greet-bundle/
   },
   "dependencies": {
     "@deepseek-ai/dsh-brand": "^0.3.0",
-    "@deepseek-ai/schemastery": "^3.19.0"
+    "@deepseek-ai/schemastery": "^3.20.0"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.1.0",
+    "@deepseek-ai/cordis": "^4.2.0",
     "@deepseek-ai/dsh-llm": "^0.3.0",
     "@deepseek-ai/dsh-tools": "^0.3.0"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "^4.1.0",
-    "@deepseek-ai/cordis-plugin-include": "^1.1.0",
-    "@deepseek-ai/cordis-plugin-loader": "^1.1.0",
+    "@deepseek-ai/cordis": "^4.2.0",
+    "@deepseek-ai/cordis-plugin-include": "^1.2.0",
+    "@deepseek-ai/cordis-plugin-loader": "^1.2.0",
     "@deepseek-ai/dsh-llm": "^0.3.0",
+    "@deepseek-ai/dsh-session-data-persisted": "^0.3.0",
+    "@deepseek-ai/dsh-session-projection": "^0.3.0",
     "@deepseek-ai/dsh-system-prompt": "^0.3.0",
     "@deepseek-ai/dsh-tool-registry-native": "^0.3.0",
     "@deepseek-ai/dsh-tools": "^0.3.0",
@@ -181,7 +183,7 @@ export default class GreetingAuditService extends Service {
 
 ## 4. 写下第一条真实 `Loader` 组合与 HMR 清理测试
 
-仅靠公开的 `@deepseek-ai/cordis`、`@deepseek-ai/cordis-plugin-loader`、`@deepseek-ai/cordis-plugin-include` 与宿主服务包，就能在 `tests/loader-composition.spec.ts` 里一次性锁住**禁默认导出、真实 YAML 配置加载、`FiberState.ACTIVE` 激活确认、工具管线执行与卸载回卷**（注意 `@deepseek-ai/dsh-tools` 自身依赖 `systemPrompt` 服务，且执行调用必须同域挂载执行器如 `@deepseek-ai/dsh-tool-registry-native`——否则 `tools` 会停在 `PENDING` 或执行找不到根工具注册表，见 [Cordis 教程第 7 讲](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cordis-tutorial/07-into-the-harness.md#compose-and-run)）：
+仅靠公开的 `@deepseek-ai/cordis`、`@deepseek-ai/cordis-plugin-loader`、`@deepseek-ai/cordis-plugin-include` 与宿主服务包，就能在 `tests/loader-composition.spec.ts` 里一次性锁住**禁默认导出、真实 YAML 配置加载、`FiberState.ACTIVE` 激活确认、工具管线执行与卸载回卷**（注意 `@deepseek-ai/dsh-tools` 自身依赖 `systemPrompt` 服务，后者经 `sessionProjections` 依赖 `sessionData`，且执行调用必须同域挂载根工具注册表如 `@deepseek-ai/dsh-tool-registry-native`——否则 `tools` 会停在 `PENDING` 或执行报 `TOOL_REGISTRY_UNAVAILABLE`，见 [Cordis 教程第 7 讲](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cordis-tutorial/07-into-the-harness.md#compose-and-run)）：
 
 ```ts
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
@@ -217,6 +219,8 @@ describe('greet-tool real Loader composition', () => {
     tempDir = await mkdtemp(join(tmpdir(), 'greet-loader-'))
     const configPath = join(tempDir, 'cordis.yml')
     await writeFile(configPath, [
+      "- name: '@deepseek-ai/dsh-session-data-persisted'",
+      "- name: '@deepseek-ai/dsh-session-projection'",
       "- name: '@deepseek-ai/dsh-system-prompt'",
       "- name: '@deepseek-ai/dsh-tools'",
       "- name: '@deepseek-ai/dsh-tool-registry-native'",

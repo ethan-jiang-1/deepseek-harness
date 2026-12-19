@@ -64,13 +64,13 @@ DSH 主仓在演进过程中同样面对过完全相同的跨数十个包的存�
 >
 > — DSH [`Prohibit new assertions to unknown` Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-09-19-no-unknown-casts.md#alternatives-considered)。这两段否决理由一针见血：**等全仓清零再开检查**会把门禁无限期拖死；而**按全仓总次数设上限（如 `maxWarnings: 180`）或按整文件豁免**则会留下致命的“债务置换漏洞”——Agent 在 A 文件删了 1 个旧违规，转手在 B 文件新写 1 个违规，总计数还是 180，门禁居然绿灯放行！
 
-> Existing assertions have an exact baseline keyed by repository-relative path, a SHA-256 digest of the assertion's syntax tokens, and occurrence count. Baseline edits may only delete entries or decrease counts; reviewers must reject added files, new fingerprints, and increased counts. New or changed assertions outside the baseline and stale baseline entries fail the check; a file-wide allowance or a count budget cannot authorize replacement debt. `--prune` mechanically removes entries or reduces counts and refuses to write while new violations exist. There is no command that adds new exceptions.
+> Existing assertions have an exact baseline keyed by repository-relative path, a SHA-256 digest of the assertion's syntax tokens, and occurrence count. Baseline edits may only delete entries or decrease counts; reviewers must reject added files, new fingerprints, and increased counts. New or changed assertions outside the baseline fail the check; a file-wide allowance or a count budget cannot authorize replacement debt. Ordinary checks tolerate stale baseline entries and report them with the `--prune` command so unrelated changes do not have to edit the shared baseline file; `--prune` mechanically removes entries or reduces counts and refuses to write while new violations exist. There is no command that adds new exceptions.
 >
-> — DSH [`Prohibit new assertions to unknown` Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-09-19-no-unknown-casts.md#decision)。
+> — DSH [`Prohibit new assertions to unknown` 已归档 Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-09-19-no-unknown-casts.md#decision)。注意其中一条极易被忽视的工程巧思：**常规检查（不带 `--prune`）容忍过时基线条目并在输出中提示 `--prune` 命令，而不是直接报错阻断**——这样顺手消掉一处旧债的无关业务 PR 不必被迫修改同一份共享基线文件制造合并冲突；与此同时，过时条目仍绝不能授权任何其他文件或新语法形态的新增债务，执行 `--prune` 时则只在零新增违规的前提下机械删减基线。
 
 ### 开箱即用：语言无关的精确指纹单调棘轮脚本（`scripts/ratchet-check.mjs`）
 
-你可以把这套**“零 `--add` 后门、强制 `--prune` 收紧”**的棘轮机制直接复制进任何 Python、Go、Java 或 TypeScript 老仓库，当天就把存量坏味道彻底封死（以下脚本仅用 Node 内置模块，扫描任意你指定的反模式——如遗留跨层私有导入、裸全局状态或禁用逃逸语法）：
+你可以把这套**“零 `--add` 后门、常规检查容忍并提示过时条目、`--prune` 单向收紧基线”**的棘轮机制直接复制进任何 Python、Go、Java 或 TypeScript 老仓库，当天就把存量坏味道彻底封死（以下脚本仅用 Node 内置模块，扫描任意你指定的反模式——如遗留跨层私有导入、裸全局状态或禁用逃逸语法）：
 
 ```js
 #!/usr/bin/env node
@@ -129,7 +129,7 @@ for (const [key, count] of current.entries()) {
 for (const [key, allowed] of Object.entries(baseline)) {
   const actual = current.get(key) ?? 0
   if (actual < allowed) {
-    staleAllowances.push(`${key} (current=${actual}, baseline=${allowed}) — 恭喜消除了历史债！请运行 node scripts/ratchet-check.mjs --prune 收紧基线`)
+    staleAllowances.push(`${key} (current=${actual}, baseline=${allowed})`)
   }
 }
 
@@ -145,15 +145,14 @@ if (isPrune) {
   console.log(`Pruned ratchet baseline to ${current.size} remaining legacy fingerprint(s).`)
   process.exit(0)
 }
-if (staleAllowances.length > 0) {
-  console.error(`Ratchet baseline has ${staleAllowances.length} stale allowance(s) that must be pruned:`)
-  for (const s of staleAllowances) console.error(`  - ${s}`)
-  process.exit(1)
-}
 console.log(`Ratchet gate passed (${current.size} legacy fingerprint(s) frozen, 0 new violations).`)
+if (staleAllowances.length > 0) {
+  console.log(`Note: ${staleAllowances.length} stale baseline entry/entries can be retired with \`node scripts/ratchet-check.mjs --prune\`:`)
+  for (const s of staleAllowances) console.log(`  - ${s}`)
+}
 ```
 
-上线当天只需由架构师初始化一次快照并合入主干，此后任何 Coding Agent 既不能偷塞一处新违规，也不能在修好旧文件后留下空头额度给别处挥霍——存量历史债会在日常迭代中稳步归零。
+上线当天只需由架构师初始化一次快照并合入主干，此后任何 Coding Agent 都不能向未登记文件或新语法位置偷塞一处新违规；普通 PR 顺手修掉旧债时无需被迫争抢同一份共享基线文件，常规检查会绿灯放行并打印 `--prune` 清理提示，随时可单向收紧基线（在执行 `--prune` 前，过时条目也绝不能替其他文件或新形态违规背书）——存量历史债会在零合并摩擦中稳步归零。
 
 ## 4. 阶段三（Month 1）：用“两次复发规则”驱动演进，拒绝常见改造翻车
 
@@ -171,6 +170,6 @@ console.log(`Ratchet gate passed (${current.size} legacy fingerprint(s) frozen, 
 
 ## 证据入口
 
-- DSH [`Prohibit new assertions to unknown` Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-09-19-no-unknown-casts.md) 与 [`scripts/verify-no-unknown-casts.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-no-unknown-casts.ts)：存量历史债精确语法指纹基线、禁止整文件/总数置换、仅提供 `--prune` 单向收紧而无扩容后门的工业实证。
+- DSH [`Prohibit new assertions to unknown` 已归档 Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-09-19-no-unknown-casts.md)、[`scripts/baseline-inventory.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/baseline-inventory.ts) 与 [`scripts/verify-no-unknown-casts.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-no-unknown-casts.ts)：存量历史债精确语法指纹基线、禁止整文件/总数置换、常规检查容忍过时条目并提示 `--prune` 而不提供扩容后门的工业实证。
 - DSH [`Mechanical quality gates over prose guidelines` 已归档 Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-06-11-quality-gates.md) 与 [`docs/testing.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/testing.md)：优先用确定性门禁替代散文劝导、真实入口组装测试与负例控制（Prove-Red）准则。
 - DSH [`docs/architecture.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.md) 与 [`.agents/skills/`](https://github.com/deepseek-ai/deepseek-harness/tree/master/.agents/skills)：“新行为挂在哪里”权威路由表与从高频复杂判断沉淀按需加载工作流的实践样本。

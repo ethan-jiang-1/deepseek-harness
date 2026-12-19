@@ -25,7 +25,7 @@
   <text x="408" y="182" font-size="12" font-weight="600" fill="#1e293b">2. 存量坏味道打入精确指纹基线</text>
   <text x="416" y="200" font-size="11" fill="#475569">按 path + 语法摘要 + 计数登记，零改动冻结现状</text>
   <text x="408" y="230" font-size="12" font-weight="600" fill="#1e293b">3. 单调递减：只设 --prune，不设 --add</text>
-  <text x="416" y="248" font-size="11" fill="#475569">新增违规立即变红；顺手修掉旧债必须同步削减基线</text>
+  <text x="416" y="248" font-size="11" fill="#475569">新增违规立即变红；过时条目放行提示 --prune</text>
   <text x="416" y="320" font-size="10.5" fill="#475569">立竿见影：从今天起坏代码零新增，老债只减不增</text>
 
   <rect x="760" y="76" width="340" height="270" rx="8" fill="#e8f5ed" stroke="#58a36d"/>
@@ -53,6 +53,6 @@
   <rect x="575" y="416" width="505" height="124" rx="6" fill="#f0fdf4" stroke="#86efac"/>
   <text x="593" y="442" font-size="12" font-weight="700" fill="#166534">正确做法：精确指纹棘轮（file + tokenHash + count）</text>
   <text x="593" y="468" font-size="11" fill="#14532d">· 零置换空间：任何未登记文件、新语法指纹或单点次数上涨立即非零报错。</text>
-  <text x="593" y="492" font-size="11" fill="#14532d">· 强制同步收紧：旧债修掉后若未执行 --prune 削减基线，同样报错防额度残留。</text>
+  <text x="593" y="492" font-size="11" fill="#14532d">· 零冲突削债：常规检查容忍过时条目并提示 --prune，避免无关 PR 争抢共享基线。</text>
   <text x="593" y="516" font-size="11" fill="#14532d">· 单向无后门：工具只提供 --prune 删减命令，物理上不提供“一键重刷基线”开关。</text>
 </svg>

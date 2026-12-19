@@ -31,7 +31,7 @@
 
 对插件设计者最重要的一条警示在于压缩器对待旧事实的态度——**绝不原封不动往前抄，而是主动丢弃已过期状态**：
 
-> Do not copy it forward verbatim: preserve still-true facts, drop stale ones, and merge newer information into a single consolidated summary under the same structure.
+> If the conversation contains an earlier <compacted-summary> block, preserve facts that are still true and merge newer information into this summary instead of copying it forward.
 >
 > — DSH [`packages/compaction/compaction-basic/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/compaction/compaction-basic/README.md)。这意味着：如果你的插件有一项必须在第 50 轮对话时依然逐字生效的硬约束或活状态，**千万不要只在第 1 轮发一条普通消息指望模型一直记得**——要么挂进受管系统提示词段，要么像下面的 `plan/mode` 和 `goal/change` 一样写成通过折叠日志恢复的持久状态事件。
 
@@ -57,7 +57,7 @@
 >
 > — DSH [`packages/todo/tool-todo/src/types.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/todo/tool-todo/src/types.ts)。
 
-> Agents can discover and load skills during a session […] they receive a durable catalog of available skill names and capped descriptions, and can use the `skill` tool to load full instructions.
+> Agents can discover and load skills during a session. For every Agent in the scope where the `skill` tool is registered, model-invocable skills or incomplete discovery produce a durable catalog before the first request. The tool loads full instructions; users can invoke user-invocable skills with `/name`.
 >
 > — DSH [`packages/skill/tool-skill/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/tool-skill/README.md)。
 

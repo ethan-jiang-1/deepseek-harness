@@ -98,7 +98,7 @@
 
 ### Config 与 Volatile
 
-**`Config`** 是插件用 `@deepseek-ai/schemastery` 定义的启动期校验配置。只有显式调用 `.volatile()` 声明为 **`Volatile<T>`** 的字段才会投影到 Web 图形设置页表单中——插件在每次操作开始时调用 `config.field.get()` 读取当前快照（敏感字段加 `.role('secret')` 防止明文回显），用户保存后自动写回当前 Profile 补丁层并触发 `loader/volatile-update` 热更新，无需重启进程。依据：DSH [活配置表单食谱](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-settings-card.md)。
+**`Config`** 是插件用 `@deepseek-ai/schemastery` 定义的启动期校验配置。只有显式调用 `.volatile()` 声明为 **`Volatile<T>`** 的字段才会投影到 Web 图形设置页表单中——插件在每次操作开始时调用 `config.field.get()` 读取当前快照（敏感字段加 `.role('secret')` 防止明文回显），用户保存后自动写回当前 Profile 补丁层并触发 `loader/volatile-update` 热更新，无需重启进程；其中顶层非 `role('secret')` 的 `.volatile()` 字段还会自动同步到浏览器插件面的 `apply(ctx, config: SyncedConfig<Config>)`（`@deepseek-ai/dsh-client-config/types`）。依据：DSH [活配置表单食谱](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-settings-card.md)与 [`dsh-client-config`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/config/README.md)。
 
 ### patch 与 overlay
 
@@ -120,7 +120,7 @@
 
 ### real composition（真实组合）
 
-**真实组合测试** 通过真实 `Loader` 读取 YAML 挂载你的插件及最小必需上游服务（如 `dsh-system-prompt` + `dsh-tools`），断言所有启用条目进入 `FiberState.ACTIVE` 并经真实管线执行，彻底杜绝手工 `ctx.plugin(...)` 单测漏放默认导出与 `PENDING` 死锁的假绿现象。依据：DSH [真实入口测试政策](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/testing.md#test-the-real-entry-path)。
+**真实组合测试** 通过真实 `Loader` 读取 YAML 挂载你的插件及最小必需上游服务（如 `dsh-session-data-persisted` + `dsh-session-projection` + `dsh-system-prompt` + `dsh-tools` + `dsh-tool-registry-native`），断言所有启用条目进入 `FiberState.ACTIVE` 并经真实管线执行，彻底杜绝手工 `ctx.plugin(...)` 单测漏放默认导出与 `PENDING` 死锁的假绿现象。依据：DSH [真实入口测试政策](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/testing.md#test-the-real-entry-path)。
 
 ### keyless replay 与 oracle
 

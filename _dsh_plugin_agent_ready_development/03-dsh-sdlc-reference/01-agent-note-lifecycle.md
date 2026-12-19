@@ -175,7 +175,7 @@ DSH 自己的定义是：Agent Note 是 agent 写的 RFC，保存决定或提案
 
 所以「归档不破坏引用」要写准确：指向归档的链接可机器验证（目标存在），归档发出的链接被明文放弃检查。两者不是同一件事，混着说会把一个刻意留下的空白读成一项保证。
 
-还有一个容易漏掉的实现事实：**「排除归档层」这个判断本身有多份副本**。`repo-files.ts` 提供一个共享谓词 `isArchivedAgentNotePath`，`doc-typecheck`、`verify-md-links`、`verify-md-wrap`、`verify-mermaid`、`verify-package-paths`、`verify-type-equiv` 都引用它；但另有五个脚本根本没引用这个谓词，而是各自写死同一段路径字面量：`verify-concrete-terms`、`verify-public-repository-links`、`verify-repository-references`、`verify-no-unknown-casts`、`translation-pairing`。加上 `lefthook.yml` 自己的 glob，改归档目录名要同时动六处。
+还有一个容易漏掉的实现事实：**「排除归档层」这个判断本身有多份副本**。`repo-files.ts` 提供一个共享谓词 `isArchivedAgentNotePath`，`doc-typecheck`、`verify-md-links`、`verify-md-wrap`、`verify-mermaid`、`verify-package-paths`、`verify-type-equiv` 都引用它；但另有五个脚本没有引用这个谓词，而是各自写死同一段路径字面量：`verify-concrete-terms`、`verify-public-repository-links`、`verify-repository-references`、`baseline-inventory`（由 `verify-no-unknown-casts`、`verify-cordis-root`、`verify-typed-errors`、`verify-no-nested-ternary`、`verify-no-new-deprecated-api-uses` 与 `verify-empty-catch` 共用）和 `translation-pairing`。加上 `repo-files.ts` 自身、`verify-archived-agent-notes.ts` 与 `lefthook.yml` 的 glob，改归档目录名要同步修改多处。
 
 注意不要把这条读成「归档层被所有门禁豁免」。准确的区分是：**本来会扫到 `.agents/` 的门禁**要么显式排除（就是上面这些），要么显式处理（`verify-archived-agent-notes` 专管封印）；而 `verify-doc-budgets` 这类门禁的默认作用域里根本没有 `.agents/`，谈不上排除，也谈不上检查。
 

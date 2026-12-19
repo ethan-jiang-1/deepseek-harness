@@ -100,8 +100,13 @@ const PLATFORM_MODULES = new Set([
   ...(pkg.dsh?.client?.external ?? []),
 ])
 
+const stripClientSuffix = (specifier: string): string =>
+  specifier.endsWith('/client') ? specifier.slice(0, -'/client'.length) : specifier
+const coversRequest = (requested: ReadonlySet<string>, specifier: string): boolean =>
+  requested.has(specifier) || requested.has(stripClientSuffix(specifier))
+
 const mode = process.env.NODE_ENV ?? 'production'
-const isRequested = (specifier: string): boolean => PLATFORM_MODULES.has(specifier)
+const isRequested = (specifier: string): boolean => coversRequest(PLATFORM_MODULES, specifier)
 
 export default defineConfig({
   entry: { client: 'src/client/index.ts' },
@@ -133,7 +138,7 @@ export default defineConfig({
 })
 ```
 
-若客户端组件还引入了 `.module.css` 或本地小图标，可在 `tsdown.config.ts` 的 `plugins` 中补充 `lightningcss` 样式注入插件（按 `packages/client/tsdown.client.ts` 的 `data-plugin` / `data-plugin-css` 标签约定在工厂执行期挂载 `<style>`，以便插件禁用时由 `dsh-client-modules` 自动回收样式）；`src/client/assets/` 下的静态图片须输出为在扩展名前插入 12 位内容摘要后缀（`-<rev>`）的 `lib/assets/*`（如 `icons/whale@2x-<rev>.png`）并在 `package.json` 导出 `"./assets/*": "./lib/assets/*"`，由构建将导入重写为 `require.asset("plugins/<pkg>/assets/<emitted>")`。插件仓 `package.json` 的构建脚本写成 `"build": "tsc -b && tsdown"` 即可先产出 Host 代码与双端 `.d.ts`，再叠加浏览器 `lib/client.js`。
+若客户端组件还引入了 `.module.css`、全局 `.css` 或本地静态资源，样式与资源的真实协议分属构建期与渲染期两段（详见 [`packages/client/tsdown.client.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/tsdown.client.ts) 与 [`packages/client/ui-renderer/src/client/styles/document-styles.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/ui-renderer/src/client/styles/document-styles.ts)）：① `tsdown` 的 `lightningcss` 样式插件**不会**在工厂执行期直接操作 DOM 插入 `<style>`，而是把每个编译后的样式表挂到包注册的延迟元数据工厂 `meta: () => ({ stylesheets: { "<path>": { text: (context) => ... } } })` 中（样式表里的相对 `url()` 会编译为 `context.asset("plugins/<pkg>/assets/<emitted>")`）；② `dsh-client-modules` 本身不求值样式元数据，只对外暴露 `activeRecords()`、`subscribeModules()` 与 `resolveAsset()`，由 **`@deepseek-ai/dsh-client-ui-renderer`**（`DocumentStyles`）统一按依赖顺序同步挂载和回收 `<style data-plugin="<pkg>" data-path="<path>">`，并在启用样式隔离时自动包裹 CSS `@scope` 规则；③ `src/client/assets/` 下的静态图片与字体须输出为在扩展名前插入 12 位 SHA-1 内容摘要后缀（`-<rev>`）的 `lib/assets/*`（如 `icons/whale@2x-<rev>.png`）并在 `package.json` 导出 `"./assets/*": "./lib/assets/*"`，JavaScript 导入编译为 `require.asset("plugins/<pkg>/assets/<emitted>")`。插件仓 `package.json` 的构建脚本写成 `"build": "tsc -b && tsdown"` 即可先产出 Host 代码与双端 `.d.ts`，再叠加浏览器 `lib/client.js`。
 
 ### 2.3 Web 前端怎么跟 Node 宿主插件通信？`TypertRemoteService` 五步标准闭环
 
@@ -212,9 +217,9 @@ export class AuditController extends TypertRemoteService {
 
 1. **React 组件（`.tsx`）永远看不见 `ctx`。** `ctx` 只活在 `src/client/index.ts` 的 `apply(ctx)` 闭包与 `inject` 工厂里：
 
-> `ctx` belongs to the apply world only: the plugin body and the inject factories closed over it. Components — every `.tsx` under a feature domain — receive all data and callbacks through the derived props shares; they never call a hook that reaches ctx, never import a service class to poke it, never read a React context (business components see zero contexts — `BindingContext` and its kin are renderer-internal).
+> `ctx` belongs to the apply world: the plugin body and the `inject` factories closed over it. A component never receives a Cordis context, never imports a service class to poke it, and never reads a React context, because business components see zero contexts — the renderer's binding contexts are internal to it. A bare observable reaches a component only after Injection wraps it in a hook; a component that subscribes directly owns a lifecycle that nothing on the Injection face releases.
 >
-> — DSH [`packages/client/AGENTS.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/AGENTS.md)
+> — DSH [`docs/defensive-patterns/client-components.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/defensive-patterns/client-components.md#components-never-receive-a-cordis-context)
 
 2. **Store 只能导出 `createXXXStore()` 工厂，严禁模块顶层实例化句柄。** 在 `apply` 内创建实例传给 `slots.register`，测试里可直接调用工厂做零框架纯逻辑验证。
 3. **`./client` 入口严禁顺手导出业务组件或工具函数，严禁跨特性插件直接运行时互引。** `./client` 只导出 Cordis 加载所需的 `apply` / `inject`（`Config`）及仅供类型推导的 Store 工厂。
@@ -249,12 +254,13 @@ DSH 加载插件配置时严格按以下五层从低到高叠加（越往右优�
 
 **极易踩坑的覆盖语义**：当高优先级补丁层按同一个条目 `id` 覆盖已有插件行时，**替换的是该行的整个 `config` 对象，而不是逐字段深合并（deep merge）**！如果你在测试覆盖层里按同 `id` 只写了 `{ timeoutMs: 5000 }`，原本在 Bundle 层配好的其他非默认字段会被一并清掉；排查时永远先跑 `dsh --profile <name> --dump-config` 看清最终合成结果。
 
-### 规则二：活设置表单（`Volatile<T>`）、敏感凭据脱敏与快照读取
+### 规则二：活设置表单（`Volatile<T>`）、`SyncedConfig<Config>` 自动跨端同步与敏感凭据脱敏
 
-需要出现在 DSH 图形设置页并支持免重启热更新的字段，必须在 Schemastery Schema 上显式调用 `.volatile()`，并在 TypeScript 接口中声明为 `@deepseek-ai/cordis` 的 `Volatile<T>` 引用（普通静态字段不会进入设置表单）：
+需要出现在 DSH 图形设置页并支持免重启热更新的字段，必须在 Host 端的 Schemastery Schema 上显式调用 `.volatile()`，并在共享的 `src/types.ts` 中将 TypeScript 接口字段声明为 `@deepseek-ai/cordis` 的 `Volatile<T>` 引用（普通静态字段不会进入设置表单；监听 `loader/volatile-update` 必须附带 `import type {} from '@deepseek-ai/cordis-plugin-loader'` 引入事件类型合并）：
 
 ```ts
 import type { Context, Volatile } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/cordis-plugin-loader'
 import z from '@deepseek-ai/schemastery'
 
 export interface Config {
@@ -265,7 +271,7 @@ export interface Config {
 
 export const Config = z.object({
   endpoint: z.string().volatile(),
-  apiToken: z.string().role('secret').volatile(), // role('secret') 防止密钥明文出现在表单响应回包中
+  apiToken: z.string().role('secret').volatile(), // role('secret') 防止密钥明文出现在表单响应与浏览器同步图中
   retries: z.number().step(1).min(0).default(3).volatile(),
 })
 
@@ -277,6 +283,25 @@ export function apply(ctx: Context, config: Config): void {
 ```
 
 使用 `Volatile<T>` 时守住三条契约（依据 [`docs/cookbook/adding-a-settings-card.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-settings-card.md)）：① 在每次业务操作启动瞬间调用 `config.retries.get()` 抓取一次快照（不要在 `apply` 顶层解构缓存旧值，也不要在单次请求中途反复 `.get()` 导致前后不一致）；② 跨字段联合校验用 `.check()` 挂载（在宿主落盘前执行，不会污染序列化的表单 Schema）；③ 敏感字段加 `.role('secret')` 阻止回显，或优先接入 `@deepseek-ai/dsh-credentials` 凭据引用。
+
+**全栈插件的零样板配置下发（`SyncedConfig<Config>`）**：在拓扑 B 中，如果浏览器侧插件只需要读取 Host 端已声明的顶层 `.volatile()` 配置项，**不需要为了读配置专门手写一套 `@Remote` 接口**。将共享的 `Config` 接口放在 `src/types.ts`，只在 Host 侧保留唯一的 Schemastery Schema，浏览器侧把纯类型包 [`@deepseek-ai/dsh-client-config`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/config/README.md) 列入 `devDependencies` 并以 `import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'` 接收 `apply(ctx, config: SyncedConfig<Config>)`（浏览器侧切勿再导出自己的 `Config` Schema，否则同收同步值时会激活失败）：
+
+```ts
+import type { Context } from '@deepseek-ai/cordis'
+import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
+import type { Config } from '../types.ts'
+
+export function apply(ctx: Context, config: SyncedConfig<Config>): void {
+  // 顶层非 secret 的 .volatile() 字段由 dsh-client-modules 自动同步，且免重挂载热更新：
+  // 1. 操作期同步读快照：config.retries.get() ?? 3（所有字段都可能为 undefined，如 role('secret') 永不下发）
+  // 2. 注入 Slot hooks 隔间：hooks: { retries: config.retries }，组件侧通过 useRetries(v => v) 精准订阅
+  // 3. 跨包只读查询其他插件当前激活配置：ctx.config.resolveConfigByPackage<OtherConfig>('other-pkg')
+  void ctx
+  void config
+}
+```
+
+`dsh-client-modules` 会自动剔除普通非 volatile 字段以及一切带 `role('secret')` 的位置（包括嵌套在 volatile 对象、字典或数组内部的敏感字段），并在启动图与后续变更帧中把当前值投影到所有者页面（非所有者的共享查看端只收到空配置求值后的默认值）；跨端时序上，客户端切勿假设浏览器收到同步配置一定早于其他业务帧（详见 [`packages/client/modules/README.md#synced-plugin-configuration`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/modules/README.md#synced-plugin-configuration)）。
 
 ### 规则三：插件详情页扩展槽位与 `meta.detail` 图文预览规范
 
@@ -303,6 +328,6 @@ Coding Agent 写 YAML 时有三个高频错误必须用静态门禁直接封死�
 ## 证据入口
 
 - DSH [`docs/development.md` 的 “TypeScript project layout”](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/development.md#typescript-project-layout)：Host 与 Client 双编译器面隔离原理、`solution-only` 根 `tsconfig.json` 与 `tsconfig.base.json` 禁写 `include`/`files` 规则。
-- DSH [`packages/client/modules/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/modules/README.md)、[`packages/client/tsdown.client.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/tsdown.client.ts) 与 [`packages/client/web/src/platform.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/web/src/platform.ts)：`window.__ModuleLoader__.load` lazy-CJS 工厂格式、`PLATFORM_MODULES` 冻结基线表与裸包名根行挂载机制。
+- DSH [`packages/client/modules/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/modules/README.md)、[`packages/client/tsdown.client.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/tsdown.client.ts)、[`packages/client/ui-renderer/src/client/styles/document-styles.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/ui-renderer/src/client/styles/document-styles.ts) 与 [`packages/client/web/src/platform.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/web/src/platform.ts)：`window.__ModuleLoader__.load` lazy-CJS 工厂格式、`meta` 样式表元数据与 `DocumentStyles` `<style data-plugin data-path>` / `@scope` 隔离、`coversRequest`/`stripClientSuffix` 解析、`PLATFORM_MODULES` 冻结基线表与裸包名根行挂载机制。
 - DSH [`docs/cookbook/adding-a-remote-api.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-remote-api.md)：`TypertRemoteService`、`@Remote`、`RemoteErrorDetailsMap`、`./typert` / `./remote` 导出与 `TestRemote` 双端测试五步规范。
-- DSH [`packages/client/AGENTS.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/AGENTS.md)、[`docs/cookbook/adding-a-settings-card.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-settings-card.md) 与 [`docs/cookbook/adding-a-plugin-preview.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-plugin-preview.md)：客户端组件禁碰 `ctx`、`Volatile<T>` 活配置表单、`plugins.detail.*` 槽位与内置预览图边界。
+- DSH [`docs/defensive-patterns/client-components.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/defensive-patterns/client-components.md)、[`packages/client/config/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/config/README.md)、[`docs/cookbook/adding-a-settings-card.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-settings-card.md) 与 [`docs/cookbook/adding-a-plugin-preview.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-plugin-preview.md)：客户端组件禁碰 `ctx`、`Volatile<T>` / `SyncedConfig<Config>` 跨端活配置、`plugins.detail.*` 槽位与内置预览图边界。

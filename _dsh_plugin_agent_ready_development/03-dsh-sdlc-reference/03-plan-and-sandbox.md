@@ -16,7 +16,7 @@ Plan Mode（计划模式）是可选、按 agent 记录的协作状态：激活�
 
 | 机制 | 拥有什么 | 不拥有 |
 |---|---|---|
-| Plan Mode | `plan/mode` 日志状态、`plan:policy` prompt section、`exit_plan_mode`、`/plan` | 文件/网络/进程权限 |
+| Plan Mode | `plan/mode` 日志状态、`plan:policy` 与 `plan:status` prompt section、`exit_plan_mode`、`/plan` | 文件/网络/进程权限 |
 | Sandbox mode | 已接入 sandbox 的操作可产生的文件系统效果范围 | 计划正文、设计认可、网络访问与进程可见性 |
 | Approval policy | 调用方显式审批请求的答复策略：`ask` 委派答复链，`never` 直接拒绝 | plan state、计划质量，以及所有操作的自动发现或拦截 |
 
@@ -24,7 +24,7 @@ Plan guidance 可以要求 agent 只读探索，但文字要求本身不阻止�
 
 ## 2. coding preset 定义计划质量
 
-`packages/bundle/web-app/presets/ptc.patch.yml`（随 Web 应用 bundle 交付的内置 preset）给 `dsh-plan-mode` 的 `section`（激活时渲染为 `plan:policy` prompt section）要求：
+`packages/bundle/web-app/presets/ptc.patch.yml`（随 Web 应用 bundle 交付的内置 preset）给 `dsh-plan-mode` 的 `section`（首次进入 Plan Mode 后渲染为 `plan:policy` prompt section，配合紧随其后的 `plan:status` 切换生效状态）要求：
 
 - 先只读探索，不改文件、不运行会重写文件的 formatter/codegen、不提交；
 - 计划包含目标与成功标准、按 subsystem 分组的修改、public API/schema/data-flow 变化、失败与边界、测试、验收和显式假设；
@@ -36,15 +36,20 @@ Plan guidance 可以要求 agent 只读探索，但文字要求本身不阻止�
 
 ## 3. 状态来自 session log
 
-`plan/mode` 的 payload 只有 `{ active: boolean }`，最后一个记录值就是状态；`dsh-plan-mode` 在激活期必选注入 `ctx.sessionProjections` 并等待 `plan` projection unit 注册完成（缺少注册表或 `plan` reader 不可用时，agent prompt 装配会显式失败，避免已开启计划模式的会话缺失引导文本）。因为状态整体来自日志，resume、fork 和 compaction 可以恢复已提交状态，客户端从同一个 projection 观察 `{ active, pending }`。
+`plan/mode` 的 payload 只有 `{ active: boolean }`，最后一个记录值就是状态；`PlanModeController` 静态必选注入 `['tools', 'systemPrompt', 'sessionProjections', 'agents']`，在激活期等待 `plan` projection unit 注册完成（缺少注册表或 `plan` reader 不可用时，agent prompt 装配、`/plan` 与 `exit_plan_mode` 均显式报 `PLAN_STATE_UNAVAILABLE`，避免已开启计划模式的会话缺失引导文本）。因为状态整体来自日志，resume、fork 和 compaction 可以恢复已提交状态，客户端从同一个 projection 观察 `{ active, pending }`。
 
-运行中的状态选择先保持 pending，在下一次被 downstream 接受的 in-turn `agent/pre-step` 才追加到日志；agent idle 时可以立即追加。选择本身不强制继续 turn，所以最后一个 pre-step 之后的 pending 状态可能等到下一 turn；进程在追加前退出会丢失这段 process-local pending selection。
+为了在反复进出 Plan Mode 时保住模型请求前缀的 KV cache，`PlanModeController` 注册了**两段**相邻的 system prompt section：
+
+- **`plan:policy`**（`order: ctx.systemPrompt.getSectionOrder('PLAN_POLICY')`）：首次进入 Plan Mode 前为空；一旦会话已进入（`state.entered`）或待进入（`pending?.active === true`），该段（带条件导语 + 部署配置的 `section` 正文）就**持续驻留在 prompt 中**，退出后再重入也不会重写前面已缓存的指令前缀；
+- **`plan:status`**（`order: ctx.systemPrompt.getSectionOrder('PLAN_POLICY') + 1`）：首次进入前为空，进入后仅用一句短状态在 active（`Plan mode is active. Follow the plan-mode instructions.`）与 inactive（`Plan mode is inactive. The plan-mode instructions no longer apply.`）之间切换。
+
+运行中的状态选择（以 `ctx.agents.turnBoundaryOf(session).openTurnStartSeq !== null` 判别是否存在打开的 turn）先保持 pending，在下一次被 downstream 接受的 in-turn `agent/pre-step` 才追加到日志；没有打开的 turn 时立即追加。选择本身不强制继续 turn，所以最后一个 pre-step 之后的 pending 状态可能等到下一 turn；进程在追加前退出会丢失这段 process-local pending selection。每次已提交的用户手动切换还会注入一条 `source.kind = 'plan-mode'` 的简短切换通知。
 
 计划正文**不在 `plan/mode` event 中**。它是 `exit_plan_mode` 的 tool input；Plan Mode 只拥有激活状态和 review 交互，tool call 怎样进入会话记录由 tools/session 机制拥有。
 
 ## 4. `exit_plan_mode` 的审批时序
 
-`exit_plan_mode` 采用**渐进披露（`{ when }` 条件准入）**：进入 Plan Mode 前不会向模型暴露该工具的 schema；从选定 plan state 首次激活的那一 step 起准入并延续至本次 Session 结束（Native 与 PTC 执行共享同一准入集合，之后进出切换只增删 `plan:policy` 引导段）。执行时它要求 calling agent、已提交的 active plan mode，以及以 `#` 标题开头的非空 Markdown plan，然后通过 `ctx.userQuestions` 发出 `plan-review`：
+`exit_plan_mode` 通过 **`AgentToolRegistry`**（来自 `@deepseek-ai/dsh-tools/pipeline`）实现按 Agent 的**渐进披露**：`PlanModeController` 在构造期创建 `this.exitTool = new AgentToolRegistry()`，在初始化期向其注册 `EXIT_PLAN_MODE` 工具后再调用 `ctx.tools.include(this.exitTool)`（从而在加载期即可捕获同名冲突），随后在 `agent/created`、`set()`、`agent/pre-step` 追加、批准退出、`agent-preset/selected` 及加载期既有 Agent 列表上调用 `offerExit(agent)`，以 `this.exitTool.set(agent, offered ? [EXIT_PLAN_MODE] : [])` 切换该 Agent 的可见工具集合（`offered` 在当前选中激活或会话已进入过 Plan Mode 时为 `true`）。进入 Plan Mode 前不会向模型暴露该工具的 schema（提前调用返回 `UNKNOWN_TOOL`）；若首次待进入选择在落盘前被取消，工具会被撤回；一旦首次进入落盘，该工具在本次 Session 剩余周期内保持暴露（Native 与 PTC 执行共享同一工具集合，之后进出切换只改写 `plan:status` 而不改动工具列表与 `plan:policy` 前缀）。执行时它要求 calling agent、已提交的 active plan mode（否则报 `PLAN_NOT_ACTIVE`），以及以 `#` 标题开头的非空 Markdown plan（否则报 `ToolArgsError`），然后通过 `ctx.userQuestions` 发出 `plan-review`：
 
 1. 用户选择 `Approve` 后返回 `{ approved: true }`，并记录一个 silent pending exit；
 2. pending exit 在下一次 accepted in-turn pre-step 才写成 `plan/mode { active: false }`；

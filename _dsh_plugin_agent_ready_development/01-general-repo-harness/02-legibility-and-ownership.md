@@ -51,7 +51,7 @@ DSH 彻底摒弃手工总表，针对“现行代码接口”与“设计决策�
 
 | 资产类型 | 索引实现机制 | 为什么这样选（工程权衡） |
 |---|---|---|
-| **现行接口与拓扑关系**（工具、配置项、持久化事件、模块依赖图、CLI 帮助） | **源码驱动的穷举生成目录 + 新鲜度门禁**（如 `tool-catalog.md`、`config-catalog.md`、`module-graph.md`） | 源码本身已经包含全量结构化声明；由脚本扫描源码自动生成完整 Markdown 索引，并在 CI 中对比逐字节新鲜度——查询零遗漏、人工零手抄 |
+| **现行接口与拓扑关系**（工具、配置项、持久化事件、能力接缝、CLI 帮助与按需依赖图） | **源码驱动的穷举生成目录 + 新鲜度门禁**（如 `tool-catalog.md`、`config-catalog.md`、`persistence-catalog.md`、`capability-seams.md`；包依赖图与事件矩阵由 CLI 按需现算） | 源码本身已经包含全量结构化声明；由脚本扫描源码自动生成完整 Markdown 索引（并在 CI 中对比逐字节新鲜度）或按需现算拓扑——查询零遗漏、人工零手抄 |
 | **架构决策记录**（`.agents/notes/`） | **固定三层路径树即清单（`{lifecycle}/{class}/yyyy-mm-dd-topic.md`）+ 相对链接互引**（明文禁止建集中式 `INDEX.md`） | 决策是自然语言推理，把状态与六个封闭分类直接编码进三层目录结构，日常靠目录浏览与全文检索定位，跨篇引用一律用可机械校验的相对链接——不同分支新增各自文件，**零中心文件锁竞争** |
 
 同时要清醒认识生成目录的边界：**生成新鲜度只证明“索引与当前源码一致”，不证明接口设计合理或 JSDoc 描述诚实**；后者仍由模块 owner 文档、行为测试与语义评审把关。
@@ -70,4 +70,4 @@ DSH 彻底摒弃手工总表，针对“现行代码接口”与“设计决策�
 - DSH [`docs/AGENTS.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/AGENTS.md)：文档层级分类表（一个事实一个家）、反劣化清单（slop checklist）与常驻文档词数预算规则。
 - DSH [`docs/glossary.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/glossary.md)：单一概念绑定唯一规范术语（canonical term）的全局词典。
 - DSH [`.agents/notes/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/README.md)：强制备选方案、三层路径树即清单、禁用集中式 `INDEX.md` 以及归档/删除规则。
-- DSH `scripts/gen-module-graph.ts`（包依赖图）与 `pnpm gen-doc-graphs --print=event-producer-consumer`（事件矩阵）、[`docs/capability-seams.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md) 与 [`docs/persistence-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/persistence-catalog.md)：从源码自动生成并受新鲜度门禁保护的穷举关系索引实例。
+- DSH [`scripts/gen-module-graph.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/gen-module-graph.ts)（按需现算包依赖图）与 `pnpm gen-doc-graphs --print=event-producer-consumer`（按需现算事件矩阵）、[`docs/capability-seams.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md) 与 [`docs/persistence-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/persistence-catalog.md)（入库并受新鲜度门禁保护）：从源码自动生成的穷举关系索引实例。

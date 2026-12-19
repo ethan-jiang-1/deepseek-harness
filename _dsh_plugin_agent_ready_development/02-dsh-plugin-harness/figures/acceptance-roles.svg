@@ -21,7 +21,7 @@
 
   <rect x="595" y="110" width="250" height="190" rx="11" fill="#f3efff" stroke="#8269bd" stroke-width="1.5"/>
   <text x="720" y="147" text-anchor="middle" font-size="16" font-weight="700" fill="#513b85">批准规则</text>
-  <text x="720" y="181" text-anchor="middle" font-size="12" fill="#634a99">review / author / status</text>
+  <text x="720" y="181" text-anchor="middle" font-size="12" fill="#634a99">review / author / product</text>
   <text x="720" y="207" text-anchor="middle" font-size="12" fill="#634a99">适用 PR 的资格门槛</text>
   <text x="720" y="248" text-anchor="middle" font-size="12" font-weight="700" fill="#7457a3">回答：可以推进合并吗？</text>
   <text x="720" y="275" text-anchor="middle" font-size="12" fill="#7457a3">不能证明产品完成</text>

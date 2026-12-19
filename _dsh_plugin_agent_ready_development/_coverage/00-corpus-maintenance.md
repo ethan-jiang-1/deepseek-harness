@@ -1,6 +1,6 @@
 # `_dsh_plugin_agent_ready_development` 语料证据与维护说明
 
-> 复核日期：2026-12-15。现行源码与文档核验基线：release tag `dsh-v0.3.0-rc.2`（tag commit `3c8592f5417a5cb74e52832ac656260f3a3b58ee`）。本页记录核验范围、结构约束和重审路径，不复制教学正文。核验基线只标明本轮对着哪个版本核实，不代表永久兼容承诺。
+> 复核日期：2026-12-19。现行源码与文档核验基线：release tag `dsh-v0.3.0-rc.4`（tag commit `22a53e17f6b4c38096bfa655da76c46f2f9887b3`）。本页记录核验范围、结构约束和重审路径，不复制教学正文。核验基线只标明本轮对着哪个版本核实，不代表永久兼容承诺。
 
 当前引用政策：**链接不带版本**。目录外引用一律指向 DSH 仓库的 `master` 分支，使一条引用在各轮同步之间保持同一 URL，版本升级不产生语料 diff；核验版本记在本页与 [`00-index.md`](../00-index.md)，不写进每条 URL。历史证据用 release tag、PR、日期与准确提交标题定位，不在维护文件中写 Git commit 标识。这一政策在 0013 轮生效：此前链接钉在 release tag 上，每轮同步产生约 320 行纯 URL 替换，而那些目标文件在相邻 tag 之间多数逐字节相同，版本号在链接里不承载信息。配对清单仍证明 DSH 主仓的发现与排除机制，但本地新增排除项不是发布版本事实。语料自身不继承 DSH 主仓的配对制度。
 
@@ -24,7 +24,7 @@
 - Issue/PR templates、`issue-management/policy.mjs`、config 与 policy tests；
 - `issue-policy.yml`、`issue-lifecycle.yml`、`ci.yml`、real-provider e2e、docs/release workflow 的触发边界，以及 Dependabot config；
 - Plan subsystem、package README、implementation 和 coding preset；
-- 固定基线中 `.agents/skills/` 的 22 个 repository development Skills（其中 19 个以 `dsh-` 命名：`dsh-doc` 更名为 `dsh-doc-writing`，新增 `dsh-cua-macos-signing`、`dsh-pr-description`、`dsh-session-projection`，且 `agent-experience/SKILL.md` 已从符号链接改为指向 `packages/preset/agent-preset/skills/dsh-doc/references/tool-design.md` 的薄入口文档），涵盖决策新陈代谢、文档/PR 规范、客户端体验/环境、故障恢复与评审交付五组；
+- 固定基线中 `.agents/skills/` 的 23 个 repository development Skills（其中 20 个以 `dsh-` 命名，含 `dsh-doc-writing`、`dsh-cua-macos-signing`、`dsh-pr-description`、`dsh-public-content-check`、`dsh-session-projection`，且 `agent-experience/SKILL.md` 为指向 `packages/preset/agent-preset/skills/dsh-doc/references/tool-design.md` 的薄入口文档），涵盖决策新陈代谢、文档/PR 规范、客户端体验/环境、故障恢复与评审交付五组；
 - `packages/skill/{skill,skill-filesystem,tool-skill}` 的 runtime Skill registry、provider discovery 与 model-facing loading；
 - `packages/extensions/tool-cordis`、`cordis-host-runner` 源码、生成 tool catalog 与 package trust stance；
 - `scripts/run-gates.ts`、testing policy 和相关 process Agent Notes；
@@ -75,8 +75,8 @@
 - 2026-09-24 深挖轮新增触发路径：`packages/README.md`、`packages/AGENTS.md`、`snapshots/AGENTS.md`、`vendor/README.md`、`scripts/{doc-budgets,translation-pairing}.manifest.json`、`docs/cordis-tutorial/**`、`docs/user/develop/**`、根 `README.md` 的 Run 节；
 - 2026-10-18 轮新增触发路径：`docs/defensive-patterns/**`、`docs/upgrade-guide/**`、`packages/experimental/README.md`、`docs/cli-help.md`、`scripts/gen-cli-help.ts`、`scripts/product-package-policy.ts`、`apps/desktop/windows-signing/**`；
 - 2026-10-18 轮新增触发路径（上下文纪律页）：`packages/compaction/**`、`packages/plan/plan-mode/**`、`packages/goal/**`、`packages/todo/tool-todo/**`、`packages/skill/tool-skill/**`、`packages/experimental/{session-search,tool-session-query}/**`、`packages/subagent/subagent-{fork,spawn}-in-process/**`、`docs/i18n/README.md`、`scripts/doc-budgets.manifest.json`、`scripts/verify-upgrade-guides.ts`；
-- 2026-11-14 轮新增触发路径（双受众劈分、老仓棘轮改造、宿主服务货架、全栈客户端打包与跨端 RPC、Cordis 防御契约、插件门禁与四大事故复盘）：`scripts/verify-*.ts`（尤其是 `verify-no-unknown-casts.ts`、`verify-package-dependencies.ts`、`verify-doc-typecheck.ts`、`verify-export-jsdoc.ts`、`verify-concrete-terms.ts`、`verify-cordis-config.ts`、`verify-model-experience.ts`、`archived-agent-notes.ts`）、`.agents/notes/archived/process/2026-09-19-no-unknown-casts.md`、`docs/postmortem/{0001-acp-default-export-drops-inject,0002-js-expression-disabled-filesystem-tools,0003-web-agent-gui-feedback-loop,0004-landlock-partial-notice-misclassified-child-failures}.md`、`docs/cookbook/{extension-cookbook,adding-a-package,adding-a-tool,adding-a-remote-api,adding-a-settings-card,adding-a-plugin-preview}.md`、`docs/capability-seams.md`、`docs/subsystems/commands.md`、`packages/client/{tsdown.client.ts,modules/README.md,web/src/platform.ts}`、`packages/preset/agent-preset/skills/dsh-doc/**`、`.agents/skills/{cordis-styling-nitpicking,dsh-archive-agent-notes,dsh-pr-description,dsh-trim-cot-leakage}/SKILL.md`、`packages/test-support/test-harness/**`；
-- 2026-12-06 轮新增触发路径（Executor 拆分、渐进披露与多工作流 CI/Desktop 发布）：`packages/core/tool-executor-{native,ptc}/**`、`packages/jobs/jobs/**`、`.github/workflows/{ci-python,ci-windows,desktop-publish,desktop-rollout,macos-package,macos-intel-package,windows-package,pr-check-on-head-branch,pr-check-after-approve,pr-check-on-base-branch}.yml`、`packages/preset/agent-preset/skills/dsh-doc/references/{tool-design,plugin-details}.md`；
+- 2026-11-14 轮新增触发路径（双受众劈分、老仓棘轮改造、宿主服务货架、全栈客户端打包与跨端 RPC、Cordis 防御契约、插件门禁与四大事故复盘）：`scripts/verify-*.ts`（尤其是 `verify-no-unknown-casts.ts`、`verify-package-dependencies.ts`、`doc-typecheck.ts`、`verify-export-jsdoc.ts`、`verify-concrete-terms.ts`、`verify-cordis-config.ts`、`verify-package-readme-model-experience.ts`、`archived-agent-notes.ts`、`baseline-inventory.ts`）、`.agents/notes/archived/process/2026-09-19-no-unknown-casts.md`、`docs/postmortem/{0001-acp-default-export-drops-inject,0002-js-expression-disabled-filesystem-tools,0003-web-agent-gui-feedback-loop,0004-landlock-partial-notice-misclassified-child-failures}.md`、`docs/cookbook/{extension-cookbook,adding-a-package,adding-a-tool,adding-a-remote-api,adding-a-settings-card,adding-a-plugin-preview}.md`、`docs/capability-seams.md`、`docs/subsystems/commands.md`、`packages/client/{tsdown.client.ts,modules/README.md,web/src/platform.ts}`、`packages/preset/agent-preset/skills/dsh-doc/**`、`.agents/skills/{cordis-styling-nitpicking,dsh-archive-agent-notes,dsh-pr-description,dsh-public-content-check,dsh-trim-cot-leakage}/SKILL.md`、`packages/test-support/{agent-loop-testkit,client-runtime,llm-replay,loader-smoke,session-snapshot,tool-testkit}/**`；
+- 2026-12-06 轮及 2026-12-19 轮新增触发路径（根工具注册表、Session 拆包与 `sessionData`、阻塞超时问答、多工作流 CI / 原生批准 / Linux Desktop 发布）：`packages/core/{tool-registry-native,tool-registry-ptc,session-store,session-data}/**`、`packages/session/session-data-persisted/**`、`packages/context/working-directory-context/**`、`packages/interaction/user-questions/**`、`packages/jobs/jobs/**`、`docs/core-guidelines/**`、`.github/workflows/{ci-python,ci-windows,desktop-publish,desktop-rollout,macos-package,macos-intel-package,windows-package,linux-package,pr-check-on-head-branch,pr-check-after-approve,pr-check-on-base-branch,weighted-approval-machine,weighted-approval-review-event,plugin-compat,plugin-compat-publish}.yml`、`packages/preset/agent-preset/skills/dsh-doc/references/{tool-design,plugin-details}.md`；
 - Web seam Agent Note 或专题引用的四个历史 commit 被重新解释时。
 
 Release-only workflow 的内部 job 变化不自动触发整篇复核；只有它改变专题描述的触发边界、required evidence 或 daily PR flow 时才进入范围。
@@ -94,52 +94,52 @@ Release-only workflow 的内部 job 变化不自动触发整篇复核；只有�
 
 | 页面路径 | role | verifiedAt | status |
 |---|---|---|---|
-| `00-index.md` | map | 2026-12-06 | reverified |
-| `AGENTS.md` | governance | 2026-12-06 | reverified |
-| `CORPUS-CHARTER.md` | governance | 2026-12-06 | reverified |
-| `_coverage/00-index.md` | map | 2026-12-06 | reverified |
-| `_coverage/00-corpus-maintenance.md` | governance | 2026-12-06 | reverified |
-| `01-general-repo-harness/00-map.md` | map | 2026-12-06 | reverified |
-| `01-general-repo-harness/00-index.md` | map | 2026-12-06 | reverified |
-| `01-general-repo-harness/01-follow-a-fresh-agent.md` | mechanism | 2026-12-06 | reverified |
-| `01-general-repo-harness/02-legibility-and-ownership.md` | mechanism | 2026-12-06 | reverified |
-| `01-general-repo-harness/03-skills-as-procedural-memory.md` | mechanism | 2026-12-06 | reverified |
-| `01-general-repo-harness/04-paved-road-and-participation.md` | mechanism | 2026-12-06 | reverified |
-| `01-general-repo-harness/05-executable-feedback.md` | mechanism | 2026-12-06 | reverified |
-| `01-general-repo-harness/06-runtime-inspection.md` | mechanism | 2026-12-06 | reverified |
-| `01-general-repo-harness/07-boundaries-and-costs.md` | mechanism | 2026-12-06 | reverified |
-| `01-general-repo-harness/08-repository-taxonomy.md` | mechanism | 2026-12-06 | reverified |
-| `01-general-repo-harness/09-platform-and-multi-repo-legibility.md` | mechanism | 2026-12-06 | reverified |
-| `01-general-repo-harness/10-agent-ready-repo-blueprint.md` | playbook | 2026-12-06 | reverified |
-| `01-general-repo-harness/11-spec-drift-and-decision-metabolism.md` | mechanism | 2026-12-06 | reverified |
-| `01-general-repo-harness/12-brownfield-repo-migration.md` | playbook | 2026-12-06 | reverified |
-| `01-general-repo-harness/figures/00-index.md` | map | 2026-12-06 | reverified |
-| `02-dsh-plugin-harness/00-map.md` | map | 2026-12-06 | reverified |
-| `02-dsh-plugin-harness/00-index.md` | map | 2026-12-06 | reverified |
-| `02-dsh-plugin-harness/01-new-plugin-repository.md` | playbook | 2026-12-06 | reverified |
-| `02-dsh-plugin-harness/02-terms-and-mental-models.md` | mechanism | 2026-12-06 | reverified |
-| `02-dsh-plugin-harness/03-context-and-drift.md` | mechanism | 2026-12-06 | reverified |
-| `02-dsh-plugin-harness/04-plugin-repo-topologies.md` | playbook | 2026-12-06 | reverified |
-| `02-dsh-plugin-harness/05-cordis-contracts-and-model-experience.md` | mechanism | 2026-12-06 | reverified |
-| `02-dsh-plugin-harness/06-plugin-gate-and-ci-harness.md` | playbook | 2026-12-06 | reverified |
-| `02-dsh-plugin-harness/07-extension-recipes-and-host-services.md` | playbook | 2026-12-06 | reverified |
-| `02-dsh-plugin-harness/08-troubleshooting-and-postmortems.md` | playbook | 2026-12-06 | reverified |
-| `02-dsh-plugin-harness/figures/00-index.md` | map | 2026-12-06 | reverified |
-| `03-dsh-sdlc-reference/00-map.md` | map | 2026-12-06 | reverified |
-| `03-dsh-sdlc-reference/00-index.md` | map | 2026-12-06 | reverified |
-| `03-dsh-sdlc-reference/01-agent-note-lifecycle.md` | mechanism | 2026-12-06 | reverified |
-| `03-dsh-sdlc-reference/02-issue-pr-lifecycle.md` | mechanism | 2026-12-06 | reverified |
-| `03-dsh-sdlc-reference/03-plan-and-sandbox.md` | mechanism | 2026-12-06 | reverified |
-| `03-dsh-sdlc-reference/04-gates-and-local-checks.md` | mechanism | 2026-12-06 | reverified |
-| `03-dsh-sdlc-reference/05-prose-doc-standards.md` | mechanism | 2026-12-06 | reverified |
-| `03-dsh-sdlc-reference/06-review-and-human-role.md` | mechanism | 2026-12-06 | reverified |
-| `03-dsh-sdlc-reference/07-push-merge-stacked-prs.md` | mechanism | 2026-12-06 | reverified |
-| `03-dsh-sdlc-reference/08-example-web-seam.md` | mechanism | 2026-12-06 | reverified |
-| `03-dsh-sdlc-reference/09-intake-and-work-items.md` | mechanism | 2026-12-06 | reverified |
-| `03-dsh-sdlc-reference/10-approval-gate.md` | mechanism | 2026-12-06 | reverified |
-| `03-dsh-sdlc-reference/11-release-sequences-and-publish-lanes.md` | mechanism | 2026-12-06 | reverified |
-| `03-dsh-sdlc-reference/12-agent-contract-evidence.md` | mechanism | 2026-12-06 | reverified |
-| `03-dsh-sdlc-reference/figures/00-index.md` | map | 2026-12-06 | reverified |
+| `00-index.md` | map | 2026-12-19 | reverified |
+| `AGENTS.md` | governance | 2026-12-19 | reverified |
+| `CORPUS-CHARTER.md` | governance | 2026-12-19 | reverified |
+| `_coverage/00-index.md` | map | 2026-12-19 | reverified |
+| `_coverage/00-corpus-maintenance.md` | governance | 2026-12-19 | reverified |
+| `01-general-repo-harness/00-map.md` | map | 2026-12-19 | reverified |
+| `01-general-repo-harness/00-index.md` | map | 2026-12-19 | reverified |
+| `01-general-repo-harness/01-follow-a-fresh-agent.md` | mechanism | 2026-12-19 | reverified |
+| `01-general-repo-harness/02-legibility-and-ownership.md` | mechanism | 2026-12-19 | reverified |
+| `01-general-repo-harness/03-skills-as-procedural-memory.md` | mechanism | 2026-12-19 | reverified |
+| `01-general-repo-harness/04-paved-road-and-participation.md` | mechanism | 2026-12-19 | reverified |
+| `01-general-repo-harness/05-executable-feedback.md` | mechanism | 2026-12-19 | reverified |
+| `01-general-repo-harness/06-runtime-inspection.md` | mechanism | 2026-12-19 | reverified |
+| `01-general-repo-harness/07-boundaries-and-costs.md` | mechanism | 2026-12-19 | reverified |
+| `01-general-repo-harness/08-repository-taxonomy.md` | mechanism | 2026-12-19 | reverified |
+| `01-general-repo-harness/09-platform-and-multi-repo-legibility.md` | mechanism | 2026-12-19 | reverified |
+| `01-general-repo-harness/10-agent-ready-repo-blueprint.md` | playbook | 2026-12-19 | reverified |
+| `01-general-repo-harness/11-spec-drift-and-decision-metabolism.md` | mechanism | 2026-12-19 | reverified |
+| `01-general-repo-harness/12-brownfield-repo-migration.md` | playbook | 2026-12-19 | reverified |
+| `01-general-repo-harness/figures/00-index.md` | map | 2026-12-19 | reverified |
+| `02-dsh-plugin-harness/00-map.md` | map | 2026-12-19 | reverified |
+| `02-dsh-plugin-harness/00-index.md` | map | 2026-12-19 | reverified |
+| `02-dsh-plugin-harness/01-new-plugin-repository.md` | playbook | 2026-12-19 | reverified |
+| `02-dsh-plugin-harness/02-terms-and-mental-models.md` | mechanism | 2026-12-19 | reverified |
+| `02-dsh-plugin-harness/03-context-and-drift.md` | mechanism | 2026-12-19 | reverified |
+| `02-dsh-plugin-harness/04-plugin-repo-topologies.md` | playbook | 2026-12-19 | reverified |
+| `02-dsh-plugin-harness/05-cordis-contracts-and-model-experience.md` | mechanism | 2026-12-19 | reverified |
+| `02-dsh-plugin-harness/06-plugin-gate-and-ci-harness.md` | playbook | 2026-12-19 | reverified |
+| `02-dsh-plugin-harness/07-extension-recipes-and-host-services.md` | playbook | 2026-12-19 | reverified |
+| `02-dsh-plugin-harness/08-troubleshooting-and-postmortems.md` | playbook | 2026-12-19 | reverified |
+| `02-dsh-plugin-harness/figures/00-index.md` | map | 2026-12-19 | reverified |
+| `03-dsh-sdlc-reference/00-map.md` | map | 2026-12-19 | reverified |
+| `03-dsh-sdlc-reference/00-index.md` | map | 2026-12-19 | reverified |
+| `03-dsh-sdlc-reference/01-agent-note-lifecycle.md` | mechanism | 2026-12-19 | reverified |
+| `03-dsh-sdlc-reference/02-issue-pr-lifecycle.md` | mechanism | 2026-12-19 | reverified |
+| `03-dsh-sdlc-reference/03-plan-and-sandbox.md` | mechanism | 2026-12-19 | reverified |
+| `03-dsh-sdlc-reference/04-gates-and-local-checks.md` | mechanism | 2026-12-19 | reverified |
+| `03-dsh-sdlc-reference/05-prose-doc-standards.md` | mechanism | 2026-12-19 | reverified |
+| `03-dsh-sdlc-reference/06-review-and-human-role.md` | mechanism | 2026-12-19 | reverified |
+| `03-dsh-sdlc-reference/07-push-merge-stacked-prs.md` | mechanism | 2026-12-19 | reverified |
+| `03-dsh-sdlc-reference/08-example-web-seam.md` | mechanism | 2026-12-19 | reverified |
+| `03-dsh-sdlc-reference/09-intake-and-work-items.md` | mechanism | 2026-12-19 | reverified |
+| `03-dsh-sdlc-reference/10-approval-gate.md` | mechanism | 2026-12-19 | reverified |
+| `03-dsh-sdlc-reference/11-release-sequences-and-publish-lanes.md` | mechanism | 2026-12-19 | reverified |
+| `03-dsh-sdlc-reference/12-agent-contract-evidence.md` | mechanism | 2026-12-19 | reverified |
+| `03-dsh-sdlc-reference/figures/00-index.md` | map | 2026-12-19 | reverified |
 
 2026-08-24 的 repository-level 复核没有建立绿色 `doc-sync` 结果：`corepack pnpm run doc-sync` 完成 28 项中的 25 项，`doc-typecheck` 缺少 `lib/types/{index,invariant,startup}.js` 构建入口，documentation build 命中 host Corepack 的 `ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING`，translation pairing 因仓库 scope 包含本语料而拒绝 8 个 README。前两项需要目录外构建或工具链修复；pairing exclusion 由目录外的 `scripts/translation-pairing.manifest.json` 拥有。目录级检查通过不能替代这三项 repository-level 结果。
 
@@ -444,3 +444,12 @@ re-pin 轮之后另做一轮**按维度**的独立反查（全量引用反查、
 1. **运行要求与 Node 下限（`00-index.md`、`03/04`）**：Node 运行要求更新为 `^24.22.3 || >=26.13.1`（24 线抬到 24.22.3、26 线要求 26.13.1）；`node-compat` 兼容矩阵基线同步。
 2. **Session 拆包与工具注册表改名（`02/03`、`02/06`、`02/07`）**：`@deepseek-ai/dsh-session` 不再提供 `ctx.sessions`（改由 `@deepseek-ai/dsh-session-store` 提供），文中「由 `@deepseek-ai/dsh-session` 管理」改指 `-store`，示例里 `SessionStore` 改从 `-store` 导入、`SessionId` 仍从 `-session` 作类型导入；`dsh-tool-executor-native` 改名 `dsh-tool-registry-native`（root tool registry），示例与依赖范围同步。
 3. **验证**：`node _dsh_plugin_agent_ready_development/verify.mjs`（46 Markdown、2 scripts、37 SVG）通过；`verify.test.mjs` 通过。
+
+## 2026-12-19 的 `dsh-v0.3.0-rc.4` 全量深度对齐、门禁硬化与代码实测
+
+固定源码核验基线从 `dsh-v0.3.0-rc.2` 推进至 `dsh-v0.3.0-rc.4`（tag commit `22a53e17f6b4c38096bfa655da76c46f2f9887b3`），全量复核全部 46 篇 Markdown、全部英文引文、全部 37 张 SVG 与卷二全部 TypeScript 样板代码：
+
+1. **卷一（`01-general-repo-harness/`）**：`00-map.md` SVG 计数更正为 13 张；`02`/`06` 删去不存在的已提交图文档 `module-graph.md`/`event-producer-consumer.md` 并统一 `cordis_inspect` 单一自省工具；`03` 补入第 23 个技能 `dsh-public-content-check`；`07`/`08` 修正预算归属、`apps/` 入口、`vendor/README.md` 引文与 16 类角色后缀；`11` 替换已删拒绝样本并修正归档 Note 称谓；`12` 与 `brownfield-ratchet-migration.svg` 还原真实棘轮语义（常规检查容忍陈旧基线并提示 `--prune`，避免无关 PR 冲突）；同步修正 `runtime-queries.svg`、`content-maintenance-forms.svg`、`knowledge-owners.svg`。
+2. **卷二（`02-dsh-plugin-harness/`）**：修复 `06` 回放样板与 `01` Loader 测试缺少 `PersistedSessionDataService`（`ctx.sessionData`）导致的运行时 `PENDING` 崩溃；修复 `04` `Volatile<T>` 样板缺少 `@deepseek-ai/cordis-plugin-loader` 类型导入的 `TS2345` 编译失败，重写过时的 `data-plugin-css` 协议为 `tsdown.client.ts` 延迟 `meta: () => ({ stylesheets })` + `ui-renderer` `@scope` 机制，补齐 `SyncedConfig<Config>` 与 `stripClientSuffix`；升级 `01` vendor 依赖范围（`cordis ^4.2.0`、`schemastery ^3.20.0`、`include`/`loader ^1.2.0`）；在 `07` 补齐 `ctx.sessionData`、`dsh-working-directory-context`、`ctx.userQuestions` 阻塞超时、异步 `sessionProjections.register()` 与 stopped-units、`defineTool.host`/`AgentToolRegistry` 与 `acp` `inject` 的 `'llm'`；还原 `03`/`04` 三处漂移英文引文并同步 `plugin-extension-decision-tree.svg` 与 `acceptance-roles.svg`。全卷 12 段 TypeScript 样板经严格 `tsc --noEmit` 零报错，`06` 回放栈经 `tsx/esm` 实跑通过。
+3. **卷三（`03-dsh-sdlc-reference/`）**：`10-approval-gate.md` 按现行原生 GitHub `APPROVED` review（team `20755048`、`weighted-approval-machine.yml`、`weighted-approval-review-event.yml`、Product Approval 门禁、8 位 2 分评审人、`@turtle2099` 0.2 信用）整篇重写并同步 `00-index`/`06`/`12` 与 `agent-contract-evidence.svg`；`03` 与 `plan-vs-enforcement.svg` 移除已删 `{ when }` 改为 `AgentToolRegistry` + `plan:policy`/`plan:status` 双节；`04` 与 `evidence-routing.svg` 更新 `ci.yml` 10 blocking job、`ci-windows.yml` `windows-coverage` 转 blocking、Node `24.22.3 / 26` 与 `plugin-compat.yml`；`07` 还原 `AGENTS.md` 默认 `rerere` rebase 口径；`01` 修正第 5 个硬编码归档排除文件为 `scripts/baseline-inventory.ts`；`05` 补 `docs/core-guidelines/` 层；`08` 与 `web-seam-history.svg` 修正已归档 Web seam Note 称谓；`09` 补全 4 项 PR `Changes`；`11` 更新 `release-publish.yml` 拆分输入、`python-release.yml` `dsh-v*` tag 与 `linux-package.yml`；`12` 补 `ci-python.yml` 链接；`00-map.md` SVG 计数更正为 11 张。
+4. **门禁硬化与验证**：`verify.mjs` 新增同仓外链路径/锚点校验、§5 触发路径核验、§7 `verifiedAt` 与头复核日期一致性校验、`00-map.md` SVG 计数校验、版本叙事防回流与 SVG 退役词拦截；`verify.test.mjs` 补齐对应负例回归。`node _dsh_plugin_agent_ready_development/verify.mjs`（同仓 + 脱仓）、`node --test _dsh_plugin_agent_ready_development/verify.test.mjs`、全部 10 张改动 SVG 的 `rsvg-convert` 渲染看图验收与 `git diff --check` 全绿。

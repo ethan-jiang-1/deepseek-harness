@@ -9,8 +9,8 @@
 | 动态可观测镜 | 回答的核心问题 | Python / Go / Web 全栈项目的通用落地形态 | DSH 主仓的实证对标 |
 |---|---|---|---|
 | **第一面镜 · 合成配置导出** | 多层环境与补丁合并后，启动时到底加载什么？ | `app --print-effective-config`、`helm template`、`docker compose config` | `dsh --profile <name> --dump-config` |
-| **第二面镜 · 源码生成目录** | 全仓静态声明了哪些合法路由、事件或配置项？ | 从 OpenAPI/Protobuf/AST 自动导出并带新鲜度门禁的 `api-catalog.md` | `docs/tool-catalog.md`、`event-producer-consumer.md` 等生成目录 |
-| **第三面镜 · 只读活进程自省** | 此刻内存里实际激活了哪些组件、队列与监听器？ | 只读 `/debug/vars`、Admin Diagnostics CLI、Spring Actuator 只读端点 | `@deepseek-ai/dsh-tool-cordis` 的 `list` / `query` 只读工具 |
+| **第二面镜 · 源码生成目录** | 全仓静态声明了哪些合法路由、事件或配置项？ | 从 OpenAPI/Protobuf/AST 自动导出并带新鲜度门禁的 `api-catalog.md` | `docs/tool-catalog.md`、`docs/config-catalog.md`、`docs/capability-seams.md` 等生成目录及按需图谱 CLI |
+| **第三面镜 · 只读活进程自省** | 此刻内存里实际激活了哪些组件、队列与监听器？ | 只读 `/debug/vars`、Admin Diagnostics CLI、Spring Actuator 只读端点 | `@deepseek-ai/dsh-tool-cordis` 的单一只读工具 `cordis_inspect`（省略 `query` 发现目录、传 `query` 精确查询） |
 | **第四面镜 · 仅追加事件账本** | 刚才那一轮故障发生时，系统实际收到了什么输入？ | 不可变审计事件流（Event Sourcing JSONL / WAL）+ 确定性重放器 | 遵守 `Model-visible ⟺ logged` 的仅追加 `session log` |
 
 ![从配置、生成索引到活运行时的查询面](./figures/runtime-queries.svg)
@@ -19,7 +19,7 @@
 
 只要系统支持多层配置合并（例如默认配置 + 环境 Profile + 插件 Bundle 补丁 + 用户本地覆盖），就必须提供一个**不真正启动重型服务即可打印最终合成配置树**的命令行开关。
 
-> To see the tree your machine boots:
+> To see the tree your machine boots (any row it prints can be replaced by a patch of your own):
 >
 > ```sh
 > dsh --profile web --dump-config
@@ -31,13 +31,13 @@
 
 当模块数量超过几十个，让 coding agent 挨个翻源码目录去找“系统里有哪些事件名、哪些配置字段、哪些注册表接口”既昂贵又容易漏查；但若靠人工维护汇总表格，不出两周就会过期。通用解法是**从源码 AST 或声明元数据自动生成全量契约目录，并用新鲜度门禁锁死同步**。
 
-DSH 在 `docs/` 下自动生成工具 Schema 目录（`tool-catalog.md`）、配置字段目录（`config-catalog.md`）、事件生产者/消费者与分发模式图谱（`event-producer-consumer.md`）、能力接缝关系表（`capability-seams.md`）、持久化事件目录（`persistence-catalog.md`）与 CLI 帮助索引（`cli-help.md`）。源码一改而目录未重算时门禁立即标红。Agent 读这批目录查的是**全仓静态声明真源**，至于当前进程里具体激活了哪一个实现，则交给第三面镜回答。
+DSH 在 `docs/` 下入库自动生成工具 Schema 目录（`tool-catalog.md`）、配置字段目录（`config-catalog.md`）、能力接缝关系表（`capability-seams.md`）、持久化事件目录（`persistence-catalog.md`）、CLI 帮助索引（`cli-help.md`）与 Cordis API 参考（`cordis-api/`），源码一改而目录未重算时新鲜度门禁立即标红；包依赖图与事件生产者/消费者矩阵则通过 `pnpm run gen-module-graph` 与 `pnpm gen-doc-graphs --print=event-producer-consumer` 按需现算。Agent 读这批输出查的是**全仓静态声明真源**，至于当前进程里具体激活了哪一个实现，则交给第三面镜回答。
 
 ## 第三面镜：只读活进程自省接口（查“此刻内存里正跑着什么”）
 
 当系统已经在运行（例如长驻守护进程、Web 前后端双树或动态插件宿主），agent 最需要的是像数据库查系统表一样**只读查询当前活进程里的服务、监听器和界面槽位状态**，同时绝不能因为“查状态”误触业务副作用。
 
-DSH 通过按需启用的 `@deepseek-ai/dsh-tool-cordis` 给出了极干净的只读自省范式——0.3.0 起只注册一个三合一的发现与查询工具（`cordis_inspect`，旧 `cordis_inspect_list` + `cordis_inspect_query` 已合并）：
+DSH 通过 `@deepseek-ai/dsh-tool-cordis` 给出了极干净的只读自省范式——只注册单一的发现与查询工具 `cordis_inspect`（省略 `query` 列出当前可用目录，传入 `query` 读取精确条目）：
 
 > Inspect runtime APIs before writing or configuring plugins. Omit query to discover providers, methods, and input schemas; then query an exact entry from that directory. Read-only: cannot invoke business Service methods or modify the runtime. Client queries require a connected page.
 >
@@ -57,5 +57,5 @@ DSH 通过按需启用的 `@deepseek-ai/dsh-tool-cordis` 给出了极干净的�
 ## 证据入口
 
 - DSH [`docs/architecture.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.md)：多层配置叠加、`--dump-config` 启动配置导出与 `Model-visible ⟺ logged` 会话日志不变量。
-- DSH [`tool-cordis` source](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/extensions/tool-cordis/src/index.ts)、[`docs/tool-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/tool-catalog.md#deepseek-aidsh-tool-cordis) 与 [`@deepseek-ai/dsh-tool-cordis` README 的 “Known Limitations and Deferred Work”](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/extensions/tool-cordis/README.md#known-limitations-and-deferred-work)：两个只读自省工具的精确描述与只读能力边界。
-- DSH [`docs/config-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/config-catalog.md)、[`docs/cli-help.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cli-help.md)、`pnpm gen-doc-graphs --print=event-producer-consumer`、[`docs/capability-seams.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md) 与 [`docs/persistence-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/persistence-catalog.md)：由源码自动生成并受新鲜度门禁保护的静态契约目录家族。
+- DSH [`tool-cordis` source](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/extensions/tool-cordis/src/index.ts)、[`docs/tool-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/tool-catalog.md#deepseek-aidsh-tool-cordis) 与 [`@deepseek-ai/dsh-tool-cordis` README 的 “Known Limitations and Deferred Work”](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/extensions/tool-cordis/README.md#known-limitations-and-deferred-work)：单一只读自省工具 `cordis_inspect` 的精确描述与只读能力边界。
+- DSH [`docs/config-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/config-catalog.md)、[`docs/cli-help.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cli-help.md)、[`docs/capability-seams.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md) 与 [`docs/persistence-catalog.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/persistence-catalog.md)（入库并受新鲜度门禁保护），以及按需现算命令 `pnpm gen-doc-graphs --print=event-producer-consumer` 与 `pnpm run gen-module-graph`：由源码自动生成的静态契约目录与关系图谱家族。

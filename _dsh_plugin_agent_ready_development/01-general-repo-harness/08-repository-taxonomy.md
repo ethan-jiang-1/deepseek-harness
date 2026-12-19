@@ -15,7 +15,7 @@ Agent-Friendly Repo 的解法是把整座仓库建成一套**边界可验证的�
 | 通用顶层分区角色 | 唯一承载的资产类别（Python / Go / TS 通用） | 权威规则 Owner 设计原则 | DSH 主仓对应分区样本 |
 |---|---|---|---|
 | **核心业务与能力模块区** | 按领域分组的可复用模块或子包源码（严禁堆大杂烩 `common/`） | 分组总表 `README.md` + 模块级编码约定 | `packages/<group>/<pkg>`（由 `packages/README.md` 与 `packages/AGENTS.md` 管辖） |
-| **受支持的应用启动入口区** | 正式对外交付的进程入口、部署配置与壳层组装（禁止散装私有启动脚本） | 根 `AGENTS.md` 或 `apps/README.md` 启动白名单 | `apps/`（仅受支持的 `dsh` profile 可启动产品应用） |
+| **受支持的应用启动入口区** | 正式对外交付的进程入口、部署配置与壳层组装（禁止散装私有启动脚本） | 根 `AGENTS.md` 与架构入口页的受支持启动白名单（配合入口门禁） | `apps/`（由根 `AGENTS.md`、`docs/architecture.md#application-launch` 与 `verify-application-entrypoints` 管辖，仅受支持的 `dsh` profile 可启动产品应用） |
 | **外部/跨语言边界区** | 源码内嵌的受控第三方库（Vendoring）、多语言 SDK 或原生扩展 | 独立 `README.md`（Vendoring 强制维护上游 SHA 与穷举本地分叉日志） | `vendor/`、`python/`、`native/`、`patches/` |
 | **权威文档与站点投影区** | 架构路由图、模块契约、源码生成参考目录，以及可随时重建的文档站点 | `docs/AGENTS.md`（区分手写、生成与一次性构建投影） | `docs/` 与一次性静态投影 `website/` |
 | **Agent 记忆与远端编排区** | 持久决策记录（ADR/Notes）、按需任务工作流（Skills）与 CI/PR 事件编排 | 决策格式规范、各 `SKILL.md` 与 `.github/` 职责说明 | `.agents/`（Notes + Skills）与 `.github/` |
@@ -44,7 +44,7 @@ coding agent 最常制造的事故之一，是分不清某个文件该手改还�
 | 维护形态 | 典型仓库资产样本 | 机器强制边界 |
 |---|---|---|
 | **1. 纯手写维护** | `AGENTS.md`、架构与子系统说明、模块 README、活跃决策记录、Skills | 内容由人或 agent 编写，但词数上限、链接锚点、段落折行与结构契约受门禁硬校验 |
-| **2. 纯生成 + 新鲜度锁** | 工具/配置/持久化/客户端目录、依赖图谱、Cordis API 参考、CLI 帮助索引 | 100% 由源码再生成；新鲜度门禁重算比对，任何人工手改字节立即报错拒绝 |
+| **2. 纯生成 + 新鲜度锁** | 工具/配置/持久化/客户端目录、能力接缝图谱、Cordis API 参考、CLI 帮助索引 | 100% 由源码再生成；新鲜度门禁重算比对，任何人工手改字节立即报错拒绝 |
 | **3. 混合嵌块（手写 + 生成/同构区）** | 子系统文档内的 `cordis-surface` 生成区块；文档中标注 `type-equiv` / `public-api` 的源码类型块 | 手写散文与生成区域边界清晰登记；嵌块与真实源码声明做 AST 等价性比对防漂移 |
 | **4. 录制与封存（写后即冻结）** | `snapshots/` 会话回放夹具、`.agents/notes/archived/` 封存决策、已发布持久化快照 | 由录制工具或封存流程生成并经人工审阅入库；封存后严禁原地手改（演进只加新世代） |
 | **5. 可丢弃投影（Disposable Projection）** | `website/.generated/` 静态站点构建输入与产物 | 纯粹由上游权威源文件单向派生的构建期副产物，随时可清空重建，绝不逆向回写 |
@@ -69,7 +69,7 @@ coding agent 最常制造的事故之一，是分不清某个文件该手改还�
 >
 > — DSH [`vendor/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/README.md)。
 
-> Keep this log exhaustive — every divergence from upstream must be listed.
+> Keep this log exhaustive: every divergence from upstream must be listed.
 >
 > — DSH [`vendor/README.md` 的 “Local modifications”](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/README.md#local-modifications)。上游提交 SHA 清单与穷举本地修改日志缺一不可，防止未来同步上游时把本地关键修复静默冲掉。
 
@@ -87,14 +87,14 @@ DSH 在包级规则（[`packages/AGENTS.md`](https://github.com/deepseek-ai/deep
 
 ### 防线一：16 类组件角色精确命名词典，封杀含糊的 `Manager / Helper`
 
-Coding agent 最偷懒的习惯就是随手起名 `SessionManager`、`DataHelper`、`ToolUtils`，随后把存储、鉴权、调度和格式化全塞进同一个文件。DSH 在 [`adding-a-package.md` 的 “Name the role that exists”](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-package.md#name-the-role-that-exists) 中规定了一套互斥的 16 类角色后缀词典，要求类名与依赖注入键的单复数诚实反映职责（单个引擎/策略/存储用单数，动态注册集合用复数），并严禁新增模块级全局可变状态（`globalThis`、`Symbol.for` 或顶层可变缓存）：
+Coding agent 最偷懒的习惯就是随手起名 `SessionManager`、`DataHelper`、`ToolUtils`，随后把存储、鉴权、调度和格式化全塞进同一个文件。DSH 在 [`adding-a-package.md` 的 “Name the role that exists”](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-package.md#name-the-role-that-exists) 中规定了一套互斥的 16 类精确角色后缀词典（外加通用兜底词 `Service`），要求类名与依赖注入键的单复数诚实反映职责（单个引擎/策略/存储用单数，动态注册集合用复数），并严禁新增模块级全局可变状态（`globalThis`、`Symbol.for` 或顶层可变缓存）：
 
 | 角色词族 | 各后缀的精确职责契约（何时采用 / 严禁混入什么） |
 |---|---|
 | **状态与集合**：`Store` / `Directory` / `Registry` / `Config` | `Store` 只拥有单一数据集的读写快照与变更订阅（内部有个 `Map` 不代表它是 Store，严禁掺杂权限裁决或任务执行）；`Directory` 只提供只读发现元数据；`Registry` 管理动态命名成员的注册、优先级与卸载回卷；`Config` 只承载已解析配置及其更新契约 |
 | **调度与执行**：`Controller` / `Runtime` / `Engine` / `Executor` | `Controller` 接收外部命令推进单一领域或界面状态；`Runtime` 跨多次调用管理活任务、取消信号与生命周期；`Engine` 实现纯粹的领域算法或状态机；`Executor` 在单一能力内执行一份已完成默认值解析的请求规格（`Spec`） |
 | **边界与胶水**：`Policy` / `Resolver` / `Binder` / `Presenter` / `Gateway` | `Policy` 只回答允许/拒绝/配额裁决，绝不亲自执行被放行的操作；`Resolver` 无状态地从输入推导唯一结果；`Binder` 将能力绑定到调用方生命周期；`Presenter` 纯函数把领域数据映射为界面渲染意图（零 I/O、零副作用）；`Gateway` 封装跨进程、IPC 或网络传输边界 |
-| **可替换分层**：`Provider` / `Backend` / `Handle` / `Service` | `Provider` 实现某项抽象能力定义的具体方案（多实现共存时冠以机制名）；`Backend` 承载接口背后的底层存储或传输通道；`Handle` 控制单个已打开的活资源实例（而非资源池）；仅当以上 15 个精确词均不贴切时才退回通用的 `Service` |
+| **可替换分层**：`Provider` / `Backend` / `Handle` / `Service` | `Provider` 实现某项抽象能力定义的具体方案（多实现共存时冠以机制名）；`Backend` 承载接口背后的底层存储或传输通道；`Handle` 控制单个已打开的活资源实例（而非资源池）；仅当以上 16 个精确词均不贴切时才退回通用的 `Service` |
 
 ### 防线二：内部信编译器、跨边界显式 `resolve`、状态只在提交点发布
 
@@ -108,7 +108,7 @@ Coding agent 最偷懒的习惯就是随手起名 `SessionManager`、`DataHelper
 
 对于任何包含 LLM 或 Agent 能力的系统，最昂贵的隐性腐化是**提示词与工具 Schema 无节制膨胀并破坏前缀 KV Cache 复用**。DSH 将上下文成本直接纳入模块级静态门禁：
 
-- **模块文档的 `## Model Experience` 强审计**：[`adding-a-package.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-package.md#4-write-the-package-readme) 与门禁 [`verify-package-readme-model-experience.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-package-readme-model-experience.ts) 要求每个包固定交代 `What the model sees`（模型看见的精确文本或目录锚点）、`Token effect`（固定/条件/上限成本）与 `KV Cache effect`（是否保持前缀稳定只追加，哪些配置变动会导致缓存失效）；即使完全不触碰模型上下文的纯底层包，也必须显式写出受门禁校验的 `None, as ...` 或 `Indirectly, through ...` 声明。
+- **模块文档的 `## Model Experience` 强审计**：[`adding-a-package.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-package.md#4-write-the-package-readme) 与门禁 [`verify-package-readme-model-experience.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-package-readme-model-experience.ts) 要求每个包固定交代 `What the model sees`（模型看见的精确文本或目录锚点）、`Token effect`（固定/条件/上限成本）与 `KV Cache effect`（是否保持前缀稳定只追加，哪些配置变动会导致缓存失效）；完全不触碰模型上下文的包，也必须显式写出受门禁校验的 `None, as ...` / `Indirectly, through ...` 声明，或按审计理由登记在 `NO_MODEL_EXPERIENCE_SECTION` 白名单中。
 - **工具定义极简五律（`agent-experience` → `tool-design`）**：[`.agents/skills/agent-experience/SKILL.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/agent-experience/SKILL.md) 指向 [`dsh-doc/references/tool-design.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/references/tool-design.md)，给出了任何 Agent 应用都可直接照搬的工具 Schema 瘦身法则：① 删掉调用报错自然会反馈给模型的显而易见常识；② 只写外部契约，不泄露内部实现细节；③ 参数范围与配对关系就近挂在对应参数字段上；④ 同一条事实绝不在系统提示词与工具描述里说两遍；⑤ 修改工具定义前后实测比对首轮 prompt token 净增减。
 
 ## 证据入口

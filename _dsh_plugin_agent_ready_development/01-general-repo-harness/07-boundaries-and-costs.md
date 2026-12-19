@@ -42,7 +42,7 @@
 > — DSH [`Require an Agent Note for every non-trivial change` 已归档 Agent Note](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-07-19-require-agent-notes-for-non-trivial-changes.md)。同样，某篇既有文档里的描述是否已被新代码推翻但语法依然合法，也只能靠人或语义审查发现。
 
 3. **破坏性变更“有没有漏写升级指南”。** 例如 DSH 的 [`scripts/verify-upgrade-guides.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-upgrade-guides.ts) 只校验已创建的升级指南路径、frontmatter、必需小节与 500 词上限；如果开发者破坏了外部配置表面却压根没新建指南文件，或者整个 `docs/upgrade-guide` 目录为空，脚本会直接返回零违规通过。
-4. **散文里手写的字面数字与机器配置之间的暗中脱节。** 门禁读取的是结构化配置清单（如 `scripts/doc-budgets.manifest.json` 里的实际 `ceiling`），但不会去解析散文段落里手写的说明性数字（例如 `docs/AGENTS.md` 正文把常驻预算描述为写作 `target`，数值与 manifest 里的硬 `ceiling` 并不相同）。任何写进散文正文的硬编码计数，天然游离在静态门禁之外。
+4. **散文里手写的字面数字与机器配置之间的暗中脱节。** 门禁读取的是结构化配置清单（如 `scripts/doc-budgets.manifest.json` 里的 `{ "target", "ceiling" }`），但不会去解析散文段落里手写的说明性数字（若在说明文档里随手抄写某个预算数值或阈值，清单改动后散文里的数字不会触发报错）。任何写进散文正文的硬编码计数，天然游离在静态门禁之外。
 5. **长程执行过程中的目标语义跑偏。** 运行时没有独立的“真理裁判器”能自动识别 agent 当前忙活的代码是不是已经偏离了用户最初的业务意图；DSH 的持久目标模块（[`packages/goal/goal/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/goal/goal/README.md) 与 [`goal-round-driver` README](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/goal/goal-round-driver/README.md)）明确只负责状态持久化与续轮调度，把“做得对不对”留给真实测试证据与顶层人类监督。
 6. **未入库或随回滚一并删除的探索转向。** 仓库治理机制只管得住已经落进工作树的文件：在对话里讨论过但未提 Issue 也未写决策记录的方案否定，在仓库里不会留下任何防重犯护栏；随功能回滚一并删除的文档与记录也只存在于底层 Git 历史对象中。
 

@@ -27,6 +27,8 @@
   <text x="34" y="266" font-size="10.5" fill="#916d32">· CLI 纯函数 presentResult</text>
   <text x="34" y="286" font-size="10.5" fill="#916d32">· Web 靠 presentationMeta</text>
   <text x="34" y="306" font-size="10.5" fill="#916d32">· 长任务挂 ctx.jobs.start</text>
+  <text x="34" y="326" font-size="10.5" fill="#916d32">· host 声明远端 / 省略限本地</text>
+  <text x="34" y="346" font-size="10.5" fill="#916d32">· AgentToolRegistry 按会话披露</text>
   <text x="34" y="384" font-size="10" fill="#744408">拓扑：单包 Host（加专属卡进双树）</text>
 
   <rect x="239" y="154" width="204" height="252" rx="8" fill="#fef2f2" stroke="#e11d48"/>
@@ -57,6 +59,7 @@
   <text x="691" y="266" font-size="10.5" fill="#4f775a">· 通信：TypertRemoteService</text>
   <text x="691" y="286" font-size="10.5" fill="#4f775a">· 前端挂 ctx.slots 派生 props</text>
   <text x="691" y="306" font-size="10.5" fill="#4f775a">· 产物：__ModuleLoader__ 闭包</text>
+  <text x="691" y="326" font-size="10.5" fill="#4f775a">· 活配置 SyncedConfig 自动同步</text>
   <text x="691" y="384" font-size="10" fill="#245d35">拓扑：仅设置用 A；改视图用 B</text>
 
   <rect x="896" y="154" width="204" height="252" rx="8" fill="#eff6ff" stroke="#3b82f6"/>
@@ -71,8 +74,8 @@
 
   <rect x="20" y="428" width="1080" height="154" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
   <text x="40" y="454" font-size="13" font-weight="700" fill="#1e293b">宿主现成可注入底座货架（通过 inject 声明即可站在巨人肩膀上，切勿重复造轮子）</text>
-  <text x="40" y="482" font-size="11" fill="#334155">· 文件与目录：ctx.fs（dsh-fs 受沙箱约束读写） · ctx.workingDirectory（dsh-working-directory 会话有效工作目录）</text>
+  <text x="40" y="482" font-size="11" fill="#334155">· 文件与目录：ctx.fs（dsh-fs 受沙箱约束读写） · ctx.workingDirectory（dsh-working-directory + working-directory-context 上下文行）</text>
   <text x="40" y="506" font-size="11" fill="#334155">· 进程与后台任务：ctx.shell（dsh-shell） · ctx.subprocess（dsh-subprocess 进程树生命周期） · ctx.jobs（dsh-jobs 后台任务环）</text>
-  <text x="40" y="530" font-size="11" fill="#334155">· 安全与人机确认：ctx.approval（dsh-user-approval 单次高危审批） · ctx.sandboxPolicy（dsh-sandbox-policy） · ctx.credentials（dsh-credentials）</text>
-  <text x="40" y="554" font-size="11" fill="#334155">· 会话、存储与委派：ctx.sessions / ctx.sessionProjections · ctx.storageDomain（非会话持久键值） · ctx.subagents（子代理委派） · ctx.spillStore</text>
+  <text x="40" y="530" font-size="11" fill="#334155">· 安全与人机确认：ctx.approval（高危审批） · ctx.userQuestions（阻塞/定时问答） · ctx.sandboxPolicy · ctx.credentials</text>
+  <text x="40" y="554" font-size="11" fill="#334155">· 会话与存储：ctx.sessions · ctx.sessionData（State Map 必选底座） · ctx.sessionProjections · ctx.storageDomain · ctx.subagents</text>
 </svg>

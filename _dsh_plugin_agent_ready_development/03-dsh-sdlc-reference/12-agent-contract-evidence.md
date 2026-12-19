@@ -46,7 +46,7 @@ DSH 原文把这个参与者叫做 agent，把进模型的内容叫做 model-vis
 >
 > — DSH [`docs/architecture.md` 的 “Session log”](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.md#session-log)。会话日志是模型所见上下文的来源；新的模型可见输入必须先成为 session event。
 
-这条规则没有运行时比较器。loop 从日志折叠出的 `request/header` 与 `deriveMessages()` 投影构造请求，插件改的是这条投影链；运行时不变量机制已整族退役，`packages/core/agent-loop/src/invariant.ts` 与各包的 `./invariant` 子路径都不存在（机制、门禁与迁移步骤见 [可执行反馈](../01-general-repo-harness/05-executable-feedback.md)）。是否遵守由 semantic review 与录制场景的转录证据判断。
+这条规则没有运行时比较器。loop 从日志折叠出的 `request/header` 与 `deriveMessages()` 投影构造请求，插件改的是这条投影链；仓库不设运行时不变量检查器（历史上曾存在、现已退役的 `packages/core/agent-loop/src/invariant.ts` 与各包 `./invariant` 子路径均已移除，相关门禁与迁移说明见 [可执行反馈](../01-general-repo-harness/05-executable-feedback.md)）。是否遵守由 semantic review 与录制场景的转录证据判断。
 
 ### 可回放的会话
 
@@ -64,7 +64,7 @@ DSH 原文把这个参与者叫做 agent，把进模型的内容叫做 model-vis
 - Headless、SDK、ACP、Web 分别住在 `snapshots/session/`、`snapshots/sdk/`、`snapshots/acp/`、`snapshots/web/`。Web 渲染可以显式借用另一场景的 canonical session。进程从 `dsh` 和已发布 profile 启动。
 - 同一角色可以留下多代。replay、record、refresh 选择数字最大的一代。record 和 refresh 写下带版本名的新输出，不重命名、不删除已提交的代。只有 owner 能 record 或 refresh 选中的角色。共享引用只读、无环，并指向 owner 选中的父代。
 - 模型转录变了用 `test:snapshot:record`；回放输入仍有效用 `test:snapshot:refresh`。两条都会产生 diff，diff 都要审阅。`test:snapshot` 本身只回放、不写。
-- agent-loop、session-lifecycle 或 `SessionEventMap` 的变更要同时更新两套 SDK 投影：`snapshots/sdk/` 拥有 TypeScript，[Python runtime CI](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/ci-master.yml) 拥有 `scripts/snapshots/python-sdk-single-exe/`。
+- agent-loop、session-lifecycle 或 `SessionEventMap` 的变更要同时更新两套 SDK 投影：`snapshots/sdk/` 拥有 TypeScript，Python runtime CI（PR 侧 [`ci-python.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/ci-python.yml) 覆盖 Linux/Windows x64，master 侧 [`ci-master.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/ci-master.yml) 覆盖 Linux ARM64 与双 macOS）拥有 `scripts/snapshots/python-sdk-single-exe/`。
 
 Keyless 表示回放验证不需要 API key。它不表示首次录制不需要 key，也不表示真模型已经验证过。真模型冒烟的范围在 [§4](#4-真模型冒烟证明哪一段)。
 
@@ -139,7 +139,7 @@ Keyless 表示回放验证不需要 API key。它不表示首次录制不需要 
 | 三件资产为绿 | 请求可重建、选中的转录仍匹配、外部世界与独立 oracle 一致 | [§2](#2-三件资产) |
 | 真模型冒烟通过 | 已发布 profile 对着真模型完成了所断言的那次检查 | [§4](#4-真模型冒烟证明哪一段) |
 | semantic review | 实现、文档和所选场景是否对上任务意图 | [Reference 06](./06-review-and-human-role.md) 与 [`dsh-code-review`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-code-review/SKILL.md) |
-| weighted approval | 适用的批准分数是否达到门槛 | [Reference 10](./10-approval-gate.md) |
+| weighted approval（原生机器审查） | 加权批准分数达到门槛、无 blocking review 且满足 Product Approval 门禁 | [Reference 10](./10-approval-gate.md) |
 | goal 的 `complete` | 这一会话里那个长期目标的持久相位变成 complete | [`docs/subsystems/goal.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/goal.md#identity-and-lifecycle) 与 [`packages/goal/goal/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/goal/goal/README.md) |
 
 Goal 服务保存一个跨 turn 的完成目标。相位 `complete` 回答这个目标发生了什么。包说明写明：这个包存储 goal 状态，不负责排程；继续运行的许可留在进程内，不是持久事实。因此把 goal 标成 complete，并不建立上面三件资产，也不代替语义评审。
@@ -168,7 +168,7 @@ Goal 服务保存一个跨 turn 的完成目标。相位 `complete` 回答这个
 | 有 key 的冒烟与 self-skip 的含义 | [`docs/testing.md` · The with-key policy](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/testing.md#the-with-key-policy-inference-is-cheap-here) | [§4](#4-真模型冒烟证明哪一段) |
 | 分层、coverage、snapshot、Web 各证明什么 | [`docs/testing.md` · Tiers](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/testing.md#tiers) | [§2](#2-三件资产)、[§4](#4-真模型冒烟证明哪一段) |
 | 场景是否对上意图 | [Reference 06](./06-review-and-human-role.md) | [§5](#5-完成判断仍分属不同位置) |
-| 批准分数 | [Reference 10](./10-approval-gate.md) | [§5](#5-完成判断仍分属不同位置) |
+| 加权批准与 Product Approval | [Reference 10](./10-approval-gate.md) | [§5](#5-完成判断仍分属不同位置) |
 | goal complete 保存的是什么 | [`docs/subsystems/goal.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/goal.md#identity-and-lifecycle)、[`packages/goal/goal/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/goal/goal/README.md) | [§5](#5-完成判断仍分属不同位置) |
 
 ## 证据入口

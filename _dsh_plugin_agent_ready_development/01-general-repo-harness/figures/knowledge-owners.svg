@@ -43,7 +43,7 @@
     <path d="M354 338 H416" stroke="#475569" marker-end="url(#arrow)"/>
     <rect x="420" y="300" width="280" height="76" rx="8" fill="#dff2f0" stroke="#3b9a91"/>
     <text x="560" y="331" text-anchor="middle" font-weight="700" fill="#1d5f59">glossary · generated catalogs</text>
-    <text x="560" y="355" text-anchor="middle" fill="#2f7770">module · event · config · API</text>
+    <text x="560" y="355" text-anchor="middle" fill="#2f7770">tool · config · persistence · API</text>
     <path d="M700 338 H762" stroke="#475569" marker-end="url(#arrow)"/>
     <rect x="766" y="300" width="300" height="76" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
     <text x="916" y="331" text-anchor="middle" font-weight="700" fill="#27364a">规范术语与源码投影</text>
