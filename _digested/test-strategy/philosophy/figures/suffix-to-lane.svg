@@ -1,10 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 680" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="680" viewBox="0 0 960 680" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">测试文件后缀到 Vitest 车道的映射</title>
+  <desc id="desc">展示 8 份根部 vitest 配置如何依据文件名后缀与所在目录互斥认领测试文件并对应到各宪法层，底部标注 e2e 配置的显式 exclude 规则及各包共享 tests/harness.ts 特例。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="#666"/>
     </marker>
   </defs>
-  <rect width="960" height="680" fill="#fafafa" rx="6"/>
+  <rect width="960" height="680" fill="#ffffff"/>
   <text x="480" y="32" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937">后缀即层：文件名 + 目录唯一决定一个测试文件属于哪条车道</text>
   <text x="480" y="54" text-anchor="middle" font-size="11" fill="#6b7280">8 份根部 vitest 配置各自认领自己的 include 模式；层的边界在 include/exclude 文法里互斥。</text>
 

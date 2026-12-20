@@ -1,11 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 660" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="660" viewBox="0 0 1040 660" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">委派图的持久事实来源与折叠顺序</title>
+  <desc id="desc">展示 subagent/catalog、subagent/descriptor、tool-workflow 事件、team/mode 与 team/task 等持久源如何被折叠为委派图投影，并区分运行时总线与进程内状态。</desc>
   <defs>
     <marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="#8c8c8c"/>
     </marker>
   </defs>
 
-  <text x="40" y="38" font-size="17" font-weight="bold" fill="#262626">委派图只能从持久事实折叠出来</text>
+
+  <rect width="1040" height="660" fill="#ffffff"/><text x="40" y="38" font-size="17" font-weight="bold" fill="#262626">委派图只能从持久事实折叠出来</text>
   <text x="40" y="60" font-size="12" fill="#8c8c8c">没有跨通道统一视图：subagents 只看 child、workflow 只看 run、team 只看名册、jobs 只看作业；图是投影，不是控制器</text>
 
   <text x="60" y="96" font-size="12" font-weight="bold" fill="#595959">持久源（各自日志）</text>
@@ -19,7 +22,7 @@
   <text x="76" y="203" font-size="10.5" fill="#0958d9">provider、模型、persona、历史 toolFilter</text>
 
   <rect x="60" y="222" width="330" height="46" rx="7" fill="#fff7e6" stroke="#fa8c16" stroke-width="1.5"/>
-  <text x="76" y="242" font-size="12" font-weight="bold" fill="#ad4e00">tool-workflow/run-start · agent-start · agent-end · run-end</text>
+  <text x="72" y="242" font-size="10" font-weight="bold" fill="#ad4e00">tool-workflow/run-start · agent-start · agent-end · run-end</text>
   <text x="76" y="259" font-size="10.5" fill="#ad4e00">runId、seq、label、phase、childId、outcome</text>
 
   <rect x="60" y="278" width="330" height="46" rx="7" fill="#fce7f3" stroke="#db2777" stroke-width="1.5"/>

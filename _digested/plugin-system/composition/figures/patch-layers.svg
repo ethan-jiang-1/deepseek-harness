@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">组合叠层：从空列表逐层 patch 出插件树</title>
+  <desc id="desc">展示从空 entry list 依次叠加 bundle 层、profile 的 cordis.patch.yml、Harness home 的 cordis.patch.yml 与命令行 --patch overlay 的层叠顺序，以及 dump-config 与 boot 派生层的关系。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="520" fill="#fafafa" rx="6"/>
+  <rect width="960" height="520" fill="#ffffff"/>
   <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">组合：从空列表开始，一层层 patch 出一棵插件树</text>
   <text x="480" y="48" text-anchor="middle" font-size="11" fill="#6b7280">每一层都是 Include 的 patch 列表。id 命中则整份替换该行 config；insert 加新行。不跨 include 边界。</text>
 

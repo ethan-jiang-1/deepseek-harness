@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 610" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <rect width="960" height="610" fill="#fafafa" rx="6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="610" viewBox="0 0 960 610" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Agent Note 体系六条缺口与证伪观察</title>
+  <desc id="desc">逐条列出六项已识别的门禁或文档缺口，并为每项缺口给出可检验的推翻观察条件与严重度评估。</desc>
+  <rect width="960" height="610" fill="#ffffff"/>
   <text x="480" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">六条缺口，逐条配一个能把它推翻的观察</text>
   <text x="480" y="54" text-anchor="middle" font-size="11" fill="#6b7280">说不出「哪份文件改掉后这句话变假」的判断，不该以肯定语气写出来</text>
 

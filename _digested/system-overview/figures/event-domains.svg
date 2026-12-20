@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <rect width="960" height="430" fill="#fafafa" rx="6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">扩展事件的三个域：Session、Agent 与能力域</title>
+  <desc id="desc">对比写入 append-only log 的 Session events、拦截活跃 Agent 的 Agent events 以及各能力包声明的能力域事件在生命周期、消费方式与归属上的分工。</desc>
+  <rect width="960" height="430" fill="#ffffff"/>
   <text x="480" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">扩展事件分成三个域</text>
   <text x="480" y="50" text-anchor="middle" font-size="11" fill="#6b7280">先判断事实是否需要持久化，再选择实时扩展点和派发模式。</text>
   <rect x="28" y="72" width="288" height="320" rx="10" fill="#fff7ed" stroke="#fdba74"/>

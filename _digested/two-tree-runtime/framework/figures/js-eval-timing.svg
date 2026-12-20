@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">!!js 在 entry.config 与 entry.disabled 两处的求值时机</title>
+  <desc id="desc">对比 YAML 中 !!js 表达式在 entry.config（inject 齐后由 Fiber.resolveConfig 对着插件 fiber ctx 求值，Group/Include 除外）与 entry.disabled（每次 mount 判定对着 Entry.ctx 求值）的差异与信任边界。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="460" fill="#fafafa" rx="6"/>
+  <rect width="960" height="460" fill="#ffffff"/>
   <text x="480" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">!!js 在两处求值，时机和 ctx 都不同</text>
   <text x="480" y="46" text-anchor="middle" font-size="11" fill="#6b7280">YAML 由 Include 收成 __jsExpr 节点。真正 eval 在 Loader。其它 entry 元数据保持字面量。</text>
 

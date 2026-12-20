@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 560" width="1180" height="560" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="560" viewBox="0 0 1180 560" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">首屏交接：五步与各自的失败信号</title>
+  <desc id="desc">按顺序展示打印入口、token 换 cookie、返回 HTML、渲染注入与挂载 UI 五个首屏交接步骤，并标注每步负责模块、状态码与失败表现。</desc>
   <defs>
     <marker id="ar" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#57606a"/></marker>
   </defs>

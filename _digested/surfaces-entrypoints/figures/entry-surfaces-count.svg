@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <rect width="960" height="460" fill="#fafafa" rx="6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">产品入口面与 7 个 dsh launcher profile 的口径区分</title>
+  <desc id="desc">区分面向调用者的 CLI、Headless、Web、ACP、JSON-RPC SDK、CUA MCP 与 Desktop 入口面和 7 个 launcher profile 的映射差异，标注 Desktop 走私有 host 与远程配置。</desc>
+  <rect width="960" height="460" fill="#ffffff"/>
   <text x="480" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">「入口」是两个口径：产品入口面 ≠ dsh launcher profile</text>
   <text x="480" y="52" text-anchor="middle" font-size="11" fill="#6b7280">产品入口面与 7 个 launcher profile 不一一对应；混用会读错 CLI、SDK 变体、CUA MCP 与 Desktop 的位置。</text>
 

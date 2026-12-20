@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">Scope 三层：全局、preset 祖先层与 agent 自有层</title>
+  <desc id="desc">展示全局层、经显式 bindScopeParent 绑定的 preset standing scope 祖先层与 agent 自有层的贡献可见性与覆盖关系，说明 session lineage 不自动建立 scope parent。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="430" fill="#fafafa" rx="6"/>
+  <rect width="960" height="430" fill="#ffffff"/>
   <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">Scope：全局 → preset 祖先层 → agent 自有层</text>
   <text x="480" y="48" text-anchor="middle" font-size="11" fill="#6b7280">scope parent 是显式运行时关系；session lineage 不会自动建立它。</text>
 

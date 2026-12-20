@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">多个产品入口共享同一运行时主干</title>
+  <desc id="desc">展示 Headless、Web、ACP、JSON-RPC SDK 与 Desktop 等入口分别按各自 bundle 与 patch 组合运行时树，但共享相同的 Agent 接口、session log 与扩展点语义。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="420" fill="#fafafa" rx="6"/>
+  <rect width="960" height="420" fill="#ffffff"/>
   <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">六个入口复用一套 runtime spine，不是六套 agent 实现</text>
   <text x="480" y="48" text-anchor="middle" font-size="11" fill="#6b7280">它们启动不同进程和插件组合，但都驱动 ctx.agents，并遵守同一套 session 语义。</text>
 

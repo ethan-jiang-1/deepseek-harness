@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 500" width="1180" height="500" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="500" viewBox="0 0 1180 500" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">运行期三层同步：写锁、HMR 队列与 effect 作用域</title>
+  <desc id="desc">对比包操作的 profile 写锁、配置写入的 hmr.runExclusive 串行队列与树内变更的 ctx.effect 逆序释放机制，说明三者互不共用锁的并发与故障语义。</desc>
   <rect width="1180" height="500" fill="#ffffff"/>
   <text x="40" y="42" font-size="21" font-weight="700" fill="#1f2328">运行期三层同步：谁和谁排队</text>
   <text x="40" y="68" font-size="13" fill="#6e7781">包操作走写锁，配置写入走 HMR 队列，树内变更走 effect——三者不共用一把锁</text>

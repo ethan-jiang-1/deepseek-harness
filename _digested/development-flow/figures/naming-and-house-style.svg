@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 560" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <rect width="980" height="560" fill="#fafafa" rx="6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Agent Note 七个工程习惯与三层指令语气</title>
+  <desc id="desc">总结 DSH 维护 Agent Note 的七个工程习惯，并对比 README、implemented/AGENTS.md 与 archived/AGENTS.md 三层文件的规范、义务与禁令语气。</desc>
+  <rect width="980" height="560" fill="#ffffff"/>
   <text x="490" y="32" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937">DSH 做笔记的七个工程习惯</text>
   <text x="490" y="54" text-anchor="middle" font-size="11" fill="#6b7280">大多不是门禁，而是「为什么不这么写」被一并写下来的结果</text>
 

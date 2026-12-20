@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 600" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <rect width="980" height="600" fill="#fafafa" rx="6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="600" viewBox="0 0 980 600" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">probe 的三种产物：分支、判断、事实</title>
+  <desc id="desc">对比三类探测动作及其产物去向：探前提（登录 shell、containment、revision）产出产品分支；探失败（keyword probe、host 能力探、覆盖率豁免探）产出测试判断；探历史（traceSession、traceEvent、ctx.otel）产出观测事实，并区分 probe、trace 与 span。</desc>
+  <rect width="980" height="600" fill="#ffffff"/>
   <text x="490" y="32" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937">probe 的三种产物：分叉、判断、事实</text>
   <text x="490" y="54" text-anchor="middle" font-size="11" fill="#6b7280">同一个动作（问一句「现在到底能不能 / 变没变 / 从哪来」），三种用途，三种产物。没有一种直接生产测试资产。</text>
 

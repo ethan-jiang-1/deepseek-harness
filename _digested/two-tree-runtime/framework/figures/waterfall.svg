@@ -1,11 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="380" viewBox="0 0 960 380" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">waterfall 的 around-middleware 语义</title>
+  <desc id="desc">说明多个监听器经 next() 串联委托到默认实现并沿返回值传回的 around-middleware 结构，以及不调 next() 短路整条链与 serial 事件的区别。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
     <marker id="arrBlue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1d4ed8"/></marker>
     <marker id="arrRed" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#b91c1c"/></marker>
     <marker id="arrGreen" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#15803d"/></marker>
   </defs>
-  <rect width="960" height="380" fill="#fafafa" rx="6"/>
+  <rect width="960" height="380" fill="#ffffff"/>
   <text x="480" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">waterfall 是 around-middleware：调用 next() 才会委托下游</text>
   <text x="480" y="50" text-anchor="middle" font-size="11" fill="#6b7280">agent/pre-step、agent/request、agent/request-error、llm/stream、tools/pre-execute · execute · post-execute、tools/ptc-dispatch-log 等，都是这种模式。</text>
 

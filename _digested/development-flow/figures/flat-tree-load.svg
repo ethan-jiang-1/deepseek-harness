@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <rect width="960" height="560" fill="#fafafa" rx="6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Agent Note 三层扁平目录树结构</title>
+  <desc id="desc">说明 walkAgentNoteTree 强制的三层目录深度 {lifecycle}/{class}/file.md，并展示生命周期目录、分类叶子目录与平摊正文的实际分布。</desc>
+  <rect width="960" height="560" fill="#ffffff"/>
   <text x="480" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">树固定为三层：21 个叶子目录，1475 篇正文全平摊在里面</text>
   <text x="480" y="54" text-anchor="middle" font-size="11" fill="#6b7280">walkAgentNoteTree 强制树深度等于 3，否则拒绝 —— expected {lifecycle}/{class}/file.md</text>
 

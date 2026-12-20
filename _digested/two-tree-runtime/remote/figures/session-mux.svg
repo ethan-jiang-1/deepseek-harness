@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="350" viewBox="0 0 960 350" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">session/event 经 session-controller follow 到达浏览器</title>
+  <desc id="desc">展示 Session.append 触发 session/event 后经每 Session 一条的 follow Remote stream 传至 browser client，并汇总 api/remotes 事件白名单、JSON-RPC、ACP 与 /api/remote.mux WebSocket 分工。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="350" fill="#fafafa" rx="6"/>
+  <rect width="960" height="350" fill="#ffffff"/>
   <text x="480" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937">session/event 经 session-controller follow 到达浏览器；client 只渲染，不另做一份 log</text>
   <rect x="40" y="52" width="260" height="96" rx="10" fill="#dcfce7" stroke="#86efac"/>
   <text x="170" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">运行时</text>
@@ -18,7 +20,7 @@
   <text x="800" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">browser client</text>
   <text x="800" y="104" text-anchor="middle" font-size="11" fill="#c2410c">slots / conversation nodes</text>
   <text x="800" y="124" text-anchor="middle" font-size="11" fill="#c2410c">资源地址 → useResource</text>
-  <rect x="40" y="164" width="880" height="166" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="40" y="164" width="880" height="166" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
   <text x="60" y="190" font-size="11" fill="#374151">同一条 Cordis 事件。host 可以附 tool view（terminal/diff 卡片），那是展示投影，不是第二份事实。</text>
   <text x="60" y="212" font-size="11" fill="#374151">浏览器拿 session 事件走 follow 流；api/remotes 的白名单转发的是 api-session/*、审批、cordis/*、settings/* 等 Host 事件。</text>
   <text x="60" y="234" font-size="11" fill="#374151">JSON-RPC server 订阅所在 Context 的全部 session/event 与 agent/status，不按 SDK 创建关系过滤，分别发成 session.event / session.status。</text>

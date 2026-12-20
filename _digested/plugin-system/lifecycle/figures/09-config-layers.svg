@@ -1,6 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 570" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="570" viewBox="0 0 1120 570" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">配置生命周期：来源、运行引用、操作参数与保存</title>
+  <desc id="desc">展示 bundle 到 --patch 的组合输入整份替换、插值与 Config 校验、普通字段重挂载与 volatile 原地更新的差异以及诊断入口。</desc>
   <defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#64748b"/></marker></defs>
-  <rect width="1120" height="570" rx="8" fill="#f8fafc"/>
+  <rect width="1120" height="570" fill="#ffffff"/>
   <text x="560" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">配置生命周期：来源、运行引用、操作参数与保存</text>
   <rect x="30" y="65" width="300" height="265" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
   <text x="50" y="94" font-weight="700" fill="#1e40af">组合输入（后层覆盖前层）</text>

@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="410" viewBox="0 0 960 410" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">时间维度词汇：exchange、turn、step 与 round</title>
+  <desc id="desc">展示 exchange、turn、step 的嵌套关系以及外层 round 的驱动关系，区分交互段、用户输入回合、单步模型调用与自动续轮。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="410" fill="#fafafa" rx="6"/>
+  <rect width="960" height="410" fill="#ffffff"/>
   <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">时间的词：exchange 包 turn，turn 包 step，round 在外层驱动</text>
   <text x="480" y="48" text-anchor="middle" font-size="11" fill="#6b7280">四个词是嵌套与驱动关系，不是「回合」的四种叫法。</text>
 

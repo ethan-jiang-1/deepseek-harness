@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 490" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="490" viewBox="0 0 1000 490" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
   <title id="title">上一代保留与应用后失败的区别</title>
   <desc id="desc">解析或准备候选失败，未开始 Include 更新时保留原 patch 集并恢复预先停止的条目。Include 更新开始后，激活失败不会全局恢复原树。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#64748b"/></marker>
   </defs>
-  <rect width="1000" height="490" fill="#fafafa" rx="6"/>
+  <rect width="1000" height="490" fill="#ffffff"/>
   <text x="500" y="29" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937">上一代能否继续：先确认 Include 更新是否已开始</text>
   <text x="500" y="52" text-anchor="middle" fill="#64748b">保留当前树不表示它一定健康；它也可能包含之前已经应用的失败配置。</text>
 

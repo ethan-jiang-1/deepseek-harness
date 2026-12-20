@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="760" viewBox="0 0 1160 760" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="760" viewBox="0 0 1160 760" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
   <title id="title">门禁准入、双平面阻塞与逃生舱不对称</title>
   <desc id="desc">展示 DSH 门禁从三处接线准入、双开关阻塞分流，到入口硬守卫与出口四族逃生舱不对称的架构全景，并在底部给出三条架构诊断点。</desc>
   <defs>
@@ -10,8 +10,8 @@
     </marker>
   </defs>
 
-  <rect width="1160" height="760" rx="14" fill="#f8fafc"/>
-  <g font-family="PingFang SC, Microsoft YaHei, system-ui, sans-serif">
+  <rect width="1160" height="760" fill="#ffffff"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
     <text x="40" y="46" font-size="22" font-weight="700" fill="#0f172a">规则的准入、双平面阻塞与逃生舱：入口焊死，出口敞开</text>
     <text x="40" y="72" font-size="13.5" fill="#475569">约束力 = 修复成本 / 绕过成本；只锁规则入口而不审计豁免出口，等于留着四条零成本逃生通道</text>
 

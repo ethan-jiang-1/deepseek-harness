@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 704" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="704" viewBox="0 0 1120 704" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">文档套件、交付物分轨与 Exec-Host 远端守护进程架构</title>
+  <desc id="desc">汇总 Office Kit 技能门控激活、log-only 交付物与工作区变更分轨、ToolDefinition.host 四态路由及 Exec-Host 协议 1.0 守护进程引导架构与四个诊断断点。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#475569"/>
@@ -13,8 +15,7 @@
       <path d="M0,0 L8,3 L0,6 Z" fill="#b45309"/>
     </marker>
   </defs>
-
-  <rect width="1120" height="704" fill="#fafafa" rx="8"/>
+  <rect width="1120" height="704" fill="#ffffff"/>
   <text x="560" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">文档套件（Office Kit）、交付物分轨与 Exec-Host 远端守护进程架构</text>
   <text x="560" y="48" text-anchor="middle" font-size="11" fill="#64748b">按需激活保 KV 前缀，交付物与变更不写回模型消息历史，Exec-Host 通过 ToolDefinition.host 将单会话或单调用路由至远端 daemon-1.js</text>
 
@@ -30,7 +31,7 @@
   <text x="36" y="160" font-size="10" fill="#334155">加载 skill(office) / /office</text>
   <text x="36" y="176" font-size="10" fill="#334155">附加 Python 环境段落：</text>
   <text x="36" y="192" font-size="10" fill="#1d4ed8">DSH_PRIMARY_RUNTIME</text>
-  <text x="36" y="208" font-size="9.5" fill="#1d4ed8">load_workspace_dependencies</text>
+  <text x="36" y="208" font-size="10" fill="#1d4ed8">load_workspace_dependencies</text>
 
   <rect x="206" y="106" width="162" height="120" rx="7" fill="#ffffff" stroke="#60a5fa"/>
   <text x="287" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">2. tool-document</text>
@@ -91,13 +92,14 @@
   <text x="348" y="392" font-size="10" fill="#92400e">origin 链保留源定义，PTC 提示词段落据此识别派生条目</text>
 
   <rect x="722" y="284" width="368" height="120" rx="8" fill="#ffffff" stroke="#f59e0b"/>
-  <text x="906" y="302" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">ToolDefinition.host 四态路由契约</text>
-  <text x="734" y="319" font-size="9.5" fill="#b91c1c">缺省（omitted）：仅本地；指远端报 HOST_UNSUPPORTED（绝不回退）</text>
-  <text x="734" y="335" font-size="9" fill="#15803d">'bound'：读 exec.host（read/write/edit/apply_patch/glob/grep/bash/run_code）</text>
-  <text x="734" y="351" font-size="9.5" fill="#1d4ed8">'explicit'：参数自带主机（change_host），不经 resolveHost</text>
-  <text x="734" y="367" font-size="9.5" fill="#475569">'independent'：机器无关（list_host / todo_write / exit_plan_mode /</text>
-  <text x="748" y="381" font-size="9.5" fill="#475569">ask_user_question / subagent）</text>
-  <text x="734" y="397" font-size="9.5" fill="#b91c1c">未挂载 ctx.execHosts 时调用远端 → HOST_UNAVAILABLE</text>
+  <text x="906" y="301" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">ToolDefinition.host 四态路由契约</text>
+  <text x="734" y="317" font-size="10" fill="#b91c1c">缺省（omitted）：仅本地；远端报 HOST_UNSUPPORTED（不回退）</text>
+  <text x="734" y="331" font-size="10" fill="#15803d">'bound'：读 exec.host（read/write/edit/apply_patch/</text>
+  <text x="748" y="344" font-size="10" fill="#15803d">glob/grep/bash/run_code）</text>
+  <text x="734" y="358" font-size="10" fill="#1d4ed8">'explicit'：参数自带主机（change_host），不经 resolveHost</text>
+  <text x="734" y="372" font-size="10" fill="#475569">'independent'：机器无关（list_host / todo_write / exit_plan_mode /</text>
+  <text x="748" y="385" font-size="10" fill="#475569">ask_user_question / subagent）</text>
+  <text x="734" y="399" font-size="10" fill="#b91c1c">未挂载 ctx.execHosts 时调用远端 → HOST_UNAVAILABLE</text>
 
   <line x1="310" y1="344" x2="334" y2="344" stroke="#b45309" stroke-width="1.8" marker-end="url(#arr-amber)"/>
   <line x1="696" y1="344" x2="720" y2="344" stroke="#b45309" stroke-width="1.8" marker-end="url(#arr-amber)"/>

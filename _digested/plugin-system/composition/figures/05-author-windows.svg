@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 640" width="1180" height="640" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="640" viewBox="0 0 1180 640" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">作者四窗：插件代码能落在哪一段</title>
+  <desc id="desc">对比启动前、组合期、激活期与运行就绪四个窗口的宿主能力、作者可做与不可做事项以及对 readiness 的影响，说明主动启动逻辑应落在就绪窗口之后。</desc>
   <rect width="1180" height="640" fill="#ffffff"/>
   <text x="40" y="42" font-size="21" font-weight="700" fill="#1f2328">作者四窗：插件代码能落在哪一段</text>
   <text x="40" y="68" font-size="13" fill="#6e7781">窗口越靠前，能改的东西越少、失败越致命；越靠后，能做的事越多、越依赖「树已经稳定」这个前提</text>

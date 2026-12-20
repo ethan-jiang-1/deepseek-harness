@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Capability Seam 三角色分包边界</title>
+  <desc id="desc">以 shell 家族（dsh-shell、dsh-bash-local、dsh-tool-bash）为例说明 Definition、Provider 与 Consumer 为何独立分包，确保接口定义不反向依赖工具 schema。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="360" fill="#fafafa" rx="6"/>
+  <rect width="960" height="360" fill="#ffffff"/>
   <text x="480" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">三角色何时分包装：Definition 不该认识 tool schema</text>
   <text x="480" y="46" text-anchor="middle" font-size="11" fill="#6b7280">shell 家族是范本：dsh-shell / dsh-bash-local / dsh-tool-bash</text>
   <rect x="40" y="68" width="280" height="130" rx="10" fill="#dbeafe" stroke="#93c5fd"/>
@@ -20,7 +22,7 @@
   <text x="656" y="122" font-size="12" fill="#9a3412">dsh-tool-bash 的 JSON schema</text>
   <text x="656" y="144" font-size="12" fill="#c2410c">UI presentResult</text>
   <text x="656" y="166" font-size="12" fill="#7c2d12">inject: ['shell', …]</text>
-  <rect x="40" y="218" width="880" height="122" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="40" y="218" width="880" height="122" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
   <text x="60" y="246" font-size="12" fill="#374151">合包合法：dsh-user-approval 同包兼 Definition 与实现，因为审批合同与实现是同一关注点；dsh-llm 则是注册表形态 Definition。</text>
   <text x="60" y="270" font-size="12" fill="#374151">反味：Definition 开始认识 tool 字段，或公开方法只有一个内部调用者。</text>
   <text x="60" y="294" font-size="12" fill="#374151">换远程执行世界：组合里换 ctx.subprocess / ctx.fs / ctx.sandbox 的 ssh provider，共享一条 ctx.ssh 连接。</text>

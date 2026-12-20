@@ -1,11 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 640" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="640" viewBox="0 0 940 640" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">重启后 active goal 的 re-arm 恢复流程</title>
+  <desc id="desc">澄清常见误解：由于 armed 仅存在于进程内且不持久化，崩溃或重启后 active goal 一律变为 disarmed，必须由人类重新武装（re-arm）才会恢复自动续轮。</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="#666"/>
     </marker>
   </defs>
-
-  <text x="40" y="34" font-size="16" font-weight="bold" fill="#333">崩溃 / 重启后的真相：active goal 不会自动续轮</text>
+  <rect width="940" height="640" fill="#ffffff"/>
+<text x="40" y="34" font-size="16" font-weight="bold" fill="#333">崩溃 / 重启后的真相：active goal 不会自动续轮</text>
   <text x="40" y="54" font-size="12" fill="#8c8c8c">armed 是进程内状态，从不持久化；重启后必须 human re-arm 才会恢复自动推进</text>
 
   <rect x="520" y="76" width="340" height="72" rx="6" fill="#fff1f0" stroke="#d4380d" stroke-width="1.5"/>

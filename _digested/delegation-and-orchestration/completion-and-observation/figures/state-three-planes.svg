@@ -1,8 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 620" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="620" viewBox="0 0 1180 620" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">编排状态的三层模型：事实、投影与权限</title>
+  <desc id="desc">区分持久事实（Session event 与 Host record）、派生投影与进程内内存 authority，标注可重放、可重算与必须重建的边界。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#595959"/></marker>
   </defs>
-  <text x="40" y="36" font-size="20" font-weight="700" fill="#262626">编排状态的三层：事实、投影、权限</text>
+
+  <rect width="1180" height="620" fill="#ffffff"/><text x="40" y="36" font-size="20" font-weight="700" fill="#262626">编排状态的三层：事实、投影、权限</text>
   <text x="40" y="62" font-size="13" fill="#8c8c8c">事实可以重放；投影可以重算；内存 authority 必须重新建立</text>
 
   <rect x="70" y="105" width="300" height="330" rx="14" fill="#e6f4ff" stroke="#1677ff" stroke-width="2"/>

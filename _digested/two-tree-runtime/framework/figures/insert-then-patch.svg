@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="380" viewBox="0 0 960 380" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">同一次 patch 列表的 insert-then-patch 语义</title>
+  <desc id="desc">展示 applyEntryPatches 在 insert 加入新行后立即重建索引，使同一列表中的后续 patch 能命中刚插入的 id=tools 行，这是 dsh 叠层 bundle 且保持 dump-config 与 boot 一致的前提。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="380" fill="#fafafa" rx="6"/>
+  <rect width="960" height="380" fill="#ffffff"/>
   <text x="480" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">同一次 patch 列表：先 insert 的行，后面必须打得中</text>
   <text x="480" y="46" text-anchor="middle" font-size="11" fill="#6b7280">applyEntryPatches · vendor/include/src/index.ts · 这是 dsh 能叠 bundle 的前提。</text>
 

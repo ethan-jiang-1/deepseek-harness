@@ -1,10 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Agent Note 双轴目录：lifecycle 与 class</title>
+  <desc id="desc">展示以一级目录表示状态 lifecycle、以二级目录表示闭集六个 class 的双轴矩阵布局，解释为何无需额外 INDEX.md。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="#4b5563"/>
     </marker>
   </defs>
-  <rect width="960" height="640" fill="#fafafa" rx="6"/>
+  <rect width="960" height="640" fill="#ffffff"/>
   <text x="480" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">Agent Note 的两个轴：路径就是状态</text>
   <text x="480" y="52" text-anchor="middle" font-size="11" fill="#6b7280">{lifecycle}/{class}/yyyy-mm-dd-topic.md —— 一级目录是状态，二级目录是决策种类；没有 INDEX.md</text>
 

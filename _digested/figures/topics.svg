@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 610" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="610" viewBox="0 0 960 610" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">消化阅读主干：L0–L12 专题依赖图</title>
+  <desc id="desc">按概念依赖顺序串联 L0（canon）至 L12（harness-idea）全部消化专题，并标注按需深读的 plugin-system 与 capability-seams 子专题。</desc>
   <defs>
     <marker id="tarr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="610" fill="#fafafa" rx="6"/>
+  <rect width="960" height="610" fill="#ffffff"/>
   <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">消化阅读主干：L0–L12 按概念依赖建立心智模型</text>
   <text x="480" y="48" text-anchor="middle" font-size="11" fill="#6b7280">第一次通读按 L0 → L12 顺序只读各专题 00-map.md；遇到具体机制再按任务或问题进编号正文。</text>
 

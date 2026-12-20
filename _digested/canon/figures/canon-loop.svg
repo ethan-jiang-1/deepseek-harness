@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="320" viewBox="0 0 960 320" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">DSH 事实引证的 grep 判据闭环</title>
+  <desc id="desc">描述一条关于 DSH 的表述在写入语料前如何通过仓库内逐字 grep 验证，区分可证实引证与需要改写或删除的无据表述。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="320" fill="#fafafa" rx="6"/>
+  <rect width="960" height="320" fill="#ffffff"/>
   <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">一句话能不能以 DSH 的名义写：grep 判据</text>
   <text x="480" y="48" text-anchor="middle" font-size="11" fill="#6b7280">canon 只收 DSH 说过的话。每条「原文」必须能在 repo 里原样搜到；搜不到就换写法或删掉。</text>
 
@@ -27,7 +29,7 @@
   <text x="720" y="169" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">二选一：改写成「外部生态常说」并定级，或删掉</text>
   <text x="720" y="189" text-anchor="middle" font-size="11" fill="#c2410c">外部说法只能证明「有人这么说」，不能推出 DSH 的行为</text>
 
-  <rect x="30" y="230" width="900" height="60" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="30" y="230" width="900" height="60" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
   <text x="50" y="254" font-size="12" fill="#374151">本语料自己的分类、指标、阶梯、类比不进 canon——它们在自己的专题里定义，最多引用这里。</text>
   <text x="50" y="276" font-size="12" fill="#374151">冲突时以 repo 为准：canon 的任何一条与 docs/glossary.md 或源码不一致，改 canon，不改 repo。</text>
 </svg>

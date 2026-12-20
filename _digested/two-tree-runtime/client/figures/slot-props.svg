@@ -1,9 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">slot 声明、授权与五类派生 props</title>
+  <desc id="desc">展示 ctx.slots.register、slot 注册表与 ctx.slots.inject 的协作关系，以及框架自动派生的 PropsRuntime、PropsRenderSlots、PropsRenderFactories、PropsStore 与 inject face，并列出三条活数据通道约束。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
     <marker id="arrBlue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1d4ed8"/></marker>
   </defs>
-  <rect width="960" height="430" fill="#fafafa" rx="6"/>
+  <rect width="960" height="430" fill="#ffffff"/>
   <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">slot 声明、授权与 props 派生</text>
   <text x="480" y="48" text-anchor="middle" font-size="11" fill="#6b7280">组合只有 ctx.slots 一个入口；组件能渲染什么由 children 授权，能拿到什么由五个派生 share 决定。</text>
 
@@ -30,30 +32,30 @@
 
   <rect x="36" y="200" width="168" height="72" rx="8" fill="#e0f2fe" stroke="#7dd3fc"/>
   <text x="120" y="226" text-anchor="middle" font-size="11.5" font-weight="700" fill="#075985">PropsRuntime&lt;K&gt;</text>
-  <text x="120" y="246" text-anchor="middle" font-size="9.5" fill="#0369a1">owner params + session scope</text>
-  <text x="120" y="262" text-anchor="middle" font-size="9.5" fill="#0369a1">useSession / useSessions</text>
+  <text x="120" y="246" text-anchor="middle" font-size="10" fill="#0369a1">owner params + session scope</text>
+  <text x="120" y="262" text-anchor="middle" font-size="10" fill="#0369a1">useSession / useSessions</text>
 
   <rect x="216" y="200" width="168" height="72" rx="8" fill="#e0f2fe" stroke="#7dd3fc"/>
   <text x="300" y="226" text-anchor="middle" font-size="11.5" font-weight="700" fill="#075985">PropsRenderSlots&lt;S&gt;</text>
-  <text x="300" y="246" text-anchor="middle" font-size="9.5" fill="#0369a1">children 的 key</text>
-  <text x="300" y="262" text-anchor="middle" font-size="9.5" fill="#0369a1">renderSlot(name)</text>
+  <text x="300" y="246" text-anchor="middle" font-size="10" fill="#0369a1">children 的 key</text>
+  <text x="300" y="262" text-anchor="middle" font-size="10" fill="#0369a1">renderSlot(name)</text>
 
   <rect x="396" y="200" width="168" height="72" rx="8" fill="#e0f2fe" stroke="#7dd3fc"/>
   <text x="480" y="226" text-anchor="middle" font-size="11.5" font-weight="700" fill="#075985">PropsRenderFactories</text>
-  <text x="480" y="246" text-anchor="middle" font-size="9.5" fill="#0369a1">Factory children</text>
-  <text x="480" y="262" text-anchor="middle" font-size="9.5" fill="#0369a1">renderFactorySlot</text>
+  <text x="480" y="246" text-anchor="middle" font-size="10" fill="#0369a1">Factory children</text>
+  <text x="480" y="262" text-anchor="middle" font-size="10" fill="#0369a1">renderFactorySlot</text>
 
   <rect x="576" y="200" width="168" height="72" rx="8" fill="#e0f2fe" stroke="#7dd3fc"/>
   <text x="660" y="226" text-anchor="middle" font-size="11.5" font-weight="700" fill="#075985">PropsStore&lt;H&gt;</text>
-  <text x="660" y="246" text-anchor="middle" font-size="9.5" fill="#0369a1">useStore + actions</text>
-  <text x="660" y="262" text-anchor="middle" font-size="9.5" fill="#0369a1">cross-entry / remount</text>
+  <text x="660" y="246" text-anchor="middle" font-size="10" fill="#0369a1">useStore + actions</text>
+  <text x="660" y="262" text-anchor="middle" font-size="10" fill="#0369a1">cross-entry / remount</text>
 
   <rect x="756" y="200" width="168" height="72" rx="8" fill="#ede9fe" stroke="#c4b5fd"/>
   <text x="840" y="226" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">inject face</text>
-  <text x="840" y="246" text-anchor="middle" font-size="9.5" fill="#6d28d9">plain data + callback</text>
-  <text x="840" y="262" text-anchor="middle" font-size="9.5" fill="#6d28d9">hooks 隔间放裸 observable</text>
+  <text x="840" y="246" text-anchor="middle" font-size="10" fill="#6d28d9">plain data + callback</text>
+  <text x="840" y="262" text-anchor="middle" font-size="10" fill="#6d28d9">hooks 隔间放裸 observable</text>
 
-  <rect x="36" y="292" width="888" height="118" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+  <rect x="36" y="292" width="888" height="118" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
   <text x="54" y="316" font-size="11" font-weight="700" fill="#374151">活数据只有三条通道：</text>
   <text x="54" y="338" font-size="10.5" fill="#4b5563">parent 已知 → renderSlot 站点上的 owner props；只有组件自己知道 → local state；跨 entry 或跨 remount 存活 → register 时声明的 store。</text>
   <text x="54" y="360" font-size="10.5" fill="#4b5563">派生数据是对 framework-hook 数据的纯函数（useMemo），不是自己的订阅；framework hook 只由框架制造，业务代码不得把 hook 或 selector 当 prop 值传。</text>

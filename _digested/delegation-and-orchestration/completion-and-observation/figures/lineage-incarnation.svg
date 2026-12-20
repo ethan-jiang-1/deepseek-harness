@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 600" width="1080" height="600" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="600" viewBox="0 0 1080 600" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">Session 谱系、Agent 实例与 Activation epoch 的分层区别</title>
+  <desc id="desc">对比持久层 Session event log 与 header、活体层 process-local runtime 的职责边界，说明冷恢复来源、exact live ancestry 授权与跨分支消息寻址差异。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#595959"/></marker>
     <marker id="green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#52c41a"/></marker>
   </defs>
-  <rect x="0" y="0" width="1080" height="600" fill="#ffffff"/>
+  <rect width="1080" height="600" fill="#ffffff"/>
   <text x="40" y="34" font-size="16" font-weight="bold" fill="#333">Session 谱系 / Agent 实例 / Activation epoch：三者不同</text>
   <text x="40" y="54" font-size="12" font-weight="normal" fill="#8c8c8c">持久层负责恢复与追溯，活体层负责授权与处置；同一个 child Session 可以换很多代运行。</text>
   <rect x="40" y="76" width="1000" height="150" rx="10" fill="#e6f4ff" stroke="#1677ff" stroke-width="1.2"/>
@@ -27,7 +29,7 @@
   <text x="270" y="386" font-size="10" font-weight="normal" fill="#8c8c8c" text-anchor="middle">resident epoch</text>
   <line x1="462" y1="366" x2="554" y2="366" stroke="#52c41a" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#green)"/>
   <text x="508" y="350" font-size="10" font-weight="normal" fill="#52c41a" text-anchor="middle">settle → 冷恢复</text>
-  <text x="508" y="388" font-size="9.5" font-weight="normal" fill="#8c8c8c" text-anchor="middle">descriptor 重建</text>
+  <text x="508" y="388" font-size="10" font-weight="normal" fill="#8c8c8c" text-anchor="middle">descriptor 重建</text>
   <rect x="560" y="320" width="380" height="92" rx="8" fill="#f6ffed" stroke="#52c41a" stroke-width="1.6"/>
   <text x="750" y="346" font-size="13" font-weight="bold" fill="#52c41a" text-anchor="middle">Agent C² + Activation C²</text>
   <text x="750" y="368" font-size="10" font-weight="normal" fill="#333" text-anchor="middle">同一 Session id C；新的 incarnation</text>

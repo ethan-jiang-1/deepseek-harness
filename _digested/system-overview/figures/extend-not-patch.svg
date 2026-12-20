@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">扩展而非改核：挂扩展点与修改 agent-loop 的边界</title>
+  <desc id="desc">对照直接修改 agent-loop 分支带来的耦合风险与通过 ctx.llm、ctx.tools、agent/*、tools/* 及 ctx.effect() 注册插件贡献的正确扩展方式。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="400" fill="#fafafa" rx="6"/>
+  <rect width="960" height="400" fill="#ffffff"/>
   <text x="480" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">新行为挂扩展点；只有改变循环语义才修改 agent-loop</text>
   <text x="480" y="50" text-anchor="middle" font-size="11" fill="#6b7280">插件贡献随 fiber 生命周期注册和撤销。</text>
   <rect x="36" y="72" width="430" height="292" rx="10" fill="#fee2e2" stroke="#fca5a5"/>

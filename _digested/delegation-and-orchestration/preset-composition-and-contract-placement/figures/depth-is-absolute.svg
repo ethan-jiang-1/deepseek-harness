@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 560" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="560" viewBox="0 0 1040 560" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">委派深度是绝对量而非每跳预算</title>
+  <desc id="desc">展示从 Root depth 0 到 depth 3 被拒的绝对深度递增链、持久 header 单调 floor，以及 maxDepth 来源与优先级规则。</desc>
   <defs>
     <marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="#595959"/>
@@ -8,7 +10,8 @@
     </marker>
   </defs>
 
-  <text x="40" y="38" font-size="17" font-weight="bold" fill="#262626">深度是绝对量：从根往下数，不是每跳预算</text>
+
+  <rect width="1040" height="560" fill="#ffffff"/><text x="40" y="38" font-size="17" font-weight="bold" fill="#262626">深度是绝对量：从根往下数，不是每跳预算</text>
   <text x="40" y="60" font-size="12" fill="#8c8c8c">child 深度 = parent 深度 + 1；持久 header 是单调 floor。maxDepth 是上限，不是分配给某一跳的额度。</text>
 
 

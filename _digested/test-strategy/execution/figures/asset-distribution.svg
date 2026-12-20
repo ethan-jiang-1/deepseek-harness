@@ -1,10 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">测试资产分布与成本阶梯</title>
+  <desc id="desc">展示各测试层的用例数量与占比（Unit 95.77% 共 44,485 例、web 2.25% 共 1,046 例、e2e 0.91% 共 425 例、snapshot 0.84% 共 390 场景、expected 0.23% 共 105 例，合计 46,451），并按成本由低到高排列 unit、expected、snapshot replay、web browser、real-API e2e 与 benchmarks。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="#666"/>
     </marker>
   </defs>
-  <rect width="960" height="520" fill="#fafafa" rx="6"/>
+  <rect width="960" height="520" fill="#ffffff"/>
   <text x="480" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937">资产分布：95.8% 的用例在最便宜的层，昂贵层只买结构性盲区</text>
   <text x="480" y="56" text-anchor="middle" font-size="11" fill="#6b7280">口径：行首 it/test 声明 + 场景数；数字随源码演进，登记在 03-dsh-testing-asset-census.md</text>
 

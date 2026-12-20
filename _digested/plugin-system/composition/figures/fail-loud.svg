@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="340" viewBox="0 0 960 340" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">installFailLoud：先报错，再释放资源，再 exit 1</title>
+  <desc id="desc">展示启动期 unhandledRejection 进入 latch 锁存、向 stderr 输出 fatal load failure、限时 2 秒执行 release() 并以 exit(1) 退出的故障快失败流程，同时说明不写 stdout 与防止重复 fatal。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="340" fill="#fafafa" rx="6"/>
+  <rect width="960" height="340" fill="#ffffff"/>
   <text x="480" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">installFailLoud：先报错，再还终端，再 exit 1</text>
   <text x="480" y="46" text-anchor="middle" font-size="11" fill="#6b7280">packages/boot/app-boot/src/index.ts · FAIL_LOUD_RELEASE_TIMEOUT_MS = 2000</text>
 

@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 690" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="690" viewBox="0 0 1120 690" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Computer Use、App Cast 与 Desktop Shared Texture 端到端管线</title>
+  <desc id="desc">展示桌面操作经控制策略闸门、隔离持久 PTC 与原生平台 Helper 执行，以及实时预览经 dsh-app-cast、frame-forwarding 与 Desktop GPU 共享纹理直传 Client 的完整链路与四个诊断断点。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#475569"/>
@@ -13,8 +15,7 @@
       <path d="M0,0 L8,3 L0,6 Z" fill="#15803d"/>
     </marker>
   </defs>
-
-  <rect width="1120" height="690" fill="#fafafa" rx="8"/>
+  <rect width="1120" height="690" fill="#ffffff"/>
   <text x="560" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Computer Use、App Cast 与 Desktop Shared Texture 端到端管线</text>
   <text x="560" y="48" text-anchor="middle" font-size="11" fill="#64748b">桌面操作走隔离 PTC 与多层安全护栏；实时预览走 GPU 句柄直传与独立 CSS 叠层，连续像素不进模型上下文与 React 状态</text>
 
@@ -34,30 +35,30 @@
   <text x="42" y="209" font-size="10" fill="#475569">offerSkill = true（默认注入 computer-use）</text>
 
   <!-- Box B: W3 -->
-  <rect x="306" y="94" width="324" height="124" rx="8" fill="#f3e8ff" stroke="#d8b4fe"/>
-  <circle cx="324" cy="112" r="11" fill="#dc2626"/>
-  <text x="324" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">W3</text>
-  <text x="342" y="116" font-size="12" font-weight="700" fill="#581c87">双模工具与隔离持久 PTC</text>
-  <text x="318" y="138" font-size="11" fill="#6b21a8">agentPreset = 'ptc' → 原始 cua + bridge 初始化</text>
-  <text x="318" y="156" font-size="11" fill="#6b21a8">其余 Agent → cua_run_code（私有 PTC 注册表）</text>
-  <text x="318" y="174" font-size="11" fill="#6b21a8">base.isolate('ptcRuntime') 独立 Node 持久进程</text>
-  <text x="318" y="192" font-size="11" fill="#6b21a8">预装 globalThis.cua；tools 仅绑定私有 cua</text>
-  <text x="318" y="209" font-size="10" fill="#475569">ctx.cuaPrograms：release / releaseInputs / 目标缩放</text>
+  <rect x="304" y="94" width="314" height="124" rx="8" fill="#f3e8ff" stroke="#d8b4fe"/>
+  <circle cx="322" cy="112" r="11" fill="#dc2626"/>
+  <text x="322" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">W3</text>
+  <text x="340" y="116" font-size="12" font-weight="700" fill="#581c87">双模工具与隔离持久 PTC</text>
+  <text x="316" y="138" font-size="11" fill="#6b21a8">agentPreset = 'ptc' → 原始 cua + bridge 初始化</text>
+  <text x="316" y="156" font-size="11" fill="#6b21a8">其余 Agent → cua_run_code（私有 PTC 注册表）</text>
+  <text x="316" y="174" font-size="11" fill="#6b21a8">base.isolate('ptcRuntime') 独立 Node 持久进程</text>
+  <text x="316" y="192" font-size="11" fill="#6b21a8">预装 globalThis.cua；tools 仅绑定私有 cua</text>
+  <text x="316" y="209" font-size="10" fill="#475569">ctx.cuaPrograms：release / releaseInputs / 目标缩放</text>
 
   <!-- Box C: W2 -->
-  <rect x="658" y="94" width="432" height="124" rx="8" fill="#fff7ed" stroke="#fdba74"/>
-  <circle cx="676" cy="112" r="11" fill="#dc2626"/>
-  <text x="676" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">W2</text>
-  <text x="694" y="116" font-size="12" font-weight="700" fill="#9a3412">授权、首次提示与静默输入闸门</text>
-  <text x="670" y="138" font-size="11" fill="#9a3412">首次 getApp 前触发 confirmFirstUse（in-composer 卡片）</text>
-  <text x="670" y="156" font-size="11" fill="#9a3412">ctx.cuaAccess / ApplicationAccess：30s approvalTimeoutMs</text>
-  <text x="670" y="174" font-size="11" fill="#9a3412">cua/operation-submit（emit）与 cua/operation-prepare（parallel）</text>
-  <text x="670" y="192" font-size="11" fill="#9a3412">inputGap 静默检测 + Spaces/遮挡校验 + 失败/取消反序松键</text>
-  <text x="670" y="209" font-size="9.5" fill="#b91c1c">超时不缓存拒绝：APP_ACCESS_TIMED_OUT / SYSTEM_INPUT_APPROVAL_TIMED_OUT</text>
+  <rect x="644" y="94" width="446" height="124" rx="8" fill="#fff7ed" stroke="#fdba74"/>
+  <circle cx="662" cy="112" r="11" fill="#dc2626"/>
+  <text x="662" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">W2</text>
+  <text x="680" y="116" font-size="12" font-weight="700" fill="#9a3412">授权、首次提示与静默输入闸门</text>
+  <text x="656" y="138" font-size="11" fill="#9a3412">首次 getApp 前触发 confirmFirstUse（in-composer 卡片）</text>
+  <text x="656" y="156" font-size="11" fill="#9a3412">ctx.cuaAccess / ApplicationAccess：30s approvalTimeoutMs</text>
+  <text x="656" y="174" font-size="11" fill="#9a3412">cua/operation-submit（emit）与 cua/operation-prepare（parallel）</text>
+  <text x="656" y="192" font-size="11" fill="#9a3412">inputGap 静默检测 + Spaces/遮挡校验 + 失败/取消反序松键</text>
+  <text x="656" y="209" font-size="10" fill="#b91c1c">超时不缓存拒绝：APP_ACCESS_TIMED_OUT / SYSTEM_INPUT_APPROVAL_TIMED_OUT</text>
 
   <!-- Arrows in Layer 1 -->
-  <line x1="278" y1="156" x2="304" y2="156" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-blue)"/>
-  <line x1="630" y1="156" x2="656" y2="156" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arr-violet)"/>
+  <line x1="278" y1="156" x2="302" y2="156" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+  <line x1="618" y1="156" x2="642" y2="156" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arr-violet)"/>
 
   <!-- Layer 2: Native Helpers & Observation Plane -->
   <rect x="18" y="244" width="1084" height="154" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>

@@ -1,22 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 884" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="884" viewBox="0 0 1160 884" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
   <title id="title">Settings 单字段保存、完整覆盖与继承</title>
   <desc id="desc">示例有普通字段 ordinary 和 volatile 字段 count，没有更高层覆盖。bundle 初值为 ordinary A、count 2；只编辑 count 为 7，也会保存 ordinary A、count 7 的完整 profile config。bundle 更新为 ordinary B、count 3 后，profile 仍整体覆盖为 A、7。reset count 得到 A、3，因普通字段 A 仍不同于 inherited 的 B，覆盖继续存在；若普通字段已经为 B，reset 得到完整的 B、3，config-editor 会删除 config 覆盖，之后继续继承。判断完整相等使用原始配置，不只比较表单可见字段。</desc>
   <defs>
     <marker id="arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0 L9 3.5 L0 7 Z" fill="#64748b"/></marker>
     <style>
-      text { font-family: system-ui, -apple-system, 'PingFang SC', 'Noto Sans CJK SC', sans-serif; fill: #0f172a; font-size: 15px; }
+      text { font-family: system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif; fill: #0f172a; font-size: 15px; }
       .title { font-size: 24px; font-weight: 700; }
       .label { font-size: 17px; font-weight: 650; }
       .muted { fill: #475569; font-size: 14px; }
       .small { font-size: 13px; }
-      .code { font-family: 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 15px; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; }
       .blue { fill: #1d4ed8; }
       .amber { fill: #9a3412; }
       .green { fill: #166534; }
       .line { fill: none; stroke: #64748b; stroke-width: 1.8; marker-end: url(#arrow); }
     </style>
   </defs>
-  <rect width="1160" height="884" rx="12" fill="#f8fafc"/>
+  <rect width="1160" height="884" fill="#ffffff"/>
   <text x="40" y="40" class="title">改一个字段，可能固定整个 config 的未来取值</text>
   <text x="40" y="67" class="muted">示例：ordinary 是普通字段，count 是 volatile 字段；没有 home / --patch 覆盖。</text>
 

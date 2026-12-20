@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <rect width="960" height="620" fill="#fafafa" rx="6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="620" viewBox="0 0 960 620" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">一套运行中的 dsh 由六层叠加组成</title>
+  <desc id="desc">自底向上展示 Cordis runtime、配置组合、Product spine、Capability seams、Turn loop 默认驱动与 Surfaces 对外入口六层的独立职责。</desc>
+  <rect width="960" height="620" fill="#ffffff"/>
   <text x="480" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">一套运行中的 dsh 由六层叠加</text>
   <text x="480" y="52" text-anchor="middle" font-size="11" fill="#6b7280">从 Cordis 生命周期到对外入口；每层都有独立职责。</text>
   <rect x="48" y="72" width="864" height="76" rx="8" fill="#e2e8f0" stroke="#94a3b8"/>

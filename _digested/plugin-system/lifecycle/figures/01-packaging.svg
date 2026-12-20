@@ -1,36 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" font-family="system-ui" font-size="12">
-  <rect width="800" height="600" fill="#fafafa" rx="6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">插件打包逻辑与清单映射</title>
+  <desc id="desc">展示仓库源码 package.json 的 dsh.bundle 声明与 peerDependencies，经 dsh plugin add 解析与依赖检查后的打包与清单映射关系。</desc>
+  <rect width="800" height="600" fill="#ffffff"/>
   <text x="400" y="30" text-anchor="middle" font-weight="700" font-size="16">插件打包逻辑与清单映射</text>
 
-  <rect x="30" y="60" width="225" height="400" fill="#fef2f2" stroke="#ef4444" rx="6"/>
-  <text x="142" y="85" text-anchor="middle" font-weight="700">1. 仓库源码 (Manifest)</text>
-  <text x="42" y="110" font-size="10.5">packages/&lt;group&gt;/&lt;pkg&gt;/package.json</text>
-  <text x="42" y="140" fill="#b91c1c" font-size="10.5">{"dsh": { "bundle": { "patch": "..." }}}</text>
-  <text x="42" y="170" fill="#b91c1c" font-size="10.5">peerDependencies: @deepseek-ai/cordis</text>
-  <text x="42" y="250" font-weight="700">Watchpoint:</text>
-  <text x="42" y="270" font-size="11">- 必须含 dsh.bundle 声明</text>
-  <text x="42" y="290" font-size="11">- 避免 CJS-only exports</text>
+  <rect x="24" y="60" width="234" height="400" fill="#fef2f2" stroke="#ef4444" rx="6"/>
+  <text x="141" y="85" text-anchor="middle" font-weight="700" font-size="13">1. 仓库源码 (Manifest)</text>
+  <text x="36" y="114" font-size="10">packages/&lt;group&gt;/&lt;pkg&gt;/package.json</text>
+  <text x="36" y="142" fill="#b91c1c" font-size="10">{"dsh": { "bundle": { "patch": "..." }}}</text>
+  <text x="36" y="170" fill="#b91c1c" font-size="10.5">peerDependencies:</text>
+  <text x="44" y="186" fill="#b91c1c" font-size="10.5">@deepseek-ai/cordis</text>
+  <text x="36" y="250" font-weight="700" font-size="12">Watchpoint:</text>
+  <text x="36" y="272" font-size="11">- 必须含 dsh.bundle 声明</text>
+  <text x="36" y="294" font-size="11">- 避免 CJS-only exports</text>
 
-  <path d="M 265 260 L 305 260" stroke="#666" marker-end="url(#arr)"/>
+  <path d="M 264 260 L 292 260" stroke="#666" marker-end="url(#arr)"/>
 
-  <rect x="315" y="60" width="210" height="400" fill="#eff6ff" stroke="#3b82f6" rx="6"/>
-  <text x="420" y="85" text-anchor="middle" font-weight="700">2. dsh plugin add</text>
-  <text x="325" y="110" font-size="10.5">CLI 解析 (apps/cli/src/plugin.ts)</text>
-  <text x="325" y="140" font-size="10.5">Dependency Check: @deepseek-ai/cordis</text>
-  <text x="325" y="170" fill="#1e40af" font-size="10.5" font-weight="700">无 dsh.bundle: 转普通依赖 + 警告</text>
-  <text x="325" y="250" font-weight="700">Watchpoint:</text>
-  <text x="325" y="270" font-size="11">- 核查 peers 兼容性</text>
-  <text x="325" y="290" font-size="11">- 是否已存在该 bundle 条目?</text>
+  <rect x="298" y="60" width="224" height="400" fill="#eff6ff" stroke="#3b82f6" rx="6"/>
+  <text x="410" y="85" text-anchor="middle" font-weight="700" font-size="13">2. dsh plugin add</text>
+  <text x="310" y="114" font-size="10.5">CLI 解析 (apps/cli/src/plugin.ts)</text>
+  <text x="310" y="142" font-size="10.5">Dependency Check:</text>
+  <text x="318" y="158" font-size="10.5">@deepseek-ai/cordis</text>
+  <text x="310" y="186" fill="#1e40af" font-size="10.5" font-weight="700">无 dsh.bundle: 转普通依赖 + 警告</text>
+  <text x="310" y="250" font-weight="700" font-size="12">Watchpoint:</text>
+  <text x="310" y="272" font-size="11">- 核查 peers 兼容性</text>
+  <text x="310" y="294" font-size="11">- 是否已存在该 bundle 条目?</text>
 
-  <path d="M 535 260 L 575 260" stroke="#666" marker-end="url(#arr)"/>
+  <path d="M 528 260 L 556 260" stroke="#666" marker-end="url(#arr)"/>
 
-  <rect x="585" y="60" width="190" height="400" fill="#f0fdf4" stroke="#22c55e" rx="6"/>
-  <text x="680" y="85" text-anchor="middle" font-weight="700">3. 系统状态</text>
-  <text x="595" y="110" font-size="10.5">profiles/&lt;name&gt;/package.json</text>
-  <text x="595" y="140" fill="#166534" font-size="10.5">dsh.profile.bundles 列表</text>
-  <text x="595" y="250" font-weight="700">Watchpoint:</text>
-  <text x="595" y="270" font-size="11">- 校验清单一致性</text>
-  <text x="595" y="290" font-size="11">- 启动清单是否被锁?</text>
+  <rect x="562" y="60" width="214" height="400" fill="#f0fdf4" stroke="#22c55e" rx="6"/>
+  <text x="669" y="85" text-anchor="middle" font-weight="700" font-size="13">3. 系统状态</text>
+  <text x="574" y="114" font-size="10.5">profiles/&lt;name&gt;/package.json</text>
+  <text x="574" y="142" fill="#166534" font-size="10.5">dsh.profile.bundles 列表</text>
+  <text x="574" y="250" font-weight="700" font-size="12">Watchpoint:</text>
+  <text x="574" y="272" font-size="11">- 校验清单一致性</text>
+  <text x="574" y="294" font-size="11">- 启动清单是否被锁?</text>
 
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#666"/></marker>

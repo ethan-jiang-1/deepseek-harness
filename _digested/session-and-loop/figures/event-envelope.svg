@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="380" viewBox="0 0 960 380" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">Session 事件信封与 surface 字段结构</title>
+  <desc id="desc">展示 SESSION_FORMAT_VERSION = 4 的事件信封字段 type、seq、time、data，ignorable 兼容规则以及五类 surface 事件的 surfaceOp 与 sourceEventSeqs 约束。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="380" fill="#fafafa" rx="6"/>
+  <rect width="960" height="380" fill="#ffffff"/>
   <text x="480" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">信封：type / seq / time / data，另加 ignorable 与 surface 字段</text>
   <text x="480" y="46" text-anchor="middle" font-size="11" fill="#6b7280">packages/core/session/src/types.ts · SESSION_FORMAT_VERSION = 4</text>
   <rect x="40" y="64" width="280" height="140" rx="10" fill="#dbeafe" stroke="#93c5fd"/>

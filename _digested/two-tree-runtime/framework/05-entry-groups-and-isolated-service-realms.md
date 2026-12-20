@@ -12,11 +12,11 @@
 
 ```yaml
 - id: tools
-  name: '@cordisjs/plugin-group'
+  name: '@deepseek-ai/cordis-plugin-group'
   group: true
   config:
     - id: logger
-      name: '@cordisjs/plugin-logger-console'
+      name: '@deepseek-ai/cordis-plugin-logger-console'
 ```
 
 - 子 entry 的 id 用 `:` 拼在父 id 后面（`tools:logger`）——patch 打的就是这个拼出来的 id。

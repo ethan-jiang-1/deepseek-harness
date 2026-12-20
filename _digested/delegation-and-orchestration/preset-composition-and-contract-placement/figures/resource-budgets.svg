@@ -1,6 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 660" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="660" viewBox="0 0 1180 660" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">编排预算的多层边界模型</title>
+  <desc id="desc">列出 Subagent、Workflow、Jobs 与 Teams 各自强制执行的深度、并发、累计调用与容量上限，说明这些边界不合并为全局公平调度器。</desc>
   <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#595959"/></marker></defs>
-  <text x="40" y="36" font-size="20" font-weight="700" fill="#262626">编排预算是多层边界，不是一个全局数字</text>
+
+  <rect width="1180" height="660" fill="#ffffff"/><text x="40" y="36" font-size="20" font-weight="700" fill="#262626">编排预算是多层边界，不是一个全局数字</text>
   <text x="40" y="62" font-size="13" fill="#8c8c8c">纵向深度、横向并发、累计调用、owner 容量和协作数据各自拒绝不同的超限</text>
 
   <rect x="55" y="105" width="240" height="230" rx="12" fill="#e6f4ff" stroke="#1677ff" stroke-width="2"/>

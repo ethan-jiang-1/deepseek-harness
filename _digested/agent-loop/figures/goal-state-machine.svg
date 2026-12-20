@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">Goal 状态机：phase 与 activation 正交状态图</title>
+  <desc id="desc">展示 Goal 持久化状态 phase（active、paused、blocked、complete）与进程内激活状态 activation（armed/disarmed）之间的全部转换路径、human 恢复约束、墓碑清理与权限规则。</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="#595959"/>
@@ -16,9 +18,9 @@
       <path d="M0 0 L10 5 L0 10 Z" fill="#52c41a"/>
     </marker>
   </defs>
-
-  <text x="40" y="34" font-size="16" font-weight="bold" fill="#333">Goal 状态机：phase 持久化于 log × activation 仅进程内</text>
-  <text x="40" y="54" font-size="12" fill="#8c8c8c">activation 从不写入 session log，重启后一律 disarmed（GoalView.activation）；变化时发进程内 goal/activation-changed（GoalService.setActivation()）</text>
+  <rect width="960" height="720" fill="#ffffff"/>
+<text x="40" y="34" font-size="16" font-weight="bold" fill="#333">Goal 状态机：phase 持久化于 log × activation 仅进程内</text>
+  <text x="40" y="54" font-size="10.5" fill="#8c8c8c">activation 从不写入 session log，重启后一律 disarmed（GoalView.activation）；变化时发进程内 goal/activation-changed（GoalService.setActivation()）</text>
 
   <circle cx="460" cy="72" r="5" fill="#333"/>
   <line x1="460" y1="78" x2="460" y2="96" stroke="#595959" stroke-width="2" marker-end="url(#a)"/>
@@ -90,7 +92,7 @@
   <text x="560" y="608" font-size="10.5" fill="#8c8c8c">driver 卸载/重载 · session-start（重启/恢复）</text>
   <text x="560" y="624" font-size="10.5" fill="#8c8c8c">blocked codes：model-reported · round-limit ·</text>
   <text x="560" y="640" font-size="10.5" fill="#8c8c8c">prompt-rejected · queue-failed</text>
-  <text x="560" y="660" font-size="10.5" fill="#8c8c8c">权限：create_goal / edit / pause / resume 需 direct-human；模型 resume 仅限</text>
-  <text x="560" y="676" font-size="10.5" fill="#8c8c8c">active-disarmed 与 blocked（paused 只由 human）；complete / blocked</text>
-  <text x="560" y="692" font-size="10" fill="#8c8c8c">在匹配的 goal-round 中亦被授权（tool-goal/authority.ts · completionAuthority）</text>
+  <text x="550" y="660" font-size="10" fill="#8c8c8c">权限：create_goal / edit / pause / resume 需 direct-human；模型 resume 仅限</text>
+  <text x="550" y="676" font-size="10" fill="#8c8c8c">active-disarmed 与 blocked（paused 只由 human）；complete / blocked</text>
+  <text x="550" y="692" font-size="10" fill="#8c8c8c">在匹配的 goal-round 中亦被授权（tool-goal/authority.ts · completionAuthority）</text>
 </svg>

@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">一次 Remote 调用的八步派发顺序</title>
+  <desc id="desc">按固定顺序展示从 Connection 解出 envelope、claimsEndpoint 认领、解析 descriptor、校验 args、非 owner 的 ctx.remoteAccess.decide()、解析 receiver Context、解析参数到追加取消信号调用的八步流程与 gateway/* 错误码。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="470" fill="#fafafa" rx="6"/>
+  <rect width="960" height="470" fill="#ffffff"/>
   <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">一次 Remote 调用的派发顺序</text>
   <text x="480" y="48" text-anchor="middle" font-size="11" fill="#6b7280">Connection 先解出 carrier envelope，再交给 ctx.typertGateway；顺序固定，任一步失败都停在原地。</text>
 
@@ -46,7 +48,7 @@
   <line x1="710" y1="222" x2="710" y2="236" stroke="#4b5563" marker-end="url(#arr)"/>
   <line x1="710" y1="302" x2="710" y2="316" stroke="#4b5563" marker-end="url(#arr)"/>
 
-  <rect x="60" y="402" width="840" height="52" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+  <rect x="60" y="402" width="840" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
   <text x="78" y="424" font-size="10.5" fill="#374151">失败码都在 gateway/* 下：definition-unavailable（③）、signature-invalid（unary 与 stream 用错通道）、peer-disposed（调用方已卸）、uplink-overflow。</text>
   <text x="78" y="444" font-size="10.5" fill="#6b7280">无法识别的异常折成 gateway/internal；结构上可识别的 RemoteError 连同 code 与 details 原样透传（docs/subsystems/typert.md）。</text>
 </svg>

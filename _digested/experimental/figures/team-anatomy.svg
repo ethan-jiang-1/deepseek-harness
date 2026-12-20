@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Agent Teams 构造：共享任务板与具名 subagent</title>
+  <desc id="desc">展示 Lead Session（name: lead）与成员如何共享团队任务板与日志状态，复用 subagent/catalog 协议并由根会话 team/mode 控制。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="440" fill="#fafafa" rx="6"/>
+  <rect width="960" height="440" fill="#ffffff"/>
   <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">Agent Teams 的构造：共享任务板与具名 subagent 协同</text>
   <text x="480" y="48" text-anchor="middle" font-size="11" fill="#6b7280">已毕业至 packages/team/* 与 packages/client/ui-agent-team；成员复用 subagent/catalog (v3)，Team 日志专注模式与任务板。</text>
 

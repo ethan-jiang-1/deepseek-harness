@@ -775,6 +775,10 @@ function checkRetiredTerms(files) {
 function checkRepoReferences(files) {
   if (!isDshRepo) return
   const realPackages = new Set(['@deepseek-ai/dsh-root'])
+  function addRealPackageName(text) {
+    const name = JSON.parse(text)?.name
+    if (typeof name === 'string') realPackages.add(name)
+  }
   function collectPackages(dir) {
     if (!existsSync(dir)) return
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -783,10 +787,9 @@ function checkRepoReferences(files) {
       if (entry.isDirectory()) collectPackages(full)
       else if (entry.name === 'package.json') {
         try {
-          const pkg = JSON.parse(readFileSync(full, 'utf8'))
-          if (typeof pkg?.name === 'string') realPackages.add(pkg.name)
-        } catch {
-          // Skip malformed fixture package.json files.
+          addRealPackageName(readFileSync(full, 'utf8'))
+        } catch (error) {
+          // error: fixture package.json files may be deliberately malformed; skipping loses nothing.
         }
       }
     }

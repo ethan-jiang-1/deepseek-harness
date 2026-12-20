@@ -77,7 +77,8 @@ for (const corpus of corpora) {
         return
       }
       const rawText = readFileSync(abs, 'utf8')
-      const total = rawText.length === 0 ? 0 : (rawText.endsWith('\n') ? rawText.slice(0, -1) : rawText).split('\n').length
+      const withoutTrailingNewline = rawText.endsWith('\n') ? rawText.slice(0, -1) : rawText
+      const total = rawText.length === 0 ? 0 : withoutTrailingNewline.split('\n').length
       const end = linePart.includes('-') ? parseInt(linePart.split('-')[1], 10) : parseInt(linePart, 10)
       if (end > total) {
         overflow.push(`${label} (file has ${total} lines)`)
@@ -95,7 +96,11 @@ for (const corpus of corpora) {
     REF.lastIndex = 0
     while ((match = REF.exec(text))) {
       const sourceLine = text.slice(0, match.index).split('\n').length
-      check(match[1], match[2] === undefined ? undefined : match[2] + (match[3] ? `-${match[3]}` : ''), sourceLine)
+      let lineRef
+      if (match[2] === undefined) lineRef = undefined
+      else if (match[3] === undefined) lineRef = match[2]
+      else lineRef = `${match[2]}-${match[3]}`
+      check(match[1], lineRef, sourceLine)
     }
     if (!withQuotes) continue
     const normalize = (s) => s.replace(/\\(['\"])/g, '$1').replace(/['\"]\s*\+\s*['\"]/g, '').replace(/[`*~]/g, '').replace(/\s+/g, '')

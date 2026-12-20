@@ -1,10 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 640" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="640" viewBox="0 0 1180 640" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">Workflow 固定的控制结构与动态叶子结果</title>
+  <desc id="desc">展示固定 JS script body 与动态 agent() 结果如何共同决定下一批 child 输入，以及 workflow/* 观察事件与 recorder 失败降级边界。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#595959"/></marker>
     <marker id="red-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#cf1322"/></marker>
     <marker id="green-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#389e0d"/></marker>
   </defs>
-  <text x="40" y="36" font-size="20" font-weight="700" fill="#262626">固定的控制结构，不固定的叶子结果</text>
+
+  <rect width="1180" height="640" fill="#ffffff"/><text x="40" y="36" font-size="20" font-weight="700" fill="#262626">固定的控制结构，不固定的叶子结果</text>
   <text x="40" y="62" font-size="13" fill="#8c8c8c">JS 脚本固定分支与组合方式；每次运行的模型结果可以改变下一批 child 的数量、prompt 与返回值</text>
 
   <rect x="60" y="92" width="250" height="96" rx="10" fill="#f0f5ff" stroke="#2f54eb" stroke-width="2"/>

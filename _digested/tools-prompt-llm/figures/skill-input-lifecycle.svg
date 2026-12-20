@@ -1,6 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 480" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="480" viewBox="0 0 1080 480" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="13">
+  <title id="title">Skill 输入生命周期与正文加载边界</title>
+  <desc id="desc">区分 Skill 目录摘要与当次正文读取：候选发现发布仅含元数据的 digest，模型调用 skill 工具或用户 /name 注入时由 provider.get() 实时重读文件，最终作为工具结果或带 skill-invocation 来源的 user/message 写入 Session 日志。</desc>
   <defs><marker id="a" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#64748b"/></marker></defs>
-  <rect width="1080" height="480" rx="8" fill="#f8fafc"/>
+  <rect width="1080" height="480" fill="#ffffff"/>
   <text x="540" y="32" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">Skill 输入：目录摘要、当次正文与历史记录分开观察</text>
   <rect x="30" y="65" width="285" height="150" rx="9" fill="#eff6ff" stroke="#93c5fd"/>
   <text x="50" y="96" font-weight="700" fill="#1e40af">发现候选 → 发布目录</text>

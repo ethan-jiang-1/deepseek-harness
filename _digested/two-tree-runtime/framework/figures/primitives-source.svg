@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Cordis 五条原语与 vendor/cordis/src/ 文件映射</title>
+  <desc id="desc">将 Plugin、Context、inject、Events 与 Effects 映射到 vendor/cordis/src/ 中的 registry.ts、context.ts、events.ts 与 fiber.ts，并补充 service.ts 与 Fiber 状态机说明。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="500" fill="#fafafa" rx="6"/>
+  <rect width="960" height="500" fill="#ffffff"/>
   <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">五条原语对到 vendor/cordis/src/</text>
   <text x="480" y="48" text-anchor="middle" font-size="11" fill="#6b7280">读插件时按这张图找文件；框架原语的实现位于 vendor/cordis。</text>
 
@@ -46,7 +48,7 @@
   <text x="784" y="172" font-size="11" fill="#0d9488">同一 effect 内逆序</text>
   <text x="784" y="196" font-size="11" fill="#134e4a">UNLOADING 拒新 effect</text>
 
-  <rect x="30" y="240" width="900" height="220" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="30" y="240" width="900" height="220" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
   <text x="50" y="270" font-size="13" font-weight="700" fill="#111827">旁边两份，不是第五条原语的一部分</text>
   <text x="50" y="300" font-size="12" fill="#374151">service.ts  Service 子类：构造里 reflect.provide(name, this)，fiber 卸掉时服务一起撤。</text>
   <text x="50" y="324" font-size="12" fill="#374151">fiber.ts    Fiber = 一次 ctx.plugin() 的运行实例。PENDING 等 inject，LOADING 跑插件，</text>

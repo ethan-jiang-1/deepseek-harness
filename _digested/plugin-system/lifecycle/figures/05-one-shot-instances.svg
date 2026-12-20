@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 470" width="1180" height="470" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="470" viewBox="0 0 1180 470" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">四个一次性实例：凭据不同，判据相同</title>
+  <desc id="desc">对比 profile 首建 initProfile、settings.yaml 导入等一次性实例的持久化凭据、幂等判定方式与失败回退处置原则。</desc>
   <rect width="1180" height="470" fill="#ffffff"/>
   <text x="40" y="42" font-size="21" font-weight="700" fill="#1f2328">四个一次性实例：凭据不同，判据相同</text>
   <text x="40" y="68" font-size="13" fill="#6e7781">只跑一次、留可判定凭据、失败保留旧状态——三种写法，一条纪律</text>

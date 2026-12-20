@@ -1,11 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="800" viewBox="0 0 840 800" font-family="sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="800" viewBox="0 0 840 800" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">Harness 三层反馈环路</title>
+  <desc id="desc">描述从秒级轮内环境反馈（harness 报告、模型裁决）到更长周期的多层反馈回路如何传递失败信号与校验结果。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" fill="#555"/>
     </marker>
   </defs>
-
-  <rect x="40" y="24" width="760" height="196" rx="10" fill="#f2f6fc" stroke="#4a6fa5"/>
+  <rect width="840" height="800" fill="#ffffff"/>
+<rect x="40" y="24" width="760" height="196" rx="10" fill="#f2f6fc" stroke="#4a6fa5"/>
   <text x="70" y="52" font-size="15" font-weight="bold" fill="#24364d">环一 · 轮内环（秒级）——harness 报告，模型裁决</text>
   <text x="70" y="72" font-size="12" fill="#555">失败是标记文本，不是异常；「怎么办」留给消费者</text>
 
@@ -48,8 +50,9 @@
   <text x="278" y="364" text-anchor="middle" font-size="10" fill="#333">inject</text>
   <rect x="368" y="304" width="124" height="76" rx="6" fill="#fff" stroke="#2f6b3a"/>
   <text x="430" y="328" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e4026">事件日志</text>
-  <text x="430" y="348" text-anchor="middle" font-size="10" fill="#333">user/message·tool/result</text>
-  <text x="430" y="364" text-anchor="middle" font-size="10" fill="#333">approval 事件对（turn 内）</text>
+  <text x="430" y="348" text-anchor="middle" font-size="10" fill="#333">user/message</text>
+  <text x="430" y="362" text-anchor="middle" font-size="10" fill="#333">tool/result · approval</text>
+  <text x="430" y="375" text-anchor="middle" font-size="10" fill="#555">（turn 内事件对）</text>
   <rect x="520" y="304" width="124" height="76" rx="6" fill="#fff" stroke="#2f6b3a"/>
   <text x="582" y="328" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e4026">投影</text>
   <text x="582" y="348" text-anchor="middle" font-size="10" fill="#333">deriveMessages 派生</text>
@@ -68,7 +71,7 @@
   <text x="510" y="414" text-anchor="middle" font-size="11" fill="#1e4026">resume 定影：未知结果 → 合成 isError＋重试指导</text>
   <text x="510" y="430" text-anchor="middle" font-size="11" fill="#1e4026">（不是重放执行；已启动/未启动二分）</text>
   <line x1="430" y1="380" x2="430" y2="392" stroke="#555" stroke-width="1.4" marker-end="url(#arrow)"/>
-  <line x1="640" y1="416" x2="592" y2="384" stroke="#555" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <line x1="590" y1="396" x2="590" y2="384" stroke="#555" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
 
   <rect x="40" y="480" width="760" height="192" rx="10" fill="#fdf6ec" stroke="#b07818"/>
   <text x="70" y="508" font-size="15" font-weight="bold" fill="#5c3a08">环三 · 元环（跨会话）——学习发生在仓库，不在模型</text>

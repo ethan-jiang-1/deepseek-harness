@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 820" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="820" viewBox="0 0 1120 820" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">Agent Teams 会话走查：交叉复核与修复流程</title>
+  <desc id="desc">以人类、Lead、auditor-a 与 auditor-b 四条泳道走查 team/mode 激活、fresh 子代理派发、任务依赖就绪、写域重叠警告与会话级持久恢复。</desc>
   <defs>
     <marker id="ab" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="#1677ff"/>
@@ -11,7 +13,8 @@
     </marker>
   </defs>
 
-  <text x="40" y="32" font-size="16" font-weight="bold" fill="#333">走查：一支小队交叉复核本专题的上千条引用并修复越界</text>
+
+  <rect width="1120" height="820" fill="#ffffff"/><text x="40" y="32" font-size="16" font-weight="bold" fill="#333">走查：一支小队交叉复核本专题的上千条引用并修复越界</text>
   <text x="40" y="52" font-size="11.5" fill="#8c8c8c">场景是读者自己的工作；每条规则的源码出处见正文各节（teamPolicy / CAS / 唤醒语义 / FS_STALE_VERSION / Lead 兜底）</text>
 
   <line x1="90" y1="70" x2="90" y2="760" stroke="#d9d9d9" stroke-width="1.5"/>
@@ -30,54 +33,54 @@
 
   <line x1="90" y1="120" x2="356" y2="120" stroke="#1677ff" stroke-width="2" marker-end="url(#ab)"/>
   <text x="223" y="112" font-size="11" fill="#333" text-anchor="middle">「开个 team，把引用复核一遍」</text>
-  <text x="223" y="136" font-size="9.5" fill="#8c8c8c" text-anchor="middle">开启 team/mode（team_task_* 条件激活）</text>
+  <text x="223" y="136" font-size="10" fill="#8c8c8c" text-anchor="middle">开启 team/mode（team_task_* 条件激活）</text>
 
   <rect x="296" y="150" width="128" height="26" rx="5" fill="#e6f4ff" stroke="#1677ff" stroke-width="1.5"/>
   <text x="360" y="167" font-size="10" fill="#1677ff" text-anchor="middle">subagent(name) ×2</text>
   <line x1="414" y1="163" x2="646" y2="163" stroke="#52c41a" stroke-width="2" marker-end="url(#ag)"/>
   <line x1="414" y1="186" x2="926" y2="186" stroke="#52c41a" stroke-width="2" marker-end="url(#ag)"/>
   <text x="670" y="156" font-size="10" fill="#52c41a" text-anchor="middle">都是 fresh：读文件核行号不需要对话历史</text>
-  <text x="670" y="200" font-size="9.5" fill="#8c8c8c" text-anchor="middle">（fork 留给要继承 Lead 勘察轮次的角色，如评审）</text>
+  <text x="670" y="200" font-size="10" fill="#8c8c8c" text-anchor="middle">（fork 留给要继承 Lead 勘察轮次的角色，如评审）</text>
 
   <rect x="306" y="220" width="108" height="26" rx="5" fill="#e6f4ff" stroke="#1677ff" stroke-width="1.5"/>
   <text x="360" y="237" font-size="10" fill="#1677ff" text-anchor="middle">team_task_create ×3</text>
   <text x="440" y="231" font-size="10.5" fill="#333">audit-01-05（产物 docs/audit-01-05.md）∥ audit-06-09（产物 docs/audit-06-09.md）</text>
   <text x="440" y="248" font-size="10.5" fill="#333">→ fix-out-of-bounds（blocked_by 两者，产物：ref-sweep 零越界）</text>
-  <text x="440" y="264" font-size="9.5" fill="#8c8c8c">两个 audit 无依赖天然并行；写域不相交；顺序用 blocked_by（advisory 不是锁）</text>
+  <text x="440" y="264" font-size="10" fill="#8c8c8c">两个 audit 无依赖天然并行；写域不相交；顺序用 blocked_by（advisory 不是锁）</text>
 
   <line x1="414" y1="296" x2="646" y2="296" stroke="#1677ff" stroke-width="2" marker-end="url(#ab)"/>
   <line x1="414" y1="316" x2="926" y2="316" stroke="#1677ff" stroke-width="2" marker-end="url(#ab)"/>
   <text x="670" y="289" font-size="10.5" fill="#333" text-anchor="middle">send_message 各派一个</text>
-  <text x="670" y="330" font-size="9.5" fill="#8c8c8c" text-anchor="middle">成功 = inbox 接纳；不代表已处理</text>
+  <text x="670" y="330" font-size="10" fill="#8c8c8c" text-anchor="middle">成功 = inbox 接纳；不代表已处理</text>
 
   <rect x="586" y="346" width="128" height="44" rx="5" fill="#f6ffed" stroke="#52c41a" stroke-width="1.5"/>
   <text x="650" y="364" font-size="10" fill="#52c41a" text-anchor="middle">claim（CAS revision）</text>
   <text x="650" y="380" font-size="10" fill="#52c41a" text-anchor="middle">perform → complete</text>
 
-  <rect x="866" y="346" width="128" height="88" rx="5" fill="#fff7e6" stroke="#fa8c16" stroke-width="1.5"/>
+  <rect x="850" y="346" width="160" height="88" rx="5" fill="#fff7e6" stroke="#fa8c16" stroke-width="1.5"/>
   <text x="930" y="364" font-size="10" fill="#fa8c16" text-anchor="middle">写 audit 文档撞上</text>
   <text x="930" y="379" font-size="10" fill="#fa8c16" text-anchor="middle">FS_STALE_VERSION</text>
-  <text x="930" y="394" font-size="9" fill="#8c8c8c" text-anchor="middle">（Lead 同时改 00-map：</text>
-  <text x="930" y="407" font-size="9" fill="#8c8c8c" text-anchor="middle">共享文件系统，编辑即时可见）</text>
-  <text x="930" y="422" font-size="9.5" fill="#8c8c8c" text-anchor="middle">read → rebase → retry</text>
+  <text x="930" y="394" font-size="10" fill="#8c8c8c" text-anchor="middle">（Lead 同时改 00-map：</text>
+  <text x="930" y="407" font-size="10" fill="#8c8c8c" text-anchor="middle">共享文件系统，编辑即时可见）</text>
+  <text x="930" y="422" font-size="10" fill="#8c8c8c" text-anchor="middle">read → rebase → retry</text>
 
   <line x1="926" y1="440" x2="366" y2="440" stroke="#fa8c16" stroke-width="2" marker-end="url(#ao)"/>
   <text x="646" y="433" font-size="10.5" fill="#333" text-anchor="middle">send_message 回话（child→parent relay，消息带 sender 名）</text>
 
-  <rect x="306" y="462" width="290" height="44" rx="5" fill="#fff1f0" stroke="#d4380d" stroke-width="1.5"/>
-  <text x="451" y="480" font-size="10" fill="#d4380d" text-anchor="middle">两个 audit complete → fix 就绪</text>
-  <text x="451" y="496" font-size="9.5" fill="#d4380d" text-anchor="middle">但 task readiness never starts an owner —— 就绪不自动开工</text>
+  <rect x="286" y="462" width="320" height="44" rx="5" fill="#fff1f0" stroke="#d4380d" stroke-width="1.5"/>
+  <text x="446" y="480" font-size="10" fill="#d4380d" text-anchor="middle">两个 audit complete → fix 就绪</text>
+  <text x="446" y="496" font-size="10" fill="#d4380d" text-anchor="middle">但 task readiness never starts an owner —— 就绪不自动开工</text>
 
   <rect x="620" y="462" width="126" height="52" rx="5" fill="#e6f4ff" stroke="#1677ff" stroke-width="1.5"/>
   <text x="683" y="478" font-size="10" fill="#1677ff" text-anchor="middle">wait_agent</text>
-  <text x="683" y="493" font-size="9" fill="#8c8c8c" text-anchor="middle">等消息/结算/steer</text>
-  <text x="683" y="506" font-size="9" fill="#8c8c8c" text-anchor="middle">任务变更不唤醒</text>
-  <line x1="596" y1="484" x2="616" y2="484" stroke="#1677ff" stroke-width="2" marker-end="url(#ab)"/>
+  <text x="683" y="493" font-size="10" fill="#8c8c8c" text-anchor="middle">等消息/结算/steer</text>
+  <text x="683" y="506" font-size="10" fill="#8c8c8c" text-anchor="middle">任务变更不唤醒</text>
+  <line x1="606" y1="484" x2="618" y2="484" stroke="#1677ff" stroke-width="2" marker-end="url(#ab)"/>
 
-  <rect x="306" y="534" width="290" height="62" rx="5" fill="#e6f4ff" stroke="#1677ff" stroke-width="1.5"/>
+  <rect x="276" y="534" width="350" height="62" rx="5" fill="#e6f4ff" stroke="#1677ff" stroke-width="1.5"/>
   <text x="451" y="554" font-size="10.5" fill="#1677ff" text-anchor="middle">Lead 自己做 fix + 审最终 diff + 跑 ref-sweep</text>
-  <text x="451" y="571" font-size="9.5" fill="#8c8c8c" text-anchor="middle">POLICY：bash/脚本不受文件系统版本守卫保护，</text>
-  <text x="451" y="585" font-size="9.5" fill="#8c8c8c" text-anchor="middle">最终一致性 Lead 兜底（对应外部叙事的「Reviewer 门禁」真相）</text>
+  <text x="451" y="571" font-size="10" fill="#8c8c8c" text-anchor="middle">POLICY：bash/脚本不受文件系统版本守卫保护，</text>
+  <text x="451" y="585" font-size="10" fill="#8c8c8c" text-anchor="middle">最终一致性 Lead 兜底（对应外部叙事的「Reviewer 门禁」真相）</text>
 
   <line x1="356" y1="630" x2="94" y2="630" stroke="#1677ff" stroke-width="2" marker-end="url(#ab)"/>
   <text x="225" y="623" font-size="11" fill="#333" text-anchor="middle">最终答案：哪些引用修了、哪些是历史命中（等齐 required teammates 之后）</text>

@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 460" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <rect width="980" height="460" fill="#fafafa" rx="6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="460" viewBox="0 0 980 460" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Agent Note 三个生命周期的章节义务对照</title>
+  <desc id="desc">依据 verify-agent-note-format 常量对照 proposed、implemented 与 rejected/archived 各生命周期的必需与禁用章节标题，避免跨状态混用语义。</desc>
+  <rect width="980" height="460" fill="#ffffff"/>
   <text x="490" y="32" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937">同一个标题名在两个生命周期里意思不同，所以不允许跨用</text>
   <text x="490" y="54" text-anchor="middle" font-size="11" fill="#6b7280">骨架是门禁强制的；这张表是 verify-agent-note-format 的 REQUIRED / BANNED_IMPLEMENTED 两份常量的直接翻译</text>
 

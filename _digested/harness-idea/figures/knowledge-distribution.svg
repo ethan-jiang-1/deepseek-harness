@@ -1,11 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" font-family="sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">harness-idea 专题知识出处三档分布</title>
+  <desc id="desc">将本专题内容按训练先验、仓库证据与人工播种三档来源分层，提示各自的特征与失真风险。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" fill="#555"/>
     </marker>
   </defs>
-
-  <text x="480" y="30" text-anchor="middle" font-size="17" font-weight="bold" fill="#24364d">本专题自己的知识从哪来：先验 / 证据 / 播种，三档出处</text>
+  <rect width="960" height="500" fill="#ffffff"/>
+<text x="480" y="30" text-anchor="middle" font-size="17" font-weight="bold" fill="#24364d">本专题自己的知识从哪来：先验 / 证据 / 播种，三档出处</text>
 
   <rect x="30" y="60" width="330" height="200" rx="10" fill="#f2f6fc" stroke="#4a6fa5"/>
   <text x="195" y="88" text-anchor="middle" font-size="14" font-weight="bold" fill="#24364d">训练先验（谁都能写）</text>

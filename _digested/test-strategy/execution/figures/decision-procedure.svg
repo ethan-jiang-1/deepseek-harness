@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
   <title id="title">按改变的行为选择测试证据</title>
   <desc id="desc">先定位消费者，再选择检查，核对独立判据，检查实际效果，报告已获与缺失证据。负控用于相关守卫和回归，无需每次破坏全部测试。</desc>
   <defs>
@@ -6,7 +6,7 @@
       <path d="M0 0 L10 5 L0 10 Z" fill="#6b7280"/>
     </marker>
   </defs>
-  <rect width="960" height="480" fill="#fafafa" rx="6"/>
+  <rect width="960" height="480" fill="#ffffff"/>
   <text x="480" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#1f2937">从改变的行为出发，选择能观察目标失败的检查</text>
   <text x="480" y="57" text-anchor="middle" fill="#4b5563">代码、YAML、persona 和 skill Markdown 都可能改变产品；文件后缀不能决定证据层级。</text>
 

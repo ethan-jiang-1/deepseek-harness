@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <rect width="960" height="580" fill="#fafafa" rx="6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="580" viewBox="0 0 960 580" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">最小快照场景的物理构成</title>
+  <desc id="desc">解剖 snapshots/session/workspace-edit/ 目录结构：包含显式声明配置的 snapshot.yml、多代并存并选取数值最高代的 session[.vN].jsonl、种子工作区 workspace/ 以及 record/refresh 永不改写的独立期望树 workspace.expected/，并在底部列出 sidecar 与 typed token 等同机制资产。</desc>
+  <rect width="960" height="580" fill="#ffffff"/>
   <text x="480" y="32" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937">一个最小场景的物理构成：snapshots/session/workspace-edit/ 解剖</text>
   <text x="480" y="54" text-anchor="middle" font-size="11" fill="#6b7280">世代文法 session[.vN].jsonl，v0 省略后缀；已提交世代不可变，record/refresh 只写版本命名的新输出。</text>
 

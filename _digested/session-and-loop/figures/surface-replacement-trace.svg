@@ -1,22 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 800" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="800" viewBox="0 0 1160 800" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
   <title id="title">只追加的日志如何产生当前有序 surface</title>
   <desc id="desc">四条 user/message 事件依次写入：seq 0 是 a，seq 1 是 b，seq 2 替换 seq 0，seq 3 再替换当前顺序中的 seq 2 到 seq 1。surface 从 [0,1] 变成 [2,1]，再变成 [3]，原始日志仍保留全部四条事件。replace 按当前 surface 位置定位端点，sourceEventSeqs 必须覆盖被替换的节点。示例没有 system/message；保护规则只适用于当前 surface 的首节点是 system/message 的情形，与事件 seq 是否为 0 无关。</desc>
   <defs>
     <marker id="arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0 L9 3.5 L0 7 Z" fill="#64748b"/></marker>
     <marker id="blue-arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0 L9 3.5 L0 7 Z" fill="#2563eb"/></marker>
     <style>
-      text { font-family: system-ui, -apple-system, 'PingFang SC', 'Noto Sans CJK SC', sans-serif; fill: #0f172a; font-size: 15px; }
+      text { font-family: system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif; fill: #0f172a; font-size: 15px; }
       .title { font-size: 24px; font-weight: 700; }
       .muted { fill: #475569; font-size: 14px; }
       .label { font-size: 17px; font-weight: 650; }
-      .code { font-family: 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 15px; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; }
       .small { font-size: 13px; }
       .blue { fill: #1d4ed8; }
       .amber { fill: #9a3412; }
       .line { fill: none; stroke: #64748b; stroke-width: 1.8; marker-end: url(#arrow); }
     </style>
   </defs>
-  <rect width="1160" height="800" rx="12" fill="#f8fafc"/>
+  <rect width="1160" height="800" fill="#ffffff"/>
   <text x="40" y="40" class="title">日志只追加，模型消息按当前 surface 重建</text>
   <text x="40" y="66" class="muted">最小示例：四条事件都是 user/message；seq 是事件身份，方括号表示当前节点顺序。</text>
 

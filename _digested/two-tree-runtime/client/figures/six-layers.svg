@@ -1,9 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Web 客户端六层与单向依赖链</title>
+  <desc id="desc">展示 Host application、Transport 与 API assembly、Client models、UI adapters、Conversation 与 presentation、Composition 与 rendering 六层单向依赖，以及用户动作沿回调反向闭合到 Client service 或 Remote namespace。</desc>
   <defs>
     <marker id="down" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
     <marker id="up" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#b91c1c"/></marker>
   </defs>
-  <rect width="960" height="500" fill="#fafafa" rx="6"/>
+  <rect width="960" height="500" fill="#ffffff"/>
   <text x="480" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">六层与单向依赖链</text>
   <text x="480" y="50" text-anchor="middle" font-size="11" fill="#6b7280">Host state → Remote transport → Client model → UI adapter → Conversation or presentation → Slots → React</text>
 

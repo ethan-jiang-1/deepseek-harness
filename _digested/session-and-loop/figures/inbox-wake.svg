@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">Inbox 双队列与三种入口的唤醒语义</title>
+  <desc id="desc">展示 next-turn 与 next-step 两个队列下 followup、steer、inject 三种入口的入队与唤醒差异，以及 claim 抽取顺序、projection 更新与 idle wake latch 行为。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="400" fill="#fafafa" rx="6"/>
+  <rect width="960" height="400" fill="#ffffff"/>
   <text x="480" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">两个队列，三种入口：followup / steer 唤醒，inject 只排队</text>
   <text x="480" y="46" text-anchor="middle" font-size="11" fill="#6b7280">InboxTarget = next-turn | next-step · 持久事件 agent/inbox/spliced</text>
   <rect x="40" y="68" width="280" height="100" rx="10" fill="#dcfce7" stroke="#86efac"/>

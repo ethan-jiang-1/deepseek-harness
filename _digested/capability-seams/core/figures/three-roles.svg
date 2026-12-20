@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Capability Seam 三角色模型</title>
+  <desc id="desc">阐明一条完整的 capability seam 由 Service Definition、可替换 Provider 与 Consumer 三个角色组成，并强调扩展插件只依赖 Service Definition。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="400" fill="#fafafa" rx="6"/>
+  <rect width="960" height="400" fill="#ffffff"/>
   <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">一条 seam = 三个角色齐全。单独一个角色不是 seam</text>
   <text x="480" y="48" text-anchor="middle" font-size="11" fill="#6b7280">扩展插件依赖 Service Definition，绝不依赖具体 Provider。Consumer 常常是面向模型的 tool。</text>
 

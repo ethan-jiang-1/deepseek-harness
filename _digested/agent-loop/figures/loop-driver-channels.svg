@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 680" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="680" viewBox="0 0 960 680" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">Agent Loop 与 Goal Round Driver 通信通道</title>
+  <desc id="desc">刻画 agent-loop 与 goal-round-driver 之间的实际通信通道，包括 followup、status、pre-step 准入闸门、事件簿记及独立于该链路的 goal/activation-changed 信号。</desc>
   <defs>
     <marker id="ar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="#fa8c16"/>
@@ -10,8 +12,8 @@
       <path d="M0 0 L10 5 L0 10 Z" fill="#722ed1"/>
     </marker>
   </defs>
-
-  <text x="40" y="34" font-size="16" font-weight="bold" fill="#333">Agent Loop 与 Goal Round Driver：实际通信通道</text>
+  <rect width="960" height="680" fill="#ffffff"/>
+<text x="40" y="34" font-size="16" font-weight="bold" fill="#333">Agent Loop 与 Goal Round Driver：实际通信通道</text>
   <text x="40" y="54" font-size="12" fill="#8c8c8c">followup + status 只是其中两条：pre-step 是 round 消息的准入闸，其余是事件簿记；goal/activation-changed 不在此列，见下方单独说明</text>
 
   <rect x="50" y="90" width="240" height="400" rx="10" fill="#fff7e6" stroke="#fa8c16" stroke-width="2"/>
@@ -32,7 +34,7 @@
   <text x="480" y="195" font-size="10.5" fill="#1677ff" text-anchor="middle">agent/status 'idle' → requestDrive</text>
 
   <line x1="666" y1="244" x2="294" y2="244" stroke="#1677ff" stroke-width="2" marker-end="url(#ab)"/>
-  <text x="480" y="235" font-size="10.5" fill="#1677ff" text-anchor="middle">goal/changed（GoalService 落 log 后回调）→ needsCheckpoint + 排程</text>
+  <text x="480" y="235" font-size="10" fill="#1677ff" text-anchor="middle">goal/changed（GoalService 落 log 后回调）→ needsCheckpoint + 排程</text>
 
   <line x1="666" y1="284" x2="294" y2="284" stroke="#1677ff" stroke-width="2" marker-end="url(#ab)"/>
   <text x="480" y="275" font-size="10.5" fill="#1677ff" text-anchor="middle">agent/pre-step：验证 reservation，可 reject（准入闸）</text>
@@ -47,7 +49,8 @@
   <text x="480" y="395" font-size="10.5" fill="#1677ff" text-anchor="middle">agent/inbox/inserted·claimed·discarded → 竞争/过期簿记</text>
 
   <line x1="666" y1="440" x2="294" y2="440" stroke="#1677ff" stroke-width="2" marker-end="url(#ab)"/>
-  <text x="480" y="431" font-size="10.5" fill="#1677ff" text-anchor="middle">agent/created（session-start 边）→ 清空 attempt / competingQueued / needsCheckpoint</text>
+  <text x="480" y="421" font-size="10" fill="#1677ff" text-anchor="middle">agent/created（session-start 边）</text>
+  <text x="480" y="434" font-size="10" fill="#1677ff" text-anchor="middle">→ 清空 attempt / competingQueued / needsCheckpoint</text>
   <text x="480" y="458" font-size="10.5" fill="#722ed1" text-anchor="middle">goal/activation-changed：GoalService 进程内广播</text>
   <text x="480" y="472" font-size="10.5" fill="#722ed1" text-anchor="middle">driver 不消费；Web goal bar 订阅（不是 loop↔driver 通道）</text>
 

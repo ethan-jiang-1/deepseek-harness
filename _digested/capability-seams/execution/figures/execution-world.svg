@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">远程执行世界与本地 argv confinement 对比</title>
+  <desc id="desc">区分通过 ctx.ssh 将既有 seam 委派到远端的远程执行世界与本地命令级 sandbox/argv 遏制机制，并展示组合层如何选择一致的 provider。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="460" fill="#fafafa" rx="6"/>
+  <rect width="960" height="460" fill="#ffffff"/>
   <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">远程执行世界与本地 argv confinement 是两种机制</text>
   <text x="480" y="48" text-anchor="middle" font-size="11" fill="#6b7280">Consumer 依赖 Definition；组合层选择相互一致的 provider。</text>
 

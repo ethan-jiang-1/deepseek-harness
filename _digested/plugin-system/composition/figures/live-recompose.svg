@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="540" viewBox="0 0 1000 540" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
   <title id="title">HMR 串行重组与 Include 更新分界</title>
   <desc id="desc">文件通知经过串行队列。解析或准备失败可拒绝候选；开始 Include 更新后，激活失败会报错，但没有全树回滚。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#64748b"/></marker>
   </defs>
-  <rect width="1000" height="540" fill="#fafafa" rx="6"/>
+  <rect width="1000" height="540" fill="#ffffff"/>
   <text x="500" y="30" text-anchor="middle" font-weight="700" font-size="17" fill="#1f2937">HMR：串行协调，按应用阶段处理失败</text>
   <text x="500" y="52" text-anchor="middle" fill="#64748b">诊断点：失败发生在 entry.update 开始之前，还是之后？</text>
 

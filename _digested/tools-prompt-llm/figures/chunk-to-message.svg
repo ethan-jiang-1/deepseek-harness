@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="340" viewBox="0 0 960 340" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">LLM 流式 chunk 累积与持久结算</title>
+  <desc id="desc">展示从 llm.stream 流出 chunk 在内存中累积（不写 chunk 事件）、最终结算为带内嵌 stream 的 assistant/message 或 log-only assistant/attempt 的流程，并说明 retry、实时 agent/assistant-stream 帧与 ACP 边界。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="340" fill="#fafafa" rx="6"/>
+  <rect width="960" height="340" fill="#ffffff"/>
   <text x="480" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">流：llm.stream → 内存累积 chunk（不落盘）→ 结算 assistant/message ｜ assistant/attempt</text>
   <rect x="30" y="56" width="170" height="70" rx="8" fill="#dbeafe" stroke="#93c5fd"/>
   <text x="115" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">agent/request (弃用)</text>
@@ -19,7 +21,7 @@
   <rect x="660" y="56" width="270" height="70" rx="8" fill="#fff7ed" stroke="#fdba74"/>
   <text x="795" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">assistant/message</text>
   <text x="795" y="106" text-anchor="middle" font-size="11" fill="#c2410c">surfaceOp append · 内嵌 stream</text>
-  <rect x="40" y="148" width="880" height="164" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="40" y="148" width="880" height="164" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
   <text x="480" y="176" text-anchor="middle" font-size="12" fill="#374151">deriveMessages 使用 assembled message；逐 chunk 事实用 expandAssistantStream() 展开内嵌 stream。</text>
   <text x="480" y="200" text-anchor="middle" font-size="12" fill="#374151">空 content 的 assistant/message（例如仅带 usage 的 max-tokens）投影为 null。</text>
   <text x="480" y="226" text-anchor="middle" font-size="12" fill="#374151">异常 / 无可见内容取消写入 log-only 的 assistant/attempt（同样内嵌 stream）。</text>

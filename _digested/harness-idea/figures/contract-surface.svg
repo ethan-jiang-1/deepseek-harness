@@ -1,11 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="560" viewBox="0 0 820 560" font-family="sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="560" viewBox="0 0 820 560" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">多消费者共享的合同面结构</title>
+  <desc id="desc">展示词汇 glossary、类型与事件等合同面如何作为系统的一部分被多类消费者同时依赖与消费。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" fill="#555"/>
     </marker>
   </defs>
-
-  <rect x="40" y="24" width="740" height="150" rx="10" fill="#fdf6ec" stroke="#b07818"/>
+  <rect width="820" height="560" fill="#ffffff"/>
+<rect x="40" y="24" width="740" height="150" rx="10" fill="#fdf6ec" stroke="#b07818"/>
   <text x="70" y="52" font-size="16" font-weight="bold" fill="#5c3a08">合同面（系统的一部分）：同一面被多个消费者同时消费</text>
 
   <rect x="70" y="70" width="105" height="86" rx="6" fill="#fff" stroke="#b07818"/>

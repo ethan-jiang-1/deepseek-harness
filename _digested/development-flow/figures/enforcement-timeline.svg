@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <rect width="980" height="470" fill="#fafafa" rx="6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="470" viewBox="0 0 980 470" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">六类执法机制按触发时机重排</title>
+  <desc id="desc">沿编码、git commit 前、git commit 时、push 与 CI 的时间轴排布六类约束机制，直观暴露编辑期检查的空档。</desc>
+  <rect width="980" height="470" fill="#ffffff"/>
   <text x="490" y="32" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937">六类执法者，按「什么时候会响」重排</text>
   <text x="490" y="54" text-anchor="middle" font-size="11" fill="#6b7280">按「管什么」排会看不出形状；按时机排，编辑期那一格是空的</text>
 

@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">系统提示词更新：Session 增量准入与 Adapter 分路编码</title>
+  <desc id="desc">分两层对比系统提示词更新机制：Session 日志侧统一采用 SystemPrompt.systemUpdates() 与 systemSections 投影（仅 compaction/summary 等触发重建）；Adapter wire 侧按绑定路由分路编码为原生 in-history、pi-ai system-reminder 回退或 DeepSeek 合并顶层 system 字段。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="470" fill="#fafafa" rx="6"/>
+  <rect width="960" height="470" fill="#ffffff"/>
   <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">系统提示词更新：Session 侧统一增量准入，Adapter 侧按能力分路编码</text>
   <text x="480" y="48" text-anchor="middle" font-size="11" fill="#6b7280">SystemPrompt.systemUpdates() 与路由能力解耦；systemPromptUpdate = 'in-history' 只决定 wire 表示。</text>
 

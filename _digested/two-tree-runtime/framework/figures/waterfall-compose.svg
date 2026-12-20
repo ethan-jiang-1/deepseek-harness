@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">waterfall 源码组合与单次哨兵机制</title>
+  <desc id="desc">展示 EventsService.waterfall 如何将 prepend 与普通监听器依次包裹在 inner 外层，澄清框架不 await、不调 next() 即 veto、返回值沿链透传以及与 serial 的差异。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="480" fill="#fafafa" rx="6"/>
+  <rect width="960" height="480" fill="#ffffff"/>
   <text x="480" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">waterfall 源码在做什么：把监听器包在 inner next 外面</text>
   <text x="480" y="46" text-anchor="middle" font-size="11" fill="#6b7280">EventsService.waterfall · vendor/cordis/src/events.ts · 同步返回最外层的返回值，自己不 await。</text>
 

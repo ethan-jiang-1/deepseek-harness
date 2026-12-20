@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 880" width="1180" height="880" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="880" viewBox="0 0 1180 880" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">一次 dsh --profile 启动的六段流水线</title>
+  <desc id="desc">按阶段展示 launcher 与 prepare、profile 解析、叠层与准入、boot 挂树、激活审计以及就绪后交接六段启动流程，并对照作者在各段可插入与不可执行的边界。</desc>
   <rect width="1180" height="880" fill="#ffffff"/>
   <text x="40" y="40" font-size="21" font-weight="700" fill="#1f2328">一次 dsh --profile &lt;name&gt; 的六段流水线</text>
   <text x="40" y="64" font-size="13" fill="#57606a">左：DSH 自己的动作；右：作者在这一段能插入什么。插件代码在第 5 段才出现。</text>

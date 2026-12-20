@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">模型可见即已记录：从 session log 重建请求</title>
+  <desc id="desc">展示五类 surface 事件经 deriveMessages() 投影为模型历史消息、request/header 快照投影为请求配置与工具定义，说明模型请求各部分均可从 session log 重建。</desc>
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
   </defs>
-  <rect width="960" height="440" fill="#fafafa" rx="6"/>
+  <rect width="960" height="440" fill="#ffffff"/>
   <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">模型请求的每一部分都能从 session log 重建</text>
   <text x="480" y="48" text-anchor="middle" font-size="11" fill="#6b7280">消息与请求头走两条投影；request/context 只是路由容量记录。</text>
 

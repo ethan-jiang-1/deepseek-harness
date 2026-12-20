@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 542" width="1080" height="542" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="542" viewBox="0 0 1080 542" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">执行、持久与观测三个平面及其不一致边界</title>
+  <desc id="desc">区分执行面、持久面与观测面各自的事实归属、进程存活期与写入方，并警示三个不能跨面画等的结论。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="#595959"/>
@@ -8,7 +10,7 @@
       <path d="M0 0 L10 5 L0 10 Z" fill="#1677ff"/>
     </marker>
   </defs>
-<rect x="0" y="0" width="1080" height="542" fill="#ffffff"/>
+<rect width="1080" height="542" fill="#ffffff"/>
   <text x="40" y="34" font-size="16" font-weight="bold" fill="#333">三个平面：执行、持久、观测——它们之间没有自动一致性</text>
   <text x="40" y="54" font-size="12" font-weight="normal" fill="#8c8c8c">判断任何现象前先问：这条事实属于哪一面？它活过进程吗？谁能改它？</text>
   <rect x="40" y="84" width="300" height="32" rx="6" fill="#e6f4ff" stroke="#1677ff" stroke-width="1.5"/>
@@ -63,9 +65,9 @@
   <text x="754" y="419" font-size="11.5" font-weight="bold" fill="#333">UI 卡片</text>
   <text x="754" y="438" font-size="10" font-weight="normal" fill="#8c8c8c">另一棵树上的呈现</text>
   <line x1="344" y1="292" x2="382" y2="292" stroke="#595959" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <text x="363" y="282" font-size="9.5" font-weight="normal" fill="#8c8c8c" text-anchor="middle">产生</text>
+  <text x="363" y="282" font-size="10" font-weight="normal" fill="#8c8c8c" text-anchor="middle">产生</text>
   <line x1="694" y1="292" x2="732" y2="292" stroke="#595959" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <text x="713" y="282" font-size="9.5" font-weight="normal" fill="#8c8c8c" text-anchor="middle">折叠</text>
+  <text x="713" y="282" font-size="10" font-weight="normal" fill="#8c8c8c" text-anchor="middle">折叠</text>
   <rect x="40" y="468" width="1000" height="54" rx="6" fill="#fafafa" stroke="#d9d9d9" stroke-width="1.5"/>
   <text x="56" y="490" font-size="11.5" font-weight="bold" fill="#333">三个不许跨的等号</text>
   <text x="56" y="509" font-size="11.5" font-weight="normal" fill="#595959">执行面完成 ≠ 业务完成   ·   持久面有记录 ≠ 模型读过   ·   观测面绿 ≠ 行为对</text>
