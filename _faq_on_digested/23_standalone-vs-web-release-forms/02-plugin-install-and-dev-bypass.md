@@ -96,7 +96,7 @@ dsh --profile web --patch ./my-dev.overlay.yml --dump-config
   disabled: true
 ```
 
-> **注意一个连锁反应**：因为 `$DSH_HOME/cordis.patch.yml` 和 `--patch` 的优先级都**高于**单个 Profile 的 `profiles/<name>/cordis.patch.yml`，一旦你在上面这两层覆写了某个插件的 `config`，再去 Web/Desktop 的图形设置页修改同一个插件时，后端 `configEditor` 会立刻拒绝保存并报错：`Configuration for "<id>" is overridden by a home patch or command-line overlay`。这不是界面坏了，而是在保护你高优先级的覆写不被静默吞掉。
+> **注意一个连锁反应**：当 `$DSH_HOME/cordis.patch.yml`（第 3 层）覆写了某个由 Bundle 或 Profile Patch 声明的条目 `config`（且无命令行 `--patch` 覆写）时，后端 `ConfigEditor.target()` **不会**拒绝保存，而是**把保存重定向直接写入 `$DSH_HOME/cordis.patch.yml`**——这会影响**共享该 `$DSH_HOME` 的所有 Profile**（执行重置也会移除所有 Profile 共享的 Home 覆写）。只有在两种情形下 `configEditor` 才会拒绝保存并抛出 `Configuration for "<id>" is overridden by a home patch or command-line overlay`：一是该条目由 Home Patch 或命令行 `--patch` **插入（`insert`）**，二是它的 `config` 被命令行 `--patch` 覆写。
 
 ### 手法 3：把未发版的本地插件包直接装进 Profile（`link:` / `.tgz`）
 
@@ -125,7 +125,7 @@ dsh plugin --profile web add ./my-dsh-plugin-0.1.0.tgz
   ```
 - **在 DSH 主仓内改前端或桌面端**：
   - 只改前端 UI 插件时，跑 `pnpm run dev:web` 会在文件保存时持续增量重建前端客户端 bundle；
-  - 测桌面端集成时，跑 `pnpm run dev:desktop`（二次启动无需重编可跑 `pnpm run start:desktop`）——它会自动把运行目录和浏览器数据全部关进 `apps/desktop/.desktop-build/development/`，完全不碰你的 `~/.dsh`，而且列表里的官方按需插件会自动 `link:` 到本地工作区源码包。
+  - 测桌面端集成时，跑 `pnpm run dev:desktop`（二次启动无需重编可跑 `pnpm run start:desktop`）——**注意数据安全边界**：未显式传 `DSH_HOME` 时，它默认使用 **`~/.dsh`**（与正式安装版共享 `$DSH_HOME`；若 `~/.dsh` 不存在或为空且本地 `apps/desktop/.desktop-dev/home` 非空，甚至会把 `.desktop-dev/home` 迁入 `~/.dsh`；仅在两者均有数据或 `~/.dsh` 为符号链接时才退回本地目录）。只有 Electron 浏览器数据默认落在 `apps/desktop/.desktop-dev/electron-user-data`，一次性 npm 工程落在 `apps/desktop/.desktop-build/development/project`；需要与日常环境隔离并双开时，必须显式传 `DSH_HOME=/path/to/lab`。列表里的官方按需插件在开发态会自动 `link:` 到本地工作区源码包。
 
 ---
 

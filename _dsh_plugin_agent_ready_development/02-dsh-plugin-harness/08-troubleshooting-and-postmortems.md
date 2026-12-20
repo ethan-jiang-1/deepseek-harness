@@ -63,7 +63,7 @@
 > — DSH [`docs/postmortem/0003-web-agent-gui-feedback-loop.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/postmortem/0003-web-agent-gui-feedback-loop.md#lessons)
 
 - **植入你插件仓的三条铁律**：
-  1. **开发拓扑 B（全栈 Web 插件）时，在仓库 `AGENTS.md` 写死唯一合法的预览与验收入口**：构建双端产物后必须在真实 `dsh web`（优先复用 `$DSH_WEB_URL` 指向的既有宿主实例，自动化测试加 `--patch apps/web/tests/pin-browse-picker.overlay.yml` 固定目录选择器）上核验，严禁裸跑独立打包器盯着 HTTP `200` 报喜；
+  1. **开发拓扑 B（全栈 Web 插件）时，在仓库 `AGENTS.md` 写死唯一合法的预览与验收入口**：构建双端产物后必须在真实 `dsh web`（优先复用 `$DSH_WEB_URL` 指向的既有宿主实例；若自动化测试需要确定性的目录选择器，独立插件仓应自备小型 `--patch` 叠加文件，仅在对着本地 DSH 主仓源码开发时才直接复用 `--patch apps/web/tests/pin-browse-picker.overlay.yml`）上核验，严禁裸跑独立打包器盯着 HTTP `200` 报喜；
   2. **长驻测试进程必须走受管任务生命周期（`ctx.jobs` 或测试 `afterEach` 确定性回收）**，严禁用裸 shell `&` 把孤儿服务留在机器上；
   3. **负例测试必须证明“因目标机制而快速拒绝”**，切勿把“进程卡死超时被杀返回非零退出码”误当成“配置校验成功拦截”。
 

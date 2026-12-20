@@ -25,7 +25,7 @@
 | **`ctx.jobs`** | `@deepseek-ai/dsh-jobs` | 将长耗时命令或后台流注册为宿主受管后台任务（自动对接 `job_list` / `job_output` / `job_kill` 与会话销毁清理） |
 | **`ctx.approval`** + **`ctx.userQuestions`** | `@deepseek-ai/dsh-user-approval`、`@deepseek-ai/dsh-user-questions` | `ctx.approval` 在无回答器时默认安全拒绝（fail-closed）地请求高危动作单次放行；`ctx.userQuestions` 挂起等待人类结构化回答，支持宿主阻塞超时 `ask({ ..., timeoutMs })`（配套 `@Remote` `watchTimeout` / `holdTimeout`，超时抛 `ASK_TIMED_OUT`）、前台限时等待 `askTimed()`（超时转 `{ pending: true, callId }` 待后续 `answer()` 注入），并拒绝委派子代理调用（`DELEGATED_CALLER`） |
 | **`ctx.credentials`** | `@deepseek-ai/dsh-credentials` | 配置文件只存凭据引用，每次操作按需解析最新密钥值（密钥轮换无需重启，且图形设置页读取自动脱敏） |
-| **`ctx.sessionData`** | `@deepseek-ai/dsh-session-data`（定义库）、`@deepseek-ai/dsh-session-data-persisted`（提供方） | 创建、打开与分叉会话底层数据（`create` / `open` / `fork`）并持有全局 **State Map**（按会话数据视图增量折叠注册状态）；是 `SessionProjectionRegistry`、`SystemPrompt` 与 `AgentLoop` 激活的**必选依赖** |
+| **`ctx.sessionData`** | `@deepseek-ai/dsh-session-data`（定义库）、`@deepseek-ai/dsh-session-data-persisted`（提供方） | 创建、打开与分叉会话底层数据（`create` / `open` / `fork`）并持有全局 **State Map**（按会话数据视图增量折叠注册状态）；`SessionProjectionRegistry` 与 `AgentLoop` 直接 `inject` `sessionData`（`SystemPrompt` 通过 `sessionProjections` 间接依赖） |
 | **`ctx.sessions`** + **`ctx.sessionProjections`** | `@deepseek-ai/dsh-session-store`（类型定义在 `@deepseek-ai/dsh-session`）、`@deepseek-ai/dsh-session-projection` | `ctx.sessions` 访问仅追加会话事件流与 `@messageProjection` 注册；`ctx.sessionProjections` 提供异步 `await register(def)` 返回独立可读的 `ProjectionHandle<S>`，通过 `getProjections()` / `getProjectionsFromCache()` 读取一致快照，单会话异常单元会隔离停在最后接受前缀并在 `ProjectionSnapshot.meta` / `error` 中上报，视图变更通知仅在批量尾水位线（`event.seq === session.seq - 1`）发布 |
 | **`ctx.storageDomain`** | `@deepseek-ai/dsh-storage-domain` | 存储**跨会话或非会话级**的类型化持久业务数据（如插件自有索引或工作区级元数据），避免污染单次会话 JSONL 日志 |
 | **`ctx.agents`** + **`ctx.subagents`** | `@deepseek-ai/dsh-agent`、`@deepseek-ai/dsh-subagent` | `ctx.agents` 管理顶层会话 Agent 句柄与消息入队；`ctx.subagents` 统一调度进程内 `fork`/`spawn` 或进程外子代理后端 |
@@ -49,7 +49,7 @@
 
 这是外部全栈插件作者踩坑率排名第一的盲区——**宿主通用卡片投影与内置 Web 客户端采用两套不同的职责链路**：
 
-- **轨道 A（CLI / 通用适配器）：纯函数 `presentCall` 与 `presentResult`**。在 `defineTool` 上可选声明 `presentCall(args)` 与 `presentResult(args, result)`，返回带 `card` 判别标签的纯渲染意图（`'generic'` | `'terminal'` | `'diff'` | `'read'` | `'search'` | `'web'`）。**铁律：这两者会在实时流与历史日志回放时反复调用，必须是 100% 零 I/O、零时钟、零外部会话读取的纯函数！**
+- **轨道 A（CLI / 通用适配器）：纯函数 `presentCall` 与 `presentResult`**。在 `defineTool` 上可选声明 `presentCall(args)` 与 `presentResult(args, result)`，返回带 `card` 判别标签的纯渲染意图：`presentCall` 支持 `'generic' | 'terminal' | 'diff'`，`presentResult` 在此基础上额外支持 `'read' | 'search' | 'web'`。**铁律：这两者会在实时流与历史日志回放时反复调用，必须是 100% 零 I/O、零时钟、零外部会话读取的纯函数！**
 - **轨道 B（内置 Web Client）：`output.presentationMeta` + 前端 `tool.call.toolview` 槽位**。看清一手文档的明确声明：
 
 > The built-in Web Client does not consume `presentCall` or `presentResult`. Session `page` and `follow` transport raw `tool/call` and `tool/result` events, including persisted `result.meta`. A Client plugin registers its wire tool name in the `tool.call.toolview` keyed slot and derives component props from the `ToolCallBlock` arguments, content, error, metadata, existing PTC dispatch `parentCallId`, and Session path facts.

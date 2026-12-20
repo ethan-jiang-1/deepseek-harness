@@ -279,9 +279,9 @@ describe('greet-tool real Loader composition', () => {
 # 1. 编译产物并打出真实 tarball（检验 files 清单与构建导出完整性）
 pnpm run build && pnpm pack
 
-# 2. 在临时隔离的 DSH_HOME 中基于内置 headless 模板初始化干净测试 profile
+# 2. 在临时隔离的 DSH_HOME 中基于内置 headless 模板初始化干净测试 profile（加 --dump-config 仅初始化并退出，否则 headless 会因缺少任务参数立即报错）
 export DSH_HOME="$(mktemp -d)"
-dsh --profile smoke-greet --from-default-profile headless
+dsh --profile smoke-greet --from-default-profile headless --dump-config > /dev/null
 
 # 3. 安装本地 tarball 并通过 --dump-config 验证 bundle 层与 greet-tool 行确已合入
 dsh plugin --profile smoke-greet add ./dsh-greet-bundle-0.1.0.tgz

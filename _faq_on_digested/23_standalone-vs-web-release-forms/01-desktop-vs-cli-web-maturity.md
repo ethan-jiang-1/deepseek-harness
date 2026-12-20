@@ -34,15 +34,21 @@ Desktop 的打包脚本（[`apps/desktop/scripts/package-target.ts`](https://git
 
 | 平台与架构 | Desktop 官方支持 | 工程细节与使用建议 |
 |---|---|---|
-| **macOS Apple Silicon（`mac-arm64`）** | ✅ 主力同步跟版 | 官方下载页标注需 macOS 13+；完成 Apple 签名、公证与 Hardened Runtime（含麦克风系统权限声明）；自动更新走 `zip` + `nightly-mac.yml`，首次安装走固定地址 `dsh-latest-macos-arm64.dmg` |
+| **macOS Apple Silicon（`mac-arm64`）** | ✅ 主力同步跟版 | 官方下载页标注需 macOS 13+；完成 Apple 签名、公证与 Hardened Runtime（含麦克风系统权限声明）；自动更新走 `zip` + 所选通道 feed（`stable-mac.yml` / `develop-mac.yml` / `nightly-mac.yml`），首次安装走固定地址 `dsh-latest-macos-arm64.dmg`（要求内嵌 `stable` 通道构建） |
 | **macOS Intel（`mac-x64`）** | ✅ 支持，但发版偶有滞后 | 同样提供固定下载包 `dsh-latest-macos-x64.dmg` 与签名公证（附带 Rosetta 所需可执行内存权限），但构建推进可能慢于主力（例如 `2026-10-25` 实测快照中，`mac-arm64` 与 `win-x64` 更新源已同步至 `0.2.1-rc.3`，而 `mac-x64` 仍停在 `0.2.1-rc.1`） |
 | **Windows x64（`win-x64`）** | ✅ 主力同步跟版 | 采用硬件令牌（EV）对全部可执行文件与 `.dll`/`.pyd` 逐一签名校验；NSIS 安装器限制当前用户目录安装，卸载器会清理 `%APPDATA%` 下的 Electron 数据与更新缓存，但**绝不触碰 `~/.dsh`（或 `DSH_HOME`）里的用户数据** |
 | **Windows on ARM（`win32-arm64`）** | ❌ 无原生包 | 解包开发态虽能启动窗口，但内置的 Python 依赖载荷固定为 `x64`，调用 `load_workspace_dependencies` 时可能因架构校验（对比载荷架构与宿主 `process.arch`）被拒绝 |
 | **Linux x64（`linux-x64`）** | ⚠️ 仅 `test`/`nightly` 测试包（生产未启用） | [`apps/desktop/package.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/package.json) 提供官方打包脚本 `package:linux:x64`（根命令 `package:desktop:linux:x64`），并配有 GitHub Actions 打包流 [`.github/workflows/linux-package.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/linux-package.yml)，在 `dsh-linux-package` 自托管节点上构建官方 `AppImage` 并生成 `nightly-linux.yml` 测试更新源；但按 [`apps/desktop/packaging/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/packaging/README.md)，Linux 留存与发布目前仅支持 `test` 预设与 `nightly` 通道，生产 COS 通道及其他 Linux 通道尚未启用（无 ARM64 桌面包）。**Linux 生产用户仍应直接使用 `@deepseek-ai/dsh` + `dsh web`**，核心 Agent 与插件能力完全一致 |
 
-### 关于更新通道的一个常见误会
+### 三通道更新模型（`stable` / `develop` / `nightly`）
 
-有人探测 `https://download.deepseek.com/dsh-desk/feeds/mac-arm64/latest-mac.yml` 看到返回 404，会怀疑是不是更新服务配坏了。其实 [`apps/desktop/publishing/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/publishing/README.md#publish-feeds) 把规则写得很清楚：**每次发版都会发布 `nightly.yml` / `nightly-mac.yml`（当前打包版客户端默认轮询的也是这个固定通道），而 `latest.yml` / `latest-mac.yml` 只有在发布正式稳定版（非预发布版）时才会一并生成**。在 `0.x-rc` 预览阶段，没有 `latest-mac.yml` 是符合预期的。
+Desktop 的自动更新由三个显式通道组成（见 [`apps/desktop/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.md#local-desktop-settings) 与 [`apps/desktop/publishing/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/publishing/README.md#publish-feeds)）：
+
+- **`stable`**（`stable.yml` / `stable-mac.yml`）：**默认通道**。若本地 `desktop/settings.json` 未保存通道，且安装包未标记 `dshDesktopUpdateChannel: develop`，客户端即使用 `stable`；旧版或未解锁的 `nightly` 选择也会回落到 `stable`。固定地址 `dsh-latest-*` 安装包仅允许使用内嵌 `stable` 通道的构建。
+- **`develop`**（`develop.yml` / `develop-mac.yml`）：公开可选通道；若安装包标记 `dshDesktopUpdateChannel: develop` 且未保存通道偏好，则默认选择 `develop`。
+- **`nightly`**（`nightly.yml` / `nightly-mac.yml` / `nightly-linux.yml`）：**默认锁定**，需在 **Settings → General** 中连续点击 **Current version** 5 次并在风险提示中确认，才会向壳级 `desktop/settings.json` 写入 `"version": "1"` 与 `updates.channelUnlocked: true`。
+
+每个安装包发布时**只生成其所选通道对应的 YAML**，三个通道均独立于版本后缀——`stable` 同样可以投递 prerelease/RC 版本，并不存在 `stable` 之外额外生成其他通配 feed 的机制。
 
 ---
 
@@ -52,7 +58,7 @@ Desktop 的打包脚本（[`apps/desktop/scripts/package-target.ts`](https://git
 
 1. **可执行层、插件依赖与界面设置：完全独立**
    - Desktop 跑自己的 `app.asar/dsh` 和内置 pnpm，独占 `$DSH_HOME/profiles/desktop` 及它的写锁；全局 `dsh web` 跑 nvm 里的包，读写 `$DSH_HOME/profiles/web`。两边升级互不跟随，在一边装坏了插件也绝不会连累另一边。
-   - **应用设置也是按 Profile 分开的**：虽然 [`apps/desktop/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.md#known-limitations) 的已知限制里有一句旧表述把 `settings` 列在共享项里，但按当前源码实现，前端设置面板（`configEditor`）实际读写的是各自 Profile 下的 `profiles/<name>/cordis.patch.yml`（`$DSH_HOME` 根下只剩早期版本迁移后留下的 `.imported` 标记）。因此改 Desktop 的设置不会改动 `dsh web` 的设置。
+   - **应用设置默认按 Profile 分开（存在第 3 层 Home 覆写时例外）**：虽然 [`apps/desktop/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.md#known-limitations) 的已知限制里有一句旧表述把 `settings` 列在共享项里，但按当前源码实现，前端设置面板（`configEditor`）默认读写各自 Profile 下的 `profiles/<name>/cordis.patch.yml`（`$DSH_HOME` 根下只剩早期版本迁移后留下的 `.imported` 标记），因此正常情况下改 Desktop 的设置不会改动 `dsh web` 的设置。**例外**：当 `$DSH_HOME/cordis.patch.yml` 已覆写某个由 Bundle 或 Profile 声明的条目 `config`（且无命令行 `--patch` 覆写）时，`ConfigEditor.target()` 会把保存**重定向写入 `$DSH_HOME/cordis.patch.yml`**，此时修改或重置会对共享该 `$DSH_HOME` 的所有 Profile 生效。
    - **唯一需要注意的命令行开关**：Desktop 菜单里的 `Manage dsh Command…` 会在 macOS 创建 `/usr/local/bin/dsh`（或在 Windows 写入用户 `PATH`），把终端里的 `dsh` 指向桌面端内置运行时。如果你不想让它盖过 nvm 里的 `dsh`，别点安装，或者点 `Remove` 即可无损恢复原状。
 2. **用户数据层（`$DSH_HOME`）：默认共享**
    - 只要没改环境变量 `DSH_HOME`，两边默认都指向 `~/.dsh`，共同读写里面的会话历史（`sessions/`）、API 密钥与登录凭据（`.credentials.yaml`）、工作区注册表（`storages/workspace.json`）以及二进制附件（`attachments/`）。

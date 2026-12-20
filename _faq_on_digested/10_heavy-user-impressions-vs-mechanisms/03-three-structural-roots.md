@@ -26,7 +26,7 @@
 
 翻开 `goal` 子系统自己的架构决策记录（[`2026-07-31-goal-owned-durable-events.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-07-31-goal-owned-durable-events.md)），里面有一句定调的话：**“会话日志始终是唯一的持久权威（The session log remains the only durable authority）。”**
 
-全系统统一采用单后端只追加 JSONL 会话持久化（`session-persistence-jsonl`），由它一对多地支撑起 **8 个核心消费方**（见 [`docs/capability-seams.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md) 与 [FAQ 08](../08_plugin-seam-maturity/answer.md)）：
+出厂默认以只追加 JSONL 会话持久化（`session-persistence-jsonl`）为主（并另提供可选的官方 SQLite v3 后端 `session-persistence-sqlite`），由它一对多地支撑起 **8 个核心消费方**（见 [`docs/capability-seams.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/capability-seams.md) 与 [FAQ 08](../08_plugin-seam-maturity/answer.md)）：
 
 1. **模型上下文完全由日志纯函数派生**：每次发往大模型的消息列表只从 `session.deriveMessages()` 生成，当轮生效的模型路由、思考档位、系统提示词与工具 Schema 随 `request/header` 一并记入日志（配合组装快照与 TypeScript / Python 双 SDK 投影测试锁死一致性）。
 2. **所有上层控制流都是日志的下游**：`goal/change`、`plan/mode`、`tool-workflow/run-start`、`deliverables/presented`、`image/offload` 全都是 `SessionEventMap` 里的标准事件成员。
@@ -41,7 +41,7 @@
 如果只看表面工具名，很容易以为 DSH 只是一个单线程调 bash 和改文件的编码助手；但只要看一眼官方在哪些包上砸了最多的研发资源，就会发现 **DSH 骨子里的默认姿态是一个“任务拆解与委派调度器”**：
 
 - **`ctx.subagents` 拥有全仓最多的 6 个实现方**：涵盖同进程独立派生（`spawn`）、同进程继承上下文派生（`fork`）、外部 CLI 智能体桥接（ACP / Claude Code / Codex）以及 SDK 宿主驱动（详见 [`packages/subagent/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/subagent/README.md)）。
-- **四套互补的异步与并发工具链齐备**：单步内有并发工具池，跨子代理批处理有运行在独立 Worker 线程里的 `workflow` 编排组（`workflow` + `workflow-ptc` + `tool-workflow`），长耗时命令有后台 `jobs`，多角色协同还有已转正并默认挂入 `base` 的 `agent-team`（复用标准子智能体 + 共享任务板；具体选型边界见 [FAQ 27](../27_runtime-orchestration-choice/answer.md)）。
+- **四套互补的异步与并发工具链齐备**：单步内有并发工具池，跨子代理批处理有运行在受会话文件沙箱约束的独立 PTC Node 子进程里的 `workflow` 编排组（`workflow` + `workflow-ptc` + `tool-workflow`），长耗时命令有后台 `jobs`，多角色协同还有已转正并默认挂入 `base` 的 `agent-team`（复用标准子智能体 + 共享任务板；具体选型边界见 [FAQ 27](../27_runtime-orchestration-choice/answer.md)）。
 
 把这根支柱和 `goal` 拼在一起，正好构成了一把**“时间 × 空间”双轴剪刀**：
 - **时间轴切分（归 `goal`）**：把原本要连续硬撑三小时的长链路，切成最多 256 轮独立结算、每轮重验现场的短接力；

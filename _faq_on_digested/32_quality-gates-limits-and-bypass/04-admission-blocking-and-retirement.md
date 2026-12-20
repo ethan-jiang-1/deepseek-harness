@@ -67,7 +67,7 @@ DSH [`scripts/verify-no-unknown-casts.ts`](https://github.com/deepseek-ai/deepse
     return createHash('sha256').update(JSON.stringify(tokens)).digest('hex')
   }
   ```
-- 按 `file -> { [fingerprint]: count }` 核销：格式化代码、挪行号**零误报**；但只要出现一个未登记指纹，立刻报错指明精确行号；老债还清后还强迫运行 `--prune` 缩减基线，**真正做到只减不增**。
+- 按 `file -> { [fingerprint]: count }` 核销：格式化代码、挪行号**零误报**；但只要出现一个未登记指纹，立刻报错指明精确行号。老债还清后，普通检查会**容忍**过期豁免并以退出码 `0` 结束、同时打印 `--prune` 提示（避免无关 PR 因共享基线文件产生冲突）；显式运行 `--prune` 才会单调缩减基线，且不提供 `--add` 逃生入口，**真正做到只减不增**。
 
 而入口侧的 [`scripts/lint-rule-fingerprint.spec.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/lint-rule-fingerprint.spec.ts#L18-L98) 则把 `.oxlintrc.json` 的 11 个 override 与每个 profile（`source`/`example`/`test`）按键名排序、把严重度统一成 `0/1/2`、过滤掉 `off` 规则后序列化算 SHA-256 并和常量比对——彻底堵死“顺手改一下配置里某个规则成 warn”的后台偷梁换柱。
 

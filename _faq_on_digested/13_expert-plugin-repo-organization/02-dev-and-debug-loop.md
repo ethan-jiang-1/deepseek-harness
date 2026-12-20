@@ -33,7 +33,7 @@
 
 ### 热重载与重构建的两条真实边界
 
-- **Host 侧插件与配置重组**：长驻运行的自定义 Web Profile 支持动态配置与链接包重载——当你修改 Profile 的 `cordis.patch.yml` 或本地 `link:` 包中已加载的模块时，下一次重组会自动卸载旧 Fiber（由 `ctx.effect` 清理注册项与定时器）并挂载新代码；而 `headless`、`sdk` 等单次执行入口启动即定型，改代码后直接重跑命令即可。
+- **Host 侧插件与配置重组**：长驻运行的自定义 Web Profile 支持动态配置与链接包重载——当你修改 Profile 的 `cordis.patch.yml` 或本地 `link:` 包中已加载的模块时，下一次重组会自动卸载旧 Fiber（由 `ctx.effect` 清理注册项与定时器）并挂载新代码；`headless`、`sdk` 等 Profile 显式禁用了 HMR（`disabled: true`），启动即定型，改代码后直接重跑命令即可；而 **`sdk-preset`** 在 `profileContext` 存在时会重新启用 HMR（`disabled: !!js "!ctx.get('profileContext')"`，见 [`packages/bundle/sdk-preset/cordis.patch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/sdk-preset/cordis.patch.yml)）。
 - **Web 客户端（`dsh.client`）必须先产出构建文件**：哪怕 Host 端是源码启动，[`@deepseek-ai/dsh-client-modules`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/modules/README.md) 向浏览器分发的始终是构建后的 `lib/client.js`（缺失时会在激活期直接报错并列出缺失路径）。开发前端卡片或面板时，请在插件仓开一个终端跑打包监听（如 `tsdown --watch`）——每当 `lib/client.js` 重新生成并刷新时间戳，已打开的 Web 页面就会通过 HMR 连接自动热替换对应插件模块（只要宿主本身的 release 版本与 commit 未变）。
 
 ### 怎么把插件“拔干净”？（附 `disabled: true` 的实测排障提醒）

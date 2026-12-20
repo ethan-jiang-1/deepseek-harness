@@ -9,7 +9,7 @@
 | 输入 | 所有者 | 生效方式 |
 |---|---|---|
 | bundle patch | 插件作者 / 部署方 | 按 profile 清单顺序提供插件行与产品默认配置 |
-| profile patch | 当前 profile 的用户 | 覆盖该 profile 的组合；Settings 的保存目标 |
+| profile patch | 当前 profile 的用户 | 覆盖该 profile 的组合；Settings 的默认保存目标 |
 | home patch | 用户 / 机器 | 位于 profile 之后，跨 profile 覆盖 |
 | `--patch` | 本次调用方 | 位于最后，提供本次启动的覆盖 |
 | 插件 `Config` 默认值 | 插件作者 | 对组合后的输入解析时补值；不参与 patch 层叠 |
@@ -55,8 +55,8 @@ Settings 从活跃 Loader entry 的原生 Config 投影 volatile 表单，以 en
 
 1. 在串行编辑与 profile 文件锁内重读当前配置；带 `expectedRevision` 的请求拒绝覆盖已经变化的版本。
 2. 将路径编辑合入原始配置，保留普通字段、未编辑的密钥与表达式；校验可写字段和完整候选。
-3. 重新计算所有层，若 home 或命令行覆盖会使这次编辑失效，则在写盘前拒绝。
-4. 原子替换 profile patch 文件，再调和 Loader。调和失败时，编辑器尝试恢复旧文件并重新调和；该恢复范围不覆盖任意外部副作用。
+3. 重新计算所有层，确定写入目标：若 `$DSH_HOME/cordis.patch.yml`（home patch）覆写了由 bundle 或 profile patch 声明的条目 `config`（且无命令行 `--patch` 覆写），`ConfigEditor.target()` 会把保存**重定向写入 home patch**（影响共享该 `$DSH_HOME` 的所有 profile；reset 也会移除全部 profile 共享的 home 覆写）。仅当条目由 home patch 或命令行 `--patch` 插入，或其 `config` 被命令行 `--patch` 覆写时，编辑器才会在写盘前拒绝。
+4. 原子替换目标 patch 文件（profile patch 或上述 home patch），再调和 Loader。调和失败时，编辑器尝试恢复旧文件并重新调和；该恢复范围不覆盖任意外部副作用。
 
 **改一个字段仍可能保存完整 entry 的 `config` 对象。** 这是整份替换语义的结果：保留的普通字段和其他已写入值也成为 profile 覆盖，未来 bundle 对这些字段的默认配置更新不会自动穿透。
 

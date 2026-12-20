@@ -307,7 +307,7 @@ export function apply(ctx: Context, config: SyncedConfig<Config>): void {
 
 如果你的全栈插件想在“设置 → 插件”详情页上增强展示（例如显示远端连接状态徽标、版本更新提示或自定义操作区），可以在客户端注册 `plugins.detail.actions`（页头操作控件）、`plugins.detail.badge`（标题旁标签）或 `plugins.detail.section`（正文下方扩展区块），根据传入的 `subject`（`{ kind: 'bundle', pkg }`、`{ kind: 'row', pkg, row }` 或 `{ kind: 'item', id }`）精确匹配目标插件，无关对象直接返回 `null`。
 
-与此同时，DSH 已将内置与第三方 Bundle 的详情页特性预览统一收口到 **`package.json` / `locale/*.json` 的 `meta.detail` 字段**（指向随 `files: ["docs"]` 一起打包的 `docs/DETAIL.md` / `docs/DETAIL.zh.md`，以及同目录的 `640×300` `preview.svg` / `preview.zh.svg`）：
+与此同时，DSH 已将内置与第三方 Bundle 的详情页特性预览统一收口到 **`locale/*.json` 的 `meta.detail` 字段（无 `package.json` 回退字段）**（指向随 `files: ["docs"]` 一起打包的 `docs/DETAIL.md` / `docs/DETAIL.zh.md`，以及同目录的 `640×300` `preview.svg` / `preview.zh.svg`）：
 
 > A feature preview is an optional illustration in a bundle's detail document, the document that its page in **Plugins** shows below the description. Follow this guide when drawing one for an official bundle. The detail document itself is declared through `meta.detail`.
 >

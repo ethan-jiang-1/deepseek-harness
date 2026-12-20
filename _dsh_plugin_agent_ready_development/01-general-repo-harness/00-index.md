@@ -41,7 +41,7 @@ DeepSeek Harness（DSH）提供了另一种经过大规模自举检验的范式�
 | [`08-repository-taxonomy.md`](./08-repository-taxonomy.md) | **仓库分类学与防腐化代码契约**：六类通用顶层分区、五种内容维护形态，以及 16 类精确角色后缀、边界显式 `resolve` 与上下文成本记账 |
 | [`09-platform-and-multi-repo-legibility.md`](./09-platform-and-multi-repo-legibility.md) | **跨仓库与可扩展平台生态可读性**：平台/SDK 底座仓如何通过同构原语、零密钥教程阶梯与契约/治理分离赋能下游独立仓库 |
 | [`10-agent-ready-repo-blueprint.md`](./10-agent-ready-repo-blueprint.md) | **新建仓库总蓝图与四件套模板**：人类不可下放的四个方向控制面、Tier 1–3 规模裁剪阶梯，以及 `AGENTS.md` / ADR / `SKILL.md` / `verify.mjs` 起步骨架 |
-| [`11-spec-drift-and-decision-metabolism.md`](./11-spec-drift-and-decision-metabolism.md) | **长周期防规格漂移与决策新陈代谢**：四种仓库老化病理、清理推理残渣（CoT Leakage）、强制取代检查与 DSH 归档 453 组决策记录的工业实证 |
+| [`11-spec-drift-and-decision-metabolism.md`](./11-spec-drift-and-decision-metabolism.md) | **长周期防规格漂移与决策新陈代谢**：四种仓库老化病理、清理推理残渣（CoT Leakage）、强制取代检查与 DSH 归档 452 组决策记录的工业实证 |
 | [`12-brownfield-repo-migration.md`](./12-brownfield-repo-migration.md) | **存量业务老仓库不停工改造实战**：10 项 Agent 友好度自检打分表、Day-1/Week-1/Month-1 三阶段演进，以及零 `--add` 后门的精确指纹单调棘轮脚本 |
 
 ## 核心术语对照

@@ -384,11 +384,13 @@ jobs:
           pnpm run build
           pnpm run verify
           TARBALL="$(pnpm pack | tail -n 1)"
+          PKG_NAME="$(node -p "require('./package.json').name")"
           export DSH_HOME="$(mktemp -d)"
-          npx dsh --profile ci-smoke --from-default-profile headless
-          npx dsh plugin --profile ci-smoke add "./${TARBALL}"
-          npx dsh --profile ci-smoke --dump-config | grep -F '"name"'
-          npx dsh plugin --profile ci-smoke remove "$(node -p "require('./package.json').name")"
+          # 需在 devDependencies 声明 @deepseek-ai/dsh；加 --dump-config 防止 headless 因缺少任务参数立即启动报错
+          pnpm exec dsh --profile ci-smoke --from-default-profile headless --dump-config > /dev/null
+          pnpm exec dsh plugin --profile ci-smoke add "./${TARBALL}"
+          pnpm exec dsh --profile ci-smoke --dump-config | grep -F "name: ${PKG_NAME}"
+          pnpm exec dsh plugin --profile ci-smoke remove "${PKG_NAME}"
           rm -rf "${DSH_HOME}"
 ```
 

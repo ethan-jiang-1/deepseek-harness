@@ -19,7 +19,7 @@
 
   <rect x="44" y="176" width="536" height="62" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
   <text x="64" y="200" font-size="12" font-weight="700" fill="#92400e">第 3 层：Home 全局层 $DSH_HOME/cordis.patch.yml</text>
-  <text x="64" y="222" font-size="10.5" fill="#78350f">跨该 Home 下全部 Profile 生效；注意它会压过第 2 层设置页保存并拦截 UI 改写</text>
+  <text x="64" y="222" font-size="10.5" fill="#78350f">跨全部 Profile 生效；覆写已声明条目时，设置页保存会重定向写入此文件</text>
 
   <rect x="44" y="250" width="536" height="62" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
   <text x="64" y="274" font-size="12" font-weight="700" fill="#1e3a8a">第 2 层：Profile 用户层 profiles/&lt;name&gt;/cordis.patch.yml</text>
@@ -49,13 +49,13 @@
   <rect x="636" y="304" width="344" height="82" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
   <text x="656" y="328" font-size="12" font-weight="700" fill="#0f172a">C · 主仓源码级热开发</text>
   <text x="656" y="350" font-size="10.5" fill="#334155">pnpm run dev:web：持续增量重建前端客户端 bundle</text>
-  <text x="656" y="370" font-size="10" fill="#475569">pnpm run dev:desktop：自动关进 .desktop-build/ 沙盒</text>
+  <text x="656" y="370" font-size="10" fill="#475569">dev:desktop：默认共用 ~/.dsh，需传 DSH_HOME 隔离</text>
 
   <!-- Pitfalls box -->
   <rect x="44" y="404" width="936" height="84" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
   <text x="64" y="428" font-size="12" font-weight="700" fill="#0f172a">最易踩空的三个调试边界</text>
   <text x="64" y="450" font-size="10.5" fill="#334155">1. 正式签名的 Desktop 安装包会忽略 DSH_DESKTOP_PNPM_ENTRY / _DSH_DIR / _PRIMARY_RUNTIME_DIR 等开发期底层路径覆盖变量。</text>
-  <text x="64" y="470" font-size="10.5" fill="#334155">2. 第 3/4 层覆写某插件 config 后，设置界面会报 overridden by a home patch or command-line overlay 拒绝保存，防止高优先级规则被静默吞掉。</text>
+  <text x="64" y="470" font-size="10.5" fill="#334155">2. 第 3 层覆写已声明条目时，ConfigEditor 会改写 Home patch（影响所有 Profile）；仅该层 insert 或 CLI --patch 覆写才会拒绝保存。</text>
 
   <!-- Bottom summary -->
   <rect x="44" y="500" width="936" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>

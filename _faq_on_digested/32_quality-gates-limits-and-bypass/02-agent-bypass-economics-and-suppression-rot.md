@@ -90,8 +90,8 @@ async function loadProfile(path: string): Promise<Profile> {
 // 好的抑制（带明确架构原因，可审查）：packages/api/gateway/src/access.ts:126
 // oxlint-disable-next-line typescript/no-unnecessary-condition -- domain packages merge resource kinds into TypertResourceMap.
 
-// 裸奔的抑制（零理由、为什么能合法？没人拦）：packages/api/gateway/src/client/stream-client.ts:355
-// oxlint-disable-next-line typescript/prefer-promise-reject-errors
+// 裸奔的抑制（无内联 `-- <理由>` 说明，前一行也无原因注释，门禁零审计拦截）：packages/test-support/tool-testkit/src/index.ts:39
+// oxlint-disable-next-line typescript/unbound-method
 ```
 
 DSH 这种“入口焊死（删一条规则就红、多一条 `as unknown` 就红）、出口放开”的设计，初衷是**“能机械判的进红灯，判不了理由真假的留给人看”**。问题不在“允许抑制”，而在于**没有把这 1,859 处缺口登记成任何自动化账目**——当人类 Reviewer 忙起来、或者 Agent 连续提交几十个文件时，没有人能肉眼察觉 diff 里顺手多出了三条 `oxlint-disable` 或两段 `v8 ignore start`。

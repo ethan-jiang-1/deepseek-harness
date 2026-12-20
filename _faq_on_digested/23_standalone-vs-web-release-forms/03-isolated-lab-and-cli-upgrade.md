@@ -70,8 +70,8 @@
   mkdir -p "$lab_home/electron" && chmod 700 "$lab_home"
   exec env DSH_HOME="$lab_home" "$bin" --user-data-dir="$lab_home/electron"
   ```
-- **做法 C：正在改 DSH 源码时直接用 `pnpm run dev:desktop`**
-  如 [`02` 篇](./02-plugin-install-and-dev-bypass.md) 所述，仓库自带的开发启动器天生把 Home 和浏览器数据锁在 `apps/desktop/.desktop-build/development/` 里，零配置即与 `~/.dsh` 物理隔离。
+- **做法 C：正在改 DSH 源码时使用 `pnpm run dev:desktop`（务必显式传 `DSH_HOME`）**
+  未显式指定 `DSH_HOME` 时，`pnpm run dev:desktop` **默认直接共用 `~/.dsh`**（若 `~/.dsh` 为空且 `apps/desktop/.desktop-dev/home` 非空，还会将其迁入 `~/.dsh`）；仅 Electron 浏览器数据放在 `apps/desktop/.desktop-dev/electron-user-data`，一次性 npm 工程放在 `apps/desktop/.desktop-build/development/project`。因此在日常机器上做源码实验时，必须显式运行 `DSH_HOME="$HOME/.dsh-lab" pnpm run dev:desktop` 才能与 `~/.dsh` 隔离（详见 [`apps/desktop/scripts/development-state.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/scripts/development-state.ts) 与 [`02` 篇](./02-plugin-install-and-dev-bypass.md)）。
 
 > **进阶思路（防手滑双击误入生产）**：如果你日常干活全靠终端敲 `dsh web`、装 Desktop **纯粹只为做实验**，但又老是习惯性去点 Dock 图标，可以把两边反过来——先停掉所有 `dsh` 进程，把原生产目录 `mv ~/.dsh ~/.dsh-prod`，然后在 `.zshrc` 里定义 `dsh-prod() { DSH_HOME="$HOME/.dsh-prod" dsh "$@"; }`。这样随便双击 Desktop 图标落进的默认 `~/.dsh` 天然就是实验沙盒，再也不怕点错图标把测试会话写进生产库。
 
@@ -118,7 +118,7 @@ npm install -g @deepseek-ai/dsh@latest
 
 ### 2. 升级前后的四个必知细节
 
-1. **自己把关 Node 版本（`^24.22.3 || >=26.13.1`）**：DSH 现行基线要求 Node `^24.22.3 || >=26.13.1`。由于早期发布到 npm 的包元数据里未附带 `engines.node` 字段（`2026-09-30` 实测快照），如果目标包仍缺该字段，`npm install -g` 可能不会自动替你拦截过老的 Node，升级前先敲 `node -v` 核对一眼。
+1. **自己把关 Node 版本（`^24.22.3 || >=26.13.1`）**：DSH 现行基线要求 Node `^24.22.3 || >=26.13.1`（当前源码 `apps/cli/package.json` 已显式声明 `"engines": { "node": "^24.22.3 || >=26.13.1" }`）。由于早期发布到 npm 的包元数据里未附带 `engines.node` 字段（`2026-09-30` 实测快照），升级旧通道或历史版本前仍建议先敲 `node -v` 核对一眼。
 2. **先停在跑进程，防 `~/.npm` 历史权限报错**：全局覆盖安装会直接替换 `node_modules/@deepseek-ai/dsh/` 下的文件，建议先关掉正在运行的 `dsh web`；若遇到历史遗留的 `~/.npm` 缓存目录含 root 属主文件报 `EPERM`，执行 `sudo chown -R "$(id -u):$(id -g)" "$HOME/.npm"`（或临时加 `--cache "$TMPDIR/npm-cache"`）即可绕过。
 3. **秒级无损回滚**：因为会话、凭据、工作区和各 Profile 插件全都住在 `~/.dsh/` 下，全局 CLI 包本身完全无状态。万一新版本在你的环境里水土不服，直接指定升级前记下的旧版本号重装即可原样回退：
    ```sh

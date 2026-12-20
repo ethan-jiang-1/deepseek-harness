@@ -52,7 +52,7 @@ DSH_HOME="$TMP_HOME" pnpm dsh --profile kanban-smoke --dump-config | grep -E "fa
 1. **装进了 `profiles/web`，看的却是 Desktop 窗口**：终端执行 `dsh plugin --profile web add` 提示安装成功，用户切回桌面客户端却找不到新 Preset——因为两边根本不是同一个 Profile。
 2. **禁用再重新启用 Bundle 后，配置覆盖反过来了**：在管理界面禁用再重新启用某个 Bundle 时，它会被追加到 `dsh.profile.bundles` 数组末尾，原本排在它后面的另一个 Bundle 对它的覆盖关系随之反转。
 3. **写死 `webserver` / `web-startup` 字面量配置，吞掉了命令行参数**：如 [`02-profiles-and-ownership.md`](./02-profiles-and-ownership.md) 剖析，整块替换掉内置行的 `!!js` 动态表达式后，外层脚本传的 `--port` 和 `--no-open` 不报错但完全不起作用。
-4. **全局 `$DSH_HOME/cordis.patch.yml` 锁死了设置页修改**：发行脚本往全局 Patch 写了默认值，用户在单 Profile 的 Settings 页面每次点保存看似成功（写进了第 2 层 Profile Patch），实际运行值永远被第 3 层全局 Patch 压住。
+4. **全局 `$DSH_HOME/cordis.patch.yml` 让单 Profile 设置变成跨 Profile 修改**：发行脚本往全局 Home Patch 写了某个已声明条目的 `config` 默认值后，`ConfigEditor.target()` 会把单 Profile Settings 页面的保存**重定向写入 `$DSH_HOME/cordis.patch.yml`**（无 CLI `--patch` 覆写时）——用户以为只改了当前 Profile，实际却改写（或 reset）了共享该 `$DSH_HOME` 的所有 Profile；若该条目由 Home Patch/CLI `--patch` 插入或被 CLI `--patch` 覆写，则会直接报错 `Configuration for "<id>" is overridden by a home patch or command-line overlay` 拒绝保存。
 5. **前端扩展包只挂在 Preset 子树下，Web 界面一片空白**：`dsh.client` 模块扫描器不扫 `agent-preset` 内部的 `plugins` 数组；忘在根上挂一条已启用 Host 行时，后端工具都在，前端卡片却永远不会打包加载。
 6. **把 `WorkspaceId` 当成了路径白名单**：以为会话关联了某个工作区，自己写的 Host 插件调 `ctx.fs` 就会被自动限制在该目录下——实际上 Host 插件代码跑在模型沙箱之外，不自己调 `ctx.fs.contains(root, target)` 校验就会发生目录穿越。
 

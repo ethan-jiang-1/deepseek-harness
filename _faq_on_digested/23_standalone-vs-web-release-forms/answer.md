@@ -21,7 +21,7 @@
 | **进程与网络** | Electron 主进程 + `ELECTRON_RUN_AS_NODE=1` 启动的 `desktop-host` 子进程；严格绑死 `127.0.0.1` 随机端口，通过 `dsh-app://` 转发 | 系统 `node` 直接运行 `dsh`；`dsh web` 默认监听 `3080`，支持配置公网反代与 TLS，也支持 `headless` / `sdk` / `acp` 模式 |
 | **谁执行装插件** | 桌面应用内置的 pnpm（不依赖系统 `PATH` 上的 Node/pnpm） | 当前机器 `PATH` 上的 pnpm（由 Web Host 或 `dsh plugin` 调用） |
 | **插件与设置落点** | `$DSH_HOME/profiles/desktop`（Electron 独占写锁） | `$DSH_HOME/profiles/web`（或 `headless` 等对应 Profile 目录） |
-| **升级方式** | 启动时异步轮询 Nightly 更新源，支持任务排空确认与失败回滚；与内核严格同版本号发版 | 手动运行 `npm install -g @deepseek-ai/dsh@latest`（或 `pnpm add -g`）整包替换 |
+| **升级方式** | 启动时异步轮询当前选定的更新通道（`stable` / `develop` / `nightly`，未保存且未标 `develop` 时默认 `stable`），支持任务排空确认与失败回滚；与内核严格同版本号发版 | 手动运行 `npm install -g @deepseek-ai/dsh@latest`（或 `pnpm add -g`）整包替换 |
 | **平台支持** | **macOS arm64** 与 **Windows x64** 为主线同步发版；**macOS x64（Intel）** 支持但构建偶有滞后；**Linux x64** 已有官方 `AppImage` 打包（仅限 `test`/`nightly` 测试更新源，生产 COS 通道尚未启用） | 凡满足 Node `^24.22.3 \|\| >=26.13.1` 的 macOS / Linux / Windows 均可运行（Linux 生产用户的主力形态） |
 
 ---
@@ -46,7 +46,7 @@
 - **单次临时覆盖（最轻）**：启动时挂 `dsh web --patch ./overlay.yml`（位于四层配置最顶端，关掉进程即恢复原状；可用 `--dump-config` 静态验真）。
 - **跨 Profile 持久覆盖**：写进 `$DSH_HOME/cordis.patch.yml`（优先级高于单个 Profile 的 `cordis.patch.yml`，常用于首次启动前全局关掉桌面遥测）。
 - **本地未发版包进依赖树**：执行 `dsh plugin --profile web add link:/绝对路径`（或本地 `pnpm pack` 出的 `.tgz`），或在 Plugins 页直接填宿主机绝对路径。
-- **源码级热开发**：在 DSH 仓库内跑 `pnpm run dev:web`（持续增量重建前端 bundle）或 `pnpm run dev:desktop`（自动隔离在 `.desktop-build/development/` 下）。
+- **源码级热开发**：在 DSH 仓库内跑 `pnpm run dev:web`（持续增量重建前端 bundle）或 `pnpm run dev:desktop`（**默认仍共用 `~/.dsh`**，仅 Electron 浏览器数据在 `apps/desktop/.desktop-dev/electron-user-data`、一次性 npm 工程在 `apps/desktop/.desktop-build/development/project`；并行隔离需显式传 `DSH_HOME=/path/to/lab`）。
 
 ---
 
@@ -65,8 +65,8 @@
 
 ## 五、诚实边界
 
-- **当前仍处 `0.x-rc` 预览期，尚无独立稳定版更新流**：
-  打包版 Desktop 默认固定轮询 Nightly 更新源（`nightly.yml` / `nightly-mac.yml`）；按 [`apps/desktop/publishing/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/publishing/README.md) 规则，只有正式稳定版发版时才会额外生成 `latest.yml` / `latest-mac.yml`，因此在首个正式版落地前该地址返回 404 属于正常设计现象。
+- **更新通道为三档显式选择，且 `nightly` 默认锁定**：
+  打包版 Desktop 按三通道发布与轮询：`stable`（`stable.yml` / `stable-mac.yml`，**默认通道**，除非安装包内嵌 `dshDesktopUpdateChannel: develop`）、`develop`（`develop.yml` / `develop-mac.yml`）和 `nightly`（`nightly.yml` / `nightly-mac.yml` / `nightly-linux.yml`）。`nightly` 默认锁定，需在设置中连续点击 **Current version** 5 次解锁（写入 `"version": "1"` 与 `updates.channelUnlocked: true`）。按 [`apps/desktop/publishing/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/publishing/README.md)，每个安装包只发布其所选通道的 YAML，且三个通道均可投递正式版或预发布/RC 版本；固定地址 `dsh-latest-*` 安装包仅接受内嵌 `stable` 通道的构建。
 - **Desktop 不承担远程服务端角色**：
   桌面端 Host 强制只监听 `127.0.0.1`；任何跨设备或团队共享部署都应使用 `dsh web` 搭配反向代理（见 [`public-deployments.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/public-deployments.md)）。
 - **官方发布物不内置插件市场源**：
