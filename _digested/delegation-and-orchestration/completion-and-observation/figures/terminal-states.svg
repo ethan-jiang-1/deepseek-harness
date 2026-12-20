@@ -51,6 +51,6 @@
   <path d="M340 344 C470 344 550 313 676 313" fill="none" stroke="#595959" stroke-width="1.3" marker-end="url(#arrow)"/>
   <path d="M340 402 C470 402 550 379 676 379" fill="none" stroke="#595959" stroke-width="1.3" marker-end="url(#arrow)"/>
   <rect x="40" y="482" width="1000" height="44" rx="6" fill="#fafafa" stroke="#d9d9d9" stroke-width="1.5"/>
-  <text x="56" y="501" font-size="10.5" font-weight="normal" fill="#595959">父代理看到的是通知，不是返回值：`subagent` 启动即返回 id，终态经一条持久 user/message 送达（queue / steer / inject 三种投递）。</text>
+  <text x="56" y="501" font-size="10.5" font-weight="normal" fill="#595959">父代理看到的是通知，不是返回值：subagent 启动即返回 id，终态经一条持久 user/message 送达（queue / steer / inject 三种投递）。</text>
   <text x="56" y="517" font-size="10.5" font-weight="normal" fill="#595959">引擎不重试：五个终态都是结果，重试是父代理写的有界策略——error 最多一次，aborted / max-tokens / refusal / completed 都不自动重试。</text>
 </svg>

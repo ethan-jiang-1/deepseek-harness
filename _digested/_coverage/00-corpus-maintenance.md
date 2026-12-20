@@ -8,6 +8,19 @@
 
 ---
 
+## M18 · 2026-12-20 · 三语料 281 张 SVG 全量白底统一、草图重绘与像素门禁硬化
+
+**性质**：纯视觉质量、无障碍语义与机械门禁升级。产品源码树与已核验 `dsh-v0.3.0-rc.4` 技术事实保持不变。
+
+1. **视觉质量门禁硬化（Phase S0）**：三套 `verify.mjs` 统一新增 `checkSvgVisualStandard()`，强制直角纯白首矩形 `<rect width="W" height="H" fill="#ffffff"/>`、`width`/`height` 与 `viewBox` 精确一致、`role="img" aria-labelledby="title desc"`、非空 `<title id="title">`/`<desc id="desc">`、含 CJK 回退的根字体（禁纯 `monospace` 根字体）、最小 `font-size >= 10` 及禁用 `<foreignObject>`/`<script>`/外链 `href`；先证红（`_digested` 1,345、`plugin-dev` 55、`FAQ` 505 项违规）。
+2. **22 张低密度草图与纯等宽图彻底重绘（Phase S1）**：按白底柔和语义色板完整重绘 `plugin-system/` 10 张、`capability-seams/` 6 张、`surfaces-entrypoints/source-vs-built.svg`、`session-and-loop/factory-radius.svg`、`system-overview/vs-single-loop.svg`、`two-tree-runtime/pre-step-chain.svg`，并升级 `graph-essence-three-layers.svg` 与 `gate-scheduler-and-inloop.svg`（同时顺带将 `boot-sequence.svg` 的旧 `dshHomePath` 修正为 `profileContext`）。
+3. **其余 259 张全量归一化与排版精修（Phases S2–S4）**：`_digested/` 其余 141 张、`_dsh_plugin_agent_ready_development/` 全部 37 张、`_faq_on_digested/` 全部 81 张统一为直角纯白 `#ffffff` 画布、补齐唯一中文 `<title>/<desc>`、清除尾随空白、加固白底内框 `#cbd5e1` 描边、调大 `< 10px` 字号并修复全部连带溢出（含 `decidability-ladder.svg` 扩宽至 `1280px`、`standard-catalog.svg` 左列加宽、`install-write-path.svg` 箭标白底衬垫、`04-injection-layers.svg` 标题计数与 3 张图内的裸反引号清理）。
+4. **独立冷视角视觉审计与像素门禁（Phase S5）**：281/281 张 PNG 经 `rsvg-convert` 渲染并核验四角与四边中点像素均为 `RGBA(255,255,255,255)`；全量 XML / 无障碍 / 字体 / 零隐形白框扫描通过；独立冷视角抽检 24 张三语料 PNG 结论为 **0 P0 / 0 P1**（4 项可快速修净的 P2 已当场修复）。
+
+**验证**：`check_svg_pixels.py` **281/281 通过（0 像素失败）**；`_digested/verify.mjs`（236 Markdown、3 scripts、163 SVG）、`_dsh_plugin_agent_ready_development/verify.mjs`（46 Markdown、2 scripts、37 SVG）+ `verify.test.mjs`（35/35）、`_faq_on_digested/verify.mjs`（143 Markdown、81 SVG）、`_misc/verify.mjs`、`git diff --check` 全绿，产品源码树相对 `dsh-v0.3.0-rc.4` 零改动。
+
+---
+
 ## M17 · 2026-12-20 · `dsh-v0.3.0-rc.4` 全仓深度对齐、门禁硬化、Tier A 补页与冷视角对抗审计收口
 
 **性质**：全语料深度源码对齐与校验门禁补盲。产品源码树与发布基线不变（仍为 `catalog.json` 所登记的 `dsh-v0.3.0-rc.4`），本轮针对既有全部 27 个专题、163 张 SVG、生成索引与独立冷视角审计暴露出的漂移与覆盖盲区完成彻底清零，不新增 `_change_log/` 上游同步编号。

@@ -46,7 +46,8 @@
   <text x="1026" y="187" text-anchor="middle" font-size="10" fill="#744408">默认等待 120000ms</text>
 
   <path d="M482 150 H506 V119 H1026 V128" fill="none" stroke="#276da8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-blue)"/>
-  <text x="760" y="116" text-anchor="middle" font-size="10" fill="#244e73">同一把锁 · 串行化并发写入</text>
+  <rect x="684" y="102" width="152" height="16" rx="3" fill="#ffffff"/>
+  <text x="760" y="114" text-anchor="middle" font-size="10" fill="#244e73">同一把锁 · 串行化并发写入</text>
   <path d="M932 165 H950" fill="none" stroke="#6b50ad" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
 
   <!-- 中间：写盘面矩阵 -->

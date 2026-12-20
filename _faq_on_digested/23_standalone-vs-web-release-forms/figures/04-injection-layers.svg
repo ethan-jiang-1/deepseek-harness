@@ -53,7 +53,7 @@
 
   <!-- Pitfalls box -->
   <rect x="44" y="404" width="936" height="84" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
-  <text x="64" y="428" font-size="12" font-weight="700" fill="#0f172a">最易踩空的三个调试边界</text>
+  <text x="64" y="428" font-size="12" font-weight="700" fill="#0f172a">最易踩空的两个调试边界</text>
   <text x="64" y="450" font-size="10.5" fill="#334155">1. 正式签名的 Desktop 安装包会忽略 DSH_DESKTOP_PNPM_ENTRY / _DSH_DIR / _PRIMARY_RUNTIME_DIR 等开发期底层路径覆盖变量。</text>
   <text x="64" y="470" font-size="10.5" fill="#334155">2. 第 3 层覆写已声明条目时，ConfigEditor 会改写 Home patch（影响所有 Profile）；仅该层 insert 或 CLI --patch 覆写才会拒绝保存。</text>
 
