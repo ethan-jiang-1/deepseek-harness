@@ -1,29 +1,162 @@
-<svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg">
-  <!-- Harness -->
-  <rect x="20" y="50" width="120" height="200" fill="#f0f0f0" stroke="#333"/>
-  <text x="80" y="40" text-anchor="middle" font-weight="bold">Local Harness</text>
-  <rect x="30" y="70" width="100" height="40" fill="#fff" stroke="#333"/>
-  <text x="80" y="95" text-anchor="middle">ctx.fs</text>
-  <rect x="25" y="130" width="110" height="40" fill="#fff" stroke="#333"/>
-  <text x="80" y="155" text-anchor="middle" font-size="11">ctx.subprocess</text>
-  <rect x="30" y="190" width="100" height="40" fill="#fff" stroke="#333"/>
-  <text x="80" y="215" text-anchor="middle">ctx.sandbox</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="720" viewBox="0 0 1160 720" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">SSH 远程执行族：共享连接事实、三面 Provider 与 TLS-PSK 数据流</title>
+  <desc id="desc">展示 dsh-ssh 如何以 ctx.ssh 作为唯一共享连接事实，向 ctx.fs、ctx.subprocess 与 ctx.sandbox 三个既有 seam 提供远端 Provider；中间层区分 OpenSSH 管理 RPC 信道与每流独立 TLS-PSK 程序流信道，并标出断链置废、不重连不重放的失败语义与底部 W1 至 W3 排障观察点。</desc>
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#475569"/></marker>
+    <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#276da8"/></marker>
+    <marker id="arr-purple" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#6d4fb2"/></marker>
+    <marker id="arr-green" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2f8550"/></marker>
+    <marker id="arr-red" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#b84a4a"/></marker>
+  </defs>
 
-  <!-- SSH Connector -->
-  <line x1="140" y1="150" x2="450" y2="150" stroke="#666" stroke-width="4" stroke-dasharray="5,5"/>
-  <text x="300" y="140" text-anchor="middle" fill="#666">SSH Channel(s)</text>
+  <rect width="1160" height="720" fill="#ffffff"/>
 
-  <!-- Remote Host -->
-  <rect x="450" y="50" width="120" height="200" fill="#e0f7fa" stroke="#333"/>
-  <text x="510" y="40" text-anchor="middle" font-weight="bold">Remote Host</text>
-  <rect x="460" y="70" width="100" height="40" fill="#fff" stroke="#333"/>
-  <text x="510" y="95" text-anchor="middle">Helper FS</text>
-  <rect x="460" y="130" width="100" height="40" fill="#fff" stroke="#333"/>
-  <text x="510" y="155" text-anchor="middle">Helper Subproc</text>
-  <rect x="460" y="190" width="100" height="40" fill="#fff" stroke="#333"/>
-  <text x="510" y="215" text-anchor="middle">Helper Sandbox</text>
+  <text x="580" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#172033">SSH 远程执行族：共享连接事实、三面 Provider 与 TLS-PSK 数据流</text>
+  <text x="580" y="64" text-anchor="middle" font-size="12.5" fill="#5f6b7a">不发明「远程世界」私有键：ctx.ssh 作为唯一连接事实，三个既有 seam 切换远端 Provider，Tool 源码零改动</text>
 
-  <!-- Watchpoints -->
-  <circle cx="300" cy="150" r="10" fill="red"/>
-  <text x="300" y="270" text-anchor="middle" font-size="12">Watchpoint: ControlPersist/Multiplexing</text>
+  <!-- Left Zone: Local Harness -->
+  <rect x="36" y="92" width="328" height="462" rx="10" fill="#edf5ff" stroke="#5791c9" stroke-width="1.5"/>
+  <text x="56" y="118" font-size="14" font-weight="700" fill="#173f67">本地 Harness（POSIX Client）</text>
+  <text x="344" y="118" text-anchor="end" font-size="10.5" fill="#39709f">linux / darwin</text>
+
+  <rect x="54" y="132" width="292" height="50" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="200" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#173f67">Consumer（Tool / Agent / LSP）</text>
+  <text x="200" y="171" text-anchor="middle" font-size="10.5" fill="#526175">依赖既有 seam，切换远端时源码不改</text>
+
+  <path d="M200 182 V196" fill="none" stroke="#276da8" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+
+  <!-- 3 Seam Providers -->
+  <rect x="54" y="200" width="292" height="62" rx="7" fill="#ffffff" stroke="#5791c9"/>
+  <text x="68" y="220" font-size="12" font-weight="700" fill="#173f67">ctx.fs · SshFileSystem</text>
+  <text x="68" y="238" font-size="10.5" fill="#526175">远端文件读写与自动路径规范化</text>
+  <text x="68" y="253" font-size="10" fill="#39709f">packages/ssh/fs-ssh · 无 watch() → FS_IO_ERROR</text>
+
+  <rect x="54" y="272" width="292" height="62" rx="7" fill="#ffffff" stroke="#5791c9"/>
+  <text x="68" y="292" font-size="12" font-weight="700" fill="#173f67">ctx.subprocess · SshSubprocessRuntime</text>
+  <text x="68" y="310" font-size="10.5" fill="#526175">远端可执行命名空间查找、PTY 与 fd 7 控制</text>
+  <text x="68" y="325" font-size="10" fill="#39709f">packages/ssh/subprocess-ssh</text>
+
+  <rect x="54" y="344" width="292" height="62" rx="7" fill="#ffffff" stroke="#5791c9"/>
+  <text x="68" y="364" font-size="12" font-weight="700" fill="#173f67">ctx.sandbox · SshSandboxProvider</text>
+  <text x="68" y="382" font-size="10.5" fill="#526175">逐调用 confine 策略规范化，继承远端 OS 后端</text>
+  <text x="68" y="397" font-size="10" fill="#39709f">packages/ssh/sandbox-ssh</text>
+
+  <path d="M200 406 V422" fill="none" stroke="#276da8" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+
+  <!-- Shared SshConnection -->
+  <rect x="54" y="426" width="292" height="110" rx="8" fill="#dcecff" stroke="#276da8" stroke-width="1.3"/>
+  <text x="68" y="448" font-size="12.5" font-weight="700" fill="#173f67">ctx.ssh · SshConnection（共享连接事实）</text>
+  <text x="68" y="468" font-size="10.5" fill="#244e73">• ready 校验 helperHash（小写 SHA-256）</text>
+  <text x="68" y="485" font-size="10.5" fill="#244e73">• SshRpcPeer：管理 RPC、心跳与取消帧</text>
+  <text x="68" y="502" font-size="10.5" fill="#244e73">• connectStream()：按流申请 TLS-PSK 会话</text>
+  <text x="68" y="520" font-size="10" fill="#39709f">maxPending: 128 · leaseMs: 30s · packages/ssh/ssh</text>
+
+  <!-- Middle Zone: OpenSSH Transport -->
+  <rect x="404" y="92" width="352" height="462" rx="10" fill="#f3efff" stroke="#8269bd" stroke-width="1.5"/>
+  <text x="424" y="118" font-size="14" font-weight="700" fill="#44327a">OpenSSH 传输与双通道边界</text>
+  <text x="736" y="118" text-anchor="end" font-size="10.5" fill="#6d4fb2">共享带宽 · 隔离认证</text>
+
+  <!-- Channel 1: Admin RPC -->
+  <rect x="422" y="138" width="316" height="128" rx="8" fill="#ffffff" stroke="#8269bd" stroke-width="1.2"/>
+  <rect x="434" y="148" width="84" height="18" rx="4" fill="#6d4fb2"/>
+  <text x="476" y="161" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">管理 RPC 信道</text>
+  <text x="526" y="161" font-size="11.5" font-weight="700" fill="#44327a">OpenSSH master exec 流</text>
+  <text x="434" y="182" font-size="10.5" fill="#334155">• 协议版本：SSH_PROTOCOL_VERSION = 3</text>
+  <text x="434" y="199" font-size="10.5" fill="#334155">• 上界：requestTimeoutMs 30s · 64 MiB 帧</text>
+  <text x="434" y="216" font-size="10.5" fill="#334155">• 预留额度：heartbeat / close /</text>
+  <text x="444" y="232" font-size="10.5" fill="#334155">process.terminate / fs.streamClose</text>
+  <text x="434" y="251" font-size="10" fill="#6d4fb2">仅在管理 RPC 中下发随机 256-bit TLS 预共享密钥</text>
+
+  <!-- Channel 2: Program Streams -->
+  <rect x="422" y="282" width="316" height="126" rx="8" fill="#ffffff" stroke="#8269bd" stroke-width="1.2"/>
+  <rect x="434" y="292" width="84" height="18" rx="4" fill="#5791c9"/>
+  <text x="476" y="305" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">程序流信道</text>
+  <text x="526" y="305" font-size="11.5" font-weight="700" fill="#173f67">connectStream() 转发通道</text>
+  <text x="434" y="326" font-size="10.5" fill="#334155">• 每条程序流建独立 Unix socket 与 SSH channel</text>
+  <text x="434" y="343" font-size="10.5" fill="#334155">• 承载 stdin / stdout / stderr / fd 7 / PTY</text>
+  <text x="434" y="360" font-size="10.5" fill="#334155">• 权限：目录 0700 · socket 0600</text>
+  <text x="434" y="378" font-size="10" font-weight="700" fill="#44327a">PSK-AES256-GCM-SHA384 · TLSv1.2 双向认证</text>
+  <text x="434" y="394" font-size="10" fill="#5f6b7a">密钥绝不作为流前缀发送；无非认证加密回退</text>
+
+  <!-- Failure Semantics -->
+  <rect x="422" y="424" width="316" height="112" rx="8" fill="#fef2f2" stroke="#c86b6b" stroke-width="1.3"/>
+  <rect x="434" y="434" width="70" height="18" rx="4" fill="#b84a4a"/>
+  <text x="469" y="447" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">失败契约</text>
+  <text x="512" y="447" font-size="11.5" font-weight="700" fill="#8a2525">断链即置废 · 不重连不重放</text>
+  <text x="434" y="468" font-size="10.5" fill="#6b2525">• 断链导致所有 pending RPC 全部 fail</text>
+  <text x="434" y="485" font-size="10.5" fill="#6b2525">• 从不自动重连、从不重放已发起的启动或变更</text>
+  <text x="434" y="502" font-size="10.5" fill="#6b2525">• 取消发 cancel 帧，不声称回滚远端副作用</text>
+  <text x="434" y="520" font-size="10" fill="#8a2525">客户端如实报告「远端结果未知」</text>
+
+  <!-- Right Zone: Remote Host -->
+  <rect x="796" y="92" width="328" height="462" rx="10" fill="#edf8f1" stroke="#55a36f" stroke-width="1.5"/>
+  <text x="816" y="118" font-size="14" font-weight="700" fill="#1f6139">远端 POSIX 主机（Helper）</text>
+  <text x="1104" y="118" text-anchor="end" font-size="10.5" fill="#397a50">最小 Cordis 组合</text>
+
+  <rect x="814" y="132" width="292" height="84" rx="7" fill="#ffffff" stroke="#55a36f"/>
+  <text x="828" y="153" font-size="12" font-weight="700" fill="#1f6139">helper-entry.ts（随包发布）</text>
+  <text x="828" y="171" font-size="10.5" fill="#334155">启动形态：node-script 或 executable（内嵌 PTC）</text>
+  <text x="828" y="188" font-size="10.5" fill="#334155">• SSH_MAX_PROCESS_HANDLES = 128</text>
+  <text x="828" y="204" font-size="10.5" fill="#334155">• SSH_MAX_TEXT_STREAMS = 128</text>
+
+  <path d="M960 216 V230" fill="none" stroke="#2f8550" stroke-width="1.6" marker-end="url(#arr-green)"/>
+
+  <rect x="814" y="234" width="292" height="62" rx="7" fill="#ffffff" stroke="#87bd99"/>
+  <text x="828" y="254" font-size="12" font-weight="700" fill="#1f6139">Helper FS</text>
+  <text x="828" y="272" font-size="10.5" fill="#526175">写入路径逐调用规范化与约束检查</text>
+  <text x="828" y="287" font-size="10" fill="#397a50">错误保留 code（如 FS_IO_ERROR）</text>
+
+  <rect x="814" y="306" width="292" height="62" rx="7" fill="#ffffff" stroke="#87bd99"/>
+  <text x="828" y="326" font-size="12" font-weight="700" fill="#1f6139">Helper Subprocess</text>
+  <text x="828" y="344" font-size="10.5" fill="#526175">承载远端进程句柄、fd 7 控制与 PTY 转发</text>
+  <text x="828" y="359" font-size="10" fill="#397a50">按 TLS-PSK 端点交付字节流</text>
+
+  <rect x="814" y="378" width="292" height="62" rx="7" fill="#ffffff" stroke="#87bd99"/>
+  <text x="828" y="398" font-size="12" font-weight="700" fill="#1f6139">Helper Sandbox</text>
+  <text x="828" y="416" font-size="10.5" fill="#526175">执行远端 OS 文件效果遏制与 confine 策略</text>
+  <text x="828" y="431" font-size="10" fill="#397a50">缺少对应 OS 后端时显式拒绝</text>
+
+  <rect x="814" y="454" width="292" height="82" rx="8" fill="#dff2e5" stroke="#2f8550" stroke-width="1.2"/>
+  <text x="828" y="476" font-size="12" font-weight="700" fill="#1f6139">远端租约与托管清理</text>
+  <text x="828" y="495" font-size="10.5" fill="#245d35">• 定期校验客户端 heartbeat</text>
+  <text x="828" y="512" font-size="10.5" fill="#245d35">• 失联超 leaseMs（默认 30s）触发远端清理</text>
+  <text x="828" y="527" font-size="10" fill="#397a50">关闭顺序：TLS 包装器 → 底层 socket → 目录</text>
+
+  <!-- Cross-boundary arrows -->
+  <path d="M346 462 C384 462 380 202 420 202" fill="none" stroke="#6d4fb2" stroke-width="2" marker-end="url(#arr-purple)"/>
+  <path d="M346 496 C388 496 382 346 420 346" fill="none" stroke="#276da8" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <path d="M738 202 C776 202 774 176 812 176" fill="none" stroke="#6d4fb2" stroke-width="2" marker-end="url(#arr-purple)"/>
+  <path d="M738 346 C776 346 774 337 812 337" fill="none" stroke="#276da8" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <!-- Watchpoint Marker Dots -->
+  <circle cx="422" cy="138" r="9" fill="#d99939" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="422" y="142" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">1</text>
+  <circle cx="422" cy="282" r="9" fill="#d99939" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="422" y="286" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">2</text>
+  <circle cx="422" cy="424" r="9" fill="#b84a4a" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="422" y="428" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">3</text>
+
+  <!-- Connection status label on transport -->
+  <path d="M404 522 H366" fill="none" stroke="#b84a4a" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
+  <text x="385" y="514" text-anchor="middle" font-size="10" font-weight="600" fill="#8a2525">置废</text>
+
+  <!-- Bottom Watchpoints Bar -->
+  <rect x="36" y="576" width="1088" height="118" rx="10" fill="#fff5e6" stroke="#d99939" stroke-width="1.4"/>
+  <text x="56" y="601" font-size="13.5" font-weight="700" fill="#744d0f">架构诊断点 Watchpoints（排障与审计断点）</text>
+  <line x1="56" y1="610" x2="1104" y2="610" stroke="#e8c98a" stroke-width="1.2"/>
+
+  <rect x="56" y="622" width="332" height="56" rx="6" fill="#ffffff" stroke="#e8c98a"/>
+  <text x="68" y="641" font-size="11.5" font-weight="700" fill="#744d0f">W1 · 协议版本与多路复用</text>
+  <text x="68" y="658" font-size="10.5" fill="#526175">连接不稳先查 SSH_PROTOCOL_VERSION = 3</text>
+  <text x="68" y="672" font-size="10.5" fill="#526175">与 ControlPersist；所有流共享带宽。</text>
+
+  <rect x="414" y="622" width="332" height="56" rx="6" fill="#ffffff" stroke="#e8c98a"/>
+  <text x="426" y="641" font-size="11.5" font-weight="700" fill="#744d0f">W2 · 套接字替换与密钥边界</text>
+  <text x="426" y="658" font-size="10.5" fill="#526175">替换 socket 路径无法冒充端点或获知 PSK，</text>
+  <text x="426" y="672" font-size="10.5" fill="#526175">但攻击者仍可中断服务或转发不透明 TLS 帧。</text>
+
+  <rect x="772" y="622" width="332" height="56" rx="6" fill="#ffffff" stroke="#e8c98a"/>
+  <text x="784" y="641" font-size="11.5" font-weight="700" fill="#8a2525">W3 · 失败拒绝与远端后端</text>
+  <text x="784" y="658" font-size="10.5" fill="#526175">watch() 拒绝检查基类 FS_IO_ERROR 映射；</text>
+  <text x="784" y="672" font-size="10.5" fill="#526175">sandbox 拒绝核验远端 OS 后端是否安装。</text>
 </svg>

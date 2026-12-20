@@ -1,27 +1,118 @@
-<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg">
-  <!-- Harness -->
-  <rect x="20" y="50" width="120" height="200" fill="#f0f0f0" stroke="#333"/>
-  <text x="80" y="40" text-anchor="middle" font-weight="bold">Parent Harness</text>
-  <rect x="30" y="100" width="100" height="60" fill="#fff" stroke="#333"/>
-  <text x="80" y="135" text-anchor="middle" font-weight="bold">ctx.subagents</text>
-
-  <!-- Delegation -->
-  <line x1="140" y1="130" x2="250" y2="130" stroke="#666" stroke-width="3" marker-end="url(#arrow)"/>
-  <text x="195" y="120" text-anchor="middle">startActivation()</text>
-
-  <!-- Provider Path A -->
-  <rect x="250" y="50" width="150" height="80" fill="#e8f5e9" stroke="#333"/>
-  <text x="325" y="70" text-anchor="middle" font-weight="bold">Local Child Process</text>
-  <text x="325" y="100" text-anchor="middle" font-size="12">Continuable via send_message</text>
-
-  <!-- Provider Path B -->
-  <rect x="250" y="170" width="150" height="80" fill="#fff3e0" stroke="#333"/>
-  <text x="325" y="190" text-anchor="middle" font-weight="bold">External Provider</text>
-  <text x="325" y="220" text-anchor="middle" font-size="12">Execute-once (e.g. CLI)</text>
-
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="700" viewBox="0 0 1160 700" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">Subagent 受管 Activation 与产品 Provider：统一 Seam 与两类生命周期</title>
+  <desc id="desc">展示 dsh-tool-subagent 经路由预检调用 ctx.subagents.startActivation 的完整架构，分叉为本地可续写 child（spawn/fork 由 SubagentManager 统一接管）与外部一次性 Provider（start() 返回 SubagentRun）两条路径；下层展示 Codex 与 Claude Code 等产品 Provider 按 ON_DEMAND_BUNDLES 挂在 host 平面而非 Agent isolate，底部汇总 W1 至 W3 诊断点。</desc>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" />
-    </marker>
+    <marker id="arr" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#475569"/></marker>
+    <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#276da8"/></marker>
+    <marker id="arr-green" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2f8550"/></marker>
+    <marker id="arr-amber" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#b7791f"/></marker>
+    <marker id="arr-purple" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#6d4fb2"/></marker>
   </defs>
+
+  <rect width="1160" height="700" fill="#ffffff"/>
+
+  <text x="580" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#172033">Subagent 受管 Activation 与产品 Provider：统一 Seam 与两类生命周期</text>
+  <text x="580" y="64" text-anchor="middle" font-size="12.5" fill="#5f6b7a">tool-subagent 只依赖 ctx.subagents 合同；产品 Provider 按 on-demand bundle 挂载在 host 平面，不塞入 Agent isolate</text>
+
+  <!-- Top Band: Entry & Route Preflight -->
+  <rect x="36" y="88" width="1088" height="128" rx="10" fill="#edf5ff" stroke="#5791c9" stroke-width="1.5"/>
+  <text x="56" y="112" font-size="13.5" font-weight="700" fill="#173f67">统一委派入口：路由解析预检与 startActivation 合同</text>
+  <text x="1104" y="112" text-anchor="end" font-size="10.5" fill="#39709f">packages/subagent/tool-subagent · subagent</text>
+
+  <rect x="54" y="124" width="290" height="78" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="199" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#173f67">dsh-tool-subagent</text>
+  <text x="199" y="164" text-anchor="middle" font-size="10" fill="#526175">仅决定 Agent 能否发起该工具调用，</text>
+  <text x="199" y="179" text-anchor="middle" font-size="10" fill="#526175">不管 Provider 加载、认证或配置；</text>
+  <text x="199" y="194" text-anchor="middle" font-size="10" fill="#39709f">返回 { kind: 'activation', name }</text>
+
+  <path d="M344 163 H382" fill="none" stroke="#276da8" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+
+  <rect x="386" y="124" width="352" height="78" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="562" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#173f67">模型路由解析与预检</text>
+  <text x="562" y="164" text-anchor="middle" font-size="10" fill="#526175">agentRouteDefaults + agentOptions 白名单</text>
+  <text x="562" y="179" text-anchor="middle" font-size="10" fill="#526175">+ preflightChildLlmRoute（缺省回落兼容父路由）</text>
+  <text x="562" y="194" text-anchor="middle" font-size="10" fill="#39709f">显式 reasoning_effort 须同时带 provider 与 model</text>
+
+  <path d="M738 163 H776" fill="none" stroke="#276da8" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+
+  <rect x="780" y="124" width="326" height="78" rx="7" fill="#dcecff" stroke="#276da8" stroke-width="1.2"/>
+  <text x="943" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#173f67">ctx.subagents.startActivation()</text>
+  <text x="943" y="164" text-anchor="middle" font-size="10" fill="#244e73">校验 maxDepth · 兄弟唯一 name · delivery</text>
+  <text x="943" y="179" text-anchor="middle" font-size="10" fill="#244e73">返 SubagentActivation（childId / name /</text>
+  <text x="943" y="194" text-anchor="middle" font-size="10" fill="#244e73">messageId? / result / dispose()）</text>
+
+  <!-- Branch Arrows -->
+  <path d="M900 202 V224 H302 V238" fill="none" stroke="#2f8550" stroke-width="1.9" marker-end="url(#arr-green)"/>
+  <path d="M986 202 V224 H858 V238" fill="none" stroke="#b7791f" stroke-width="1.9" marker-end="url(#arr-amber)"/>
+
+  <rect x="504" y="213" width="152" height="20" rx="5" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="580" y="227" text-anchor="middle" font-size="10" font-weight="700" fill="#173f67">按 continuable 能力分叉</text>
+
+  <!-- Left Path A: Local Continuable Child -->
+  <rect x="36" y="242" width="530" height="216" rx="10" fill="#edf8f1" stroke="#55a36f" stroke-width="1.5"/>
+  <text x="56" y="268" font-size="14" font-weight="700" fill="#1f6139">路径 A：本地可续写 Child（spawn / fork）</text>
+  <text x="546" y="268" text-anchor="end" font-size="10.5" fill="#397a50">continuable: true</text>
+
+  <rect x="54" y="282" width="494" height="54" rx="7" fill="#ffffff" stroke="#87bd99"/>
+  <text x="68" y="302" font-size="11.5" font-weight="700" fill="#1f6139">Provider 声明（不调用 provider.start()）</text>
+  <text x="68" y="320" font-size="10.5" fill="#334155">readonly continuable?: true · readonly inheritsParentContext: boolean</text>
+
+  <rect x="54" y="346" width="494" height="96" rx="7" fill="#dff2e5" stroke="#55a36f"/>
+  <text x="68" y="367" font-size="11.5" font-weight="700" fill="#1f6139">SubagentManager 统一接管全生命周期（manager.ts）</text>
+  <text x="68" y="386" font-size="10.5" fill="#245d35">• 身份预留、Agent 组合创建、消息交付、冷恢复与释放</text>
+  <text x="68" y="403" font-size="10.5" fill="#245d35">• fork 路径异步调 parent.session.readEvents() 截断至上一 turn/end</text>
+  <text x="68" y="420" font-size="10.5" fill="#245d35">• 支持 send_message 续谈（steer 最近 step 或开新 turn）</text>
+  <text x="68" y="435" font-size="10" fill="#397a50">发 subagent/start 与 subagent/end · 写入父 subagent/catalog</text>
+
+  <!-- Right Path B: External Provider -->
+  <rect x="594" y="242" width="530" height="216" rx="10" fill="#fff5e6" stroke="#d99939" stroke-width="1.5"/>
+  <text x="614" y="268" font-size="14" font-weight="700" fill="#744d0f">路径 B：外部一次性 Provider（ACP / CLI / SDK）</text>
+  <text x="1104" y="268" text-anchor="end" font-size="10.5" fill="#9a6715">execute-once</text>
+
+  <rect x="612" y="282" width="494" height="54" rx="7" fill="#ffffff" stroke="#e8c98a"/>
+  <text x="626" y="302" font-size="11.5" font-weight="700" fill="#744d0f">Provider 声明（未声明 continuable: true）</text>
+  <text x="626" y="320" font-size="10.5" fill="#334155">start(request) 返回一次性 SubagentRun · 外部自行分配 id</text>
+
+  <rect x="612" y="346" width="494" height="96" rx="7" fill="#ffebc7" stroke="#d99939"/>
+  <text x="626" y="367" font-size="11.5" font-weight="700" fill="#744d0f">一次性执行与模型预设</text>
+  <text x="626" y="386" font-size="10.5" fill="#5b3e0d">• 完成通知直接带回最终答案，不接收后续 send_message</text>
+  <text x="626" y="403" font-size="10.5" fill="#5b3e0d">• 写入父目录（mode: 'external'），作为无本地 Session 的叶子</text>
+  <text x="626" y="420" font-size="10.5" fill="#5b3e0d">• 配合 subagent-dsh-sdk（deepseek-official 等）明确模型预设</text>
+  <text x="626" y="435" font-size="10" fill="#744d0f">同发 subagent/start 与 subagent/end（local: false）</text>
+
+  <!-- Lower Band: ON_DEMAND_BUNDLES -->
+  <rect x="36" y="478" width="1088" height="88" rx="10" fill="#f3efff" stroke="#8269bd" stroke-width="1.5"/>
+  <text x="56" y="502" font-size="13.5" font-weight="700" fill="#44327a">产品 Provider 按需交付：ON_DEMAND_BUNDLES（Codex / Claude Code）</text>
+  <text x="1104" y="502" text-anchor="end" font-size="10.5" fill="#6d4fb2">不直接进入 Agent 核心</text>
+
+  <rect x="54" y="514" width="322" height="40" rx="6" fill="#ffffff" stroke="#a693d2"/>
+  <text x="215" y="538" text-anchor="middle" font-size="10.5" font-weight="700" fill="#44327a">1. Host 平面注册 dormant 默认 Provider</text>
+
+  <path d="M376 534 H414" fill="none" stroke="#6d4fb2" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+
+  <rect x="418" y="514" width="340" height="40" rx="6" fill="#ffffff" stroke="#a693d2"/>
+  <text x="588" y="531" text-anchor="middle" font-size="10.5" font-weight="700" fill="#44327a">2. cordis.patch.yml 按需插入工具行</text>
+  <text x="588" y="546" text-anchor="middle" font-size="10" fill="#526175">tool-subagent-codex / tool-subagent-claude-code</text>
+
+  <path d="M758 534 H796" fill="none" stroke="#6d4fb2" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+
+  <rect x="800" y="514" width="306" height="40" rx="6" fill="#e7e0ff" stroke="#8269bd"/>
+  <text x="953" y="538" text-anchor="middle" font-size="10.5" font-weight="700" fill="#44327a">3. 仅在需要时由 Bundle 动态激活</text>
+
+  <!-- Bottom Watchpoints Bar -->
+  <rect x="36" y="584" width="1088" height="92" rx="10" fill="#fef2f2" stroke="#c86b6b" stroke-width="1.3"/>
+  <text x="56" y="607" font-size="13" font-weight="700" fill="#8a2525">架构诊断点 Watchpoints</text>
+  <line x1="56" y1="615" x2="1104" y2="615" stroke="#e9b4b4" stroke-width="1"/>
+
+  <text x="56" y="636" font-size="11" font-weight="700" fill="#8a2525">W1 · 委派失败排查</text>
+  <text x="56" y="653" font-size="10" fill="#526175">查 maxDepth 限制（须为非负安全整数），或是否向未声明</text>
+  <text x="56" y="667" font-size="10" fill="#526175">continuable: true 的外部 provider 尝试 send_message。</text>
+
+  <text x="418" y="636" font-size="11" font-weight="700" fill="#44327a">W2 · 部署隔离反模式</text>
+  <text x="418" y="653" font-size="10" fill="#526175">不要将产品 Provider 插进每个 Agent 的 isolate realm；</text>
+  <text x="418" y="667" font-size="10" fill="#526175">应确认是否经 pnpm dsh 挂载了对应官方插件。</text>
+
+  <text x="780" y="636" font-size="11" font-weight="700" fill="#173f67">W3 · 路由参数联动</text>
+  <text x="780" y="653" font-size="10" fill="#526175">显式指定 reasoning_effort 时必须同时提供 provider 与 model，</text>
+  <text x="780" y="667" font-size="10" fill="#526175">否则被 preflightChildLlmRoute 拒绝。</text>
 </svg>

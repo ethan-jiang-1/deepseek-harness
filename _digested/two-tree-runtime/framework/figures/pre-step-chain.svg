@@ -1,23 +1,116 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="690" viewBox="0 0 1120 690" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">dsh-agent 事件派发双语义：pre-step (waterfall) vs turn-stopping (serial)</title>
+  <desc id="desc">对比 ReactLoopAgent 中 agent/pre-step 的 waterfall 链（含合作 next() 与 reject 短路两路径）和 agent/turn-stopping 的 serial 链（无 next、可 steer 续跑或写 turn/end），底部给出同家族事件与 U4 运行期契约。</desc>
   <defs>
-    <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#276da8"/></marker>
+    <marker id="arrow-purple" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#6d4fb3"/></marker>
+    <marker id="arrow-green" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#2f8550"/></marker>
+    <marker id="arrow-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#b84a4a"/></marker>
   </defs>
-  <rect width="960" height="420" fill="#fafafa" rx="6"/>
-  <text x="480" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">dsh 怎么用：pre-step 是 waterfall，turn-stopping 是 serial</text>
-  <text x="480" y="46" text-anchor="middle" font-size="11" fill="#6b7280">packages/core/agent-loop/src/agent.ts preStep() / turn() · 声明在 dsh-agent 的 Events 合并里。</text>
+  <rect width="1120" height="690" fill="#ffffff"/>
 
-  <rect x="30" y="64" width="900" height="160" rx="10" fill="#dbeafe" stroke="#93c5fd"/>
-  <text x="50" y="92" font-size="14" font-weight="700" fill="#1e40af">agent/pre-step  waterfall</text>
-  <text x="50" y="116" font-size="12" fill="#1e40af">loop 先 claim inbox、resolve tools、assemble prompt，再 waterfall。</text>
-  <text x="50" y="140" font-size="12" fill="#1e40af">inner：Promise.resolve({ kind: enter, messages: claimed + 投影出的 context })</text>
-  <text x="50" y="164" font-size="12" fill="#1d4ed8">监听器可改 messages，或直接 return { kind: reject }（不 next）。</text>
-  <text x="50" y="188" font-size="12" fill="#1d4ed8">reject 或首次 enter 空消息：关掉不含 step 的持久 turn。log 仍有 turn/start…turn/end。</text>
-  <text x="50" y="208" font-size="11" fill="#2563eb">thisArg 是 scope carrier（scopeTarget(agent, agent)），所以 scoped 监听器只接到自己的 agent。</text>
+  <text x="560" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#172033">agent/pre-step (waterfall) vs agent/turn-stopping (serial)</text>
+  <text x="560" y="62" text-anchor="middle" font-size="12" fill="#5f6b7a">声明合并在 dsh-agent · 派发在 ReactLoopAgent（thisArg = scopeTarget(agent, agent)，作用域严格隔离）</text>
 
-  <rect x="30" y="240" width="900" height="140" rx="10" fill="#f3e8ff" stroke="#d8b4fe"/>
-  <text x="50" y="268" font-size="14" font-weight="700" fill="#6d28d9">agent/turn-stopping  serial</text>
-  <text x="50" y="292" font-size="12" fill="#6d28d9">一轮已有结束原因、next-step inbox 已空，才 serial 这个事件。</text>
-  <text x="50" y="316" font-size="12" fill="#7c3aed">没有 next。监听器按登记顺序 await；公开返回类型是 Promise&lt;void&gt; | void。</text>
-  <text x="50" y="340" font-size="12" fill="#7c3aed">监听器可 agent.steer()；链结束后 loop 重读 inbox，有新工作就继续下一 step。</text>
-  <text x="50" y="364" font-size="11" fill="#5b21b6">inbox 仍为空才关闭 turn。它不是包装模型请求的 waterfall。</text>
+  <!-- Panel 1: agent/pre-step waterfall -->
+  <rect x="48" y="88" width="1024" height="266" rx="10" fill="#edf5ff" stroke="#5791c9" stroke-width="1.5"/>
+  <text x="70" y="116" font-size="15" font-weight="700" fill="#173f67">agent/pre-step · waterfall</text>
+  <text x="1050" y="116" text-anchor="end" font-size="11" fill="#39709f">框架不 await，由 loop await；停不停只看有没有调 next()</text>
+
+  <!-- Pipeline boxes -->
+  <rect x="68" y="132" width="176" height="64" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="156" y="153" text-anchor="middle" font-size="11" font-weight="700" fill="#173f67">1 · claim inbox</text>
+  <text x="156" y="171" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#334155">inbox.claim(target)</text>
+  <text x="156" y="186" text-anchor="middle" font-size="10" fill="#5f6b7a">取本轮/本步消息</text>
+
+  <path d="M244 164 H262" fill="none" stroke="#276da8" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+
+  <rect x="266" y="132" width="176" height="64" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="354" y="153" text-anchor="middle" font-size="11" font-weight="700" fill="#173f67">2 · model &amp; tools</text>
+  <text x="354" y="171" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#334155">model.current()</text>
+  <text x="354" y="186" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#5f6b7a">ToolStep.capture()</text>
+
+  <path d="M442 164 H460" fill="none" stroke="#276da8" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+
+  <rect x="464" y="132" width="176" height="64" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="552" y="153" text-anchor="middle" font-size="11" font-weight="700" fill="#173f67">3 · assemble prompt</text>
+  <text x="552" y="171" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#334155">systemPrompt.assemble</text>
+  <text x="552" y="186" text-anchor="middle" font-size="10" fill="#5f6b7a">带 modelSelection/toolStep</text>
+
+  <path d="M640 164 H658" fill="none" stroke="#276da8" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+
+  <rect x="662" y="132" width="184" height="64" rx="7" fill="#dcecff" stroke="#5791c9" stroke-width="1.5"/>
+  <text x="754" y="153" text-anchor="middle" font-size="11" font-weight="700" fill="#173f67">4 · outer → inner 链</text>
+  <text x="754" y="171" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#173f67">dispatch.waterfall</text>
+  <text x="754" y="186" text-anchor="middle" font-size="10" fill="#244e73">prepend 更靠外；单次哨兵</text>
+
+  <path d="M846 164 H864" fill="none" stroke="#276da8" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+
+  <rect x="868" y="132" width="184" height="64" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="960" y="153" text-anchor="middle" font-size="11" font-weight="700" fill="#173f67">5 · inner 默认 enter</text>
+  <text x="960" y="171" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#334155">runtimeContext.project</text>
+  <text x="960" y="186" text-anchor="middle" font-size="10" fill="#5f6b7a">{ kind: 'enter', messages }</text>
+
+  <!-- Two branches from waterfall -->
+  <path d="M710 196 V218 H310 V228" fill="none" stroke="#2f8550" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <path d="M798 196 V218 H810 V228" fill="none" stroke="#b84a4a" stroke-width="1.6" marker-end="url(#arrow-red)"/>
+
+  <!-- Branch A: Cooperate -->
+  <rect x="68" y="232" width="484" height="104" rx="8" fill="#edf8f1" stroke="#55a36f" stroke-width="1.3"/>
+  <text x="88" y="258" font-size="13" font-weight="700" fill="#1f6139">合作路径：return next()（或先改 messages / 再包装返回值）</text>
+  <text x="88" y="280" font-size="11" fill="#334155">• 仅观察、不拥有决策权的监听器<tspan font-weight="700">必须</tspan>调用 next() 并传回结果</text>
+  <text x="88" y="300" font-size="11" fill="#334155">• 调用 next() 却丢掉返回值 = 把下游与 inner 的决定吞掉</text>
+  <text x="88" y="320" font-size="10.5" fill="#245d35">• 同跳重复调 next() 抛 Error('next() called multiple times')</text>
+
+  <!-- Branch B: Reject / empty -->
+  <rect x="568" y="232" width="484" height="104" rx="8" fill="#fef2f2" stroke="#c86b6b" stroke-width="1.3"/>
+  <text x="588" y="258" font-size="13" font-weight="700" fill="#8e2c2c">决策短路：return { kind: 'reject' }（不调 next）</text>
+  <text x="588" y="280" font-size="11" fill="#334155">• inner 不执行，本 step 不发起模型请求（waterfall 不用 isBailed）</text>
+  <text x="588" y="300" font-size="11" fill="#334155">• reject（blocked）或首 step enter 空消息（completed）：</text>
+  <text x="588" y="320" font-size="10.5" fill="#9b3a3a">• 关掉不含 step 的持久 turn；log 仍保留 turn/start … turn/end</text>
+
+  <!-- Panel 2: agent/turn-stopping serial -->
+  <rect x="48" y="376" width="1024" height="184" rx="10" fill="#f3efff" stroke="#8269bd" stroke-width="1.5"/>
+  <text x="70" y="404" font-size="15" font-weight="700" fill="#4b3582">agent/turn-stopping · serial</text>
+  <text x="1050" y="404" text-anchor="end" font-size="11" fill="#6d4fb3">框架按登记顺序 await；没有 next；公开返回 Promise&lt;void&gt; | void</text>
+
+  <rect x="68" y="422" width="224" height="80" rx="7" fill="#ffffff" stroke="#b3a1db"/>
+  <text x="180" y="446" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4b3582">1 · 触发前提</text>
+  <text x="180" y="467" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#334155">turnEnds !== null</text>
+  <text x="180" y="485" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#334155">inbox.nextStep.length === 0</text>
+
+  <path d="M292 462 H316" fill="none" stroke="#6d4fb3" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+
+  <rect x="320" y="422" width="256" height="80" rx="7" fill="#e7dfff" stroke="#8269bd" stroke-width="1.3"/>
+  <text x="448" y="446" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4b3582">2 · 串行 await 监听器</text>
+  <text x="448" y="467" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4b3582">dispatch.serial('agent/turn-stopping')</text>
+  <text x="448" y="485" text-anchor="middle" font-size="10" fill="#526175">按登记顺序执行 · 无 inner / 无 next</text>
+
+  <path d="M576 446 H616" fill="none" stroke="#2f8550" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <path d="M576 478 H616" fill="none" stroke="#6d4fb3" stroke-width="1.6" marker-end="url(#arrow-purple)"/>
+
+  <rect x="620" y="418" width="432" height="39" rx="6" fill="#edf8f1" stroke="#55a36f"/>
+  <text x="636" y="442" font-size="11" fill="#1f6139"><tspan font-weight="700">续跑分支</tspan>：监听器调用 agent.steer() → 链毕重读 inbox 非空 → 继续下一 step</text>
+
+  <rect x="620" y="467" width="432" height="39" rx="6" fill="#ffffff" stroke="#b3a1db"/>
+  <text x="636" y="491" font-size="11" fill="#4b3582"><tspan font-weight="700">收尾分支</tspan>：链毕重读 inbox.nextStep 仍为空 → break 并写 turn/end 结束本轮</text>
+
+  <rect x="68" y="516" width="984" height="30" rx="6" fill="#fff5e6" stroke="#d99939"/>
+  <text x="560" y="535" text-anchor="middle" font-size="11" font-weight="600" fill="#744d0f">禁区：不要依赖 serial 的通用 isBailed 返回值，也不要写成 async (_, next) =&gt; next()（此事件没有 next 参数）</text>
+
+  <!-- Bottom Comparison / Family / U4 Bar -->
+  <rect x="48" y="582" width="1024" height="86" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="70" y="606" font-size="12.5" font-weight="700" fill="#172033">声明合同与同家族事件（新事件必须在 JSDoc 写 @mode，由生成目录核对声明与派发点一致）</text>
+
+  <rect x="68" y="616" width="318" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="80" y="633" font-size="10.5" font-weight="700" fill="#173f67">同家族 waterfall</text>
+  <text x="80" y="648" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#475569">agent/request · llm/stream · tools/*</text>
+
+  <rect x="401" y="616" width="318" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="413" y="633" font-size="10.5" font-weight="700" fill="#4b3582">Cordis 内核 waterfall</text>
+  <text x="413" y="648" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#475569">internal/update · config(!!js) · get · set</text>
+
+  <rect x="734" y="616" width="318" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="746" y="633" font-size="10.5" font-weight="700" fill="#1f6139">运行期契约（vendor U4）</text>
+  <text x="746" y="648" font-size="10" fill="#475569">emit 隔离单抛错(AggregateError)；移除即时跳过</text>
 </svg>

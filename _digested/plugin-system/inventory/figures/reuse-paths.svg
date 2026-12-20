@@ -1,26 +1,111 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" font-family="monospace" font-size="11">
-  <rect width="800" height="400" fill="#fafafa" rx="4"/>
-  <text x="400" y="20" text-anchor="middle" font-weight="700" font-size="14">Reuse Decision Tree</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="630" viewBox="0 0 1160 630" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">插件复用四条出路与必须自写的缺口清单</title>
+  <desc id="desc">上方按改造成本从低到高展示调配置、patch 换 Provider、挂现成包、写胶水插件四条复用路径与关键 Watchpoint；下方列出确认无现货后才需自写的典型缺口。</desc>
+  <defs>
+    <marker id="arrow-slate" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#475569"/></marker>
+    <marker id="arrow-cost" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#64748b"/></marker>
+  </defs>
+  <rect width="1160" height="630" fill="#ffffff"/>
 
-  <rect x="20" y="50" width="180" height="300" fill="#fff" stroke="#333" rx="4"/>
-  <text x="30" y="70" font-weight="700">1. 配置调整</text>
-  <text x="30" y="90">ENV / YAML PATCH</text>
-  <text x="30" y="110">成本: 最低</text>
+  <text x="580" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#172033">复用决策树：四条出路与“必须自写”缺口清单</text>
+  <text x="580" y="62" text-anchor="middle" font-size="12" fill="#5f6b7a">优先走最廉价的配置替换，而非直接 Fork 或重写；确认四条路径均不覆盖后再立项自写</text>
 
-  <rect x="220" y="50" width="180" height="300" fill="#fff" stroke="#333" rx="4"/>
-  <text x="230" y="70" font-weight="700">2. Provider 替换</text>
-  <text x="230" y="90">Disable + Insert</text>
-  <text x="230" y="110">成本: 低</text>
-  <text x="230" y="130" fill="red" font-weight="700">W: 索引覆盖冲突?</text>
+  <!-- 成本递进轴 -->
+  <rect x="44" y="84" width="1072" height="30" rx="15" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="68" y="103" font-size="11" font-weight="700" fill="#1f6139">成本最低 · 零代码</text>
+  <line x1="184" y1="99" x2="964" y2="99" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-cost)"/>
+  <rect x="492" y="88" width="164" height="22" rx="11" fill="#f8fafc"/>
+  <text x="574" y="103" text-anchor="middle" font-size="10.5" fill="#526175">改造成本与维护负担逐级递增 →</text>
+  <text x="1092" y="103" text-anchor="end" font-size="11" font-weight="700" fill="#513b85">成本最高 · 需维护包</text>
 
-  <rect x="420" y="50" width="180" height="300" fill="#fff" stroke="#333" rx="4"/>
-  <text x="430" y="70" font-weight="700">3. 挂现成包</text>
-  <text x="430" y="90">dsh plugin add</text>
-  <text x="430" y="110">成本: 中</text>
+  <!-- 路径 1 -->
+  <rect x="44" y="130" width="246" height="232" rx="10" fill="#edf8f1" stroke="#55a36f" stroke-width="1.6"/>
+  <rect x="60" y="146" width="26" height="24" rx="6" fill="#2f8550"/>
+  <text x="73" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">1</text>
+  <text x="96" y="163" font-size="14" font-weight="700" fill="#1f6139">调配置</text>
+  <rect x="60" y="182" width="214" height="26" rx="5" fill="#dff2e5" stroke="#87bd99"/>
+  <text x="167" y="199" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#1f6139">ENV / cordis.patch.yml</text>
+  <text x="60" y="232" font-size="11.5" fill="#334155">适用：修改既有参数、开关、</text>
+  <text x="60" y="250" font-size="11.5" fill="#334155">端点或模型超时等可校验字段</text>
+  <text x="60" y="276" font-size="10.5" fill="#526175">· 不改源码、不增依赖</text>
+  <text x="60" y="294" font-size="10.5" fill="#526175">· 改后走 HMR 或重启生效</text>
+  <rect x="60" y="314" width="214" height="32" rx="6" fill="#ffffff" stroke="#87bd99"/>
+  <text x="167" y="334" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f6139">代价：最低 · 首选出口</text>
 
-  <rect x="620" y="50" width="160" height="300" fill="#fff" stroke="#333" rx="4"/>
-  <text x="630" y="70" font-weight="700">4. 自写胶水</text>
-  <text x="630" y="90">Consumer 逻辑</text>
-  <text x="630" y="110">成本: 最高</text>
-  <text x="630" y="250" fill="red" font-weight="700">W: 违背分装纪律?</text>
+  <path d="M290 246 H312" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <!-- 路径 2 -->
+  <rect x="319" y="130" width="246" height="232" rx="10" fill="#edf5ff" stroke="#5791c9" stroke-width="1.6"/>
+  <rect x="335" y="146" width="26" height="24" rx="6" fill="#276da8"/>
+  <text x="348" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">2</text>
+  <text x="371" y="163" font-size="14" font-weight="700" fill="#173f67">patch 换 Provider</text>
+  <rect x="335" y="182" width="214" height="26" rx="5" fill="#dcecff" stroke="#8bb3d7"/>
+  <text x="442" y="199" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#173f67">disabled + insert</text>
+  <text x="335" y="232" font-size="11.5" fill="#334155">适用：禁用原 Provider 行，</text>
+  <text x="335" y="250" font-size="11.5" fill="#334155">插入同一 ctx seam 的新实现</text>
+  <text x="335" y="276" font-size="10.5" fill="#526175">· 调用方与模型工具零感知</text>
+  <text x="335" y="294" font-size="10.5" fill="#526175">· 注意 id 命中是整块替换</text>
+  <rect x="335" y="314" width="214" height="32" rx="6" fill="#ffffff" stroke="#c86b6b"/>
+  <text x="442" y="334" text-anchor="middle" font-size="10" font-weight="700" fill="#8f3535">W：id 匹配覆盖或被 skip？</text>
+
+  <path d="M565 246 H587" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <!-- 路径 3 -->
+  <rect x="594" y="130" width="246" height="232" rx="10" fill="#fff5e6" stroke="#d99939" stroke-width="1.6"/>
+  <rect x="610" y="146" width="26" height="24" rx="6" fill="#c27a1c"/>
+  <text x="623" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">3</text>
+  <text x="646" y="163" font-size="14" font-weight="700" fill="#744408">挂现成包</text>
+  <rect x="610" y="182" width="214" height="26" rx="5" fill="#feebc8" stroke="#d5a54e"/>
+  <text x="717" y="199" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#744408">dsh plugin add</text>
+  <text x="610" y="232" font-size="11.5" fill="#334155">适用：安装非出厂包、按需包</text>
+  <text x="610" y="250" font-size="11.5" fill="#334155">或官方连接器 bundle</text>
+  <text x="610" y="276" font-size="10.5" fill="#526175">· 写 dependencies 与 lockfile</text>
+  <text x="610" y="294" font-size="10.5" fill="#526175">· 需过版本门与构建脚本审批</text>
+  <rect x="610" y="314" width="214" height="32" rx="6" fill="#ffffff" stroke="#c86b6b"/>
+  <text x="717" y="334" text-anchor="middle" font-size="10" font-weight="700" fill="#8f3535">W：dsh.profile.bundles 已收录？</text>
+
+  <path d="M840 246 H862" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <!-- 路径 4 -->
+  <rect x="869" y="130" width="247" height="232" rx="10" fill="#f3efff" stroke="#8269bd" stroke-width="1.6"/>
+  <rect x="885" y="146" width="26" height="24" rx="6" fill="#6b50ad"/>
+  <text x="898" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">4</text>
+  <text x="921" y="163" font-size="14" font-weight="700" fill="#513b85">写胶水插件</text>
+  <rect x="885" y="182" width="215" height="26" rx="5" fill="#e6dfff" stroke="#a390cf"/>
+  <text x="992" y="199" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#513b85">Consumer / 新 Tool</text>
+  <text x="885" y="232" font-size="11.5" fill="#334155">适用：基于现有 ctx 服务自写</text>
+  <text x="885" y="250" font-size="11.5" fill="#334155">消费逻辑、策略或编排入口</text>
+  <text x="885" y="276" font-size="10.5" fill="#526175">· 不复制现有底层能力实现</text>
+  <text x="885" y="294" font-size="10.5" fill="#526175">· 独立发布 bundle 与测试契约</text>
+  <rect x="885" y="314" width="215" height="32" rx="6" fill="#ffffff" stroke="#c86b6b"/>
+  <text x="992" y="334" text-anchor="middle" font-size="10" font-weight="700" fill="#8f3535">W：违背 Def/Impl/消费 分装？</text>
+
+  <!-- 下方：必须自写的缺口白名单 -->
+  <rect x="44" y="388" width="1072" height="172" rx="10" fill="#fef2f2" stroke="#c86b6b" stroke-width="1.5"/>
+  <text x="64" y="415" font-size="14" font-weight="700" fill="#8f3535">必须自写的典型“缺口”白名单（四条出路均无法覆盖时进入）</text>
+  <text x="1096" y="415" text-anchor="end" font-size="10.5" fill="#7f2b2b">对齐 inventory/04 · 动手前先核实最新 seam 实现</text>
+
+  <rect x="64" y="430" width="330" height="112" rx="8" fill="#ffffff" stroke="#dc9b9b"/>
+  <text x="80" y="454" font-size="12.5" font-weight="700" fill="#8f3535">1 · 无 GUI 部署的审批</text>
+  <text x="80" y="476" font-size="10.5" fill="#334155"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">ctx.approval</tspan> 走 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">approval/request</tspan></text>
+  <text x="80" y="495" font-size="10.5" fill="#334155">waterfall（<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">docs/capability-seams.md</tspan>）</text>
+  <text x="80" y="518" font-size="10.5" fill="#526175">需部署层注册监听器或接入 ACP 权限流</text>
+  <text x="80" y="533" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#7f2b2b">session/request_permission</text>
+
+  <rect x="415" y="430" width="300" height="112" rx="8" fill="#ffffff" stroke="#dc9b9b"/>
+  <text x="431" y="454" font-size="12.5" font-weight="700" fill="#8f3535">2 · 新凭据流（OAuth 等）</text>
+  <text x="431" y="476" font-size="10.5" fill="#334155"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">ctx.authorization</tspan> 当前缺 Provider</text>
+  <text x="431" y="496" font-size="10.5" fill="#526175">需要外部 OAuth / 令牌交换流程时，</text>
+  <text x="431" y="515" font-size="10.5" fill="#526175">需按 seam 合同自写并注册授权实现</text>
+
+  <rect x="736" y="430" width="360" height="112" rx="8" fill="#ffffff" stroke="#dc9b9b"/>
+  <text x="752" y="454" font-size="12.5" font-weight="700" fill="#8f3535">3 · 浏览器 / 第三方桌面驱动</text>
+  <text x="752" y="475" font-size="10.5" fill="#334155">原生桌面控制已迁入一级域 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">packages/computer-use/</tspan></text>
+  <text x="752" y="494" font-size="10.5" fill="#334155">由 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">web-app/cua.patch.yml</tspan> 内置（macOS/Win 默认开）</text>
+  <text x="752" y="515" font-size="10" fill="#526175">留在 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">experimental/</tspan> 的仅剩 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">browser-use-*</tspan> 与遗留</text>
+  <text x="752" y="531" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">computer-use-cua-driver-{mcp,native}</text>
+
+  <!-- 底部 Watchpoints 条 -->
+  <rect x="44" y="576" width="1072" height="38" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="580" y="599" text-anchor="middle" font-size="11" fill="#334155"><tspan font-weight="700" fill="#172033">排查纪律：</tspan>动手写新插件前须遵循 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">capability-seams/00-map.md</tspan> 的「定义 / Provider / 消费」分装合同；未生效先查 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">id</tspan> skip 与 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">dsh.profile.bundles</tspan></text>
 </svg>

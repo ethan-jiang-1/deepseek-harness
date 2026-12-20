@@ -1,27 +1,146 @@
-<svg viewBox="0 0 700 400" xmlns="http://www.w3.org/2000/svg">
-  <!-- Harness -->
-  <rect x="20" y="50" width="120" height="250" fill="#f0f0f0" stroke="#333"/>
-  <text x="80" y="40" text-anchor="middle" font-weight="bold">Local Harness</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="700" viewBox="0 0 1160 700" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">外部生态桥：MCP 工具注入、Hooks 决策拦截与 Log-only 审计</title>
+  <desc id="desc">展示 DSH 外部生态桥的「翻译 + 注册」架构：左侧为 Harness 核心总线（ctx.tools、tools/pre-execute 瀑布、Session Event Log 与 ctx.effect），中间上方为 MCP 桥（命名规范、两阶段热同步与回滚恢复），中间下方为 Hooks 桥（deny &gt; ask &gt; allow 合并优先级、stop 折叠与 Log-only 事件），右侧为外部 MCP Server 与 Hook 脚本，底部为 W1 至 W3 诊断点。</desc>
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#475569"/></marker>
+    <marker id="arr-green" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2f8550"/></marker>
+    <marker id="arr-amber" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#b7791f"/></marker>
+    <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#276da8"/></marker>
+  </defs>
 
-  <!-- MCP Bridge -->
-  <rect x="200" y="50" width="200" height="100" fill="#e8f5e9" stroke="#333"/>
-  <text x="300" y="75" text-anchor="middle" font-weight="bold">MCP Bridge</text>
-  <text x="300" y="100" text-anchor="middle">Server Tools -> ctx.tools</text>
-  <text x="300" y="120" text-anchor="middle" font-size="12">Naming: mcp__&lt;server&gt;__&lt;name&gt;</text>
+  <rect width="1160" height="700" fill="#ffffff"/>
 
-  <!-- Hooks Bridge -->
-  <rect x="200" y="200" width="200" height="100" fill="#fff3e0" stroke="#333"/>
-  <text x="300" y="225" text-anchor="middle" font-weight="bold">Hooks Bridge</text>
-  <text x="300" y="250" text-anchor="middle">拦截扩展点 (Pre/Post Tool)</text>
-  <text x="300" y="270" text-anchor="middle" font-size="12">Merge: deny &gt; ask &gt; allow</text>
+  <text x="580" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#172033">外部生态桥：MCP 工具注入、Hooks 决策拦截与 Log-only 审计</text>
+  <text x="580" y="64" text-anchor="middle" font-size="12.5" fill="#5f6b7a">核心语义为「翻译 + 注册」：两者均默认不启用，经 ctx.effect() 作用域与 tools/pre-execute 瀑布接入 DSH</text>
 
-  <!-- External -->
-  <rect x="500" y="100" width="100" height="200" fill="#fff" stroke="#333" stroke-dasharray="5,5"/>
-  <text x="550" y="200" text-anchor="middle" font-weight="bold">External</text>
+  <!-- Left: Harness Core -->
+  <rect x="36" y="92" width="218" height="462" rx="10" fill="#edf5ff" stroke="#5791c9" stroke-width="1.5"/>
+  <text x="145" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="#173f67">DSH 核心总线</text>
+  <text x="145" y="135" text-anchor="middle" font-size="10.5" fill="#39709f">Harness Core</text>
 
-  <!-- Connections -->
-  <line x1="140" y1="100" x2="200" y2="100" stroke="#666" stroke-width="2"/>
-  <line x1="140" y1="250" x2="200" y2="250" stroke="#666" stroke-width="2"/>
-  <line x1="400" y1="100" x2="500" y2="150" stroke="#666" stroke-width="2"/>
-  <line x1="400" y1="250" x2="500" y2="200" stroke="#666" stroke-width="2"/>
+  <rect x="52" y="152" width="186" height="84" rx="7" fill="#ffffff" stroke="#5791c9"/>
+  <text x="145" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#173f67">ctx.tools Registry</text>
+  <text x="145" y="196" text-anchor="middle" font-size="10" fill="#526175">统一工具注册与 Schema 校验</text>
+  <text x="145" y="213" text-anchor="middle" font-size="10" fill="#526175">暴露给模型侧与 PTC 模式</text>
+  <text x="145" y="227" text-anchor="middle" font-size="10" fill="#39709f">packages/core/tools</text>
+
+  <rect x="52" y="252" width="186" height="88" rx="7" fill="#ffffff" stroke="#5791c9"/>
+  <text x="145" y="275" text-anchor="middle" font-size="12" font-weight="700" fill="#173f67">tools/pre-execute</text>
+  <text x="145" y="294" text-anchor="middle" font-size="10" fill="#526175">瀑布事件（pipeline.ts 派发）</text>
+  <text x="145" y="311" text-anchor="middle" font-size="10" fill="#526175">在 guard 之前物化 deny / ask</text>
+  <text x="145" y="328" text-anchor="middle" font-size="10" fill="#39709f">src/events.ts</text>
+
+  <rect x="52" y="356" width="186" height="88" rx="7" fill="#dcecff" stroke="#276da8"/>
+  <text x="145" y="379" text-anchor="middle" font-size="12" font-weight="700" fill="#173f67">Session Event Log</text>
+  <text x="145" y="399" text-anchor="middle" font-size="10" fill="#244e73">hook/invoked · hook/result</text>
+  <text x="145" y="417" text-anchor="middle" font-size="10" font-weight="700" fill="#244e73">Log-only（对模型不可见）</text>
+  <text x="145" y="433" text-anchor="middle" font-size="10" fill="#39709f">仅持久化审计</text>
+
+  <rect x="52" y="460" width="186" height="76" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="145" y="484" text-anchor="middle" font-size="11.5" font-weight="700" fill="#173f67">ctx.effect() 作用域</text>
+  <text x="145" y="502" text-anchor="middle" font-size="10" fill="#526175">所有工具注册绑定生命周期，</text>
+  <text x="145" y="518" text-anchor="middle" font-size="10" fill="#526175">连接断开自动注销清理</text>
+
+  <!-- Center Top: MCP Bridge -->
+  <rect x="292" y="92" width="554" height="218" rx="10" fill="#edf8f1" stroke="#55a36f" stroke-width="1.5"/>
+  <text x="312" y="118" font-size="14" font-weight="700" fill="#1f6139">1. MCP 桥：工具翻译与注入</text>
+  <text x="826" y="118" text-anchor="end" font-size="10.5" fill="#397a50">packages/mcp/mcp-client</text>
+
+  <rect x="308" y="132" width="260" height="80" rx="7" fill="#ffffff" stroke="#87bd99"/>
+  <text x="320" y="152" font-size="11.5" font-weight="700" fill="#1f6139">确定性命名空间</text>
+  <text x="320" y="170" font-size="10.5" fill="#245d35">mcp__&lt;serverName&gt;__&lt;rawName&gt;</text>
+  <text x="320" y="186" font-size="10" fill="#526175">上限 64 字符；冲突追加 12 位 SHA-256</text>
+  <text x="320" y="201" font-size="10" fill="#397a50">SERVER_NAME_PATTERN /^[A-Za-z0-9_-]{1,32}$/</text>
+
+  <rect x="578" y="132" width="252" height="80" rx="7" fill="#ffffff" stroke="#87bd99"/>
+  <text x="590" y="152" font-size="11.5" font-weight="700" fill="#1f6139">两阶段热同步（Two-phase sync）</text>
+  <text x="590" y="170" font-size="10" fill="#334155">① 抓取新工具 → ② 注销上一代 disposer</text>
+  <text x="590" y="186" font-size="10" fill="#334155">→ ③ 注册新代（绑定 ctx.effect()）</text>
+  <text x="590" y="201" font-size="10" fill="#8a2525">失败回滚：MCP_TOOL_REGISTRATION_FAILED</text>
+
+  <rect x="310" y="222" width="518" height="72" rx="7" fill="#dff2e5" stroke="#55a36f"/>
+  <text x="322" y="242" font-size="11.5" font-weight="700" fill="#1f6139">Wire 协议与会话恢复边界</text>
+  <text x="322" y="260" font-size="10.5" fill="#245d35">• tools/call 只在 wire 上发送原始 rawName，绝不从公开名反向解析</text>
+  <text x="322" y="277" font-size="10.5" fill="#245d35">• 会话过期抛 McpSessionRefused（MCP_SERVER_UNAVAILABLE），重连后最多补发一次</text>
+
+  <!-- Center Bottom: Hooks Bridge -->
+  <rect x="292" y="330" width="554" height="224" rx="10" fill="#fff5e6" stroke="#d99939" stroke-width="1.5"/>
+  <text x="312" y="356" font-size="14" font-weight="700" fill="#744d0f">2. Hooks 桥：方言拦截与合并</text>
+  <text x="826" y="356" text-anchor="end" font-size="10.5" fill="#9a6715">packages/experimental/hook-protocol</text>
+
+  <rect x="310" y="370" width="250" height="86" rx="7" fill="#ffffff" stroke="#e8c98a"/>
+  <text x="322" y="390" font-size="11.5" font-weight="700" fill="#744d0f">权限合并（mergeHookOutputs）</text>
+  <text x="322" y="410" font-size="11" font-weight="700" fill="#8a2525">deny &gt; ask &gt; allow &gt; none</text>
+  <text x="322" y="427" font-size="10" fill="#526175">block → deny · approve → allow</text>
+  <text x="322" y="443" font-size="10" fill="#526175">仅拼接胜出等级 reason（\n\n）</text>
+
+  <rect x="576" y="370" width="252" height="86" rx="7" fill="#ffffff" stroke="#e8c98a"/>
+  <text x="588" y="390" font-size="11.5" font-weight="700" fill="#744d0f">匹配与停止语义</text>
+  <text x="588" y="408" font-size="10.5" fill="#334155">• matcher mode：literal vs regex</text>
+  <text x="588" y="424" font-size="10.5" fill="#334155">• continue: false 折叠进 outcome.stop</text>
+  <text x="588" y="442" font-size="10" fill="#8a2525">尚无硬终止原语：仅记录 halt 保留单点效果</text>
+
+  <rect x="310" y="468" width="518" height="70" rx="7" fill="#ffffff" stroke="#e8c98a"/>
+  <text x="322" y="489" font-size="11.5" font-weight="700" fill="#744d0f">上下文累积与 Log-only 审计事件</text>
+  <text x="322" y="507" font-size="10.5" fill="#526175">• additionalContext 与 systemMessages 按 hook 顺序累积，交由桥决定注入方式</text>
+  <text x="322" y="523" font-size="10.5" fill="#526175">• hook/invoked 与 hook/result 持久化写入日志，不对模型可见</text>
+
+  <!-- Right: External World -->
+  <rect x="884" y="92" width="240" height="462" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="1004" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">外部生态进程 / 服务</text>
+  <text x="1004" y="135" text-anchor="middle" font-size="10.5" fill="#64748b">默认均不启用</text>
+
+  <rect x="902" y="152" width="204" height="122" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="1004" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#1f6139">MCP Servers</text>
+  <text x="1004" y="198" text-anchor="middle" font-size="10.5" fill="#526175">stdio / Streamable HTTP</text>
+  <text x="1004" y="216" text-anchor="middle" font-size="10" fill="#526175">• 工具清单发现与热变更</text>
+  <text x="1004" y="233" text-anchor="middle" font-size="10" fill="#526175">• 执行 tools/call（rawName）</text>
+  <text x="1004" y="256" text-anchor="middle" font-size="10" fill="#397a50">ACP 亦可动态激活 MCP</text>
+
+  <rect x="902" y="346" width="204" height="122" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="1004" y="370" text-anchor="middle" font-size="12" font-weight="700" fill="#744d0f">External Hooks</text>
+  <text x="1004" y="392" text-anchor="middle" font-size="10.5" fill="#526175">Claude Code / Codex 方言</text>
+  <text x="1004" y="410" text-anchor="middle" font-size="10" fill="#526175">• Pre / Post Tool 拦截脚本</text>
+  <text x="1004" y="427" text-anchor="middle" font-size="10" fill="#526175">• 返回 decision / stop / reason</text>
+  <text x="1004" y="450" text-anchor="middle" font-size="10" fill="#9a6715">按配置显式加载</text>
+
+  <rect x="902" y="488" width="204" height="48" rx="6" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="1004" y="509" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">Opt-in 装配策略</text>
+  <text x="1004" y="525" text-anchor="middle" font-size="10" fill="#475569">须在 cordis.yml 显式声明</text>
+
+  <!-- Cross Arrows -->
+  <path d="M292 194 H242" fill="none" stroke="#2f8550" stroke-width="2" marker-end="url(#arr-green)"/>
+  <rect x="259" y="175" width="28" height="15" rx="3" fill="#ffffff"/>
+  <text x="273" y="186" text-anchor="middle" font-size="10" font-weight="600" fill="#1f6139">注册</text>
+
+  <path d="M238 296 H288" fill="none" stroke="#b7791f" stroke-width="2" marker-end="url(#arr-amber)"/>
+  <rect x="259" y="277" width="28" height="15" rx="3" fill="#ffffff"/>
+  <text x="273" y="288" text-anchor="middle" font-size="10" font-weight="600" fill="#744d0f">拦截</text>
+
+  <path d="M292 400 H242" fill="none" stroke="#276da8" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arr-blue)"/>
+  <rect x="259" y="405" width="28" height="15" rx="3" fill="#ffffff"/>
+  <text x="273" y="416" text-anchor="middle" font-size="10" font-weight="600" fill="#173f67">落盘</text>
+
+  <path d="M846 213 H898" fill="none" stroke="#2f8550" stroke-width="2" marker-end="url(#arr-green)"/>
+  <path d="M902 196 H850" fill="none" stroke="#2f8550" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arr-green)"/>
+
+  <path d="M846 407 H898" fill="none" stroke="#b7791f" stroke-width="2" marker-end="url(#arr-amber)"/>
+  <path d="M902 390 H850" fill="none" stroke="#b7791f" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arr-amber)"/>
+
+  <!-- Bottom Watchpoints Bar -->
+  <rect x="36" y="576" width="1088" height="100" rx="10" fill="#f3efff" stroke="#8269bd" stroke-width="1.4"/>
+  <text x="56" y="600" font-size="13.5" font-weight="700" fill="#44327a">架构诊断点 Watchpoints（排障与审计断点）</text>
+  <line x1="56" y1="609" x2="1104" y2="609" stroke="#cfc1ec" stroke-width="1.2"/>
+
+  <text x="56" y="631" font-size="11.5" font-weight="700" fill="#1f6139">W1 · MCP 工具消失</text>
+  <text x="56" y="649" font-size="10.5" fill="#526175">查 cordis.yml server 配置、SERVER_NAME_PATTERN</text>
+  <text x="56" y="664" font-size="10.5" fill="#526175">校验，以及 MCP_TOOL_REGISTRATION_FAILED 回滚。</text>
+
+  <text x="418" y="631" font-size="11.5" font-weight="700" fill="#744d0f">W2 · Hook 拦截未生效</text>
+  <text x="418" y="649" font-size="10.5" fill="#526175">核对 hook-protocol 的 matcher mode（literal</text>
+  <text x="418" y="664" font-size="10.5" fill="#526175">vs regex）与 deny &gt; ask &gt; allow 胜出级别。</text>
+
+  <text x="774" y="631" font-size="11.5" font-weight="700" fill="#44327a">W3 · 动态 ACP 与止停边界</text>
+  <text x="774" y="649" font-size="10.5" fill="#526175">ACP 动态激活路径见 packages/acp/acp/src/mcp.ts；</text>
+  <text x="774" y="664" font-size="10.5" fill="#526175">continue: false 仅记录 halt，不中断整个 Turn。</text>
 </svg>

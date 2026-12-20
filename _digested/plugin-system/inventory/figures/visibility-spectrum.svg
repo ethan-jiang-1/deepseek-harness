@@ -1,30 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 230" width="960" height="230" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5">
-  <rect width="960" height="230" fill="#fafafa" rx="6"/>
-  <text x="480" y="28" text-anchor="middle" font-weight="700" font-size="15" fill="#1f2328">Visibility Spectrum · 官方能力可见性四档</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="540" viewBox="0 0 1160 540" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">官方能力可见性光谱：四档出货策略、独立窄树与退役清单</title>
+  <desc id="desc">按默认可见到按需单独安装的光谱展示 Base、Optional (19 条)、On-demand (2 条)、Connector (7 条) 四档官方能力，以及独立的 sdk-minimal、cua-mcp 窄树与 RETIRED_BUNDLES 4 条退役记录。</desc>
+  <rect width="1160" height="540" fill="#ffffff"/>
 
-  <rect x="26" y="52" width="215" height="128" fill="#dcfce7" stroke="#166534" rx="6"/>
-  <text x="38" y="76" font-weight="700" font-size="12.5" fill="#166534">Base (base-backed 默认)</text>
-  <text x="38" y="102" fill="#1f2328">web / desktop / headless</text>
-  <text x="38" y="122" fill="#1f2328">sdk / sdk-preset / acp</text>
-  <text x="38" y="152" font-size="11" fill="#166534">注：sdk-minimal / cua-mcp 独立</text>
+  <text x="580" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#172033">Visibility Spectrum · 官方能力可见性四档</text>
+  <text x="580" y="62" text-anchor="middle" font-size="12" fill="#5f6b7a">单一事实源：<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">packages/util/official-bundles/src/bundles.ts</tspan></text>
 
-  <rect x="257" y="52" width="215" height="128" fill="#fff7ed" stroke="#9a3412" rx="6"/>
-  <text x="269" y="76" font-weight="700" font-size="12.5" fill="#9a3412">Optional (19 条 · Opt-in)</text>
-  <text x="269" y="102" fill="#1f2328">OPTIONAL_BUNDLES</text>
-  <text x="269" y="122" fill="#1f2328">随安装出货，默认关闭</text>
-  <text x="269" y="152" font-size="11" fill="#9a3412">不可移除，Plugins 页一键开关</text>
+  <!-- 光谱轴 -->
+  <rect x="44" y="84" width="1072" height="28" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="68" y="102" font-size="11" font-weight="700" fill="#1f6139">◀ 出货即用 · 默认可见</text>
+  <line x1="230" y1="98" x2="928" y2="98" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <rect x="462" y="88" width="236" height="20" rx="10" fill="#f8fafc"/>
+  <text x="580" y="102" text-anchor="middle" font-size="10.5" fill="#526175">随安装出货 → 按需拉取 → 单独安装后可见</text>
+  <text x="1092" y="102" text-anchor="end" font-size="11" font-weight="700" fill="#173f67">独立安装 · 按需可见 ▶</text>
 
-  <rect x="488" y="52" width="215" height="128" fill="#fef2f2" stroke="#991b1b" rx="6"/>
-  <text x="500" y="76" font-weight="700" font-size="12.5" fill="#991b1b">On-demand (2 条 · 按需)</text>
-  <text x="500" y="102" fill="#1f2328">ON_DEMAND_BUNDLES</text>
-  <text x="500" y="122" fill="#1f2328">不随装出货，离线可见卡片</text>
-  <text x="500" y="152" font-size="11" fill="#991b1b">Codex / Claude Code 按需拉取</text>
+  <!-- 档 1: Base -->
+  <rect x="44" y="130" width="252" height="252" rx="10" fill="#edf8f1" stroke="#55a36f" stroke-width="1.6"/>
+  <text x="62" y="158" font-size="14" font-weight="700" fill="#1f6139">Base · base-backed</text>
+  <rect x="62" y="169" width="128" height="22" rx="11" fill="#dff2e5" stroke="#87bd99"/>
+  <text x="126" y="184" text-anchor="middle" font-size="10" font-weight="600" fill="#1f6139">默认启用 · 5 个模板</text>
+  <text x="62" y="213" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#1e293b">web / headless / sdk</text>
+  <text x="62" y="232" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#1e293b">sdk-preset / acp</text>
+  <text x="62" y="256" font-size="10.5" fill="#334155">均以 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">@deepseek-ai/dsh-base</tspan></text>
+  <text x="62" y="273" font-size="10.5" fill="#334155">作为首层；Desktop 另叠加私有</text>
+  <text x="62" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#334155">dsh-desktop-host（隐藏）</text>
+  <rect x="60" y="310" width="220" height="54" rx="6" fill="#ffffff" stroke="#87bd99"/>
+  <text x="72" y="330" font-size="10.5" font-weight="700" fill="#1f6139">独立窄树（不叠 dsh-base）</text>
+  <text x="72" y="349" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">sdk-minimal · cua-mcp</text>
 
-  <rect x="719" y="52" width="215" height="128" fill="#eff6ff" stroke="#1d4ed8" rx="6"/>
-  <text x="731" y="76" font-weight="700" font-size="12.5" fill="#1d4ed8">Connector (7 条 · 连接器)</text>
-  <text x="731" y="102" fill="#1f2328">CONNECTOR_BUNDLES</text>
-  <text x="731" y="122" fill="#1f2328">不随装出货，单独按需安装</text>
-  <text x="731" y="152" font-size="11" fill="#1d4ed8">未安装前插件管理器不展示</text>
+  <!-- 档 2: Optional -->
+  <rect x="317" y="130" width="252" height="252" rx="10" fill="#fff5e6" stroke="#d99939" stroke-width="1.6"/>
+  <text x="335" y="158" font-size="14" font-weight="700" fill="#744408">Optional · 19 条</text>
+  <rect x="335" y="169" width="136" height="22" rx="11" fill="#feebc8" stroke="#d5a54e"/>
+  <text x="403" y="184" text-anchor="middle" font-size="10" font-weight="600" fill="#744408">Opt-in · 随安装出货</text>
+  <text x="335" y="213" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#744408">OPTIONAL_BUNDLES</text>
+  <text x="335" y="236" font-size="10.5" fill="#334155">默认关闭，不可卸载移除</text>
+  <text x="335" y="255" font-size="10.5" fill="#334155">Web Plugins 页一键开关</text>
+  <text x="335" y="280" font-size="10.5" fill="#526175">代表成员：</text>
+  <text x="335" y="298" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#334155">timeline · session-search</text>
+  <text x="335" y="315" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#334155">terminal · liveshare</text>
+  <text x="335" y="332" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#334155">tool-worktree · forge</text>
+  <text x="335" y="352" font-size="10" fill="#805915">含 icon + ./locale/*.json 元数据</text>
 
-  <text x="26" y="208" fill="#cf222e" font-weight="700" font-size="11.5">W: 门控与可见性分类是否与 packages/util/official-bundles 一致？</text>
+  <!-- 档 3: On-demand -->
+  <rect x="590" y="130" width="252" height="252" rx="10" fill="#fef2f2" stroke="#c86b6b" stroke-width="1.6"/>
+  <text x="608" y="158" font-size="14" font-weight="700" fill="#8f3535">On-demand · 2 条</text>
+  <rect x="608" y="169" width="136" height="22" rx="11" fill="#fee2e2" stroke="#dc9b9b"/>
+  <text x="676" y="184" text-anchor="middle" font-size="10" font-weight="600" fill="#8f3535">按需拉取 · 离线可见</text>
+  <text x="608" y="213" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#8f3535">ON_DEMAND_BUNDLES</text>
+  <text x="608" y="236" font-size="10.5" fill="#334155">不随安装包出货，但离线可见</text>
+  <text x="608" y="255" font-size="10.5" fill="#334155">卡片；启用时走常规按需安装</text>
+  <rect x="606" y="276" width="220" height="88" rx="6" fill="#ffffff" stroke="#dc9b9b"/>
+  <text x="618" y="298" font-size="10.5" font-weight="700" fill="#8f3535">当前仅 2 个子代理 Provider：</text>
+  <text x="618" y="321" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">dsh-subagent-claude-code</text>
+  <text x="618" y="342" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">dsh-subagent-codex</text>
+
+  <!-- 档 4: Connector -->
+  <rect x="863" y="130" width="253" height="252" rx="10" fill="#edf5ff" stroke="#5791c9" stroke-width="1.6"/>
+  <text x="881" y="158" font-size="14" font-weight="700" fill="#173f67">Connector · 7 条</text>
+  <rect x="881" y="169" width="142" height="22" rx="11" fill="#dcecff" stroke="#8bb3d7"/>
+  <text x="952" y="184" text-anchor="middle" font-size="10" font-weight="600" fill="#173f67">连接器 · 单独按需装</text>
+  <text x="881" y="213" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#173f67">CONNECTOR_BUNDLES</text>
+  <text x="881" y="236" font-size="10.5" fill="#334155">不随装出货；未安装前插件管理</text>
+  <text x="881" y="255" font-size="10.5" fill="#334155">器不展示（元数据由目录嵌入）</text>
+  <rect x="879" y="276" width="221" height="88" rx="6" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="891" y="298" font-size="10.5" font-weight="700" fill="#173f67">7 个官方连接器：</text>
+  <text x="891" y="320" font-size="10.5" fill="#334155">飞书 · 企微 · 钉钉 · Tencent Meeting</text>
+  <text x="891" y="341" font-size="10.5" fill="#334155">Notion · Tencent Docs · Linear</text>
+
+  <!-- 退役清单条 -->
+  <rect x="44" y="400" width="1072" height="62" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="64" y="424" font-size="12" font-weight="700" fill="#1e293b">RETIRED_BUNDLES（4 条 · 读取 profile 时由 app-boot 自动移出选择）</text>
+  <text x="64" y="446" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">dsh-experimental-schedule-bundle  ·  dsh-experimental-agent-team-profile  ·  dsh-personalized-recommendations  ·  dsh-deepseek-chat-import</text>
+
+  <!-- 底部 Watchpoints -->
+  <rect x="44" y="478" width="1072" height="40" rx="7" fill="#fef2f2" stroke="#c86b6b" stroke-width="1.2"/>
+  <text x="580" y="503" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8f3535">W · Watchpoint：平台门控、隐藏/受保护规则与可见性分类须与 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">official-bundles/src/{bundles,plugin-manager}.ts</tspan> 保持一致</text>
 </svg>

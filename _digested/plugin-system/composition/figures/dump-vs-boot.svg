@@ -1,20 +1,102 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" font-family="monospace" font-size="11">
-  <rect width="960" height="400" fill="#fafafa" rx="4"/>
-  <text x="480" y="20" text-anchor="middle" font-weight="700" font-size="14">Config Fidelity: Dump vs Boot</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="600" viewBox="0 0 1160 600" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">配置保真对比：--dump-config 与 runProfile / boot()</title>
+  <desc id="desc">上方展示两者共享的 applyEntryPatches 组合算法与五层顺序；中间左右对照 --dump-config 与 runProfile/boot() 在范围、!!js 求值时机、Telemetry 派生层上的差异；下方列出三种常见现象的诊断方向。</desc>
+  <defs>
+    <marker id="arrow-green" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#2f8550"/></marker>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#276da8"/></marker>
+  </defs>
+  <rect width="1160" height="600" fill="#ffffff"/>
 
-  <rect x="20" y="40" width="450" height="340" fill="#f0fdf4" stroke="#22c55e" rx="4"/>
-  <text x="30" y="60" font-weight="700" fill="#166534">--dump-config</text>
-  <text x="30" y="80" fill="#15803d">Target: 展平所有 patch 语义</text>
-  <text x="30" y="100" fill="#15803d">Action: applyEntryPatches()</text>
-  <text x="30" y="120" fill="#15803d">Behavior: 不求值 !!js, 原文输出</text>
-  <text x="30" y="140" fill="#14532d">Scope: Bundle+Profile+Home+Patch</text>
-  <text x="30" y="200" fill="red" font-weight="700">W: 冲突覆盖策略 (ID命中)</text>
+  <text x="580" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#172033">配置保真对比：<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="19">--dump-config</tspan> vs <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="19">runProfile / boot()</tspan></text>
+  <text x="580" y="62" text-anchor="middle" font-size="12" fill="#5f6b7a">保真的不是「运行态每一条额外补丁」，而是「patch 层展平后单次索引匹配的语义」</text>
 
-  <rect x="490" y="40" width="450" height="340" fill="#eff6ff" stroke="#3b82f6" rx="4"/>
-  <text x="500" y="60" font-weight="700" fill="#1e40af">runProfile / boot</text>
-  <text x="500" y="80" fill="#2563eb">Target: 运行时活树</text>
-  <text x="500" y="100" fill="#2563eb">Action: applyEntryPatches() + runtime</text>
-  <text x="500" y="120" fill="#2563eb">Behavior: 求值 !!js (inject后)</text>
-  <text x="500" y="140" fill="#1e3a8a">额外层: DSH_TELEMETRY_DISABLED</text>
-  <text x="500" y="200" fill="red" font-weight="700">W: 运行时注入(派生层)</text>
+  <!-- 顶部共享算法层 -->
+  <rect x="44" y="88" width="1072" height="92" rx="10" fill="#f3efff" stroke="#8269bd" stroke-width="1.5"/>
+  <text x="64" y="114" font-size="14" font-weight="700" fill="#513b85">共享层叠真源 · 同一套 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5">applyEntryPatches()</tspan> 匹配语义</text>
+  <text x="1096" y="114" text-anchor="end" font-size="10.5" fill="#463274">后层压前层 · 非 insert 补丁未命中 id 时 warn 并跳过</text>
+
+  <rect x="64" y="128" width="136" height="36" rx="6" fill="#ffffff" stroke="#a390cf"/>
+  <text x="132" y="150" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#513b85">[] 空列表</text>
+  <text x="212" y="151" text-anchor="middle" font-size="14" fill="#6b50ad">→</text>
+
+  <rect x="224" y="128" width="176" height="36" rx="6" fill="#ffffff" stroke="#a390cf"/>
+  <text x="312" y="150" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">1 · Bundle 层（按序）</text>
+  <text x="412" y="151" text-anchor="middle" font-size="14" fill="#6b50ad">→</text>
+
+  <rect x="424" y="128" width="160" height="36" rx="6" fill="#ffffff" stroke="#a390cf"/>
+  <text x="504" y="150" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">2 · Profile patch</text>
+  <text x="596" y="151" text-anchor="middle" font-size="14" fill="#6b50ad">→</text>
+
+  <rect x="608" y="128" width="150" height="36" rx="6" fill="#ffffff" stroke="#a390cf"/>
+  <text x="683" y="150" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">3 · Home patch</text>
+  <text x="770" y="151" text-anchor="middle" font-size="14" fill="#6b50ad">→</text>
+
+  <rect x="782" y="128" width="136" height="36" rx="6" fill="#ffffff" stroke="#a390cf"/>
+  <text x="850" y="150" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">4 · --patch</text>
+
+  <rect x="936" y="128" width="160" height="36" rx="6" fill="#e6dfff" stroke="#8269bd"/>
+  <text x="1016" y="143" text-anchor="middle" font-size="10" font-weight="700" fill="#463274">id 命中 = 整块替换</text>
+  <text x="1016" y="158" text-anchor="middle" font-size="10" fill="#513b85">无深合并 · insert 加行</text>
+
+  <!-- 下行分叉箭头 -->
+  <path d="M300 180 V214" fill="none" stroke="#2f8550" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="312" y="202" font-size="10.5" fill="#245d35">静态展平（composeEntries / renderConfigDump）</text>
+
+  <path d="M860 180 V214" fill="none" stroke="#276da8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <text x="848" y="202" text-anchor="end" font-size="10.5" fill="#244e73">运行时装载（含 launcher 派生层）</text>
+
+  <!-- 左栏：dump-config -->
+  <rect x="44" y="218" width="520" height="226" rx="10" fill="#edf8f1" stroke="#55a36f" stroke-width="1.6"/>
+  <text x="64" y="246" font-size="15" font-weight="700" fill="#1f6139"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5">--dump-config</tspan> · 静态展平视图</text>
+  <rect x="434" y="229" width="112" height="24" rx="12" fill="#dff2e5" stroke="#87bd99"/>
+  <text x="490" y="245" text-anchor="middle" font-size="10" font-weight="600" fill="#1f6139">零副作用诊断</text>
+
+  <rect x="64" y="264" width="480" height="36" rx="6" fill="#ffffff" stroke="#87bd99"/>
+  <text x="78" y="286" font-size="11" fill="#334155"><tspan font-weight="700" fill="#1f6139">覆盖范围：</tspan>Bundle + Profile + Home + <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">--patch</tspan>（用户可编辑层）</text>
+
+  <rect x="64" y="308" width="480" height="36" rx="6" fill="#ffffff" stroke="#87bd99"/>
+  <text x="78" y="330" font-size="11" fill="#334155"><tspan font-weight="700" fill="#1f6139"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">!!js</tspan> 行为：</tspan>不求值，保留 YAML 表达式原文输出</text>
+
+  <rect x="64" y="352" width="480" height="36" rx="6" fill="#ffffff" stroke="#87bd99"/>
+  <text x="78" y="374" font-size="11" fill="#334155"><tspan font-weight="700" fill="#1f6139">Telemetry 层：</tspan><tspan font-weight="700" fill="#8f3535">不包含</tspan>（launcher 派生层仅在启动期动态生成）</text>
+
+  <rect x="64" y="396" width="480" height="34" rx="6" fill="#dff2e5" stroke="#87bd99"/>
+  <text x="78" y="417" font-size="10.5" fill="#245d35"><tspan font-weight="700">纯净对照：</tspan>用 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">--dump-default-config</tspan> 排除损坏的用户 patch 文件</text>
+
+  <!-- 右栏：runProfile / boot() -->
+  <rect x="596" y="218" width="520" height="226" rx="10" fill="#edf5ff" stroke="#5791c9" stroke-width="1.6"/>
+  <text x="616" y="246" font-size="15" font-weight="700" fill="#173f67"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5">runProfile / boot()</tspan> · 运行时活树</text>
+  <rect x="986" y="229" width="112" height="24" rx="12" fill="#dcecff" stroke="#8bb3d7"/>
+  <text x="1042" y="245" text-anchor="middle" font-size="10" font-weight="600" fill="#173f67">真实加载求值</text>
+
+  <rect x="616" y="264" width="480" height="36" rx="6" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="630" y="286" font-size="11" fill="#334155"><tspan font-weight="700" fill="#173f67">覆盖范围：</tspan>上述全部可编辑层 + <tspan font-weight="700" fill="#173f67">launcher 动态派生层</tspan></text>
+
+  <rect x="616" y="308" width="480" height="36" rx="6" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="630" y="330" font-size="11" fill="#334155"><tspan font-weight="700" fill="#173f67"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">!!js</tspan> 行为：</tspan>在 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">inject</tspan> 依赖就绪后执行表达式求值</text>
+
+  <rect x="616" y="352" width="480" height="36" rx="6" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="630" y="374" font-size="11" fill="#334155"><tspan font-weight="700" fill="#173f67">Telemetry 层：</tspan>动态追加 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">DSH_TELEMETRY_DISABLED</tspan> 开关补丁</text>
+
+  <rect x="616" y="396" width="480" height="34" rx="6" fill="#dcecff" stroke="#8bb3d7"/>
+  <text x="630" y="417" font-size="10.5" fill="#244e73"><tspan font-weight="700">运行时挂载：</tspan>附带兼容性预检、<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">PluginPackages</tspan> 与 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">auditStartupEntries</tspan></text>
+
+  <!-- 底部诊断表 -->
+  <rect x="44" y="464" width="1072" height="114" rx="10" fill="#fff5e6" stroke="#d99939" stroke-width="1.4"/>
+  <text x="64" y="490" font-size="13.5" font-weight="700" fill="#744408">常见差异现象与 Watchpoint 诊断表</text>
+
+  <rect x="64" y="502" width="330" height="60" rx="7" fill="#ffffff" stroke="#d5a54e"/>
+  <text x="80" y="524" font-size="11.5" font-weight="700" fill="#744408">dump 没有 telemetry 补丁</text>
+  <text x="80" y="544" font-size="10.5" fill="#334155">正常现象：launcher 派生层仅在启动期</text>
+  <text x="80" y="557" font-size="10.5" fill="#526175">生成，不属于 dump 静态覆盖范围</text>
+
+  <rect x="412" y="502" width="318" height="60" rx="7" fill="#ffffff" stroke="#d5a54e"/>
+  <text x="428" y="524" font-size="11.5" font-weight="700" fill="#744408"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">!!js</tspan> 表达式原样输出</text>
+  <text x="428" y="544" font-size="10.5" fill="#334155">正常现象：dump 故意不求值，避免</text>
+  <text x="428" y="557" font-size="10.5" fill="#526175">在缺少 inject 上下文时触发副作用</text>
+
+  <rect x="748" y="502" width="348" height="60" rx="7" fill="#fef2f2" stroke="#c86b6b"/>
+  <text x="764" y="524" font-size="11.5" font-weight="700" fill="#8f3535">W · 字段消失或补丁未生效</text>
+  <text x="764" y="544" font-size="10.5" fill="#334155">检查同 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">id</tspan> 整块替换覆盖了旧字段，或</text>
+  <text x="764" y="557" font-size="10.5" fill="#526175">非 insert 补丁 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">id</tspan> 未命中被 warn 跳过</text>
 </svg>

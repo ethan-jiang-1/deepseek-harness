@@ -1,28 +1,140 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 450" font-family="system-ui, -apple-system, sans-serif" font-size="11">
-  <rect width="1000" height="450" fill="#ffffff" rx="10"/>
-  <text x="500" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#1f2937">Native Containment：受管范围诊断视图</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="758" viewBox="0 0 1160 758" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">Native Containment：受管范围语义、跨平台隔离路径与 native/system</title>
+  <desc id="desc">展示 ctx.subprocess 以受管范围替代进程组语义的完整架构：顶层给出 SubprocessHandle 与 waitForExit 契约，中层并列 Linux systemd transient scope、Windows kill-on-close Job 与 Fallback 不重放三条路径，下层展示 @deepseek-ai/node-addon-system 的两个并列子路径能力（landlock-run 与非阻塞 flock）及其 session 写租约消费者，底部总结 W1 至 W3 观察点。</desc>
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#475569"/></marker>
+    <marker id="arr-green" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2f8550"/></marker>
+    <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#276da8"/></marker>
+    <marker id="arr-amber" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#b7791f"/></marker>
+  </defs>
 
-  <!-- Linux Path -->
-  <rect x="30" y="70" width="300" height="320" rx="6" fill="#f0fdf4" stroke="#4ade80" stroke-width="2"/>
-  <text x="180" y="100" text-anchor="middle" font-weight="700" fill="#166534">Linux: systemd scope</text>
-  <text x="50" y="140" fill="#475569" font-weight="600">Watchpoints:</text>
-  <text x="50" y="160" fill="#334155">• Unit 状态 (Load/Active)?</text>
-  <text x="50" y="180" fill="#334155">• Bootstrap 执行原子性?</text>
-  <text x="50" y="200" fill="#334155">• FD 清理与环境注入?</text>
+  <rect width="1160" height="758" fill="#ffffff"/>
 
-  <!-- Windows Path -->
-  <rect x="350" y="70" width="300" height="320" rx="6" fill="#eff6ff" stroke="#60a5fa" stroke-width="2"/>
-  <text x="500" y="100" text-anchor="middle" font-weight="700" fill="#1e40af">Windows: Job Object</text>
-  <text x="370" y="140" fill="#475569" font-weight="600">Watchpoints:</text>
-  <text x="370" y="160" fill="#334155">• Runner IPC 握手?</text>
-  <text x="370" y="180" fill="#334155">• Kill-on-close 句柄持有?</text>
-  <text x="370" y="200" fill="#334155">• 进程句柄回收?</text>
+  <text x="580" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#172033">Native Containment：受管范围语义、跨平台隔离路径与 native/system</text>
+  <text x="580" y="64" text-anchor="middle" font-size="12.5" fill="#5f6b7a">SubprocessHandle 移除 pid，以 provider 私有受管范围覆盖 setsid 与 reparent 后代；并列交付 Landlock 与非阻塞 flock 能力</text>
 
-  <!-- Fallback/Native -->
-  <rect x="670" y="70" width="300" height="320" rx="6" fill="#fff7ed" stroke="#fb923c" stroke-width="2"/>
-  <text x="820" y="100" text-anchor="middle" font-weight="700" fill="#9a3412">Fallback &amp; Native</text>
-  <text x="690" y="140" fill="#475569" font-weight="600">Watchpoints:</text>
-  <text x="690" y="160" fill="#334155">• 回退策略的降级边界?</text>
-  <text x="690" y="180" fill="#334155">• Native flock 锁冲突?</text>
-  <text x="690" y="200" fill="#334155">• 进程后代终止的完全性?</text>
+  <!-- Top Contract Band -->
+  <rect x="36" y="88" width="1088" height="86" rx="10" fill="#f3efff" stroke="#8269bd" stroke-width="1.5"/>
+  <text x="56" y="112" font-size="13.5" font-weight="700" fill="#44327a">公开契约：ctx.subprocess 受管范围（managed range）</text>
+  <text x="1104" y="112" text-anchor="end" font-size="10.5" fill="#6d4fb2">packages/subprocess/subprocess</text>
+
+  <rect x="54" y="122" width="336" height="40" rx="6" fill="#ffffff" stroke="#a693d2"/>
+  <text x="66" y="139" font-size="11" font-weight="700" fill="#44327a">SubprocessHandle（无 pid）</text>
+  <text x="66" y="155" font-size="10" fill="#526175">spawn 同步返 live handle · done 报直接目标或失败</text>
+
+  <rect x="412" y="122" width="336" height="40" rx="6" fill="#ffffff" stroke="#a693d2"/>
+  <text x="424" y="139" font-size="11" font-weight="700" fill="#44327a">waitForExit() 观察受管范围</text>
+  <text x="424" y="155" font-size="10" fill="#526175">无法继续观察该范围时 throw，绝不声称安静</text>
+
+  <rect x="770" y="122" width="336" height="40" rx="6" fill="#ffffff" stroke="#a693d2"/>
+  <text x="782" y="139" font-size="11" font-weight="700" fill="#44327a">终端例外与消费侧同步</text>
+  <text x="782" y="155" font-size="10" fill="#526175">TerminalHandle.pid 保留 · Shell done 永不 reject</text>
+
+  <!-- Split Connectors -->
+  <path d="M210 174 V196" fill="none" stroke="#2f8550" stroke-width="1.8" marker-end="url(#arr-green)"/>
+  <path d="M580 174 V196" fill="none" stroke="#276da8" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+  <path d="M950 174 V196" fill="none" stroke="#b7791f" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+
+  <!-- Column 1: Linux systemd scope -->
+  <rect x="36" y="200" width="348" height="284" rx="10" fill="#edf8f1" stroke="#55a36f" stroke-width="1.5"/>
+  <text x="210" y="226" text-anchor="middle" font-size="14" font-weight="700" fill="#1f6139">Linux：user-systemd transient scope</text>
+  <text x="210" y="244" text-anchor="middle" font-size="10.5" fill="#397a50">linux-scope.ts · linux-execve.ts</text>
+
+  <rect x="52" y="256" width="316" height="54" rx="7" fill="#ffffff" stroke="#87bd99"/>
+  <text x="64" y="275" font-size="11.5" font-weight="700" fill="#1f6139">1. 深探与缓存</text>
+  <text x="64" y="292" font-size="10.5" fill="#334155">probeLinuxBootstrap / probeLinuxNative</text>
+  <text x="64" y="305" font-size="10" fill="#526175">失败可重试；首次成功缓存，后续仅轻量查可达性</text>
+
+  <rect x="52" y="320" width="316" height="68" rx="7" fill="#ffffff" stroke="#87bd99"/>
+  <text x="64" y="339" font-size="11.5" font-weight="700" fill="#1f6139">2. 一次性 bootstrap 与原地 execve</text>
+  <text x="64" y="356" font-size="10.5" fill="#334155">0700 目录 + 0600 launch-request.json</text>
+  <text x="64" y="370" font-size="10" fill="#526175">systemd-run --user --scope --quiet --collect</text>
+  <text x="64" y="383" font-size="10" fill="#526175">koffi libc execve · 清 fd 0–2 FD_CLOEXEC · 无残留</text>
+
+  <rect x="52" y="398" width="316" height="72" rx="7" fill="#dff2e5" stroke="#55a36f"/>
+  <text x="64" y="417" font-size="11.5" font-weight="700" fill="#1f6139">3. LoadState / ActiveState 状态机</text>
+  <text x="64" y="434" font-size="10" fill="#245d35">• 未决区间每 50ms 轮询；建立后退避至 5s 上界</text>
+  <text x="64" y="449" font-size="10" fill="#245d35">• not-found / inactive 或已回收 → 证明范围空</text>
+  <text x="64" y="464" font-size="10" fill="#245d35">• terminate() 唤醒观察者立刻复查</text>
+
+  <!-- Column 2: Windows Job Object -->
+  <rect x="406" y="200" width="348" height="284" rx="10" fill="#edf5ff" stroke="#5791c9" stroke-width="1.5"/>
+  <text x="580" y="226" text-anchor="middle" font-size="14" font-weight="700" fill="#173f67">Windows：私有 Runner + Job Object</text>
+  <text x="580" y="244" text-anchor="middle" font-size="10.5" fill="#39709f">windows-job.ts · spawn-runner.ts</text>
+
+  <rect x="422" y="256" width="316" height="54" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="434" y="275" font-size="11.5" font-weight="700" fill="#173f67">1. 握手与单条启动请求</text>
+  <text x="434" y="292" font-size="10.5" fill="#334155">launchWindowsJob 等 spawn 后发 1 条 start</text>
+  <text x="434" y="305" font-size="10" fill="#526175">选择器环境变量：DSH_SUBPROCESS_RUNNER</text>
+
+  <rect x="422" y="320" width="316" height="68" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="434" y="339" font-size="11.5" font-weight="700" fill="#173f67">2. 挂起创建与通道隔离</text>
+  <text x="434" y="356" font-size="10.5" fill="#334155">CREATE_SUSPENDED → unnamed Job → resume</text>
+  <text x="434" y="370" font-size="10" fill="#526175">fd 3 走 Node IPC；fd 4–6 直送 stdio</text>
+  <text x="434" y="383" font-size="10" fill="#526175">用户字节不经过 IPC · win32-process/src/process.ts</text>
+
+  <rect x="422" y="398" width="316" height="72" rx="7" fill="#dcecff" stroke="#5791c9"/>
+  <text x="434" y="417" font-size="11.5" font-weight="700" fill="#173f67">3. 句柄唯一 owner 与三入口</text>
+  <text x="434" y="434" font-size="10" fill="#244e73">• 结果回传且 Job 活跃数归零后 runner 才退出</text>
+  <text x="434" y="449" font-size="10" fill="#244e73">• 父进程仅将干净退出映射为 waitForExit() 成功</text>
+  <text x="434" y="464" font-size="10" fill="#244e73">• 共用 core：源码 / ./runner / Python SDK 引导</text>
+
+  <!-- Column 3: Fallback & No-Replay -->
+  <rect x="776" y="200" width="348" height="284" rx="10" fill="#fff5e6" stroke="#d99939" stroke-width="1.5"/>
+  <text x="950" y="226" text-anchor="middle" font-size="14" font-weight="700" fill="#744d0f">Fallback 边界与「不重放」原则</text>
+  <text x="950" y="244" text-anchor="middle" font-size="10.5" fill="#9a6715">managed-owner.ts · LocalSubprocessRuntime</text>
+
+  <rect x="792" y="256" width="316" height="62" rx="7" fill="#ffffff" stroke="#e8c98a"/>
+  <text x="804" y="275" font-size="11.5" font-weight="700" fill="#744d0f">降级路径（带生命期警告）</text>
+  <text x="804" y="292" font-size="10.5" fill="#334155">macOS 普通启动 · Windows ConPTY · 未支持宿主</text>
+  <text x="804" y="307" font-size="10" fill="#526175">PGID / taskkill /T / identity-fenced PTY</text>
+
+  <rect x="792" y="328" width="316" height="64" rx="7" fill="#fef2f2" stroke="#c86b6b"/>
+  <text x="804" y="347" font-size="11.5" font-weight="700" fill="#8a2525">选定即不重放（No Fallback Switch）</text>
+  <text x="804" y="364" font-size="10.5" fill="#6b2525">native 路径一旦可能已执行过目标，</text>
+  <text x="804" y="379" font-size="10.5" fill="#6b2525">失败仅在本次 launch 报告，绝不二次执行。</text>
+
+  <rect x="792" y="402" width="316" height="68" rx="7" fill="#ffffff" stroke="#e8c98a"/>
+  <text x="804" y="421" font-size="11.5" font-weight="700" fill="#744d0f">宿主退出路径强杀</text>
+  <text x="804" y="438" font-size="10.5" fill="#334155">无 promise、无 timer，同步强杀存活句柄</text>
+  <text x="804" y="454" font-size="10" fill="#526175">逃逸出观察范围的后代不保证被终止或等待</text>
+
+  <!-- Lower Band: native/system -->
+  <rect x="36" y="502" width="1088" height="114" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="56" y="527" font-size="13.5" font-weight="700" fill="#172033">@deepseek-ai/node-addon-system：两个并列能力（无根导出 · 按子路径延迟加载）</text>
+  <text x="1104" y="527" text-anchor="end" font-size="10.5" fill="#5f6b7a">native/system/packages/entry</text>
+
+  <rect x="54" y="540" width="316" height="62" rx="7" fill="#edf8f1" stroke="#55a36f"/>
+  <text x="68" y="559" font-size="11.5" font-weight="700" fill="#1f6139">子路径 ./landlock-run</text>
+  <text x="68" y="576" font-size="10.5" fill="#334155">Linux 含 bin/landlock-run 与 glibc/musl system.node</text>
+  <text x="68" y="592" font-size="10" fill="#397a50">缺失时 probe 报告不可用，不静默授予权限</text>
+
+  <rect x="392" y="540" width="316" height="62" rx="7" fill="#edf5ff" stroke="#5791c9"/>
+  <text x="406" y="559" font-size="11.5" font-weight="700" fill="#173f67">子路径 ./flock · tryLockExclusive(fd)</text>
+  <text x="406" y="576" font-size="10.5" fill="#334155">Node-API v8 异步 flock(LOCK_EX | LOCK_NB)</text>
+  <text x="406" y="592" font-size="10" fill="#39709f">仅非阻塞互斥，无共享/阻塞 API，close 释放</text>
+
+  <path d="M708 571 H732" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <rect x="736" y="540" width="370" height="62" rx="7" fill="#ffffff" stroke="#5791c9" stroke-width="1.3"/>
+  <text x="750" y="559" font-size="11.5" font-weight="700" fill="#173f67">产品消费者：Session 写租约（lease.ts）</text>
+  <text x="750" y="576" font-size="10.5" fill="#334155">争用 → SessionAlreadyOwnedError · 复核 inode</text>
+  <text x="750" y="592" font-size="10" fill="#526175">Windows 留 named semaphore · 浏览器 worker stub</text>
+
+  <!-- Bottom Watchpoints Bar -->
+  <rect x="36" y="632" width="1088" height="104" rx="10" fill="#fef2f2" stroke="#c86b6b" stroke-width="1.3"/>
+  <text x="56" y="655" font-size="13" font-weight="700" fill="#8a2525">架构诊断点 Watchpoints</text>
+  <line x1="56" y1="663" x2="1104" y2="663" stroke="#e9b4b4" stroke-width="1"/>
+
+  <text x="56" y="684" font-size="11" font-weight="700" fill="#8a2525">W1 · 畸形状态拒绝静默</text>
+  <text x="56" y="701" font-size="10" fill="#526175">Load/Active 未知组合或 manager 不可读时，</text>
+  <text x="56" y="716" font-size="10" fill="#526175">waitForExit() 必须 reject，严禁声称安静。</text>
+
+  <text x="414" y="684" font-size="11" font-weight="700" fill="#744d0f">W2 · 范围归属建立窗口</text>
+  <text x="414" y="701" font-size="10" fill="#526175">请求被消费或 unit 已加载前属未决，50ms 起查；</text>
+  <text x="414" y="716" font-size="10" fill="#526175">LSP 侧连接观察已改名 waitForManagedRangeExit。</text>
+
+  <text x="774" y="684" font-size="11" font-weight="700" fill="#173f67">W3 · 非产品测试脚本</text>
+  <text x="774" y="701" font-size="10" fill="#526175">native/system/test/link-platform.mjs 仅用于</text>
+  <text x="774" y="716" font-size="10" fill="#526175">ABI 测试 symlink，无名为 link 的产品能力。</text>
 </svg>

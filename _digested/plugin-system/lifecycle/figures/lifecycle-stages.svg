@@ -1,29 +1,202 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" font-family="monospace" font-size="11">
-  <rect width="960" height="500" fill="#fafafa" rx="4"/>
-  <text x="480" y="20" text-anchor="middle" font-weight="700" font-size="14">Plugin Lifecycle Stages (Dense Diagnostic)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="650" viewBox="0 0 1180 650" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">插件生命周期七段全景：时间轴、不可逆边界与症状定位</title>
+  <desc id="desc">横向展示打包、分发、安装、启动、特殊初始化、更新与启停、卸载七个阶段各自的关键文件、不可逆边界与常见症状，标出 4 和 5 的逻辑交织关系，并在下方给出四类 profile 表面分叉与核心判据。</desc>
+  <defs>
+    <marker id="arrow-slate" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#475569"/></marker>
+  </defs>
+  <rect width="1180" height="650" fill="#ffffff"/>
 
-  <rect x="20" y="50" width="120" height="400" fill="#fff" stroke="#333" rx="4"/>
-  <text x="30" y="70" font-weight="700">1. Packing</text>
+  <text x="590" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#172033">插件生命周期七段全景：时间轴与不可逆边界</text>
+  <text x="590" y="62" text-anchor="middle" font-size="12" fill="#5f6b7a">跨阶段接缝视图：每段结束后什么变得不可逆、卡在哪怎么查；运行期深挖分归对应结构专题</text>
 
-  <rect x="150" y="50" width="120" height="400" fill="#fff" stroke="#333" rx="4"/>
-  <text x="160" y="70" font-weight="700">2. Dist</text>
+  <!-- 7 张纵向卡片：x 从 36 起，宽 148，间距 12，总宽 7*148+6*12 = 1108，右边留 36 -->
+  <!-- 1. 打包 -->
+  <rect x="36" y="102" width="148" height="316" rx="9" fill="#f3efff" stroke="#8269bd" stroke-width="1.5"/>
+  <rect x="36" y="102" width="148" height="44" rx="9" fill="#6b50ad"/>
+  <rect x="36" y="130" width="148" height="16" fill="#6b50ad"/>
+  <text x="110" y="130" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">① 打包</text>
+  <text x="48" y="168" font-size="10.2" font-weight="700" fill="#513b85">关键产物</text>
+  <text x="48" y="185" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">package.json</text>
+  <text x="48" y="200" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">dsh.bundle.patch</text>
+  <text x="48" y="215" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">engines.dsh</text>
+  <rect x="46" y="232" width="128" height="68" rx="6" fill="#ffffff" stroke="#a390cf"/>
+  <text x="54" y="250" font-size="10" font-weight="700" fill="#513b85">不可逆边界</text>
+  <text x="54" y="267" font-size="10" fill="#334155">发布后 name@ver</text>
+  <text x="54" y="282" font-size="10" fill="#334155">固定，不可原地改</text>
+  <text x="48" y="322" font-size="10" font-weight="700" fill="#526175">症状 / 深挖</text>
+  <text x="48" y="339" font-size="10" fill="#526175">缺 bundle 声明</text>
+  <text x="48" y="355" font-size="10" fill="#526175">看形态分类</text>
+  <rect x="46" y="378" width="128" height="28" rx="5" fill="#e6dfff" stroke="#a390cf"/>
+  <text x="110" y="396" text-anchor="middle" font-size="10" font-weight="700" fill="#463274">正文 01 · inventory/05</text>
 
-  <rect x="280" y="50" width="120" height="400" fill="#fff" stroke="#333" rx="4"/>
-  <text x="290" y="70" font-weight="700">3. Install</text>
-  <text x="290" y="90">Check: Peer Deps</text>
-  <text x="290" y="110" fill="red" font-weight="700">W: 写入权限?</text>
+  <path d="M184 124 H195" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
 
-  <rect x="410" y="50" width="120" height="400" fill="#fff" stroke="#333" rx="4"/>
-  <text x="420" y="70" font-weight="700">4. Startup</text>
-  <text x="420" y="90">Audit: Failed</text>
+  <!-- 2. 分发 -->
+  <rect x="196" y="102" width="148" height="316" rx="9" fill="#edf5ff" stroke="#5791c9" stroke-width="1.5"/>
+  <rect x="196" y="102" width="148" height="44" rx="9" fill="#276da8"/>
+  <rect x="196" y="130" width="148" height="16" fill="#276da8"/>
+  <text x="270" y="130" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">② 分发</text>
+  <text x="208" y="168" font-size="10.2" font-weight="700" fill="#173f67">传输通道</text>
+  <text x="208" y="185" font-size="10" fill="#1e293b">npm registry</text>
+  <text x="208" y="200" font-size="10" fill="#1e293b">git / tarball</text>
+  <text x="208" y="215" font-size="10" fill="#1e293b">本地目录路径</text>
+  <rect x="206" y="232" width="128" height="68" rx="6" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="214" y="250" font-size="10" font-weight="700" fill="#173f67">不可逆边界</text>
+  <text x="214" y="267" font-size="10" fill="#334155">包已落本机，但</text>
+  <text x="214" y="282" font-size="10" fill="#334155">尚无 profile 引用</text>
+  <text x="208" y="322" font-size="10" font-weight="700" fill="#8f3535">常见卡点</text>
+  <text x="208" y="339" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#8f3535">not-a-bundle</text>
+  <text x="208" y="355" font-size="10" fill="#526175">Plugins 页不可见</text>
+  <rect x="206" y="378" width="128" height="28" rx="5" fill="#dcecff" stroke="#8bb3d7"/>
+  <text x="270" y="396" text-anchor="middle" font-size="10" font-weight="700" fill="#244e73">正文 02-distribution</text>
 
-  <rect x="540" y="50" width="120" height="400" fill="#fff" stroke="#333" rx="4"/>
-  <text x="550" y="70" font-weight="700">5. Init</text>
+  <path d="M344 124 H355" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
 
-  <rect x="670" y="50" width="120" height="400" fill="#fff" stroke="#333" rx="4"/>
-  <text x="680" y="70" font-weight="700">6. Update</text>
+  <!-- 3. 安装 -->
+  <rect x="356" y="102" width="148" height="316" rx="9" fill="#edf8f1" stroke="#55a36f" stroke-width="1.5"/>
+  <rect x="356" y="102" width="148" height="44" rx="9" fill="#2f8550"/>
+  <rect x="356" y="130" width="148" height="16" fill="#2f8550"/>
+  <text x="430" y="130" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">③ 安装</text>
+  <text x="368" y="168" font-size="10.2" font-weight="700" fill="#1f6139">准入与写盘</text>
+  <text x="368" y="185" font-size="10" fill="#1e293b">Peer / 版本门准入</text>
+  <text x="368" y="200" font-size="10" fill="#1e293b">allowBuilds 审批</text>
+  <text x="368" y="215" font-size="10" fill="#1e293b">Profile 写锁保护</text>
+  <rect x="366" y="232" width="128" height="68" rx="6" fill="#ffffff" stroke="#87bd99"/>
+  <text x="374" y="250" font-size="10" font-weight="700" fill="#1f6139">不可逆边界</text>
+  <text x="374" y="267" font-size="10" fill="#334155">dependencies 与</text>
+  <text x="374" y="282" font-size="10" fill="#334155">bundles 被改写</text>
+  <text x="368" y="322" font-size="10" font-weight="700" fill="#8f3535">Watchpoint</text>
+  <text x="368" y="339" font-size="10" fill="#8f3535">写权限 / 写锁等待</text>
+  <text x="368" y="355" font-size="10" fill="#526175">不碰 patch 与数据</text>
+  <rect x="366" y="378" width="128" height="28" rx="5" fill="#dff2e5" stroke="#87bd99"/>
+  <text x="430" y="396" text-anchor="middle" font-size="10" font-weight="700" fill="#245d35">正文 03-installation</text>
 
-  <rect x="800" y="50" width="120" height="400" fill="#fff" stroke="#333" rx="4"/>
-  <text x="810" y="70" font-weight="700">7. Uninst</text>
-  <text x="810" y="90">Keep Data</text>
+  <path d="M504 124 H515" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+
+  <!-- 4. 启动 -->
+  <rect x="516" y="102" width="148" height="316" rx="9" fill="#fff5e6" stroke="#d99939" stroke-width="1.5"/>
+  <rect x="516" y="102" width="148" height="44" rx="9" fill="#c27a1c"/>
+  <rect x="516" y="130" width="148" height="16" fill="#c27a1c"/>
+  <text x="590" y="130" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">④ 启动</text>
+  <text x="528" y="168" font-size="10.2" font-weight="700" fill="#744408">准入与审计</text>
+  <text x="528" y="185" font-size="10" fill="#1e293b">bundle + 行级预检</text>
+  <text x="528" y="200" font-size="10" fill="#1e293b">挂载 fiber 活树</text>
+  <text x="528" y="215" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">auditStartupEntries</text>
+  <rect x="526" y="232" width="128" height="68" rx="6" fill="#ffffff" stroke="#d5a54e"/>
+  <text x="534" y="250" font-size="10" font-weight="700" fill="#744408">不可逆边界</text>
+  <text x="534" y="267" font-size="10" fill="#334155">行已挂入活树，</text>
+  <text x="534" y="282" font-size="10" fill="#334155">ctx 服务对外提供</text>
+  <text x="528" y="322" font-size="10" font-weight="700" fill="#8f3535">常见卡点</text>
+  <text x="528" y="339" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#8f3535">PENDING / FAILED</text>
+  <text x="528" y="355" font-size="10" fill="#526175">incompatible-version</text>
+  <rect x="526" y="378" width="128" height="28" rx="5" fill="#feebc8" stroke="#d5a54e"/>
+  <text x="590" y="396" text-anchor="middle" font-size="10" font-weight="700" fill="#805915">正文 04 · comp/05</text>
+
+  <path d="M664 124 H675" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+
+  <!-- 5. 特殊初始化 -->
+  <rect x="676" y="102" width="148" height="316" rx="9" fill="#f3efff" stroke="#8269bd" stroke-width="1.5"/>
+  <rect x="676" y="102" width="148" height="44" rx="9" fill="#6b50ad"/>
+  <rect x="676" y="130" width="148" height="16" fill="#6b50ad"/>
+  <text x="750" y="130" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">⑤ 特殊初始化</text>
+  <text x="688" y="168" font-size="10.2" font-weight="700" fill="#513b85">一次性动作</text>
+  <text x="688" y="185" font-size="10" fill="#1e293b">profile 首次建目录</text>
+  <text x="688" y="200" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">settings.yaml 导入</text>
+  <text x="688" y="215" font-size="10" fill="#1e293b">版本戳 / 格式迁移</text>
+  <rect x="686" y="232" width="128" height="68" rx="6" fill="#ffffff" stroke="#a390cf"/>
+  <text x="694" y="250" font-size="10" font-weight="700" fill="#513b85">不可逆边界</text>
+  <text x="694" y="267" font-size="10" fill="#334155">只跑一次的导入或</text>
+  <text x="694" y="282" font-size="10" fill="#334155">旧状态改名已完成</text>
+  <text x="688" y="322" font-size="10" font-weight="700" fill="#526175">时间交织提示</text>
+  <text x="688" y="339" font-size="10" fill="#526175">首建在 boot 之前</text>
+  <text x="688" y="355" font-size="10" fill="#526175">导入在结算之后</text>
+  <rect x="686" y="378" width="128" height="28" rx="5" fill="#e6dfff" stroke="#a390cf"/>
+  <text x="750" y="396" text-anchor="middle" font-size="10" font-weight="700" fill="#463274">正文 05 · loop/04</text>
+
+  <!-- ④⑤ 交织提示弧线 -->
+  <path d="M590 98 Q670 76 750 98" fill="none" stroke="#8269bd" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <text x="670" y="84" text-anchor="middle" font-size="10" font-weight="600" fill="#513b85">逻辑顺序 · 时点与 ④ 交织</text>
+
+  <path d="M824 124 H835" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+
+  <!-- 6. 更新与启停 -->
+  <rect x="836" y="102" width="148" height="316" rx="9" fill="#edf5ff" stroke="#5791c9" stroke-width="1.5"/>
+  <rect x="836" y="102" width="148" height="44" rx="9" fill="#276da8"/>
+  <rect x="836" y="130" width="148" height="16" fill="#276da8"/>
+  <text x="910" y="130" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">⑥ 更新与启停</text>
+  <text x="848" y="168" font-size="10.2" font-weight="700" fill="#173f67">动态演进</text>
+  <text x="848" y="185" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">updateBundle</text>
+  <text x="848" y="200" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">recomposeProfile</text>
+  <text x="848" y="215" font-size="10" fill="#1e293b">hmr 串行热重载</text>
+  <rect x="846" y="232" width="128" height="68" rx="6" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="854" y="250" font-size="10" font-weight="700" fill="#173f67">不可逆边界</text>
+  <text x="854" y="267" font-size="10" fill="#334155">选择列表顺序改变</text>
+  <text x="854" y="282" font-size="10" fill="#334155">配置优先级随之变</text>
+  <text x="848" y="322" font-size="10" font-weight="700" fill="#8f3535">常见卡点</text>
+  <text x="848" y="339" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#8f3535">restart-required</text>
+  <text x="848" y="355" font-size="10" fill="#526175">hmr 关断/无热重载</text>
+  <rect x="846" y="378" width="128" height="28" rx="5" fill="#dcecff" stroke="#8bb3d7"/>
+  <text x="910" y="396" text-anchor="middle" font-size="10" font-weight="700" fill="#244e73">正文 06 · comp/03</text>
+
+  <path d="M984 124 H995" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+
+  <!-- 7. 卸载 -->
+  <rect x="996" y="102" width="148" height="316" rx="9" fill="#fef2f2" stroke="#c86b6b" stroke-width="1.5"/>
+  <rect x="996" y="102" width="148" height="44" rx="9" fill="#9f3333"/>
+  <rect x="996" y="130" width="148" height="16" fill="#9f3333"/>
+  <text x="1070" y="130" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">⑦ 卸载</text>
+  <text x="1008" y="168" font-size="10.2" font-weight="700" fill="#8f3535">移除范围</text>
+  <text x="1008" y="185" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">removeBundle</text>
+  <text x="1008" y="200" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">dsh plugin remove</text>
+  <text x="1008" y="215" font-size="10" fill="#1e293b">删依赖移出 bundles</text>
+  <rect x="1006" y="232" width="128" height="68" rx="6" fill="#ffffff" stroke="#dc9b9b"/>
+  <text x="1014" y="250" font-size="10" font-weight="700" fill="#8f3535">不可逆边界</text>
+  <text x="1014" y="267" font-size="10" fill="#334155">代码与 patch 层消</text>
+  <text x="1014" y="282" font-size="10" font-weight="700" fill="#8f3535">失，但用户数据留下</text>
+  <text x="1008" y="322" font-size="10" font-weight="700" fill="#526175">默认契约</text>
+  <text x="1008" y="339" font-size="10" fill="#526175">Session/设置保留</text>
+  <text x="1008" y="355" font-size="10" fill="#526175">无数据卸载钩子</text>
+  <rect x="1006" y="378" width="128" height="28" rx="5" fill="#fee2e2" stroke="#dc9b9b"/>
+  <text x="1070" y="396" text-anchor="middle" font-size="10" font-weight="700" fill="#7f2b2b">正文 07-retention</text>
+
+  <!-- 下方左：四类 profile 表面分叉 -->
+  <rect x="36" y="440" width="698" height="148" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="56" y="466" font-size="13.5" font-weight="700" fill="#1e293b">四类 Profile 表面分叉（同一套七段，运行期能力不同）</text>
+
+  <rect x="54" y="480" width="160" height="92" rx="7" fill="#edf8f1" stroke="#55a36f"/>
+  <text x="66" y="502" font-size="10.8" font-weight="700" fill="#1f6139">web / sdk-preset</text>
+  <text x="66" y="520" font-size="10" fill="#334155">CLI / Plugins / 工具可管</text>
+  <text x="66" y="537" font-size="10" fill="#334155">hmr 默认开，即时生效</text>
+  <text x="66" y="556" font-size="10" fill="#245d35">支持热更新与失败回装</text>
+
+  <rect x="224" y="480" width="160" height="92" rx="7" fill="#edf5ff" stroke="#5791c9"/>
+  <text x="236" y="502" font-size="10.8" font-weight="700" fill="#173f67">desktop (Electron)</text>
+  <text x="236" y="520" font-size="10" fill="#334155">Electron 独占写事务</text>
+  <text x="236" y="537" font-size="10" fill="#334155">hmr 开 + 原生恢复</text>
+  <text x="236" y="556" font-size="10" fill="#244e73">卸载永不碰 Harness home</text>
+
+  <rect x="394" y="480" width="160" height="92" rx="7" fill="#fff5e6" stroke="#d99939"/>
+  <text x="406" y="502" font-size="10.8" font-weight="700" fill="#744408">headless / sdk / acp</text>
+  <text x="406" y="520" font-size="10" fill="#334155">startup-only 表面</text>
+  <text x="406" y="537" font-size="10" fill="#334155">hmr 显式 disabled</text>
+  <text x="406" y="556" font-size="10" fill="#805915">变更与更新一律重启</text>
+
+  <rect x="564" y="480" width="152" height="92" rx="7" fill="#f3efff" stroke="#8269bd"/>
+  <text x="576" y="502" font-size="10.8" font-weight="700" fill="#513b85">sdk-minimal / cua-mcp</text>
+  <text x="576" y="520" font-size="10" fill="#334155">独立窄树（无 base）</text>
+  <text x="576" y="537" font-size="10" fill="#334155">无 hmr / plugin-manager</text>
+  <text x="576" y="556" font-size="10" fill="#463274">进程外 CLI 改后重启</text>
+
+  <!-- 下方右：交叉章导航 -->
+  <rect x="752" y="440" width="392" height="148" rx="10" fill="#fff5e6" stroke="#d99939" stroke-width="1.4"/>
+  <text x="772" y="466" font-size="13.5" font-weight="700" fill="#744408">交叉专题章（贯穿七段）</text>
+  <text x="772" y="494" font-size="10.8" fill="#334155"><tspan font-weight="700" fill="#744408">08 ·</tspan> 无钩子时自造首启一次性动作</text>
+  <text x="772" y="514" font-size="10.8" fill="#334155"><tspan font-weight="700" fill="#744408">09 ·</tspan> 配置值归层与 Settings 保存重置</text>
+  <text x="772" y="534" font-size="10.8" fill="#334155"><tspan font-weight="700" fill="#744408">10 ·</tspan> 插件没生效的端到端诊断地图</text>
+  <text x="772" y="554" font-size="10.8" fill="#334155"><tspan font-weight="700" fill="#744408">11 ·</tspan> 信任与执行边界（sandbox 管不管）</text>
+  <text x="772" y="574" font-size="10.8" fill="#334155"><tspan font-weight="700" fill="#744408">12 ·</tspan> 从零到跑起来的最短启动配方</text>
+
+  <!-- 底部总判据 -->
+  <rect x="36" y="602" width="1108" height="34" rx="7" fill="#172033"/>
+  <text x="590" y="623" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">贯穿七段的唯一判据：DSH 只在它拥有所有权的边界上做准入与撤销（③ 写依赖前拒版 · ④ 挂树前拒行 · ⑥ 靠 effect 撤销 · ⑦ 删代码留数据）</text>
 </svg>

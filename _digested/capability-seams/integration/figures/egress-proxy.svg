@@ -1,30 +1,140 @@
-<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg">
-  <!-- Harness -->
-  <rect x="20" y="50" width="120" height="200" fill="#f0f0f0" stroke="#333"/>
-  <text x="80" y="40" text-anchor="middle" font-weight="bold">Local Harness</text>
-  <rect x="30" y="80" width="100" height="100" fill="#fff" stroke="#333"/>
-  <text x="80" y="135" text-anchor="middle" font-weight="bold">Global Fetch</text>
-
-  <!-- Dispatcher (The Proxy Library) -->
-  <rect x="250" y="100" width="200" height="100" fill="#fff9c4" stroke="#333"/>
-  <text x="350" y="145" text-anchor="middle" font-weight="bold">Global Dispatcher (Proxy Lib)</text>
-  <text x="350" y="165" text-anchor="middle" font-size="12">解析环境变量 &amp; 选路</text>
-
-  <!-- Outside -->
-  <rect x="550" y="100" width="100" height="100" fill="#e8f5e9" stroke="#333"/>
-  <text x="600" y="155" text-anchor="middle">Internet / Proxy</text>
-
-  <!-- Connections -->
-  <line x1="130" y1="130" x2="250" y2="130" stroke="#666" stroke-width="3" marker-end="url(#arrow)"/>
-  <line x1="450" y1="130" x2="550" y2="130" stroke="#666" stroke-width="3" marker-end="url(#arrow)"/>
-
-  <!-- Watchpoint -->
-  <circle cx="350" cy="190" r="10" fill="red"/>
-  <text x="350" y="230" text-anchor="middle" font-size="12">Watchpoint: 代理配置校验</text>
-
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="670" viewBox="0 0 1160 670" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">外发代理策略：进程级单一答案、全局 Dispatcher 与刻意排除通道</title>
+  <desc id="desc">展示 util/http-proxy 作为进程级策略库的完整路径：顶部为从 launcher 环境快照到 runProfile 安装全局 dispatcher 再到卸载还原的四步生命周期，中部分别展示自动继承的 globalThis.fetch 全局覆盖面、OTLP/子进程/web-fetch-http pinning 三条刻意排除通道，以及 scripts/verify-no-bare-dispatcher.ts AST 门禁，底部汇总 W1 至 W3 诊断点。</desc>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" />
-    </marker>
+    <marker id="arr" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#475569"/></marker>
+    <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#276da8"/></marker>
+    <marker id="arr-green" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2f8550"/></marker>
+    <marker id="arr-amber" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#b7791f"/></marker>
+    <marker id="arr-red" markerWidth="8" markerHeight="6" refX="7.5" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#b84a4a"/></marker>
   </defs>
+
+  <rect width="1160" height="670" fill="#ffffff"/>
+
+  <text x="580" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#172033">外发代理策略：进程级单一答案、全局 Dispatcher 与刻意排除通道</text>
+  <text x="580" y="64" text-anchor="middle" font-size="12.5" fill="#5f6b7a">传输策略每个进程只有一条答案，刻意不成 seam：由 util/http-proxy 在 runProfile 内安装，配合 AST 门禁防止裸覆盖</text>
+
+  <!-- Top Pipeline: Installation Lifecycle -->
+  <rect x="36" y="88" width="1088" height="106" rx="10" fill="#edf5ff" stroke="#5791c9" stroke-width="1.5"/>
+  <text x="56" y="112" font-size="13.5" font-weight="700" fill="#173f67">进程启动安装流水线（apps/cli/src/profile-boot.ts · 首个插件挂载前）</text>
+  <text x="1104" y="112" text-anchor="end" font-size="10.5" fill="#39709f">packages/util/http-proxy</text>
+
+  <rect x="54" y="124" width="234" height="54" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="171" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#173f67">1. Launcher 环境快照</text>
+  <text x="171" y="160" text-anchor="middle" font-size="10" fill="#526175">而非直读 process.env，</text>
+  <text x="171" y="172" text-anchor="middle" font-size="10" fill="#526175">确保 $DSH_HOME/.env 生效</text>
+
+  <path d="M288 151 H314" fill="none" stroke="#276da8" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+
+  <rect x="318" y="124" width="242" height="54" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="439" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#173f67">2. 解析变量与路由规则</text>
+  <text x="439" y="160" text-anchor="middle" font-size="10" fill="#526175">policy.ts：ALL_PROXY 回落</text>
+  <text x="439" y="172" text-anchor="middle" font-size="10" fill="#526175">与合并 loopback 旁路规则</text>
+
+  <path d="M560 151 H586" fill="none" stroke="#276da8" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+
+  <rect x="590" y="124" width="248" height="54" rx="7" fill="#dcecff" stroke="#276da8" stroke-width="1.2"/>
+  <text x="714" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#173f67">3. 安装全局 Dispatcher</text>
+  <text x="714" y="160" text-anchor="middle" font-size="10" fill="#244e73">install.ts：undici 动态加载</text>
+  <text x="714" y="172" text-anchor="middle" font-size="10" fill="#244e73">同步发布 POLICY_ENV_NAMES</text>
+
+  <path d="M838 151 H864" fill="none" stroke="#276da8" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+
+  <rect x="868" y="124" width="238" height="54" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="987" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#173f67">4. Shutdown 优雅还原</text>
+  <text x="987" y="160" text-anchor="middle" font-size="10" fill="#526175">恢复环境变量与原 dispatcher；</text>
+  <text x="987" y="172" text-anchor="middle" font-size="10" fill="#526175">调用 close() 而非 destroy()</text>
+
+  <!-- Vertical split lines from step 3 -->
+  <path d="M640 194 V212 H260 V222" fill="none" stroke="#2f8550" stroke-width="1.8" marker-end="url(#arr-green)"/>
+  <path d="M714 194 V222" fill="none" stroke="#b7791f" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+
+  <!-- Left: Global Covered Traffic -->
+  <rect x="36" y="226" width="446" height="252" rx="10" fill="#edf8f1" stroke="#55a36f" stroke-width="1.5"/>
+  <text x="56" y="252" font-size="14" font-weight="700" fill="#1f6139">全局覆盖面：globalThis.fetch</text>
+  <text x="462" y="252" text-anchor="end" font-size="10.5" fill="#397a50">自动继承</text>
+
+  <rect x="54" y="266" width="410" height="48" rx="7" fill="#dff2e5" stroke="#55a36f"/>
+  <text x="259" y="286" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1f6139">undici 全局 Dispatcher（ProxyAgent / Agent）</text>
+  <text x="259" y="303" text-anchor="middle" font-size="10" fill="#245d35">proxyRouteFor(url) → { proxied: true, proxy, dispatcher } | DIRECT_ROUTE</text>
+
+  <rect x="54" y="328" width="128" height="72" rx="7" fill="#ffffff" stroke="#87bd99"/>
+  <text x="118" y="352" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1f6139">模型请求</text>
+  <text x="118" y="370" text-anchor="middle" font-size="10" fill="#526175">LLM Provider</text>
+  <text x="118" y="385" text-anchor="middle" font-size="10" fill="#526175">API / 流式响应</text>
+
+  <rect x="195" y="328" width="128" height="72" rx="7" fill="#ffffff" stroke="#87bd99"/>
+  <text x="259" y="352" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1f6139">Web 检索</text>
+  <text x="259" y="370" text-anchor="middle" font-size="10" fill="#526175">web search</text>
+  <text x="259" y="385" text-anchor="middle" font-size="10" fill="#526175">普通 HTTP 出站</text>
+
+  <rect x="336" y="328" width="128" height="72" rx="7" fill="#ffffff" stroke="#87bd99"/>
+  <text x="400" y="352" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1f6139">MCP HTTP</text>
+  <text x="400" y="370" text-anchor="middle" font-size="10" fill="#526175">Streamable</text>
+  <text x="400" y="385" text-anchor="middle" font-size="10" fill="#526175">HTTP 传输</text>
+
+  <path d="M118 314 V324" fill="none" stroke="#2f8550" stroke-width="1.4" marker-end="url(#arr-green)"/>
+  <path d="M259 314 V324" fill="none" stroke="#2f8550" stroke-width="1.4" marker-end="url(#arr-green)"/>
+  <path d="M400 314 V324" fill="none" stroke="#2f8550" stroke-width="1.4" marker-end="url(#arr-green)"/>
+
+  <rect x="54" y="414" width="410" height="48" rx="7" fill="#ffffff" stroke="#87bd99"/>
+  <text x="66" y="434" font-size="10.5" font-weight="700" fill="#1f6139">可选 HTTP/2 协商开关：DispatcherOptions.allowH2</text>
+  <text x="66" y="450" font-size="10" fill="#526175">不需承受空闲 h2 会话 UND_ERR_INFO 的调用方可传 allowH2: false</text>
+
+  <!-- Middle: Deliberately Excluded Channels -->
+  <rect x="504" y="226" width="358" height="252" rx="10" fill="#fff5e6" stroke="#d99939" stroke-width="1.5"/>
+  <text x="524" y="252" font-size="14" font-weight="700" fill="#744d0f">刻意排除与显式透传通道</text>
+  <text x="842" y="252" text-anchor="end" font-size="10.5" fill="#9a6715">不盲走全局</text>
+
+  <rect x="522" y="268" width="322" height="60" rx="7" fill="#ffffff" stroke="#e8c98a"/>
+  <text x="536" y="288" font-size="11.5" font-weight="700" fill="#744d0f">OTLP 遥测 → 直连（node:http）</text>
+  <text x="536" y="305" font-size="10.5" fill="#526175">走 node:http 而非全局 fetch，</text>
+  <text x="536" y="320" font-size="10.5" fill="#526175">保持直连以防传输协议冲突。</text>
+
+  <rect x="522" y="338" width="322" height="62" rx="7" fill="#ffffff" stroke="#e8c98a"/>
+  <text x="536" y="358" font-size="11.5" font-weight="700" fill="#744d0f">子进程 / Workers → 显式叠加或清理</text>
+  <text x="536" y="375" font-size="10.5" fill="#526175">按需调用 proxyEnvironmentForChild()；</text>
+  <text x="536" y="390" font-size="10.5" fill="#526175">workflow / PTC worker 无凭证，强制直连。</text>
+
+  <rect x="522" y="410" width="322" height="54" rx="7" fill="#ffffff" stroke="#e8c98a"/>
+  <text x="536" y="430" font-size="11.5" font-weight="700" fill="#744d0f">Web Pinning（web-fetch-http）</text>
+  <text x="536" y="447" font-size="10.5" fill="#526175">pinning 路径必须显式跳过全局 dispatcher（携带标记）。</text>
+
+  <!-- Right: AST Gate -->
+  <rect x="884" y="226" width="240" height="252" rx="10" fill="#fef2f2" stroke="#c86b6b" stroke-width="1.5"/>
+  <text x="1004" y="252" text-anchor="middle" font-size="13.5" font-weight="700" fill="#8a2525">AST 静态门禁</text>
+  <text x="1004" y="270" text-anchor="middle" font-size="10" fill="#a23b3b">verify-no-bare-dispatcher.ts</text>
+
+  <rect x="900" y="284" width="208" height="84" rx="7" fill="#ffffff" stroke="#e09a9a"/>
+  <text x="1004" y="305" text-anchor="middle" font-size="11" font-weight="700" fill="#8a2525">禁止未经授权覆盖</text>
+  <text x="1004" y="324" text-anchor="middle" font-size="10" fill="#526175">• 显式构造 undici dispatcher</text>
+  <text x="1004" y="340" text-anchor="middle" font-size="10" fill="#526175">• 给 fetch() 传 dispatcher</text>
+  <text x="1004" y="356" text-anchor="middle" font-size="10" fill="#8a2525">未标注者 CI 直接拒绝</text>
+
+  <rect x="900" y="382" width="208" height="80" rx="7" fill="#fde2e2" stroke="#b84a4a"/>
+  <text x="1004" y="403" text-anchor="middle" font-size="11" font-weight="700" fill="#8a2525">唯一合法豁免标记</text>
+  <text x="1004" y="423" text-anchor="middle" font-size="11" font-weight="700" fill="#6b2525">proxy-exempt: &lt;reason&gt;</text>
+  <text x="1004" y="442" text-anchor="middle" font-size="10" fill="#6b2525">ALLOW_MARKER 须写在</text>
+  <text x="1004" y="455" text-anchor="middle" font-size="10" fill="#6b2525">目标行同行或上一行注释</text>
+
+  <path d="M844 437 H896" fill="none" stroke="#b84a4a" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arr-red)"/>
+
+  <!-- Single Truth Banner -->
+  <rect x="36" y="498" width="1088" height="52" rx="8" fill="#f3efff" stroke="#8269bd" stroke-width="1.2"/>
+  <text x="580" y="520" text-anchor="middle" font-size="12" font-weight="700" fill="#44327a">单一事实源：最外层 install 独占 inheritedProxyEnv 快照</text>
+  <text x="580" y="538" text-anchor="middle" font-size="10.5" fill="#526175">proxyEnvironmentForChild() 保留用户原始导出值（如 curl 可用的 SOCKS 代理），避免被本进程归一化后的 HTTP 代理覆盖</text>
+
+  <!-- Bottom Watchpoints Bar -->
+  <rect x="36" y="568" width="1088" height="82" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="56" y="591" font-size="13" font-weight="700" fill="#172033">架构诊断点 Watchpoints</text>
+  <line x1="56" y1="599" x2="1104" y2="599" stroke="#e2e8f0" stroke-width="1"/>
+
+  <text x="56" y="619" font-size="11" font-weight="700" fill="#744d0f">W1 · 代理不生效</text>
+  <text x="56" y="636" font-size="10" fill="#526175">排查 ALLOW_MARKER = 'proxy-exempt:' 覆盖，或环境变量是否晚于快照解析。</text>
+
+  <text x="454" y="619" font-size="11" font-weight="700" fill="#173f67">W2 · 为何刻意不成 seam</text>
+  <text x="454" y="636" font-size="10" fill="#526175">单进程传输策略无第二种实现可换，窄作用域反而制造双答冲突。</text>
+
+  <text x="810" y="619" font-size="11" font-weight="700" fill="#1f6139">W3 · 在途请求保护</text>
+  <text x="810" y="636" font-size="10" fill="#526175">卸载时对旧 dispatcher 调 close() 而非 destroy()。</text>
 </svg>

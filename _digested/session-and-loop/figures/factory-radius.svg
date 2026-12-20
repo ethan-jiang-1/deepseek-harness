@@ -1,23 +1,119 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="680" viewBox="0 0 1120 680" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">换 loop 的真实半径：ctx.agents 接口、setup 窗口与兼容义务</title>
+  <desc id="desc">展示 dsh-agent 作为稳定契约面、dsh-agent-loop 作为可替换默认 AgentFactory provider 的分工，中间给出 create/resume/createFromData 的 setup 窗口发布时序，底部列出替换驱动必须满足的六项兼容义务。</desc>
   <defs>
-    <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#475569"/></marker>
+    <marker id="arrow-green" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#2f8550"/></marker>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#276da8"/></marker>
   </defs>
-  <rect width="960" height="340" fill="#fafafa" rx="6"/>
-  <text x="480" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">产品面对 ctx.agents；换 loop = 换 AgentFactory，不是换注册表</text>
-  <text x="480" y="46" text-anchor="middle" font-size="11" fill="#6b7280">dsh-agent 拥有接口；dsh-agent-loop 的 ReactLoopAgent 是默认实现</text>
-  <rect x="40" y="68" width="420" height="150" rx="10" fill="#dcfce7" stroke="#86efac"/>
-  <text x="250" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">只该依赖 dsh-agent</text>
-  <text x="56" y="122" font-size="12" fill="#166534">UI、ACP 桥、多数 tool、commands</text>
-  <text x="56" y="144" font-size="12" fill="#15803d">ctx.agents.create / resume / createFromData</text>
-  <text x="56" y="166" font-size="12" fill="#15803d">agent.followup / inject / cancel</text>
-  <text x="56" y="188" font-size="12" fill="#14532d">session/event 渲染</text>
-  <rect x="500" y="68" width="420" height="150" rx="10" fill="#fee2e2" stroke="#fca5a5"/>
-  <text x="710" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">默认实现的组合职责</text>
-  <text x="516" y="122" font-size="12" fill="#b91c1c">profile 选择一个 AgentFactory provider</text>
-  <text x="516" y="144" font-size="12" fill="#991b1b">默认 provider 是 dsh-agent-loop</text>
-  <text x="516" y="166" font-size="12" fill="#991b1b">替换时更新插件行与可解析依赖</text>
-  <text x="516" y="188" font-size="12" fill="#7f1d1d">Consumer import 仍停在 dsh-agent</text>
-  <rect x="40" y="238" width="880" height="72" rx="10" fill="#fff7ed" stroke="#fdba74"/>
-  <text x="60" y="266" font-size="12" fill="#9a3412">换 loop 的真实半径：Agent / AgentFactory 接口、session 生命周期与日志、agent/* 的 mode 和 scope。</text>
-  <text x="60" y="290" font-size="11" fill="#7c2d12">组合层另负责替换默认 provider 行；私有 loop 方法和手写包依赖清单都不是兼容接口。</text>
+  <rect width="1120" height="680" fill="#ffffff"/>
+
+  <text x="560" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#172033">换 loop 的真实半径：ctx.agents 接口、setup 窗口与兼容义务</text>
+  <text x="560" y="62" text-anchor="middle" font-size="12" fill="#5f6b7a">dsh-agent 拥有契约与注册表；dsh-agent-loop 的 ReactLoopAgent 只是默认 AgentFactory provider</text>
+
+  <!-- Left Panel: dsh-agent stable contract -->
+  <rect x="48" y="88" width="468" height="248" rx="10" fill="#edf8f1" stroke="#55a36f" stroke-width="1.5"/>
+  <text x="70" y="116" font-size="14.5" font-weight="700" fill="#1f6139">稳定契约面 · 只依赖 @deepseek-ai/dsh-agent</text>
+  <text x="496" y="116" text-anchor="end" font-size="10" fill="#397a50">consumer seam</text>
+
+  <rect x="68" y="130" width="428" height="90" rx="7" fill="#ffffff" stroke="#87bd99"/>
+  <text x="84" y="152" font-size="12.5" font-weight="700" fill="#1f6139">ctx.agents（AgentRegistry）</text>
+  <text x="84" y="172" font-size="11" fill="#334155">• 跟踪活跃 Agent 与 process-local initiator（AsyncLocalStorage）</text>
+  <text x="84" y="191" font-size="11" fill="#334155">• 不实现 turn；创建全部委托给唯一注册的 AgentFactory</text>
+  <text x="84" y="210" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#245d35">create() · resume() · createFromData()</text>
+
+  <rect x="68" y="232" width="428" height="88" rx="7" fill="#ffffff" stroke="#87bd99"/>
+  <text x="84" y="254" font-size="12.5" font-weight="700" fill="#1f6139">Agent 句柄与 agent.ctx 作用域</text>
+  <text x="84" y="274" font-size="11" fill="#334155">• UI、ACP 桥、多数 tool、commands 只面向公开接口编程</text>
+  <text x="84" y="293" font-size="11" fill="#334155">• 工具/提示词/监听器挂 agent.ctx 得 agent-local 生命周期</text>
+  <text x="84" y="311" font-size="10.5" fill="#9b3a3a">• 禁依赖 ReactLoopAgent 私有方法（kick / turn / step）</text>
+
+  <!-- Center bridge -->
+  <path d="M604 176 H520" fill="none" stroke="#276da8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <text x="560" y="168" text-anchor="middle" font-size="10" font-weight="700" fill="#173f67">setFactory()</text>
+  <path d="M516 250 H600" fill="none" stroke="#2f8550" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="560" y="242" text-anchor="middle" font-size="10" font-weight="700" fill="#1f6139">委托创建</text>
+  <rect x="526" y="270" width="68" height="24" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="560" y="286" text-anchor="middle" font-size="10" fill="#475569">零耦合</text>
+
+  <!-- Right Panel: dsh-agent-loop default provider -->
+  <rect x="604" y="88" width="468" height="248" rx="10" fill="#edf5ff" stroke="#5791c9" stroke-width="1.5"/>
+  <text x="626" y="116" font-size="14.5" font-weight="700" fill="#173f67">默认驱动面 · @deepseek-ai/dsh-agent-loop</text>
+  <text x="1052" y="116" text-anchor="end" font-size="10" fill="#39709f">default provider</text>
+
+  <rect x="624" y="130" width="428" height="90" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="640" y="152" font-size="12.5" font-weight="700" fill="#173f67">AgentLoop（[Service.init] 注册私有 factory 槽位）</text>
+  <text x="640" y="172" font-size="11" fill="#334155">• createAgent / resume / createFromData 均保持 private</text>
+  <text x="640" y="191" font-size="11" fill="#334155">• 无 factory 时抛 no agent factory registered</text>
+  <text x="640" y="210" font-size="10.5" fill="#244e73">• 现行 Config 仅 maxParallelToolCalls（agents 已弃用）</text>
+
+  <rect x="624" y="232" width="428" height="88" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="640" y="254" font-size="12.5" font-weight="700" fill="#173f67">组合与包依赖职责</text>
+  <text x="640" y="274" font-size="11" fill="#334155">• packages/bundle/base/cordis.patch.yml 的 agent-loop 行</text>
+  <text x="640" y="293" font-size="11" fill="#334155">• packages/bundle/base/package.json 声明安装依赖</text>
+  <text x="640" y="311" font-size="10.5" fill="#244e73">• 换驱动 = 换组合行 + 依赖，消费者 import 留 dsh-agent</text>
+
+  <!-- Middle Band: setup window timeline -->
+  <rect x="48" y="356" width="1024" height="118" rx="10" fill="#f3efff" stroke="#8269bd" stroke-width="1.5"/>
+  <text x="70" y="382" font-size="13.5" font-weight="700" fill="#4b3582">创建与发布时序 · setup 窗口边界（ownerCtx 拥有生命周期，非 factory ctx）</text>
+  <text x="1050" y="382" text-anchor="end" font-size="10" fill="#6d4fb3">initializeAgent()</text>
+
+  <rect x="68" y="396" width="176" height="62" rx="6" fill="#ffffff" stroke="#b3a1db"/>
+  <text x="156" y="416" text-anchor="middle" font-size="11" font-weight="700" fill="#4b3582">1 · SessionData</text>
+  <text x="156" y="434" text-anchor="middle" font-size="10" fill="#526175">create / open(write) / fork</text>
+  <text x="156" y="449" text-anchor="middle" font-size="10" fill="#526175">崩溃 turn 补 synthetic closer</text>
+
+  <path d="M244 427 H262" fill="none" stroke="#6d4fb3" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="266" y="396" width="176" height="62" rx="6" fill="#ffffff" stroke="#b3a1db"/>
+  <text x="354" y="416" text-anchor="middle" font-size="11" font-weight="700" fill="#4b3582">2 · sessions.prepare</text>
+  <text x="354" y="434" text-anchor="middle" font-size="10" fill="#526175">mode: create | restore</text>
+  <text x="354" y="449" text-anchor="middle" font-size="10" fill="#526175">构造未入 store 的 Session</text>
+
+  <path d="M442 427 H460" fill="none" stroke="#6d4fb3" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="464" y="396" width="176" height="62" rx="6" fill="#ffffff" stroke="#b3a1db"/>
+  <text x="552" y="416" text-anchor="middle" font-size="11" font-weight="700" fill="#4b3582">3 · session/created</text>
+  <text x="552" y="434" text-anchor="middle" font-size="10" fill="#526175">铸造 agentCtx 并入 Store</text>
+  <text x="552" y="449" text-anchor="middle" font-size="10" fill="#526175">接受实时事件但未进注册表</text>
+
+  <path d="M640 427 H658" fill="none" stroke="#6d4fb3" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="662" y="396" width="184" height="62" rx="6" fill="#e7dfff" stroke="#8269bd" stroke-width="1.3"/>
+  <text x="754" y="416" text-anchor="middle" font-size="11" font-weight="700" fill="#4b3582">4 · setup(agentCtx, agent)</text>
+  <text x="754" y="434" text-anchor="middle" font-size="10" fill="#4b3582">只组合 isolate / tools</text>
+  <text x="754" y="449" text-anchor="middle" font-size="10" fill="#8e2c2c">失败回滚且不发 agent/created</text>
+
+  <path d="M846 427 H864" fill="none" stroke="#6d4fb3" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="868" y="396" width="184" height="62" rx="6" fill="#ffffff" stroke="#b3a1db"/>
+  <text x="960" y="416" text-anchor="middle" font-size="11" font-weight="700" fill="#4b3582">5 · commit → announce</text>
+  <text x="960" y="434" text-anchor="middle" font-size="10" fill="#526175">入 AgentRegistry 并发串行</text>
+  <text x="960" y="449" text-anchor="middle" font-size="10" fill="#526175">agent/created（逐 agent 一次）</text>
+
+  <!-- Bottom Panel: 6 Compatibility Obligations -->
+  <rect x="48" y="492" width="1024" height="122" rx="10" fill="#fff5e6" stroke="#d99939" stroke-width="1.5"/>
+  <text x="70" y="518" font-size="13.5" font-weight="700" fill="#744d0f">替换驱动必须满足的 6 项兼容义务（否则破坏 UI、持久化与投影）</text>
+
+  <rect x="68" y="530" width="318" height="32" rx="5" fill="#ffffff" stroke="#e0b878"/>
+  <text x="80" y="550" font-size="10.5" fill="#334155"><tspan font-weight="700" fill="#744d0f">1.</tspan> 实现 3 个 Factory 方法，失败/卸载关闭 data</text>
+
+  <rect x="401" y="530" width="318" height="32" rx="5" fill="#ffffff" stroke="#e0b878"/>
+  <text x="413" y="550" font-size="10.5" fill="#334155"><tspan font-weight="700" fill="#744d0f">2.</tspan> turn/step、tools 与 request/header 可从日志重建</text>
+
+  <rect x="734" y="530" width="318" height="32" rx="5" fill="#ffffff" stroke="#e0b878"/>
+  <text x="746" y="550" font-size="10.5" fill="#334155"><tspan font-weight="700" fill="#744d0f">3.</tspan> 严守 Events mode（waterfall ≠ serial）与 scope</text>
+
+  <rect x="68" y="570" width="318" height="32" rx="5" fill="#ffffff" stroke="#e0b878"/>
+  <text x="80" y="590" font-size="10.5" fill="#334155"><tspan font-weight="700" fill="#744d0f">4.</tspan> 绑定 ctx.sessionData 与 ctx.sessionProjections</text>
+
+  <rect x="401" y="570" width="318" height="32" rx="5" fill="#ffffff" stroke="#e0b878"/>
+  <text x="413" y="590" font-size="10.5" fill="#334155"><tspan font-weight="700" fill="#744d0f">5.</tspan> 无 session.events，改用 seq / 异步 readEvents()</text>
+
+  <rect x="734" y="570" width="318" height="32" rx="5" fill="#ffffff" stroke="#e0b878"/>
+  <text x="746" y="590" font-size="10.5" fill="#334155"><tspan font-weight="700" fill="#744d0f">6.</tspan> 五类 surface 必带 surfaceOp，system 入节点 0</text>
+
+  <!-- Watchpoint bar -->
+  <rect x="48" y="628" width="1024" height="36" rx="7" fill="#fef2f2" stroke="#c86b6b" stroke-width="1.2"/>
+  <text x="560" y="650" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8e2c2c">换 loop 半径 = 公开 Agent / AgentFactory 接口 + Session 日志与 agent/* 语义 + 默认 profile 组合行（私有方法与 devDependency 不在内）</text>
 </svg>

@@ -1,19 +1,123 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" font-family="monospace" font-size="11">
-  <rect width="600" height="450" fill="#ffffff" rx="4"/>
-  <text x="300" y="20" text-anchor="middle" font-weight="700" font-size="14">Capability Assembly Funnel</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="700" viewBox="0 0 1120 700" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">能力组装漏斗：Bundle → Profile → Preset 与八大场景</title>
+  <desc id="desc">左侧以三层递进收窄的漏斗展示 DSH 能力组装模型（Bundle 打包、Profile 组装、Preset 会话模式）及各自的关键 Watchpoint；右侧列出八大场景核心实现与到货档位；底部给出动手前四问闭环。</desc>
+  <defs>
+    <marker id="arrow-slate" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#475569"/></marker>
+    <marker id="arrow-green" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#3a8052"/></marker>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#2e6ea6"/></marker>
+  </defs>
+  <rect width="1120" height="700" fill="#ffffff"/>
 
-  <rect x="100" y="50" width="400" height="80" fill="#f0fdf4" stroke="#22c55e" rx="4"/>
-  <text x="110" y="70" font-weight="700">1. Bundle (打包)</text>
-  <text x="110" y="90">资产: package.json / patch</text>
-  <text x="110" y="110" fill="red" font-weight="700">W: 依赖版本是否匹配?</text>
+  <text x="560" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#172033">能力组装漏斗：Bundle → Profile → Preset</text>
+  <text x="560" y="62" text-anchor="middle" font-size="12" fill="#5f6b7a">先理解三层如何把出厂资产收窄成会话可见工具，再查八大场景到货档位，避免重复造轮子</text>
 
-  <rect x="100" y="180" width="400" height="80" fill="#eff6ff" stroke="#3b82f6" rx="4"/>
-  <text x="110" y="200" font-weight="700">2. Profile (组装)</text>
-  <text x="110" y="220">配置层叠: patch 索引合并</text>
-  <text x="110" y="240" fill="red" font-weight="700">W: 补丁ID冲突/跳过?</text>
+  <!-- 左侧漏斗容器 -->
+  <rect x="44" y="88" width="664" height="500" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="64" y="114" font-size="14" font-weight="700" fill="#1e293b">三层收窄漏斗 · 从交付资产到会话行为</text>
+  <text x="688" y="114" text-anchor="end" font-size="11" fill="#526175">范围逐层收窄 · 后层覆前层</text>
 
-  <rect x="100" y="310" width="400" height="80" fill="#fff7ed" stroke="#f97316" rx="4"/>
-  <text x="110" y="330" font-weight="700">3. Preset (会话模式)</text>
-  <text x="110" y="350">会话声明: standard / chat / ptc / minimal / cordis</text>
-  <text x="110" y="370" fill="red" font-weight="700">W: Persona 与工具绑定?</text>
+  <!-- 漏斗轮廓辅助虚线 -->
+  <path d="M68 258 L114 294 M684 258 L638 294" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <path d="M114 414 L160 450 M638 414 L592 450" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+  <!-- 第 1 层：Bundle -->
+  <rect x="68" y="132" width="616" height="126" rx="9" fill="#edf8f1" stroke="#55a36f" stroke-width="1.6"/>
+  <rect x="84" y="146" width="26" height="24" rx="6" fill="#2f8550"/>
+  <text x="97" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">1</text>
+  <text x="120" y="163" font-size="14" font-weight="700" fill="#1f6139">Bundle · 打包交付单元（代码逻辑单位）</text>
+  <rect x="556" y="145" width="112" height="24" rx="12" fill="#dff2e5" stroke="#87bd99"/>
+  <text x="612" y="161" text-anchor="middle" font-size="10.5" font-weight="600" fill="#245d35">发货资产层</text>
+  <text x="86" y="191" font-size="11.5" fill="#334155">清单声明：<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#1e293b">package.json</tspan> 内 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#1e293b">dsh.bundle.patch</tspan>（指向 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#1e293b">./cordis.patch.yml</tspan>）</text>
+  <text x="86" y="212" font-size="11.5" fill="#334155">到货档位：<tspan font-weight="600" fill="#1f6139">Base</tspan> 默认开 · <tspan font-weight="600" fill="#744408">Optional (19)</tspan> 随装默认关 · <tspan font-weight="600" fill="#8f3535">On-demand (2)</tspan> · <tspan font-weight="600" fill="#173f67">Connector (7)</tspan></text>
+  <rect x="84" y="224" width="584" height="24" rx="5" fill="#ffffff" stroke="#87bd99"/>
+  <text x="96" y="240" font-size="10.5" fill="#8f3535"><tspan font-weight="700">W · Watchpoint：</tspan><tspan fill="#334155">依赖版本、</tspan><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">engines.dsh</tspan><tspan fill="#334155"> 与 Host 平台门控（</tspan><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">dsh.bundle.platforms</tspan><tspan fill="#334155">）是否匹配？</tspan></text>
+
+  <path d="M376 258 V290" fill="none" stroke="#3a8052" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="388" y="278" font-size="10.5" fill="#245d35">按 dsh.profile.bundles 顺序叠层</text>
+
+  <!-- 第 2 层：Profile -->
+  <rect x="114" y="294" width="524" height="120" rx="9" fill="#edf5ff" stroke="#5791c9" stroke-width="1.6"/>
+  <rect x="130" y="308" width="26" height="24" rx="6" fill="#276da8"/>
+  <text x="143" y="324" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">2</text>
+  <text x="166" y="325" font-size="14" font-weight="700" fill="#173f67">Profile · 配置层叠组装（机器级组合）</text>
+  <rect x="520" y="307" width="102" height="24" rx="12" fill="#dcecff" stroke="#8bb3d7"/>
+  <text x="571" y="323" text-anchor="middle" font-size="10.5" font-weight="600" fill="#244e73">7 个内置模板</text>
+  <text x="132" y="352" font-size="11.5" fill="#334155">层叠顺序：<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#1e293b">bundle → profile → home → --patch</tspan></text>
+  <text x="132" y="372" font-size="11" fill="#526175">规则：同 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">id</tspan> 命中整块替换（无深合并）；<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">insert</tspan> 加新行可供后层命中</text>
+  <rect x="130" y="382" width="492" height="23" rx="5" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="142" y="397" font-size="10.5" fill="#8f3535"><tspan font-weight="700">W · Watchpoint：</tspan><tspan fill="#334155">补丁 </tspan><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">id</tspan><tspan fill="#334155"> 冲突/未命中被 skip，或无效 bundle 记入 </tspan><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">skippedBundles</tspan><tspan fill="#334155"> ？</tspan></text>
+
+  <path d="M376 414 V446" fill="none" stroke="#2e6ea6" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <text x="388" y="434" font-size="10.5" fill="#244e73">按会话选定模式接管工具行</text>
+
+  <!-- 第 3 层：Preset -->
+  <rect x="160" y="450" width="432" height="118" rx="9" fill="#fff5e6" stroke="#d99939" stroke-width="1.6"/>
+  <rect x="176" y="464" width="26" height="24" rx="6" fill="#c27a1c"/>
+  <text x="189" y="480" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">3</text>
+  <text x="212" y="481" font-size="14" font-weight="700" fill="#744408">Preset · 会话行为预设</text>
+  <rect x="478" y="463" width="98" height="24" rx="12" fill="#feebc8" stroke="#d5a54e"/>
+  <text x="527" y="479" text-anchor="middle" font-size="10.5" font-weight="600" fill="#805915">会话隔离域</text>
+  <text x="178" y="507" font-size="11.5" fill="#334155">声明：<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#1e293b">standard / chat / ptc / minimal / cordis</tspan></text>
+  <text x="178" y="527" font-size="11" fill="#526175">Web / Desktop / <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">sdk-preset</tspan> 关闭冲突行后按 preset 重编排</text>
+  <rect x="176" y="537" width="400" height="22" rx="5" fill="#ffffff" stroke="#d5a54e"/>
+  <text x="186" y="552" font-size="10.5" fill="#8f3535"><tspan font-weight="700">W：</tspan><tspan fill="#334155">检查 </tspan><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">ctx</tspan><tspan fill="#334155">  注入缺失，或 preset 未声明导致工具不可见</tspan></text>
+
+  <!-- 右侧：八大场景能力矩阵 -->
+  <rect x="728" y="88" width="348" height="500" rx="10" fill="#f3efff" stroke="#8269bd" stroke-width="1.5"/>
+  <text x="748" y="114" font-size="14" font-weight="700" fill="#513b85">八大场景与到货档位速查</text>
+  <text x="748" y="132" font-size="10.5" fill="#526175">对齐 inventory/01 导览 · 大多数核心能力已是现货</text>
+
+  <!-- 8 行紧凑卡片 -->
+  <rect x="744" y="144" width="316" height="46" rx="6" fill="#ffffff" stroke="#b9a9df"/>
+  <text x="756" y="163" font-size="11.5" font-weight="700" fill="#1e293b">1 · 对话循环</text>
+  <text x="756" y="181" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">agent-loop</text>
+  <rect x="992" y="156" width="56" height="22" rx="11" fill="#dff2e5" stroke="#87bd99"/>
+  <text x="1020" y="171" text-anchor="middle" font-size="10" font-weight="600" fill="#1f6139">Base</text>
+
+  <rect x="744" y="198" width="316" height="46" rx="6" fill="#ffffff" stroke="#b9a9df"/>
+  <text x="756" y="217" font-size="11.5" font-weight="700" fill="#1e293b">2 · LLM Provider</text>
+  <text x="756" y="235" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">ctx.llm (Seam)</text>
+  <rect x="992" y="210" width="56" height="22" rx="11" fill="#dff2e5" stroke="#87bd99"/>
+  <text x="1020" y="225" text-anchor="middle" font-size="10" font-weight="600" fill="#1f6139">Base</text>
+
+  <rect x="744" y="252" width="316" height="46" rx="6" fill="#ffffff" stroke="#b9a9df"/>
+  <text x="756" y="271" font-size="11.5" font-weight="700" fill="#1e293b">3 · 文件 / 命令</text>
+  <text x="756" y="289" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">ctx.fs / ctx.subprocess</text>
+  <rect x="992" y="264" width="56" height="22" rx="11" fill="#dff2e5" stroke="#87bd99"/>
+  <text x="1020" y="279" text-anchor="middle" font-size="10" font-weight="600" fill="#1f6139">Base</text>
+
+  <rect x="744" y="306" width="316" height="46" rx="6" fill="#ffffff" stroke="#b9a9df"/>
+  <text x="756" y="325" font-size="11.5" font-weight="700" fill="#1e293b">4 · 网络 / 文档</text>
+  <text x="756" y="343" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">tool-web</text>
+  <rect x="992" y="318" width="56" height="22" rx="11" fill="#dff2e5" stroke="#87bd99"/>
+  <text x="1020" y="333" text-anchor="middle" font-size="10" font-weight="600" fill="#1f6139">Base</text>
+
+  <rect x="744" y="360" width="316" height="46" rx="6" fill="#ffffff" stroke="#b9a9df"/>
+  <text x="756" y="379" font-size="11.5" font-weight="700" fill="#1e293b">5 · 自动化编排</text>
+  <text x="756" y="397" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">tool-subagent</text>
+  <rect x="936" y="372" width="112" height="22" rx="11" fill="#feebc8" stroke="#d5a54e"/>
+  <text x="992" y="387" text-anchor="middle" font-size="10" font-weight="600" fill="#744408">Base / On-demand</text>
+
+  <rect x="744" y="414" width="316" height="46" rx="6" fill="#ffffff" stroke="#b9a9df"/>
+  <text x="756" y="433" font-size="11.5" font-weight="700" fill="#1e293b">6 · 记忆 / 检索</text>
+  <text x="756" y="451" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">session-*</text>
+  <rect x="992" y="426" width="56" height="22" rx="11" fill="#dff2e5" stroke="#87bd99"/>
+  <text x="1020" y="441" text-anchor="middle" font-size="10" font-weight="600" fill="#1f6139">Base</text>
+
+  <rect x="744" y="468" width="316" height="46" rx="6" fill="#ffffff" stroke="#b9a9df"/>
+  <text x="756" y="487" font-size="11.5" font-weight="700" fill="#1e293b">7 · 界面入口</text>
+  <text x="756" y="505" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">client / host</text>
+  <rect x="992" y="480" width="56" height="22" rx="11" fill="#dff2e5" stroke="#87bd99"/>
+  <text x="1020" y="495" text-anchor="middle" font-size="10" font-weight="600" fill="#1f6139">Base</text>
+
+  <rect x="744" y="522" width="316" height="46" rx="6" fill="#ffffff" stroke="#b9a9df"/>
+  <text x="756" y="541" font-size="11.5" font-weight="700" fill="#1e293b">8 · 扩展机制</text>
+  <text x="756" y="559" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">boot / plugin</text>
+  <rect x="992" y="534" width="56" height="22" rx="11" fill="#dff2e5" stroke="#87bd99"/>
+  <text x="1020" y="549" text-anchor="middle" font-size="10" font-weight="600" fill="#1f6139">Base</text>
+
+  <!-- 底部 Watchpoints / 动手前四问 -->
+  <rect x="44" y="610" width="1032" height="62" rx="8" fill="#fff5e6" stroke="#d99939" stroke-width="1.2"/>
+  <text x="560" y="634" text-anchor="middle" font-size="12" font-weight="700" fill="#744408">动手前四问闭环：1. 查货架 (02 图鉴)  →  2. 对清单 (03 清单)  →  3. 选出路 (04 复用路径)  →  4. 确认缺口 (04 末节)</text>
+  <text x="560" y="655" text-anchor="middle" font-size="11" fill="#805915">定量核对先看 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">harness-idea/claims.json</tspan> 与生成目录（<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">docs/capability-seams.md</tspan> · <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">docs/tool-catalog.md</tspan>），不复写已有 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">ctx</tspan> 服务</text>
 </svg>

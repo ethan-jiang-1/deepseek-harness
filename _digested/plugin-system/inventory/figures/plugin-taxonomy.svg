@@ -1,25 +1,153 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" font-family="monospace" font-size="11">
-  <rect width="800" height="500" fill="#ffffff" rx="4"/>
-  <text x="400" y="20" text-anchor="middle" font-weight="700" font-size="14">Plugin Taxonomy &amp; Design Decisions</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="680" viewBox="0 0 1160 680" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">插件分类全景：四种 Role、九种形态与可见性分档</title>
+  <desc id="desc">上方三栏分别展示四种核心服务角色、九种插件实现形态判据和四档可见性与出货策略；下方展示四条核心设计决定与职责内聚 Watchpoint。</desc>
+  <rect width="1160" height="680" fill="#ffffff"/>
 
-  <rect x="20" y="40" width="240" height="400" fill="#fef2f2" stroke="#ef4444" rx="4"/>
-  <text x="30" y="60" font-weight="700">Service Roles (4)</text>
-  <text x="30" y="80">Def: 接口声明(Runtime)</text>
-  <text x="30" y="100">Impl: Provider 实现</text>
-  <text x="30" y="120">Tool: 模型工具注册</text>
-  <text x="30" y="140">cmd: 人类控制命令</text>
+  <text x="580" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#172033">插件分类全景：九种形态 × 四种核心 Role × 可见性分档</text>
+  <text x="580" y="62" text-anchor="middle" font-size="12" fill="#5f6b7a">新建插件前先对号入座：用职责边界避免重复造轮子与依赖地狱，用出货档位约束可见性与门控</text>
 
-  <rect x="280" y="40" width="240" height="400" fill="#eff6ff" stroke="#3b82f6" rx="4"/>
-  <text x="290" y="60" font-weight="700">Implementation Forms (9)</text>
-  <text x="290" y="80">Def, Impl, Tool, cmd</text>
-  <text x="290" y="100">UI, adapter, bundle, lib, driver</text>
-  <text x="290" y="350" fill="red" font-weight="700">W: 职责是否内聚?</text>
+  <!-- 左栏：四种 Role -->
+  <rect x="44" y="88" width="276" height="398" rx="10" fill="#f3efff" stroke="#8269bd" stroke-width="1.5"/>
+  <text x="64" y="114" font-size="14" font-weight="700" fill="#513b85">Service Roles · 4 种核心角色</text>
+  <text x="64" y="132" font-size="10.5" fill="#526175">定义 / 实现 / 消费分装的骨架</text>
 
-  <rect x="540" y="40" width="240" height="400" fill="#fef9c3" stroke="#eab308" rx="4"/>
-  <text x="550" y="60" font-weight="700">Visibility/Maturity</text>
-  <text x="550" y="80">Base (base-backed 默认)</text>
-  <text x="550" y="100">Opt (安装即用，默认关)</text>
-  <text x="550" y="120">On-demand (按需安装)</text>
-  <text x="550" y="140">Connector (连接器按需装)</text>
-  <text x="550" y="350" fill="red" font-weight="700">W: 门控表达式正确?</text>
+  <rect x="60" y="148" width="244" height="66" rx="7" fill="#ffffff" stroke="#a390cf"/>
+  <text x="74" y="170" font-size="12.5" font-weight="700" fill="#513b85">Def <tspan font-size="11" font-weight="400" fill="#526175">· 服务定义（Runtime 接口）</tspan></text>
+  <text x="74" y="191" font-size="10.5" fill="#334155"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">ctx.&lt;key&gt;</tspan> 注册表，扩展插件</text>
+  <text x="74" y="206" font-size="10.5" fill="#526175">与 Provider 的共同依赖源头</text>
+
+  <rect x="60" y="224" width="244" height="66" rx="7" fill="#ffffff" stroke="#a390cf"/>
+  <text x="74" y="246" font-size="12.5" font-weight="700" fill="#513b85">Impl <tspan font-size="11" font-weight="400" fill="#526175">· Provider 实现</tspan></text>
+  <text x="74" y="267" font-size="10.5" fill="#334155">为已有 Def 提供具体运行时逻辑</text>
+  <text x="74" y="282" font-size="10.5" fill="#526175">可经 patch 的 disabled + insert 替换</text>
+
+  <rect x="60" y="300" width="244" height="66" rx="7" fill="#ffffff" stroke="#a390cf"/>
+  <text x="74" y="322" font-size="12.5" font-weight="700" fill="#513b85">Tool <tspan font-size="11" font-weight="400" fill="#526175">· 模型可见工具</tspan></text>
+  <text x="74" y="343" font-size="10.5" fill="#334155"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">defineTool</tspan> 注册至 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">ctx.tools</tspan></text>
+  <text x="74" y="358" font-size="10.5" fill="#526175">JSON schema 自动进入模型 Prompt</text>
+
+  <rect x="60" y="376" width="244" height="62" rx="7" fill="#ffffff" stroke="#a390cf"/>
+  <text x="74" y="398" font-size="12.5" font-weight="700" fill="#513b85">cmd <tspan font-size="11" font-weight="400" fill="#526175">· 人类控制命令</tspan></text>
+  <text x="74" y="419" font-size="10.5" fill="#334155">暴露 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">/command</tspan> 交互控制入口</text>
+
+  <rect x="60" y="446" width="244" height="26" rx="5" fill="#e6dfff" stroke="#a390cf"/>
+  <text x="182" y="463" text-anchor="middle" font-size="10" font-weight="600" fill="#463274">分装原则：换实现不改调用方</text>
+
+  <!-- 中栏：九种实现形态 -->
+  <rect x="342" y="88" width="474" height="398" rx="10" fill="#edf5ff" stroke="#5791c9" stroke-width="1.5"/>
+  <text x="362" y="114" font-size="14" font-weight="700" fill="#173f67">Implementation Forms · 9 种实现形态判据</text>
+  <text x="362" y="132" font-size="10.5" fill="#526175">对齐 inventory/05 · 前 4 种重合服务角色，后 5 种覆盖交付与界面</text>
+
+  <!-- 3x3 网格，每卡 138x88，间距 14 -->
+  <!-- Row 1 -->
+  <rect x="358" y="148" width="138" height="86" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="370" y="170" font-size="12" font-weight="700" fill="#173f67">1 · Def</text>
+  <text x="370" y="189" font-size="10.5" fill="#334155">定义服务合同</text>
+  <text x="370" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">ctx.&lt;key&gt;</text>
+  <text x="370" y="222" font-size="10" fill="#64748b">依赖链源头</text>
+
+  <rect x="510" y="148" width="138" height="86" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="522" y="170" font-size="12" font-weight="700" fill="#173f67">2 · Impl</text>
+  <text x="522" y="189" font-size="10.5" fill="#334155">合同实现 Provider</text>
+  <text x="522" y="206" font-size="10" fill="#526175">SSH / Sandbox 等</text>
+  <text x="522" y="222" font-size="10" fill="#64748b">可热替换后端</text>
+
+  <rect x="662" y="148" width="138" height="86" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="674" y="170" font-size="12" font-weight="700" fill="#173f67">3 · Tool</text>
+  <text x="674" y="189" font-size="10.5" fill="#334155">模型可见工具</text>
+  <text x="674" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">defineTool</text>
+  <text x="674" y="222" font-size="10" fill="#64748b">schema 入 Prompt</text>
+
+  <!-- Row 2 -->
+  <rect x="358" y="248" width="138" height="86" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="370" y="270" font-size="12" font-weight="700" fill="#173f67">4 · cmd</text>
+  <text x="370" y="289" font-size="10.5" fill="#334155">人类控制命令</text>
+  <text x="370" y="306" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">/command</text>
+  <text x="370" y="322" font-size="10" fill="#64748b">不占模型上下文</text>
+
+  <rect x="510" y="248" width="138" height="86" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="522" y="270" font-size="12" font-weight="700" fill="#173f67">5 · UI</text>
+  <text x="522" y="289" font-size="10.5" fill="#334155">浏览器 UI 插件</text>
+  <text x="522" y="306" font-size="10" fill="#526175">Host + Client</text>
+  <text x="522" y="322" font-size="10" fill="#64748b">罗盘行双端对齐</text>
+
+  <rect x="662" y="248" width="138" height="86" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="674" y="270" font-size="12" font-weight="700" fill="#173f67">6 · adapter</text>
+  <text x="674" y="289" font-size="10.5" fill="#334155">模型后端适配</text>
+  <text x="674" y="306" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">ctx.llm</text>
+  <text x="674" y="322" font-size="10" fill="#64748b">支持休眠挂载</text>
+
+  <!-- Row 3 -->
+  <rect x="358" y="348" width="138" height="86" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="370" y="370" font-size="12" font-weight="700" fill="#173f67">7 · bundle</text>
+  <text x="370" y="389" font-size="10.5" fill="#334155">交付打包单元</text>
+  <text x="370" y="406" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">dsh.bundle.patch</text>
+  <text x="370" y="422" font-size="10" fill="#64748b">配置层叠基础</text>
+
+  <rect x="510" y="348" width="138" height="86" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="522" y="370" font-size="12" font-weight="700" fill="#173f67">8 · lib</text>
+  <text x="522" y="389" font-size="10.5" fill="#334155">零挂载纯库</text>
+  <text x="522" y="406" font-size="10" fill="#526175">仅静态 import</text>
+  <text x="522" y="422" font-size="10" fill="#64748b">不参与 Cordis 树</text>
+
+  <rect x="662" y="348" width="138" height="86" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="674" y="370" font-size="12" font-weight="700" fill="#173f67">9 · 驱动</text>
+  <text x="674" y="389" font-size="10.5" fill="#334155">启动路径编织</text>
+  <text x="674" y="406" font-size="10" fill="#526175">串联现成服务</text>
+  <text x="674" y="422" font-size="10" fill="#64748b">成完整运行路径</text>
+
+  <rect x="358" y="446" width="442" height="26" rx="5" fill="#dcecff" stroke="#8bb3d7"/>
+  <text x="579" y="463" text-anchor="middle" font-size="10" font-weight="600" fill="#8f3535">W：职责是否内聚？混入多种形态往往意味着缺少拆分边界</text>
+
+  <!-- 右栏：可见性与成熟度 -->
+  <rect x="838" y="88" width="278" height="398" rx="10" fill="#fff5e6" stroke="#d99939" stroke-width="1.5"/>
+  <text x="858" y="114" font-size="14" font-weight="700" fill="#744408">Visibility · 可见性四档</text>
+  <text x="858" y="132" font-size="10.5" fill="#526175">真源：official-bundles/src/bundles.ts</text>
+
+  <rect x="854" y="148" width="246" height="66" rx="7" fill="#edf8f1" stroke="#55a36f"/>
+  <text x="868" y="170" font-size="12" font-weight="700" fill="#1f6139">Base · base-backed 默认</text>
+  <text x="868" y="190" font-size="10.5" fill="#334155">web / headless / sdk / sdk-preset / acp</text>
+  <text x="868" y="205" font-size="10" fill="#245d35">注：sdk-minimal / cua-mcp 独立窄树</text>
+
+  <rect x="854" y="224" width="246" height="66" rx="7" fill="#ffffff" stroke="#d5a54e"/>
+  <text x="868" y="246" font-size="12" font-weight="700" fill="#744408">Optional · 19 条（Opt-in）</text>
+  <text x="868" y="266" font-size="10.5" fill="#334155">随安装出货，默认关闭</text>
+  <text x="868" y="281" font-size="10" fill="#805915">不可移除，Plugins 页一键开关</text>
+
+  <rect x="854" y="300" width="246" height="66" rx="7" fill="#fef2f2" stroke="#c86b6b"/>
+  <text x="868" y="322" font-size="12" font-weight="700" fill="#8f3535">On-demand · 2 条（按需）</text>
+  <text x="868" y="342" font-size="10.5" fill="#334155">不随装出货，离线可见卡片</text>
+  <text x="868" y="357" font-size="10" fill="#8f3535">claude-code / codex 按需拉取</text>
+
+  <rect x="854" y="376" width="246" height="62" rx="7" fill="#edf5ff" stroke="#5791c9"/>
+  <text x="868" y="398" font-size="12" font-weight="700" fill="#173f67">Connector · 7 条（连接器）</text>
+  <text x="868" y="418" font-size="10.5" fill="#334155">单独按需安装，未装前不展示</text>
+
+  <rect x="854" y="446" width="246" height="26" rx="5" fill="#feebc8" stroke="#d5a54e"/>
+  <text x="977" y="463" text-anchor="middle" font-size="10" font-weight="600" fill="#8f3535">W：门控表达式与分类表是否一致？</text>
+
+  <!-- 底部四大设计决定 -->
+  <rect x="44" y="506" width="1072" height="106" rx="10" fill="#edf8f1" stroke="#55a36f" stroke-width="1.4"/>
+  <text x="64" y="531" font-size="13.5" font-weight="700" fill="#1f6139">四大设计决定（Watchpoints）</text>
+  <text x="1096" y="531" text-anchor="end" font-size="10.5" fill="#245d35">先复用、再接线、最后才新建包</text>
+
+  <rect x="64" y="544" width="248" height="54" rx="7" fill="#ffffff" stroke="#87bd99"/>
+  <text x="78" y="565" font-size="12" font-weight="700" fill="#1f6139">1 · 复用优先</text>
+  <text x="78" y="585" font-size="10.5" fill="#334155">对话/读写/模型/界面皆现货，只扩 ctx</text>
+
+  <rect x="326" y="544" width="248" height="54" rx="7" fill="#ffffff" stroke="#87bd99"/>
+  <text x="340" y="565" font-size="12" font-weight="700" fill="#1f6139">2 · 显式组合</text>
+  <text x="340" y="585" font-size="10.5" fill="#334155">用 disabled + insert 替换，禁硬编码</text>
+
+  <rect x="588" y="544" width="248" height="54" rx="7" fill="#ffffff" stroke="#87bd99"/>
+  <text x="602" y="565" font-size="12" font-weight="700" fill="#1f6139">3 · 模型可预测</text>
+  <text x="602" y="585" font-size="10.5" fill="#334155">工具集仅由 ctx.tools + preset 决定</text>
+
+  <rect x="850" y="544" width="246" height="54" rx="7" fill="#ffffff" stroke="#87bd99"/>
+  <text x="864" y="565" font-size="12" font-weight="700" fill="#1f6139">4 · 职责分离</text>
+  <text x="864" y="585" font-size="10.5" fill="#334155">Bundle 发货 · Profile 启动 · Preset 会话</text>
+
+  <!-- 底部提醒条 -->
+  <rect x="44" y="626" width="1072" height="36" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="580" y="649" text-anchor="middle" font-size="11" fill="#334155"><tspan font-weight="700" fill="#172033">经验判据：</tspan>如果插件仅为了“接线”，先检查能否复用现有驱动逻辑与 patch 层叠；另含 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">RETIRED_BUNDLES</tspan>（4 条）自动从旧选择移出。</text>
 </svg>

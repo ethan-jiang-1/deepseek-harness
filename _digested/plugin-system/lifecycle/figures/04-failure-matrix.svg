@@ -1,21 +1,118 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" font-family="monospace" font-size="11">
-  <rect width="800" height="400" fill="#fafafa" rx="4"/>
-  <text x="400" y="20" text-anchor="middle" font-weight="700" font-size="14">Failure Matrix (Startup vs Runtime)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="650" viewBox="0 0 1160 650" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">启动与运行期失败矩阵：三列后果与两条致命红线</title>
+  <desc id="desc">以三列矩阵对照 optional 行启动、required 行启动与运行期重载在各类失败形态下的进程后果，并突出两类与 entry id 无关的致命红线；下方说明 recomposeProfile 回滚边界与 auditStartupEntries 审计状态。</desc>
+  <rect width="1160" height="650" fill="#ffffff"/>
 
-  <rect x="20" y="50" width="370" height="300" fill="#fee2e2" stroke="#dc2626" rx="4"/>
-  <text x="30" y="70" font-weight="700">Startup Stage</text>
-  <text x="30" y="90">1. Bundle Skip (Log warn)</text>
-  <text x="30" y="110">2. Preflight Denial (disabled + warn)</text>
-  <text x="30" y="130">3. Required Row Fail (Abort)</text>
-  <text x="30" y="200" fill="red" font-weight="700">W: 追踪最深 Cause Stack</text>
+  <text x="580" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#172033">失败矩阵：三列边界与两条致命红线</text>
+  <text x="580" y="62" text-anchor="middle" font-size="12" fill="#5f6b7a">回答「装坏一个插件会不会把应用打死」：除根配置失败与游离未捕获异常外，后果取决于 optional / required / HMR 边界</text>
 
-  <rect x="410" y="50" width="370" height="300" fill="#fef3c7" stroke="#d97706" rx="4"/>
-  <text x="420" y="70" font-weight="700">Runtime (HMR/Async)</text>
-  <text x="420" y="90">1. Watch refresh rejection: log</text>
-  <text x="420" y="110">2. New / changed activation failure: reject</text>
-  <text x="420" y="130">3. Unchanged old failure: warn</text>
-  <text x="420" y="155">Pre-apply: restore stopped rows</text>
-  <text x="420" y="175">Applying: no global tree rollback</text>
-  <text x="420" y="220" fill="red" font-weight="700">W: 核对当前树与失败阶段</text>
-  <text x="420" y="245">刷新拒绝不表示旧树恢复或进程退出。</text>
+  <!-- 主矩阵容器 -->
+  <rect x="44" y="88" width="1072" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+
+  <!-- 表头 -->
+  <rect x="58" y="102" width="320" height="36" rx="5" fill="#1e293b"/>
+  <text x="74" y="125" font-size="12" font-weight="700" fill="#ffffff">失败形态</text>
+
+  <rect x="384" y="102" width="218" height="36" rx="5" fill="#b47519"/>
+  <text x="493" y="125" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">optional 启动</text>
+
+  <rect x="608" y="102" width="210" height="36" rx="5" fill="#9f3333"/>
+  <text x="713" y="125" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">required 启动</text>
+
+  <rect x="824" y="102" width="278" height="36" rx="5" fill="#276da8"/>
+  <text x="963" y="125" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">运行期重载（recomposeProfile）</text>
+
+  <!-- Row 1: 根配置 -->
+  <rect x="58" y="142" width="320" height="38" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="72" y="165" font-size="11" font-weight="600" fill="#1e293b">根配置 / 必需覆盖层缺失、不可读、非法</text>
+  <rect x="384" y="142" width="218" height="38" fill="#fef2f2" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="493" y="165" text-anchor="middle" font-size="11" font-weight="700" fill="#8f3535">停止启动（一视同仁）</text>
+  <rect x="608" y="142" width="210" height="38" fill="#fef2f2" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="713" y="165" text-anchor="middle" font-size="11" font-weight="700" fill="#8f3535">停止启动</text>
+  <rect x="824" y="142" width="278" height="38" fill="#fff5e6" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="963" y="165" text-anchor="middle" font-size="10.8" fill="#744408">拒绝本次改动，保留运行中配置</text>
+
+  <!-- Row 2: 模块导入失败 -->
+  <rect x="58" y="180" width="320" height="38" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="72" y="203" font-size="11" fill="#334155">模块导入失败或模块求值抛错</text>
+  <rect x="384" y="180" width="218" height="38" fill="#fff5e6" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="493" y="203" text-anchor="middle" font-size="11" fill="#744408">警告，继续</text>
+  <rect x="608" y="180" width="210" height="38" fill="#fef2f2" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="713" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#8f3535">停止启动</text>
+  <rect x="824" y="180" width="278" height="38" fill="#edf5ff" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="963" y="203" text-anchor="middle" font-size="10.8" fill="#173f67">报错，兄弟行照常；修好可激活</text>
+
+  <!-- Row 3: config schema -->
+  <rect x="58" y="218" width="320" height="38" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="72" y="241" font-size="11" fill="#334155">插件 config schema 校验失败</text>
+  <rect x="384" y="218" width="218" height="38" fill="#fff5e6" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="493" y="241" text-anchor="middle" font-size="11" fill="#744408">警告，继续</text>
+  <rect x="608" y="218" width="210" height="38" fill="#fef2f2" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="713" y="241" text-anchor="middle" font-size="11" font-weight="700" fill="#8f3535">停止启动</text>
+  <rect x="824" y="218" width="278" height="38" fill="#edf5ff" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="963" y="241" text-anchor="middle" font-size="10.5" fill="#173f67">新行失活；已有行保原实例与配置</text>
+
+  <!-- Row 4: !!js 求值 -->
+  <rect x="58" y="256" width="320" height="38" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="72" y="279" font-size="11" fill="#334155"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">config</tspan> / <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">disabled</tspan> 里 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">!!js</tspan> 抛错</text>
+  <rect x="384" y="256" width="218" height="38" fill="#fff5e6" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="493" y="279" text-anchor="middle" font-size="11" fill="#744408">警告，继续</text>
+  <rect x="608" y="256" width="210" height="38" fill="#fef2f2" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="713" y="279" text-anchor="middle" font-size="11" font-weight="700" fill="#8f3535">停止启动</text>
+  <rect x="824" y="256" width="278" height="38" fill="#edf5ff" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="963" y="279" text-anchor="middle" font-size="10.5" fill="#173f67">报求值错（不当成 disabled）</text>
+
+  <!-- Row 5: apply() 抛错 -->
+  <rect x="58" y="294" width="320" height="38" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="72" y="317" font-size="11" fill="#334155">同步 / 异步 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">apply()</tspan> 抛错</text>
+  <rect x="384" y="294" width="218" height="38" fill="#fff5e6" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="493" y="317" text-anchor="middle" font-size="11" fill="#744408">结算后警告，继续</text>
+  <rect x="608" y="294" width="210" height="38" fill="#fef2f2" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="713" y="317" text-anchor="middle" font-size="11" font-weight="700" fill="#8f3535">结算后停止启动</text>
+  <rect x="824" y="294" width="278" height="38" fill="#edf5ff" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="963" y="317" text-anchor="middle" font-size="10.8" fill="#173f67">报错，兄弟行照常</text>
+
+  <!-- Row 6: 服务不可用 / 端口绑定 -->
+  <rect x="58" y="332" width="320" height="38" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="72" y="355" font-size="11" fill="#334155">注入服务不可用 / HTTP 端口绑定失败</text>
+  <rect x="384" y="332" width="218" height="38" fill="#fff5e6" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="493" y="355" text-anchor="middle" font-size="10.5" fill="#744408">警告，等依赖 / 缺端点继续</text>
+  <rect x="608" y="332" width="210" height="38" fill="#fef2f2" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="713" y="355" text-anchor="middle" font-size="11" font-weight="700" fill="#8f3535">停止启动</text>
+  <rect x="824" y="332" width="278" height="38" fill="#edf5ff" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="963" y="355" text-anchor="middle" font-size="10.5" fill="#173f67">保持等待 / 端点缺失，改对恢复</text>
+
+  <!-- Row 7: 两条致命红线（横跨三列） -->
+  <rect x="58" y="370" width="320" height="62" fill="#fee2e2" stroke="#c86b6b" stroke-width="1.4"/>
+  <text x="72" y="395" font-size="11" font-weight="700" fill="#8f3535">致命红线 1：游离 unhandled rejection</text>
+  <text x="72" y="416" font-size="11" font-weight="700" fill="#8f3535">致命红线 2：同步回调 / 定时器未捕获异常</text>
+  <rect x="384" y="370" width="718" height="62" fill="#9f3333" stroke="#7f2b2b" stroke-width="1.4"/>
+  <text x="743" y="396" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">全列致命 · 与 entry id 无关 · 卸载并退出进程</text>
+  <text x="743" y="417" text-anchor="middle" font-size="10.5" fill="#fee2e2">启动后经 installFailLoud() 输出 stderr 首条 rejection，释放与 2000ms 赛跑后 exit(1)</text>
+
+  <!-- Row 8: 缺失或 disabled -->
+  <rect x="58" y="432" width="320" height="38" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="72" y="455" font-size="11" fill="#526175">行缺失或显式 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">disabled: true</tspan></text>
+  <rect x="384" y="432" width="218" height="38" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="493" y="455" text-anchor="middle" font-size="11" fill="#526175">忽略</text>
+  <rect x="608" y="432" width="210" height="38" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="713" y="455" text-anchor="middle" font-size="11" fill="#526175">忽略</text>
+  <rect x="824" y="432" width="278" height="38" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.7"/>
+  <text x="963" y="455" text-anchor="middle" font-size="10.5" fill="#526175">不激活；不做必需性审计</text>
+
+  <!-- 下方左：recomposeProfile 四步与回滚边界 -->
+  <rect x="44" y="502" width="548" height="92" rx="10" fill="#f3efff" stroke="#8269bd" stroke-width="1.4"/>
+  <text x="64" y="527" font-size="13" font-weight="700" fill="#513b85">HMR 重组合失败边界（<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">recomposeProfile</tspan>）</text>
+  <text x="64" y="550" font-size="10.5" fill="#334155">1. 移除缺席行并等释放 → 2. 发布新解析表并预检 → 3. 启动新增/补救行 → 4. 判定激活</text>
+  <text x="64" y="573" font-size="10.5" fill="#8f3535"><tspan font-weight="700">回滚仅限应用合并前：</tspan><tspan fill="#334155">应用前失败恢复被停行；应用后失败不回滚整树，也不表示进程退出</tspan></text>
+
+  <!-- 下方右：auditStartupEntries 审计终态 -->
+  <rect x="610" y="502" width="506" height="92" rx="10" fill="#edf5ff" stroke="#5791c9" stroke-width="1.4"/>
+  <text x="630" y="527" font-size="13" font-weight="700" fill="#173f67">结算审计终态（<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">auditStartupEntries</tspan>）</text>
+  <text x="630" y="550" font-size="10.5" fill="#334155"><tspan font-weight="700" fill="#1f6139">ACTIVE</tspan> 通过 · <tspan font-weight="700" fill="#526175">disabled</tspan> 跳过 · <tspan font-weight="700" fill="#744408">PENDING</tspan> 点名缺哪个服务</text>
+  <text x="630" y="573" font-size="10.5" fill="#334155"><tspan font-weight="700" fill="#8f3535">FAILED</tspan> 取回原 rejection 栈 · 无 fiber / <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">FIBER_DISPOSED</tspan> 计 failed to import</text>
+
+  <!-- 底部 Watchpoints -->
+  <rect x="44" y="608" width="1072" height="30" rx="6" fill="#fff5e6" stroke="#d99939"/>
+  <text x="580" y="627" text-anchor="middle" font-size="10.8" fill="#744408"><tspan font-weight="700">W · 排查核对：</tspan>启动失败先分两段标签（<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">host preparation failed</tspan> vs <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">plugin tree failed to load</tspan>），再追最深 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">cause</tspan> stack</text>
 </svg>

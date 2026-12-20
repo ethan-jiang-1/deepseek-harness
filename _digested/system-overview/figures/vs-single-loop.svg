@@ -1,27 +1,102 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="680" viewBox="0 0 1120 680" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">心智搬家：从单一 loop + tools 数组映射到 DSH 插件体系</title>
+  <desc id="desc">左侧列出单循环 Agent 脚本里最常见的九种写法，右侧逐项映射至 DSH 中对应的插件、注册表、服务与组合层落点，底部汇总三条最容易带错的不变量。</desc>
   <defs>
-    <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
+    <marker id="arrow-green" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#2f8550"/></marker>
   </defs>
-  <rect width="960" height="360" fill="#fafafa" rx="6"/>
-  <text x="480" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">从「一个 loop + tools 数组」迁过来时，东西分别落在哪</text>
-  <rect x="40" y="56" width="430" height="280" rx="10" fill="#f3f4f6" stroke="#d1d5db"/>
-  <text x="255" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#374151">那边常见的写法</text>
-  <text x="56" y="114" font-size="12" fill="#4b5563">while (true) { llm(); runTools() }</text>
-  <text x="56" y="138" font-size="12" fill="#4b5563">tools: [{ name, fn }]</text>
-  <text x="56" y="162" font-size="12" fill="#4b5563">messages[] 既是 UI 又是请求</text>
-  <text x="56" y="186" font-size="12" fill="#4b5563">systemPrompt 字符串常量</text>
-  <text x="56" y="210" font-size="12" fill="#4b5563">if (sandbox) wrapBash()</text>
-  <text x="56" y="234" font-size="12" fill="#4b5563">CLI 里直接调 loop</text>
-  <text x="56" y="258" font-size="12" fill="#4b5563">加功能 = 改 loop 文件</text>
-  <text x="56" y="290" font-size="11" fill="#6b7280">换模型 = 换那个 llm() 调用</text>
-  <rect x="490" y="56" width="430" height="280" rx="10" fill="#dcfce7" stroke="#86efac"/>
-  <text x="705" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">在 dsh 落点</text>
-  <text x="506" y="114" font-size="12" fill="#166534">插件 ReactLoopAgent，可换 Factory</text>
-  <text x="506" y="138" font-size="12" fill="#15803d">ctx.tools 作用域注册表 + 管道</text>
-  <text x="506" y="162" font-size="12" fill="#15803d">session log → deriveMessages</text>
-  <text x="506" y="186" font-size="12" fill="#15803d">ctx.systemPrompt.section(order)</text>
-  <text x="506" y="210" font-size="12" fill="#15803d">换 ctx.subprocess / ctx.fs 世界</text>
-  <text x="506" y="234" font-size="12" fill="#15803d">表面驱动 ctx.agents</text>
-  <text x="506" y="258" font-size="12" fill="#14532d">挂插件到 ctx 或事件</text>
-  <text x="506" y="290" font-size="11" fill="#166534">ctx.llm.registerAdapter adapter</text>
+  <rect width="1120" height="680" fill="#ffffff"/>
+
+  <text x="560" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#172033">心智搬家：从「单一 loop + tools 数组」映射到 DSH</text>
+  <text x="560" y="62" text-anchor="middle" font-size="12" fill="#5f6b7a">旧框架里堆在同一个 while 循环与全局数组里的职责，在 DSH 被拆成正交服务、注册表与 patch 层</text>
+
+  <!-- Column headers -->
+  <rect x="48" y="88" width="440" height="34" rx="7" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="268" y="110" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">旧心智 · 单一 while loop + 全局数组</text>
+
+  <rect x="536" y="88" width="536" height="34" rx="7" fill="#edf8f1" stroke="#55a36f" stroke-width="1.2"/>
+  <text x="804" y="110" text-anchor="middle" font-size="13" font-weight="700" fill="#1f6139">DSH 落点 · Cordis 插件、服务与组合层</text>
+
+  <!-- Row 1 -->
+  <rect x="48" y="130" width="440" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="64" y="153" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#475569">while (true) { llm(); runTools() }</text>
+  <path d="M494 149 H530" fill="none" stroke="#2f8550" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="536" y="130" width="536" height="38" rx="6" fill="#ffffff" stroke="#87bd99"/>
+  <text x="552" y="153" font-size="11.5" fill="#1f6139"><tspan font-weight="700">ReactLoopAgent 插件</tspan> · 换驱动实现 AgentFactory，勿 fork 加功能</text>
+
+  <!-- Row 2 -->
+  <rect x="48" y="175" width="440" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="64" y="198" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#475569">tools: [{ name, parameters, execute }]</text>
+  <path d="M494 194 H530" fill="none" stroke="#2f8550" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="536" y="175" width="536" height="38" rx="6" fill="#ffffff" stroke="#87bd99"/>
+  <text x="552" y="198" font-size="11.5" fill="#1f6139"><tspan font-weight="700">ctx.tools.register</tspan> · 作用域继承 + restrict + 三条 waterfall 管道</text>
+
+  <!-- Row 3 -->
+  <rect x="48" y="220" width="440" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="64" y="243" font-size="11.5" fill="#475569">messages[] 既给 UI 渲染又给下一次请求</text>
+  <path d="M494 239 H530" fill="none" stroke="#2f8550" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="536" y="220" width="536" height="38" rx="6" fill="#ffffff" stroke="#87bd99"/>
+  <text x="552" y="243" font-size="11.5" fill="#1f6139"><tspan font-weight="700">Session log</tspan> · UI 订 session/event；模型读 deriveMessages()</text>
+
+  <!-- Row 4 -->
+  <rect x="48" y="265" width="440" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="64" y="288" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#475569">const system = "You are..."</text>
+  <path d="M494 284 H530" fill="none" stroke="#2f8550" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="536" y="265" width="536" height="38" rx="6" fill="#ffffff" stroke="#87bd99"/>
+  <text x="552" y="288" font-size="11.5" fill="#1f6139"><tspan font-weight="700">ctx.systemPrompt.section</tspan> · 稳定前缀在前，环境事实置最尾</text>
+
+  <!-- Row 5 -->
+  <rect x="48" y="310" width="440" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="64" y="333" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#475569">if (useDocker) bash = dockerBash</text>
+  <path d="M494 329 H530" fill="none" stroke="#2f8550" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="536" y="310" width="536" height="38" rx="6" fill="#ffffff" stroke="#87bd99"/>
+  <text x="552" y="333" font-size="11.5" fill="#1f6139"><tspan font-weight="700">换 ctx.subprocess / ctx.fs 世界</tspan> · 本地隔离换 ctx.shell sandbox</text>
+
+  <!-- Row 6 -->
+  <rect x="48" y="355" width="440" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="64" y="378" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#475569">CLI main() 里 await loop.run(prompt)</text>
+  <path d="M494 374 H530" fill="none" stroke="#2f8550" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="536" y="355" width="536" height="38" rx="6" fill="#ffffff" stroke="#87bd99"/>
+  <text x="552" y="378" font-size="11.5" fill="#1f6139"><tspan font-weight="700">表面驱动 ctx.agents → followup</tspan> · 六入口复用接口与日志语义</text>
+
+  <!-- Row 7 -->
+  <rect x="48" y="400" width="440" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="64" y="423" font-size="11.5" fill="#475569">加功能 = 改 agent.ts 主循环中间那段</text>
+  <path d="M494 419 H530" fill="none" stroke="#2f8550" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="536" y="400" width="536" height="38" rx="6" fill="#ffffff" stroke="#87bd99"/>
+  <text x="552" y="423" font-size="11.5" fill="#1f6139"><tspan font-weight="700">挂插件到所属服务 / 事件</tspan> · 改 loop 须同步 docs/architecture.md</text>
+
+  <!-- Row 8 -->
+  <rect x="48" y="445" width="440" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="64" y="468" font-size="11.5" fill="#475569">换模型 = 替换 openai.chat.completions 调用</text>
+  <path d="M494 464 H530" fill="none" stroke="#2f8550" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="536" y="445" width="536" height="38" rx="6" fill="#ffffff" stroke="#87bd99"/>
+  <text x="552" y="468" font-size="11.5" fill="#1f6139"><tspan font-weight="700">ctx.llm 登记 adapter</tspan> · 请求词汇归 dsh-llm，不在 loop 内</text>
+
+  <!-- Row 9 -->
+  <rect x="48" y="490" width="440" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="64" y="513" font-size="11.5" fill="#475569">子 agent = 递归调 loop；配置 = 一大份 JSON</text>
+  <path d="M494 509 H530" fill="none" stroke="#2f8550" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="536" y="490" width="536" height="38" rx="6" fill="#ffffff" stroke="#87bd99"/>
+  <text x="552" y="513" font-size="11.5" fill="#1f6139"><tspan font-weight="700">ctx.subagents seam + patch 叠层</tspan> · bundle → profile → home</text>
+
+  <!-- Bottom 3 Invariants -->
+  <text x="48" y="556" font-size="13.5" font-weight="700" fill="#172033">迁过来时最容易违反的三条不变量</text>
+
+  <rect x="48" y="568" width="328" height="86" rx="8" fill="#edf5ff" stroke="#5791c9" stroke-width="1.3"/>
+  <text x="64" y="592" font-size="12.5" font-weight="700" fill="#173f67">1 · 模型可见 ⟺ 可从 log 重建</text>
+  <text x="64" y="613" font-size="10.5" fill="#334155">对话内容写 surface；config / tools 记入</text>
+  <text x="64" y="630" font-size="10.5" fill="#334155">request/header；system prompt 存节点 0</text>
+  <text x="64" y="646" font-size="10" fill="#39709f">仅现有两种表示都装不下时才扩事件 map</text>
+
+  <rect x="396" y="568" width="328" height="86" rx="8" fill="#f3efff" stroke="#8269bd" stroke-width="1.3"/>
+  <text x="412" y="592" font-size="12.5" font-weight="700" fill="#4b3582">2 · waterfall 用 next() 委托</text>
+  <text x="412" y="613" font-size="10.5" fill="#334155">只观察或包装的中间件必须调用 next()</text>
+  <text x="412" y="630" font-size="10.5" fill="#334155">拥有 deny / retry / 路由或替换结果权时</text>
+  <text x="412" y="646" font-size="10" fill="#6d4fb3">才可直接 return 短路后续监听器与 inner</text>
+
+  <rect x="744" y="568" width="328" height="86" rx="8" fill="#fff5e6" stroke="#d99939" stroke-width="1.3"/>
+  <text x="760" y="592" font-size="12.5" font-weight="700" fill="#744d0f">3 · 产品能力不集中在 loop</text>
+  <text x="760" y="613" font-size="10.5" fill="#334155">普通功能注册到所属服务、注册表或事件</text>
+  <text x="760" y="630" font-size="10.5" fill="#334155">全部贡献经 ctx.effect() 绑定插件生命期</text>
+  <text x="760" y="646" font-size="10" fill="#9a5b13">卸载插件即自动撤销，不留全局残余状态</text>
 </svg>

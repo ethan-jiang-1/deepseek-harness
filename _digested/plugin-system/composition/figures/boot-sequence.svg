@@ -1,31 +1,138 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" font-family="monospace" font-size="11">
-  <rect width="960" height="400" fill="#fafafa" rx="4"/>
-  <text x="480" y="20" text-anchor="middle" font-weight="700" font-size="14">Boot Sequence: RunProfile -> Boot()</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="620" viewBox="0 0 1160 620" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">启动时序链路：runProfile 到 boot() 与结算审计</title>
+  <desc id="desc">按时间轴展示 prepareProfile、composeProfile、boot() 前置注入、挂树与结算审计四个阶段，下方给出两段失败标签、installFailLoud 兜底与启动环境分层优先级。</desc>
+  <defs>
+    <marker id="arrow-slate" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#475569"/></marker>
+  </defs>
+  <rect width="1160" height="620" fill="#ffffff"/>
+
+  <text x="580" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#172033">启动时序：<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="19">runProfile → prepareProfile → composeProfile → boot()</tspan></text>
+  <text x="580" y="62" text-anchor="middle" font-size="12" fill="#5f6b7a">从 CLI 入口准备 profile 目录与不可变解析表，到挂载根 Include、审计 fiber 状态并提交 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">appReady</tspan></text>
 
   <!-- 阶段 1 -->
-  <rect x="20" y="40" width="280" height="340" fill="#f0fdf4" stroke="#22c55e" rx="4"/>
-  <text x="30" y="60" font-weight="700" fill="#166534">1. prepareProfile</text>
-  <text x="30" y="80" fill="#15803d">Target: profiles/&lt;name&gt;/cordis.yml</text>
-  <text x="30" y="100" fill="#15803d">Action: writeFileSync([])</text>
-  <text x="30" y="120" fill="#14532d">Entry: loadProfileDirectory</text>
-  <text x="30" y="140" fill="#14532d">Path: apps/cli/src/profile-boot.ts</text>
-  <text x="30" y="160" fill="red" font-weight="700">W: 用户补丁是否在 patch.yml?</text>
+  <rect x="44" y="92" width="248" height="288" rx="10" fill="#edf8f1" stroke="#55a36f" stroke-width="1.6"/>
+  <rect x="60" y="108" width="26" height="24" rx="6" fill="#2f8550"/>
+  <text x="73" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">1</text>
+  <text x="96" y="125" font-size="13.5" font-weight="700" fill="#1f6139">prepareProfile()</text>
+  <text x="60" y="148" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#245d35">apps/cli/src/profile-boot.ts</text>
+
+  <rect x="60" y="160" width="216" height="156" rx="7" fill="#ffffff" stroke="#87bd99"/>
+  <text x="72" y="182" font-size="10.5" fill="#334155">· 可选执行 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">fromDefaultProfile</tspan></text>
+  <text x="80" y="198" font-size="10" fill="#526175">原子复制模板目录</text>
+  <text x="72" y="220" font-size="10.5" fill="#334155">· 调 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">loadProfile()</tspan> 读清单</text>
+  <text x="80" y="236" font-size="10" fill="#526175">与平台 / 版本准入</text>
+  <text x="72" y="258" font-size="10.5" fill="#334155">· <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">reportSkippedBundles()</tspan></text>
+  <text x="80" y="274" font-size="10" fill="#526175">警告跳过无效 bundle</text>
+  <text x="72" y="296" font-size="10.5" font-weight="600" fill="#1f6139">· 重写空 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">cordis.yml</tspan> ([])</text>
+
+  <rect x="60" y="328" width="216" height="38" rx="6" fill="#ffffff" stroke="#c86b6b"/>
+  <text x="70" y="344" font-size="10" font-weight="700" fill="#8f3535">W：用户补丁写在哪？</text>
+  <text x="70" y="359" font-size="10" fill="#526175">必须在 cordis.patch.yml</text>
+
+  <path d="M292 236 H312" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
 
   <!-- 阶段 2 -->
-  <rect x="340" y="40" width="280" height="340" fill="#eff6ff" stroke="#3b82f6" rx="4"/>
-  <text x="350" y="60" font-weight="700" fill="#1e40af">2. composeProfile</text>
-  <text x="350" y="80" fill="#2563eb">Sequence: Bundle -> Profile -> Home -> Argv</text>
-  <text x="350" y="100" fill="#1e40af">Apply: applyEntryPatches()</text>
-  <text x="350" y="120" fill="#2563eb">Telemetry: DSH_TELEMETRY_DISABLED</text>
-  <text x="350" y="140" fill="#1e3a8a" font-weight="700">W: 冲突覆盖策略: ID匹配?</text>
+  <rect x="319" y="92" width="248" height="288" rx="10" fill="#edf5ff" stroke="#5791c9" stroke-width="1.6"/>
+  <rect x="335" y="108" width="26" height="24" rx="6" fill="#276da8"/>
+  <text x="348" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">2</text>
+  <text x="371" y="125" font-size="13.5" font-weight="700" fill="#173f67">composeProfile()</text>
+  <text x="335" y="148" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#244e73">apps/cli/src/profile-boot.ts</text>
+
+  <rect x="335" y="160" width="216" height="156" rx="7" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="347" y="182" font-size="10.5" fill="#334155">· 计算不可变运行时解析表</text>
+  <text x="355" y="198" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">createRuntimeResolution()</text>
+  <text x="347" y="220" font-size="10.5" fill="#334155">· 不往 profile 写软链 fallback</text>
+  <text x="347" y="242" font-size="10.5" fill="#334155">· 上报 bundle 插件告警</text>
+  <text x="355" y="258" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">reportBundlePluginWarnings()</text>
+  <text x="347" y="280" font-size="10.5" fill="#334155">· 组装层序与环境变量：</text>
+  <text x="355" y="296" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#173f67">bundle→profile→home→--patch</text>
+  <text x="355" y="310" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">+ DSH_TELEMETRY_DISABLED</text>
+
+  <rect x="335" y="328" width="216" height="38" rx="6" fill="#ffffff" stroke="#c86b6b"/>
+  <text x="345" y="344" font-size="10" font-weight="700" fill="#8f3535">W：冲突覆盖策略？</text>
+  <text x="345" y="359" font-size="10" fill="#526175">同 id 整块替换，无深合并</text>
+
+  <path d="M567 236 H587" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
 
   <!-- 阶段 3 -->
-  <rect x="660" y="40" width="280" height="340" fill="#fff7ed" stroke="#f97316" rx="4"/>
-  <text x="670" y="60" font-weight="700" fill="#9a3412">3. boot()</text>
-  <text x="670" y="80" fill="#c2410c">Ctx: provide('dshHomePath')</text>
-  <text x="670" y="100" fill="#c2410c">Loader: mountRootInclude()</text>
-  <text x="670" y="120" fill="#c2410c">Audit: auditStartupEntries()</text>
-  <text x="670" y="140" fill="#7c2d12" font-weight="700">W: Fiber 状态 (Active/Failed?)</text>
-  <text x="670" y="160" fill="#7c2d12">Stage: plugin tree failed to load</text>
+  <rect x="594" y="92" width="248" height="288" rx="10" fill="#f3efff" stroke="#8269bd" stroke-width="1.6"/>
+  <rect x="610" y="108" width="26" height="24" rx="6" fill="#6b50ad"/>
+  <text x="623" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">3</text>
+  <text x="646" y="125" font-size="13.5" font-weight="700" fill="#513b85">boot() 前置注入</text>
+  <text x="610" y="148" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#463274">runProfile() → setup 回调</text>
 
+  <rect x="610" y="160" width="216" height="156" rx="7" fill="#ffffff" stroke="#a390cf"/>
+  <text x="622" y="182" font-size="10.5" fill="#334155">· 绑定信号与游离异常兜底</text>
+  <text x="630" y="198" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">SIGTERM(0) SIGINT(130)</text>
+  <text x="630" y="212" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#513b85">installFailLoud()</text>
+  <text x="622" y="234" font-size="10.5" fill="#334155">· 注入宿主根上下文服务：</text>
+  <text x="630" y="250" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">profileContext (含 home)</text>
+  <text x="630" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">DSH_LAUNCH_ENVIRONMENT_KEY</text>
+  <text x="630" y="282" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">PluginPackages (resolution)</text>
+  <text x="630" y="298" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1e293b">provideCmdline (args/exit/ready)</text>
+
+  <rect x="610" y="328" width="216" height="38" rx="6" fill="#e6dfff" stroke="#a390cf"/>
+  <text x="620" y="344" font-size="10" font-weight="700" fill="#463274">早于任何配置树 entry 挂载</text>
+  <text x="620" y="359" font-size="10" fill="#526175">保证启动期环境变量快照一致</text>
+
+  <path d="M842 236 H862" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <!-- 阶段 4 -->
+  <rect x="869" y="92" width="247" height="288" rx="10" fill="#fff5e6" stroke="#d99939" stroke-width="1.6"/>
+  <rect x="885" y="108" width="26" height="24" rx="6" fill="#c27a1c"/>
+  <text x="898" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">4</text>
+  <text x="921" y="125" font-size="13.5" font-weight="700" fill="#744408">挂树与结算审计</text>
+  <text x="885" y="148" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#805915">packages/boot/app-boot/src/index.ts</text>
+
+  <rect x="885" y="160" width="215" height="156" rx="7" fill="#ffffff" stroke="#d5a54e"/>
+  <text x="897" y="182" font-size="10.5" fill="#334155">· 兼容性预检 + 挂根 Include</text>
+  <text x="905" y="198" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">mountRootInclude()</text>
+  <text x="897" y="220" font-size="10.5" fill="#334155">· 等待 Loader 全树结算</text>
+  <text x="905" y="236" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#526175">await loader.await()</text>
+  <text x="897" y="258" font-size="10.5" fill="#334155">· 逐行扫描 fiber 终态</text>
+  <text x="905" y="274" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#744408">auditStartupEntries()</text>
+  <text x="897" y="296" font-size="10.5" font-weight="600" fill="#1f6139">· ACTIVE 且未中断 →</text>
+  <text x="905" y="310" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#1f6139">appReady.commit()</text>
+
+  <rect x="885" y="328" width="215" height="38" rx="6" fill="#ffffff" stroke="#c86b6b"/>
+  <text x="895" y="344" font-size="10" font-weight="700" fill="#8f3535">W：fiber 停在 PENDING/FAILED？</text>
+  <text x="895" y="359" font-size="10" fill="#526175">查缺哪个 provider 或最深栈</text>
+
+  <!-- 下方左：两段失败标签 -->
+  <rect x="44" y="402" width="584" height="148" rx="10" fill="#fef2f2" stroke="#c86b6b" stroke-width="1.5"/>
+  <text x="64" y="428" font-size="13.5" font-weight="700" fill="#8f3535">两段失败标签（Two-Stage Labels）与异常兜底</text>
+
+  <rect x="64" y="442" width="262" height="58" rx="7" fill="#ffffff" stroke="#dc9b9b"/>
+  <text x="78" y="463" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#8f3535">host preparation failed</text>
+  <text x="78" y="481" font-size="10.5" fill="#334155">阶段：prepare 之前</text>
+  <text x="78" y="494" font-size="10" fill="#526175">核心：环境解析、路径或清单检查</text>
+
+  <rect x="346" y="442" width="262" height="58" rx="7" fill="#ffffff" stroke="#dc9b9b"/>
+  <text x="360" y="463" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#8f3535">plugin tree failed to load</text>
+  <text x="360" y="481" font-size="10.5" fill="#334155">阶段：mount 之后</text>
+  <text x="360" y="494" font-size="10" fill="#526175">核心：插件树加载、依赖或审计失败</text>
+
+  <text x="64" y="520" font-size="10.2" fill="#7f2b2b">失败后执行 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">fiber.dispose()</tspan> 与 proxy 清理；</text>
+  <text x="64" y="537" font-size="10.2" fill="#7f2b2b">启动窗口后游离 rejection 经 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">installFailLoud()</tspan> 限 2000ms 释放并 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">exit(1)</tspan></text>
+
+  <!-- 下方右：启动环境分层 -->
+  <rect x="648" y="402" width="468" height="148" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="668" y="428" font-size="13.5" font-weight="700" fill="#1e293b">启动环境分层优先级（loadLayeredEnv）</text>
+
+  <rect x="668" y="444" width="128" height="36" rx="6" fill="#edf8f1" stroke="#55a36f"/>
+  <text x="732" y="466" text-anchor="middle" font-size="11" font-weight="700" fill="#1f6139">1 · 进程继承</text>
+  <text x="808" y="467" text-anchor="middle" font-size="13" fill="#475569">&gt;</text>
+  <rect x="820" y="444" width="128" height="36" rx="6" fill="#edf5ff" stroke="#5791c9"/>
+  <text x="884" y="466" text-anchor="middle" font-size="11" font-weight="700" fill="#173f67">2 · 项目 .env</text>
+  <text x="960" y="467" text-anchor="middle" font-size="13" fill="#475569">&gt;</text>
+  <rect x="972" y="444" width="124" height="36" rx="6" fill="#fff5e6" stroke="#d99939"/>
+  <text x="1034" y="466" text-anchor="middle" font-size="11" font-weight="700" fill="#744408">3 · home .env</text>
+
+  <text x="668" y="505" font-size="10.5" fill="#334155">· bootstrap-only 变量禁止来自项目 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">.env</tspan></text>
+  <text x="668" y="523" font-size="10.5" fill="#334155">· home 层豁免 4 个代理名（<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">HTTP/HTTPS/ALL/NO_PROXY</tspan>）</text>
+  <text x="668" y="539" font-size="10.5" fill="#526175">  与 2 个端点名：<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">DEEPSEEK_BASE_URL · DEEPSEEK_SEARCH_BASE_URL</tspan></text>
+
+  <!-- 底部 Watchpoints -->
+  <rect x="44" y="566" width="1072" height="38" rx="7" fill="#edf5ff" stroke="#5791c9" stroke-width="1.2"/>
+  <text x="580" y="589" text-anchor="middle" font-size="11" fill="#173f67"><tspan font-weight="700">诊断建议：</tspan>先执行 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2">dsh --profile &lt;name&gt; --dump-config</tspan> 核对静态层叠，再沿报错最深层的 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2">cause</tspan> stack 追溯根因</text>
 </svg>

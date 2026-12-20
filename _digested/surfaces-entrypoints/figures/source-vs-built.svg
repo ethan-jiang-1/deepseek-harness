@@ -1,20 +1,117 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="640" viewBox="0 0 1120 640" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <title id="title">三条启动通路、CLI 分发与 headless 一次性契约</title>
+  <desc id="desc">上方对比源码启动面、发行 built bin 与 Electron Desktop 私有 host 三条通路，中间展示 apps/cli/src/bin.ts 的统一分发模式，下方汇总 headless 唯一一次性入口契约与边界提醒。</desc>
   <defs>
-    <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4b5563"/></marker>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#475569"/></marker>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#276da8"/></marker>
+    <marker id="arrow-green" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#2f8550"/></marker>
+    <marker id="arrow-purple" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#6d4fb3"/></marker>
   </defs>
-  <rect width="960" height="300" fill="#fafafa" rx="6"/>
-  <text x="480" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">pnpm dsh 走 tsx ESM；发行 bin 跑 apps/cli/lib/bin.js</text>
-  <rect x="40" y="56" width="430" height="110" rx="10" fill="#dbeafe" stroke="#93c5fd"/>
-  <text x="255" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">源码启动</text>
-  <text x="56" y="110" font-size="12" fill="#1e40af">node --import tsx/esm apps/cli/src/bin.ts</text>
-  <text x="56" y="132" font-size="12" fill="#2563eb">tsconfig paths → packages/*/src</text>
-  <text x="56" y="154" font-size="12" fill="#1e3a8a">碰到的模块必须保持 ESM</text>
-  <rect x="490" y="56" width="430" height="110" rx="10" fill="#dcfce7" stroke="#86efac"/>
-  <text x="705" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">built bin</text>
-  <text x="506" y="110" font-size="12" fill="#166534">package.json bin: lib/bin.js</text>
-  <text x="506" y="132" font-size="12" fill="#15803d">普通 Node 解析 lib/</text>
-  <text x="506" y="154" font-size="12" fill="#14532d">不要混用两条启动面的假设</text>
-  <rect x="40" y="186" width="880" height="88" rx="10" fill="#fff7ed" stroke="#fdba74"/>
-  <text x="60" y="214" font-size="12" fill="#9a3412">两条路径都进同一个 runProfile / runDumpConfig / runDumpConfigSchema。dump 与 boot 的层差见 composition 专题，不是入口差异。</text>
-  <text x="60" y="238" font-size="12" fill="#7c2d12">ACP 也是 launcher profile（dsh --profile acp），没有独立的 demo 入口；stdout 留给协议帧。</text>
+  <rect width="1120" height="640" fill="#ffffff"/>
+
+  <text x="560" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#172033">三条启动通路、CLI 分发与 headless 一次性契约</text>
+  <text x="560" y="62" text-anchor="middle" font-size="12" fill="#5f6b7a">pnpm dsh 走 tsx ESM 解析 src/；发行 bin 走 Node 解析 built lib/；Desktop 由 Electron 私有 host 承载</text>
+
+  <!-- Card 1: Source launcher -->
+  <rect x="48" y="86" width="328" height="190" rx="10" fill="#edf5ff" stroke="#5791c9" stroke-width="1.5"/>
+  <text x="68" y="114" font-size="14" font-weight="700" fill="#173f67">1 · 源码启动面（开发态）</text>
+  <text x="356" y="114" text-anchor="end" font-size="10" fill="#39709f">pnpm dsh</text>
+  <rect x="64" y="128" width="296" height="30" rx="6" fill="#dcecff" stroke="#8bb3d7"/>
+  <text x="212" y="147" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#173f67">node --import tsx/esm apps/cli/src/bin.ts</text>
+  <text x="68" y="180" font-size="11.5" fill="#334155">• tsconfig paths 映射至 packages/*/src</text>
+  <text x="68" y="201" font-size="11.5" fill="#334155">• 碰到的全部模块必须保持纯 ESM</text>
+  <text x="68" y="222" font-size="11.5" fill="#334155">• 不存在 CJS-only 导出兼容兜底</text>
+  <rect x="64" y="236" width="296" height="26" rx="5" fill="#ffffff" stroke="#8bb3d7"/>
+  <text x="212" y="253" text-anchor="middle" font-size="10.5" font-weight="600" fill="#244e73">源码能 import ≠ 发行包内裸插件可解析</text>
+
+  <!-- Card 2: Built bin -->
+  <rect x="396" y="86" width="328" height="190" rx="10" fill="#edf8f1" stroke="#55a36f" stroke-width="1.5"/>
+  <text x="416" y="114" font-size="14" font-weight="700" fill="#1f6139">2 · 发行 CLI 面（built bin）</text>
+  <text x="704" y="114" text-anchor="end" font-size="10" fill="#397a50">published</text>
+  <rect x="412" y="128" width="296" height="30" rx="6" fill="#dff2e5" stroke="#87bd99"/>
+  <text x="560" y="147" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#1f6139">apps/cli/lib/bin.js ("bin": {"dsh": ...})</text>
+  <text x="416" y="180" font-size="11.5" fill="#334155">• 普通 Node 直接解析 built lib/ 产物</text>
+  <text x="416" y="201" font-size="11.5" fill="#334155">• profile 闭包经 createRuntimeResolution 拦截</text>
+  <text x="416" y="222" font-size="11.5" fill="#334155">• 严禁混用源码路径与发行面假设</text>
+  <rect x="412" y="236" width="296" height="26" rx="5" fill="#ffffff" stroke="#87bd99"/>
+  <text x="560" y="253" text-anchor="middle" font-size="10.5" font-weight="600" fill="#245d35">发布与配置子进程必须走 built lib/ 冒烟</text>
+
+  <!-- Card 3: Desktop -->
+  <rect x="744" y="86" width="328" height="190" rx="10" fill="#f3efff" stroke="#8269bd" stroke-width="1.5"/>
+  <text x="764" y="114" font-size="14" font-weight="700" fill="#4b3582">3 · Desktop 桌面壳（非 CLI profile）</text>
+  <text x="1052" y="114" text-anchor="end" font-size="10" fill="#6d4fb3">Electron</text>
+  <rect x="760" y="128" width="296" height="30" rx="6" fill="#e7dfff" stroke="#b3a1db"/>
+  <text x="908" y="147" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#4b3582">apps/desktop + apps/desktop-host</text>
+  <text x="764" y="180" font-size="11.5" fill="#334155">• 私有 Node 子进程 host 承载完整 Web 应用</text>
+  <text x="764" y="201" font-size="11.5" fill="#334155">• --host 127.0.0.1 --port 0 + IPC 私钥认证</text>
+  <text x="764" y="222" font-size="11.5" fill="#334155">• CLI 显式拒绝 dsh --profile desktop</text>
+  <rect x="760" y="236" width="296" height="26" rx="5" fill="#ffffff" stroke="#b3a1db"/>
+  <text x="908" y="253" text-anchor="middle" font-size="10.5" font-weight="600" fill="#4b3582">rejectElectronProfile · 隐藏 bundle 注入</text>
+
+  <!-- Connectors to Middle Dispatch Band -->
+  <path d="M212 276 V314" fill="none" stroke="#276da8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <text x="222" y="300" font-size="10" fill="#244e73">runCli()</text>
+
+  <path d="M560 276 V314" fill="none" stroke="#2f8550" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="570" y="300" font-size="10" fill="#245d35">runCli()</text>
+
+  <path d="M908 276 V314" fill="none" stroke="#6d4fb3" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrow-purple)"/>
+  <text x="918" y="300" font-size="10" fill="#4b3582">绕过 CLI · 直调 runProfile</text>
+
+  <!-- Middle Band: Unified Dispatch -->
+  <rect x="48" y="316" width="1024" height="114" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="70" y="342" font-size="13.5" font-weight="700" fill="#172033">统一分发层：apps/cli/src/bin.ts（runCli）→ boot / plugin / dump</text>
+  <text x="1050" y="342" text-anchor="end" font-size="10.5" fill="#5f6b7a">两条 CLI 路径进入完全相同的 mode 分发</text>
+
+  <rect x="68" y="354" width="320" height="44" rx="7" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="82" y="373" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#1e40af">runProfile</text>
+  <text x="82" y="390" font-size="10.5" fill="#475569">7 个 launcher profile：web / headless / sdk* / acp / cua-mcp</text>
+
+  <rect x="402" y="354" width="194" height="44" rx="7" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="416" y="373" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#1f6139">runPlugin</text>
+  <text x="416" y="390" font-size="10.5" fill="#475569">dsh plugin 安装与管理命令</text>
+
+  <rect x="610" y="354" width="218" height="44" rx="7" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="624" y="373" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#9a5b13">runDumpConfig</text>
+  <text x="624" y="390" font-size="10.5" fill="#475569">--dump-(default-)config · 不求值 !!js</text>
+
+  <rect x="842" y="354" width="210" height="44" rx="7" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="856" y="373" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#6d4fb3">runDumpConfigSchema</text>
+  <text x="856" y="390" font-size="10.5" fill="#475569">--dump-config-schema 输出模式</text>
+
+  <text x="560" y="418" text-anchor="middle" font-size="10.5" fill="#526175">ACP（acp）、JSON-RPC SDK（sdk / sdk-preset / sdk-minimal）与独立树 cua-mcp 均将 stdout 保留给协议帧；cua-mcp 无模型回合</text>
+
+  <!-- Connector to headless contract -->
+  <path d="M228 430 V446" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="238" y="442" font-size="10" fill="#744d0f">headless 组合契约</text>
+
+  <!-- Bottom-Middle Band: Headless One-Shot Contract -->
+  <rect x="48" y="448" width="1024" height="106" rx="10" fill="#fff5e6" stroke="#d99939" stroke-width="1.5"/>
+  <text x="70" y="474" font-size="13.5" font-weight="700" fill="#744d0f">headless · 唯一跑完即退出的 launcher profile（dsh-base + dsh-headless，不挂 HTTP / Web / Browser）</text>
+  <text x="1050" y="474" text-anchor="end" font-size="10" fill="#9a5b13">headlessCommand</text>
+
+  <rect x="68" y="486" width="234" height="54" rx="6" fill="#ffffff" stroke="#e0b878"/>
+  <text x="82" y="505" font-size="11.5" font-weight="700" fill="#744d0f">stdout 输出流</text>
+  <text x="82" y="522" font-size="10" fill="#526175">默认仅写最终 assistant 文本</text>
+  <text x="82" y="535" font-size="10" fill="#526175">--json 切 newline 事件（session…final）</text>
+
+  <rect x="318" y="486" width="234" height="54" rx="6" fill="#ffffff" stroke="#e0b878"/>
+  <text x="332" y="505" font-size="11.5" font-weight="700" fill="#744d0f">stderr 与 reasoning</text>
+  <text x="332" y="522" font-size="10" fill="#526175">诊断与 dsh: &lt;code&gt;: &lt;message&gt;</text>
+  <text x="332" y="535" font-size="10" fill="#526175">非空 reasoning 仅进程内投影不落盘</text>
+
+  <rect x="568" y="486" width="234" height="54" rx="6" fill="#ffffff" stroke="#e0b878"/>
+  <text x="582" y="505" font-size="11.5" font-weight="700" fill="#744d0f">退出码与任务输入</text>
+  <text x="582" y="522" font-size="10" fill="#526175">completed 退 0；其余结局/无 turn 退 1</text>
+  <text x="582" y="535" font-size="10" fill="#526175">多词空格拼合或读 stdin（空白拒跑）</text>
+
+  <rect x="818" y="486" width="234" height="54" rx="6" fill="#ffffff" stroke="#e0b878"/>
+  <text x="832" y="505" font-size="11.5" font-weight="700" fill="#744d0f">会话恢复与凭据链</text>
+  <text x="832" y="522" font-size="10" fill="#526175">--session-id 拒 preset / subagent / 异 cwd</text>
+  <text x="832" y="535" font-size="10" fill="#526175">env → cwd/.env → $DSH_HOME/.env</text>
+
+  <!-- Bottom Watchpoint Bar -->
+  <rect x="48" y="572" width="1024" height="44" rx="8" fill="#fef2f2" stroke="#c86b6b" stroke-width="1.2"/>
+  <text x="560" y="591" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8e2c2c">Watchpoint：--dump-config 与真实 boot 的层差在于 launcher 派生层与 !!js 求值，不是启动入口差异</text>
+  <text x="560" y="608" text-anchor="middle" font-size="10.5" fill="#9b3a3a">切勿用源码态 pnpm dsh 冒烟替代发行态 apps/cli/lib/bin.js；headless 禁用 managed credential store / account 消费者</text>
 </svg>
