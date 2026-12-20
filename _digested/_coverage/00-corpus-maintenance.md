@@ -8,6 +8,27 @@
 
 ---
 
+## M17 · 2026-12-20 · `dsh-v0.3.0-rc.4` 全仓深度对齐、门禁硬化、Tier A 补页与冷视角对抗审计收口
+
+**性质**：全语料深度源码对齐与校验门禁补盲。产品源码树与发布基线不变（仍为 `catalog.json` 所登记的 `dsh-v0.3.0-rc.4`），本轮针对既有全部 27 个专题、163 张 SVG、生成索引与独立冷视角审计暴露出的漂移与覆盖盲区完成彻底清零，不新增 `_change_log/` 上游同步编号。
+
+1. **门禁硬化与宪章对齐（Phase 0 & Phase 6）**：
+   - `CORPUS-CHARTER.md` 同步补入 `analysis` 角色枚举（四份副本 SHA-256 保持字节一致）；`render-indexes.mjs` 支持 `governance` 角色；修正 `ref-sweep.mjs` 末尾换行导致的 off-by-one 行数统计误差。
+   - `verify.mjs` 强化六类校验：`status === 'reverified'` 强制等于 `baseline.commit`；修正 `checkOrphanPages` 正则覆盖两位数页码；仓内模式逐条核验 `blob/tree/master` 路径、文件/目录形态、标题锚点与行号范围并拦截指向本地研究目录的 `master` 链接；新增 `checkRepoReferences` 校验反引号源码路径与 `@deepseek-ai/dsh-*` 工作区包名；更新 0.3.0 退役词表（移出已回归的 `session-persistence-sqlite` 并扫描 SVG）；扩展 SVG `<text>` 行号锚拦截规则以覆盖任意 `*.{ts,tsx,js,mjs,cjs,yml,yaml,json,md}:N` 与 `（:N）`。
+2. **既有专题全量纠偏（Phases 1–2）**：
+   - **架构、两棵树、Profile 与插件系（Part A）**：更新 `system-overview/`（13 个 benchmark、移除不存在门禁、`core/session-data`）、`two-tree-runtime/`（Desktop 3-bundle 组合 + `dsh-host-authentication-desktop` + `dsh-desktop-session`；零 React 的 3 项静态 `PLATFORM_MODULES` + `ui-react`/`ui-slots`/`ui-primitives`/`ui-dockkit` 动态插件；`client/hmr` `pluginEvents/follow` Typert 流；vendor DSH vs 上游版本对照；21 个 `$mount` 插件；归档 note 链接与 SVG 去行号）、`runtime-profiles/`（补齐 [`07-sdk-preset.md`](../runtime-profiles/07-sdk-preset.md) 与 [`08-cua-mcp.md`](../runtime-profiles/08-cua-mcp.md)，写透 `sdk-preset` 恢复 HMR、`cua-mcp` 独立 MCP stdio、CUA 默认开启与 Chat 收窄）、`surfaces-entrypoints/`（7 个 `PROFILE_TEMPLATES`、SDK `approval/request`/`user-question/ask`/`admitEncodedImages`）、`plugin-system/`（`RETIRED_BUNDLES` 4、`OPTIONAL_BUNDLES` 19、`CONNECTOR_BUNDLES` 7、`EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS` 41/40、CUA 迁入 `packages/computer-use/`）。
+   - **会话、循环、委派、Seam、工具、实验面与元专题（Part B）**：对齐 `ctx.sessionData` State Map、`SessionProjectionRegistry` 两阶段发布与 stopped-unit 隔离、私有 `AgentLoop` 与 `ToolStep`、SQLite v3 可选持久化、删除 `working_directory` 工具与 `workspace-root/change` 同步移动 `workspace-write` 沙箱、`continuable: true` + 异步 `readEvents()`、`tool-subagent` 无 `cwd`、`packages/team/` 毕业、`SystemPrompt.systemUpdates()` + 仅 compaction 重建头节点（含重写 `in-history-vs-replace.svg`）、`ToolCallParent { token, host }`、`pi-ai@1.9.0`、`tool-bash` 双层 `description`、`enter_worktree`/`exit_worktree`、`experimental/00-map.md` 81/81 双射、单一 `cordis_inspect`、PR #10423 后 Agent Note 普查（2,956 全部 `.md` / 1,475 英文 / 96 活跃 `implemented` / 1,326 归档 / 10 否决）、`scripts/baseline-inventory.ts` 常规检查容忍陈旧基线、`test-strategy/03` 普查口径（390 `snapshot.yml` 场景目录含 142 `cordis.snapshot.yml` 叠层、2,344 项、18 `built-bin-smoke`、13 benchmarks）及 `canon/GLOSSARY.md` 原文逐字核对。
+3. **Tier A 新能力机制页与 Tier B 诚实登记（Phase 3）**：
+   - 新增 4 篇核心机制页与 4 张端到端诊断 SVG：[`05-computer-use-app-cast-and-shared-texture.md`](../capability-seams/execution/05-computer-use-app-cast-and-shared-texture.md)、[`06-document-deliverables-and-exec-host.md`](../capability-seams/execution/06-document-deliverables-and-exec-host.md)、[`03-credentials-account-and-connectors.md`](../capability-seams/integration/03-credentials-account-and-connectors.md)、[`08-user-questions-and-blocking-timeouts.md`](../tools-prompt-llm/08-user-questions-and-blocking-timeouts.md)；同步接入对应 `00-map.md` 与 `catalog.json`（总计 27 专题 / 200 目录页）。
+   - 在 [`00-index.md`](./00-index.md) 的「已知未覆盖」段诚实登记全部 Tier B 辅助与实验包路径（74 条路径逐一核验存在）。
+4. **SVG 全量渲染目视验收与独立冷视角对抗审计（Phase 6）**：
+   - 渲染并目视核验改动与新增 SVG，修复 `cua-app-cast-pipeline.svg`、`exec-host-and-deliverables.svg`、`goal-state-machine.svg`、`built-by-agents.svg` 的箭头穿字与文本框溢出，并清理 `three-gates-coverage.svg`、`external-wiring-pitfalls.svg` 中的旧 `:line` 行号。
+   - 独立只读冷视角对抗审计收口全部 4 处 P0 与 10 处 P1：区分 CUA `revoke()` / 一次性 `Deny` 与永久 `denyAlways()`（仅后者立即中断活跃句柄与原生连接）；修正 `assertSessionWireEvent` 为严格 fail-loud 抛错而非静默裁字段；修正 `experimental/00-map.md` 中推荐包（`packages/extensions/{creation,plugin}-recommendations`）与聊天导入（`packages/account/deepseek-chat-import`）路径；消除委派通道页中 `context: 'fork'` 残留与 `team` `agent_preset` 自相矛盾；修正 `ctx.deepseekAccount` 挂载于 `dsh-base`（`headless` 禁用）、`UserQuestionService` 拼写、`todo_write` 与精确工具名、`sdk-preset` 继承工具的 4 个预设、`baseline-inventory.ts` 的 5 棘轮门禁 + `verify-empty-catch` + 独立 `verify-css-selectors` 划分，以及 `test-strategy/03` 与 `asset-distribution.svg` 的精确实测数（44,485 单元用例 / 46,451 总用例 / 2,344 快照项 / 15.10 MiB Git blob）。
+
+**验证**：`node _digested/render-indexes.mjs --check`、`node _digested/verify.mjs`（236 Markdown、3 scripts、163 SVG、27 专题 / 200 目录页、13 claims 与 14 项指标全部通过）、`node _digested/ref-sweep.mjs _digested --quotes`（活跃机制页 0 命中；剩余候选全部落在冻结 `_change_log/`）、`git diff --check` 通过，且产品源码树相对 `dsh-v0.3.0-rc.4` 零改动。
+
+---
+
 ## M16 · 2026-12-08 · 新增「规则的准入与退役」，补记逃生舱治理现状
 
 **性质**：读者反馈驱动的机制补页。产品源码与发布基线不变；语料自身扩一页。
