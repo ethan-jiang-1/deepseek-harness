@@ -57,15 +57,15 @@ DSH 对写入场景要求独立维护完整工作区期望，录制与刷新不�
 
 DSH 的方法设计强调先给足够选择的摘要，再按任务加载细节；description 太模糊会导致漏选，正文一次塞太多又会增加无关上下文。质量目标应同时包含方法可发现、按需到达、正确执行与总体工作量，不能只看首轮 token 少了多少。[工具与方法设计指南](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/references/tool-design.md)。
 
-原生 Office 方法提供了具体实例：简短 `office` 路由引向编辑、渲染、重算和导出方法；格式编辑不预载全部操作指引。方法 provider 只在加载相应操作正文时附加配置中的执行路径，实际操作复用普通 shell 的权限和进程管理。当前它已默认挂入 `web-app` 的 Standard/PTC 预设及 `sdk-app`（Creator 预设不含 `tool-document`），而是否随目标组合启用仍取决于 preset 实际声明。[路由正文](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-office/assets/office/SKILL.md)、[按需提供代码](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-office/src/index.ts#L69-L94)、[设计取舍](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-27-progressive-office-skills.md)。
+原生 Office 方法提供了具体实例：简短 `office` 路由引向编辑、渲染、重算和导出方法；格式编辑不预载全部操作指引。方法 provider 只在加载相应操作正文时附加配置中的执行路径，实际操作复用普通 shell 的权限和进程管理。当前它已默认挂入 `web-app` 的 Standard/PTC 预设及 `sdk-app`（Creator 预设不含 `tool-document`），而是否随目标组合启用仍取决于 preset 实际声明。[路由正文](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-office/assets/office/SKILL.md)、[按需提供代码（`skill-office`）](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-office/src/index.ts)、[设计取舍](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-27-progressive-office-skills.md)。
 
-开发测试检查每步真实请求的内容：最初有目录摘要，加载路由后尚无格式库细节，再加载 Word 方法后才出现 `python-docx`；渲染操作又不应带入无关编辑正文。另有上下文预算断言，以及恢复和 fork 后所需指引仍在的断言。这里的预算用字符长度估算，不是供应商精确 token 计费。[逐步请求测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-office/tests/progressive-loading.spec.ts)、[预算测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-office/tests/skill-office.spec.ts#L20-L36)。
+开发测试检查每步真实请求的内容：最初有目录摘要，加载路由后尚无格式库细节，再加载 Word 方法后才出现 `python-docx`；渲染操作又不应带入无关编辑正文。另有上下文预算断言，以及恢复和 fork 后所需指引仍在的断言。这里的预算用字符长度估算，不是供应商精确 token 计费。[逐步请求测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-office/tests/progressive-loading.spec.ts)、[预算测试（`skill-office.spec.ts`）](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-office/tests/skill-office.spec.ts)。
 
 这些确定性测试固定了加载选择，证明输入按设计逐步出现；自主选择是否合理仍需真模型任务。进一步比较时，还要检查检索和重复读取、错误选择、总调用与最终质量，不能仅因文本缩短就宣布改进。对其他 preset，可借鉴的是按任务拆方法、把必需约束放在动作之前、让检查覆盖请求内容和结果；无需复制 Office 的方法清单。
 
 ## 检查长任务的输入是否仍足够
 
-如果产品使用压缩或工具结果裁剪，应确认长任务仍能获取关键资料。原生[裁剪器](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/compaction/compaction-tool-result-pruner/README.md#L28-L60)在符合压力条件时可以替换长工具结果中部，原文仍留在日志。日志留存与当前模型可见内容不同。
+如果产品使用压缩或工具结果裁剪，应确认长任务仍能获取关键资料。原生[裁剪器](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/compaction/compaction-tool-result-pruner/README.md#use-this-package)在符合压力条件时可以替换长工具结果中部，原文仍留在日志。日志留存与当前模型可见内容不同。
 
 对上表的长任务场景，应确认实际触发配置中的压力路径，再观察处理后的请求、重新读取行为和最终结论；没触发就不能算覆盖。目标不是逐字记住被裁掉的材料，而是能重新定位依据并遵守要求。重要执行禁止若仅藏在长方法中，应评估改由执行限制或稳定简短指引承担，不把所有方法永久塞进提示词。
 

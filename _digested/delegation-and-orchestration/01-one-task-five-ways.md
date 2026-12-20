@@ -111,7 +111,7 @@
 |---|---|
 | `subagent` 立即返回 `name`、完成时通知，`send_message` 可中途追加 | `packages/subagent/tool-subagent/src/index.ts`（`mount`、`execute`） |
 | 结算通知的内容与「closing message」措辞 | `packages/subagent/subagent/src/continuation-messages.ts:141`-`175` |
-| workflow 前台 / 后台两种返回物 | `packages/workflow/tool-workflow/src/index.ts:315`、`:463` |
+| workflow 前台 / 后台两种返回物 | `packages/workflow/tool-workflow/src/index.ts`（`startBackgroundRun`、`apply` 内 `output.schema` 与 `execute`） |
 | workflow 只把最终值还给父、子代理失败变 `null` | `packages/workflow/tool-workflow/README.md:38`、`packages/workflow/tool-workflow/src/index.ts` |
 | goal 的创建语义、resume/fork 后 disarm | `packages/goal/tool-goal/src/index.ts:51`-`54`、`:117` |
 | `blocked` 的轮次门槛默认 3，且只在 goal-round 授权下检查 | `packages/goal/tool-goal/src/index.ts:39`、`:305`-`312`、`packages/goal/tool-goal/src/authority.ts` |

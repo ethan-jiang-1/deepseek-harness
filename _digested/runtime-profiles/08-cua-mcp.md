@@ -49,7 +49,7 @@ Python 运行时 wheel 同样自带该安装，可通过 `resolve_bundled_launch
 
 | MCP 工具名 | 来源与属性 | 行为契约 |
 |------------|-----------|---------|
-| `cua_get_api_reference` | 服务器静态定义（readOnly、idempotent） | 通过 `ctx.systemPrompt.assemble({ scope: agent })` 读取原生 provider 注册的 `CUA_PROMPT_SECTION_NAME` 文档段；无参数、不触碰桌面、不排队（程序运行中也可响应）；无活跃 provider 时返回 `NO_PROVIDER` 错误 |
+| `cua_get_api_reference` | 服务器静态定义（readOnly、idempotent） | 通过 `ctx.systemPrompt.assemble({ scope: agent })` 读取原生 provider 注册的 `CUA_PROMPT_SECTION_NAME` 文档段；无参数、不触碰桌面、不排队（程序运行中也可响应）；无活跃 provider 时与 `cua_reset` 一样返回 MCP `isError: true` 的纯文本失败结果（说明当前 Host 无可用 Computer Use provider，并非带错误码的 `NO_PROVIDER` 线协议错误） |
 | `cua_run_code` | 每次 `tools/list` 动态投影 `ctx.tools.get('cua_run_code', agent)`（destructive、openWorld） | 在独立持久化 Node PTC 运行时（`ctx.cuaPrograms`，不依赖 `dsh-base` 的 `ptc-runtime`）中以 TypeScript REPL 语义执行使用全局 `cua` 对象的程序；请求按连接串行排队；投影时剥离并运行前拒收 `sandbox_permissions` / `justification`（MCP 不开放沙箱提权，文件沙箱由启动期 `DSH_PERMISSION_MODE` 决定）；通过 `agent.runMaintenance` + `ctx.agents.withInitiator` 调 `ctx.tools.execute` 执行，经 `projection.ts` 把 `inspect(...)` 文本与按 `screenshotRequestTarget` 缩放的内联截图原样返回 |
 | `cua_reset` | 服务器静态定义（idempotent） | 绕过调用队列：先 `agent.cancel` 中止正在运行的程序，再调 `ctx.cuaPrograms.release(agent)` 销毁持久程序进程（清空变量、import 与窗口对象），等 `agent.whenIdle()` 后应答；**保留**连接 Agent、原生 helper 连接与已授予的应用同意；并发 reset 共享同一次释放，新到达的 `cua_run_code` 等待 reset 完成 |
 

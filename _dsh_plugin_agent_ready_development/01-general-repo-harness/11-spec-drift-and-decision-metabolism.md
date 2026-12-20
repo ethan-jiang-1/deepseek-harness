@@ -70,7 +70,7 @@
 2. **迁入冻结归档区（Archive & Seal）**：某项实质性历史决策已经完整落地、不太可能再指导未来日常修改，但保留当年背景仍有历史查考价值时，迁入 `archived/` 并在头部打上归档日期戳，用 SHA-256 清单永久封存——此后只作为只读历史快照供刻意溯源引用，严禁再做任何字面修改，也不再充当现行行为权威（完整状态机见 [Agent Note 生命周期参考](../03-dsh-sdlc-reference/01-agent-note-lifecycle.md)）。
 3. **直接清理删除（Delete）**：当初误写的纯机械重构流水账、早已闭环的微小界面微调，或者前提早已随架构演进而彻底消失、再也不会有人重提的被拒提案，直接删除并修好入站链接，不让垃圾进归档区继续占地方。
 
-## 4. DSH 真实历史演进实证：五类方向转向与单次 453 组大归档
+## 4. DSH 真实历史演进实证：五类方向转向与单次 452 组大归档
 
 这套新陈代谢制度在 DSH 主仓并非纸面口号，而是经受住了高频转向与大规模清理的实战检验：
 
@@ -79,10 +79,10 @@
 | **诱人提案被否决** | 因当前仅有单一实现，提议把 `compaction-basic` 折叠回 `compaction` 服务定义包以简化包结构 | 保留在活跃 [`rejected/simplification/2026-07-19-fold-compaction-package-split.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/rejected/simplification/2026-07-19-fold-compaction-package-split.md) 中，以 `Status: rejected` 写明后续计划接入多压缩后端，作为阻止未来 agent 反复重提“合并拆包”的长期护栏 |
 | **跨篇部分取代** | 实验包依赖策略仅接管另一篇通用依赖政策中的包选型子条款 | 后继篇 [`2026-10-14-experimental-dependency-policy.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/process/2026-10-14-experimental-dependency-policy.md) 在 `Decision` 节精确划定仅部分取代原篇包选型范围，明确保留原篇其余条款（稳定落地后该篇亦随代谢封存归档） |
 | **底层机制整体换代** | CLI 源码直跑方案从 Node 原生 TypeScript 模式切换为 `tsx/esm` 钩子 | 后继历史决策 [`2026-07-29-dsh-source-launch-tsx-esm.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-07-29-dsh-source-launch-tsx-esm.md) 明确声明 `Supersedes` 旧篇 [`2026-07-28-dsh-native-typescript-source-launch.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-07-28-dsh-native-typescript-source-launch.md)；现行启动规范交由根 [`AGENTS.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/AGENTS.md#conventions) 承载，两篇历史记录完成使命后均已封存归档 |
-| **已交付重量级组件退役** | PR #3339（2026-08-31，`refactor(session)!: remove SQLite persistence backend`）彻底移除第一方 SQLite 会话存储后端 | 旧设计记录封存归档；后继篇 [`2026-08-30-jsonl-only-session-persistence.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/simplification/2026-08-30-jsonl-only-session-persistence.md) 完整记录原始动机、放弃的能力与未来重新引入的硬前提 |
+| **已交付重量级组件退役** | PR #3339（2026-08-31，`refactor(session)!: remove SQLite persistence backend`）作为历史淘汰案彻底移除早期第一方 SQLite 会话存储后端（后来在满足前提后又以显式可选提供方 `@deepseek-ai/dsh-session-persistence-sqlite` 重新引入，出货 profile 仍默认 JSONL） | 旧设计记录封存归档；后继篇 [`2026-08-30-jsonl-only-session-persistence.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/simplification/2026-08-30-jsonl-only-session-persistence.md) 完整记录原始动机、放弃的能力与未来重新引入的硬前提 |
 | **上线特性次日回滚** | PR #3906 引入的性能变更在次日由 PR #4442（2026-09-17）整体回滚 | 随该特性新建的记录与实现代码一并移除，同日将此前被归档的前序记录按原内容恢复回活跃区 |
 
-而在存量控容方面，DSH 在归档轮 PR #3548（2026-09-05 合并，`docs(notes): archive low-future-value Agent Notes`）中执行了一次教科书级的大规模新陈代谢：单次将 **453 组**已完成使命的三件套（逾 41.7 万英文词）迁入冻结归档树、否决 **7 篇**前提已失效的悬空提案、删除 **2 篇**已无警示意义的过时否决记录，仅在活跃区留下真正仍在约束未来架构演进的精干核心。
+而在存量控容方面，DSH 在归档轮 PR #3548（2026-09-05 合并，`docs(notes): archive low-future-value Agent Notes`）中执行了一次教科书级的大规模新陈代谢：单次将 **452 组**已完成使命的三件套（PR 提交说明自报 453 组，实际 tree diff 迁入 452 组、逾 41.7 万英文词）迁入冻结归档树、否决 **7 篇**前提已失效的悬空提案、删除 **2 篇**已无警示意义的过时否决记录，仅在活跃区留下真正仍在约束未来架构演进的精干核心。
 
 ## 5. 外部团队可直接带走的五条长周期保鲜铁律
 

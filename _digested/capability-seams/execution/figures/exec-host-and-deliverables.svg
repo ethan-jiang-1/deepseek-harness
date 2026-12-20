@@ -24,32 +24,32 @@
   <text x="38" y="90" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">W1</text>
   <text x="56" y="90" font-size="12" font-weight="700" fill="#1e3a8a">文档套件：技能门控激活与共享 Host 引擎</text>
 
-  <rect x="30" y="106" width="154" height="120" rx="7" fill="#ffffff" stroke="#60a5fa"/>
-  <text x="107" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">1. skill-office</text>
-  <text x="40" y="144" font-size="10" fill="#334155">目录仅占 ≤50 tokens</text>
-  <text x="40" y="160" font-size="10" fill="#334155">加载 skill(office) / /office</text>
-  <text x="40" y="176" font-size="10" fill="#334155">附加 Python 环境段落：</text>
-  <text x="40" y="192" font-size="10" fill="#1d4ed8">DSH_PRIMARY_RUNTIME</text>
-  <text x="40" y="208" font-size="10" fill="#1d4ed8">load_workspace_deps</text>
+  <rect x="28" y="106" width="164" height="120" rx="7" fill="#ffffff" stroke="#60a5fa"/>
+  <text x="110" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">1. skill-office</text>
+  <text x="36" y="144" font-size="10" fill="#334155">目录仅占 ≤50 tokens</text>
+  <text x="36" y="160" font-size="10" fill="#334155">加载 skill(office) / /office</text>
+  <text x="36" y="176" font-size="10" fill="#334155">附加 Python 环境段落：</text>
+  <text x="36" y="192" font-size="10" fill="#1d4ed8">DSH_PRIMARY_RUNTIME</text>
+  <text x="36" y="208" font-size="9.5" fill="#1d4ed8">load_workspace_dependencies</text>
 
-  <rect x="202" y="106" width="164" height="120" rx="7" fill="#ffffff" stroke="#60a5fa"/>
-  <text x="284" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">2. tool-document</text>
-  <text x="212" y="144" font-size="10" fill="#334155">私有 AgentToolRegistry</text>
-  <text x="212" y="160" font-size="10" fill="#334155">未加载前报 UNKNOWN_TOOL</text>
-  <text x="212" y="176" font-size="10" fill="#334155">下一轮注入 3 工具：</text>
-  <text x="212" y="192" font-size="10" fill="#1d4ed8">document_render/convert</text>
-  <text x="212" y="208" font-size="10" fill="#1d4ed8">/recalculate（1B 预读鉴权）</text>
+  <rect x="206" y="106" width="162" height="120" rx="7" fill="#ffffff" stroke="#60a5fa"/>
+  <text x="287" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">2. tool-document</text>
+  <text x="216" y="144" font-size="10" fill="#334155">私有 AgentToolRegistry</text>
+  <text x="216" y="160" font-size="10" fill="#334155">未加载前报 UNKNOWN_TOOL</text>
+  <text x="216" y="176" font-size="10" fill="#334155">下一轮注入 3 工具：</text>
+  <text x="216" y="192" font-size="10" fill="#1d4ed8">document_render/convert</text>
+  <text x="216" y="208" font-size="10" fill="#1d4ed8">/recalculate（1B 预读鉴权）</text>
 
-  <rect x="384" y="106" width="154" height="120" rx="7" fill="#ffffff" stroke="#60a5fa"/>
-  <text x="461" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">3. ctx.officeKit</text>
-  <text x="394" y="144" font-size="10" fill="#334155">LibreOffice + Poppler</text>
-  <text x="394" y="160" font-size="10" fill="#334155">前台优先；不写工作区</text>
-  <text x="394" y="176" font-size="10" fill="#334155">render → 附件图片块</text>
-  <text x="394" y="192" font-size="10" fill="#334155">convert → 私有输出库</text>
-  <text x="394" y="208" font-size="10" fill="#b91c1c">远端工作区拒 convert</text>
+  <rect x="382" y="106" width="156" height="120" rx="7" fill="#ffffff" stroke="#60a5fa"/>
+  <text x="460" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">3. ctx.officeKit</text>
+  <text x="392" y="144" font-size="10" fill="#334155">LibreOffice + Poppler</text>
+  <text x="392" y="160" font-size="10" fill="#334155">前台优先；不写工作区</text>
+  <text x="392" y="176" font-size="10" fill="#334155">render → 附件图片块</text>
+  <text x="392" y="192" font-size="10" fill="#334155">convert → 私有输出库</text>
+  <text x="392" y="208" font-size="10" fill="#b91c1c">远端工作区拒 convert</text>
 
-  <line x1="184" y1="166" x2="200" y2="166" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arr-blue)"/>
-  <line x1="366" y1="166" x2="382" y2="166" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <line x1="192" y1="166" x2="204" y2="166" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <line x1="368" y1="166" x2="380" y2="166" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arr-blue)"/>
 
   <!-- Band 1 Right: W2 Deliverables vs Workspace Changes -->
   <rect x="570" y="66" width="532" height="174" rx="10" fill="#f0fdf4" stroke="#86efac"/>
@@ -63,7 +63,7 @@
 
   <rect x="582" y="160" width="508" height="48" rx="7" fill="#ffffff" stroke="#4ade80"/>
   <text x="594" y="178" font-size="11" font-weight="700" fill="#15803d">被动变更：workspace-changes（top-level turn 专用）</text>
-  <text x="594" y="196" font-size="10" fill="#334155">临时 git 对象库（timeoutMs: 3000）+ fs/*-intent 全文件快照 → log-only workspace/changes + 活期 ctx.workspaceChanges</text>
+  <text x="594" y="196" font-size="10" fill="#334155">临时 git 对象库（3000ms）+ fs/*-intent 快照 → log-only workspace/changes 与活期投影</text>
 
   <text x="836" y="228" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">不注册 registerMessageProjection() · 不改变 contentGeneration · 不进模型上下文 · 重启后旧变更卡自动消隐</text>
 
@@ -72,34 +72,35 @@
   <text x="34" y="274" font-size="12" font-weight="700" fill="#92400e">Exec-Host 统一远端执行面：工具路由（W3）与协议 1.0 守护进程引导（W4）</text>
 
   <!-- Band 2 Top Row: W3 -->
-  <rect x="30" y="286" width="280" height="110" rx="8" fill="#ffffff" stroke="#f59e0b"/>
-  <text x="170" y="305" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">会话主机选择面</text>
-  <text x="42" y="325" font-size="10" fill="#334155">ctx.execHostOption（New Session 选单）</text>
-  <text x="42" y="341" font-size="10" fill="#334155">或模型 change_host（默认 allowHostSwitch=false）</text>
-  <text x="42" y="357" font-size="10" fill="#334155">统一经 ctx.toolExecHosts.set() 追加</text>
-  <text x="42" y="373" font-size="10" fill="#b45309">workspace-root/change { cwd, host }</text>
-  <text x="42" y="388" font-size="10" fill="#b91c1c">已用 worktree → HOST_SWITCH_AFTER_WORKTREE</text>
+  <rect x="30" y="284" width="280" height="120" rx="8" fill="#ffffff" stroke="#f59e0b"/>
+  <text x="170" y="303" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">会话主机选择面</text>
+  <text x="42" y="324" font-size="10" fill="#334155">ctx.execHostOption（New Session 选单）</text>
+  <text x="42" y="340" font-size="10" fill="#334155">或模型 change_host（默认 allowHostSwitch=false）</text>
+  <text x="42" y="356" font-size="10" fill="#334155">统一经 ctx.toolExecHosts.set() 追加</text>
+  <text x="42" y="372" font-size="10" fill="#b45309">workspace-root/change { cwd, host }</text>
+  <text x="42" y="390" font-size="10" fill="#b91c1c">已用 worktree → HOST_SWITCH_AFTER_WORKTREE</text>
 
-  <rect x="336" y="286" width="360" height="110" rx="8" fill="#fef3c7" stroke="#f59e0b"/>
-  <circle cx="354" cy="304" r="11" fill="#dc2626"/>
-  <text x="354" y="308" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">W3</text>
-  <text x="372" y="308" font-size="11" font-weight="700" fill="#92400e">ExecHostToolRegistry（ctx.tools.setHosts）</text>
-  <text x="348" y="328" font-size="10" fill="#78350f">透明叠加在 native / ptc 根注册表之上；支持 switch / parameter / prefix</text>
-  <text x="348" y="344" font-size="10" fill="#78350f">根调用在 tools/pre-execute 前调 resolveHost() 固定 exec.host</text>
-  <text x="348" y="360" font-size="10" fill="#78350f">PTC run_code 声明 host: 'bound'，嵌套调用经 ToolCallParent</text>
-  <text x="348" y="376" font-size="10" fill="#78350f">{ token, host } 直接继承外层目标（不重跑 resolveHost）</text>
-  <text x="348" y="390" font-size="10" fill="#92400e">origin 链保留源定义，PTC 提示词段落据此识别派生条目</text>
+  <rect x="336" y="284" width="360" height="120" rx="8" fill="#fef3c7" stroke="#f59e0b"/>
+  <circle cx="354" cy="302" r="11" fill="#dc2626"/>
+  <text x="354" y="306" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">W3</text>
+  <text x="372" y="306" font-size="11" font-weight="700" fill="#92400e">ExecHostToolRegistry（ctx.tools.setHosts）</text>
+  <text x="348" y="326" font-size="10" fill="#78350f">透明叠加在 native / ptc 根注册表之上；支持 switch / parameter / prefix</text>
+  <text x="348" y="342" font-size="10" fill="#78350f">根调用在 tools/pre-execute 前调 resolveHost() 固定 exec.host</text>
+  <text x="348" y="358" font-size="10" fill="#78350f">PTC run_code 声明 host: 'bound'，嵌套调用经 ToolCallParent</text>
+  <text x="348" y="374" font-size="10" fill="#78350f">{ token, host } 直接继承外层目标（不重跑 resolveHost）</text>
+  <text x="348" y="392" font-size="10" fill="#92400e">origin 链保留源定义，PTC 提示词段落据此识别派生条目</text>
 
-  <rect x="722" y="286" width="368" height="110" rx="8" fill="#ffffff" stroke="#f59e0b"/>
-  <text x="906" y="305" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">ToolDefinition.host 四态路由契约</text>
-  <text x="734" y="325" font-size="10" fill="#b91c1c">缺省（omitted）：仅本地；指远端报 HOST_UNSUPPORTED（绝不回退）</text>
-  <text x="734" y="343" font-size="10" fill="#15803d">'bound'：读 exec.host（read/write/edit/patch/glob/grep/bash/run_code）</text>
-  <text x="734" y="361" font-size="10" fill="#1d4ed8">'explicit'：参数自带主机（change_host），不经 resolveHost</text>
-  <text x="734" y="379" font-size="10" fill="#475569">'independent'：机器无关（list_host/todo/plan/ask_user/subagent）</text>
-  <text x="734" y="392" font-size="10" fill="#b91c1c">未挂载 ctx.execHosts 时调用远端 → HOST_UNAVAILABLE</text>
+  <rect x="722" y="284" width="368" height="120" rx="8" fill="#ffffff" stroke="#f59e0b"/>
+  <text x="906" y="302" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">ToolDefinition.host 四态路由契约</text>
+  <text x="734" y="319" font-size="9.5" fill="#b91c1c">缺省（omitted）：仅本地；指远端报 HOST_UNSUPPORTED（绝不回退）</text>
+  <text x="734" y="335" font-size="9" fill="#15803d">'bound'：读 exec.host（read/write/edit/apply_patch/glob/grep/bash/run_code）</text>
+  <text x="734" y="351" font-size="9.5" fill="#1d4ed8">'explicit'：参数自带主机（change_host），不经 resolveHost</text>
+  <text x="734" y="367" font-size="9.5" fill="#475569">'independent'：机器无关（list_host / todo_write / exit_plan_mode /</text>
+  <text x="748" y="381" font-size="9.5" fill="#475569">ask_user_question / subagent）</text>
+  <text x="734" y="397" font-size="9.5" fill="#b91c1c">未挂载 ctx.execHosts 时调用远端 → HOST_UNAVAILABLE</text>
 
-  <line x1="310" y1="341" x2="334" y2="341" stroke="#b45309" stroke-width="1.8" marker-end="url(#arr-amber)"/>
-  <line x1="696" y1="341" x2="720" y2="341" stroke="#b45309" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+  <line x1="310" y1="344" x2="334" y2="344" stroke="#b45309" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+  <line x1="696" y1="344" x2="720" y2="344" stroke="#b45309" stroke-width="1.8" marker-end="url(#arr-amber)"/>
 
   <!-- Band 2 Bottom Row: W4 -->
   <rect x="30" y="422" width="294" height="132" rx="8" fill="#ffffff" stroke="#94a3b8"/>
@@ -133,7 +134,7 @@
   <text x="678" y="544" font-size="10" fill="#991b1b">断连后在途运行绝不重放（EXEC_HOST_OUTCOME_UNKNOWN）</text>
 
   <!-- Connectors Band 2 Top -> Bottom -->
-  <path d="M840,396 L840,410 L177,410 L177,420" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <path d="M840,404 L840,413 L177,413 L177,420" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#arr-green)"/>
   <line x1="324" y1="451" x2="350" y2="451" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
   <line x1="324" y1="522" x2="350" y2="522" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arr-blue)"/>
   <line x1="636" y1="451" x2="664" y2="451" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>

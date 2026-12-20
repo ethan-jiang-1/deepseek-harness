@@ -30,7 +30,7 @@
 
 ## 二、操作系统与芯片架构支持边界
 
-Desktop 的打包与发布流水线（[`apps/desktop/packaging/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/packaging/README.md)、[`apps/desktop/scripts/package-target.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/scripts/package-target.ts)）把官方支持目标硬性限定在三个值：`mac-arm64`、`mac-x64`、`win-x64`。各平台真实可用状态如下：
+Desktop 的打包脚本（[`apps/desktop/scripts/package-target.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/scripts/package-target.ts)）定义了四个固定构建目标：`mac-arm64`、`mac-x64`、`win-x64` 与 `linux-x64`；其中面向生产的 COS 发布通道（[`apps/desktop/packaging/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/packaging/README.md)、[`apps/desktop/publishing/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/publishing/README.md)）当前仅覆盖 macOS 与 Windows，Linux x64 仅启用 `test`/`nightly` 测试更新源。各平台真实可用状态如下：
 
 | 平台与架构 | Desktop 官方支持 | 工程细节与使用建议 |
 |---|---|---|
@@ -38,7 +38,7 @@ Desktop 的打包与发布流水线（[`apps/desktop/packaging/README.md`](https
 | **macOS Intel（`mac-x64`）** | ✅ 支持，但发版偶有滞后 | 同样提供固定下载包 `dsh-latest-macos-x64.dmg` 与签名公证（附带 Rosetta 所需可执行内存权限），但构建推进可能慢于主力（例如 `2026-10-25` 实测快照中，`mac-arm64` 与 `win-x64` 更新源已同步至 `0.2.1-rc.3`，而 `mac-x64` 仍停在 `0.2.1-rc.1`） |
 | **Windows x64（`win-x64`）** | ✅ 主力同步跟版 | 采用硬件令牌（EV）对全部可执行文件与 `.dll`/`.pyd` 逐一签名校验；NSIS 安装器限制当前用户目录安装，卸载器会清理 `%APPDATA%` 下的 Electron 数据与更新缓存，但**绝不触碰 `~/.dsh`（或 `DSH_HOME`）里的用户数据** |
 | **Windows on ARM（`win32-arm64`）** | ❌ 无原生包 | 解包开发态虽能启动窗口，但内置的 Python 依赖载荷固定为 `x64`，调用 `load_workspace_dependencies` 时可能因架构校验（对比载荷架构与宿主 `process.arch`）被拒绝 |
-| **Linux（全架构）** | ❌ 明确不支持 | 打包文档直接写明 `"Linux is not a supported Desktop release target"`，无打包上传脚本也无更新源（`electron-builder-config.mjs` 里残留的 `AppImage` 配置段只是未接线的构建模板）。**Linux 用户请直接使用 `@deepseek-ai/dsh` + `dsh web`**，除缺少原生托盘、自动更新器和随包 Office Python 载荷外，核心 Agent 与插件能力完全一致 |
+| **Linux x64（`linux-x64`）** | ⚠️ 仅 `test`/`nightly` 测试包（生产未启用） | [`apps/desktop/package.json`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/package.json) 提供官方打包脚本 `package:linux:x64`（根命令 `package:desktop:linux:x64`），并配有 GitHub Actions 打包流 [`.github/workflows/linux-package.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/linux-package.yml)，在 `dsh-linux-package` 自托管节点上构建官方 `AppImage` 并生成 `nightly-linux.yml` 测试更新源；但按 [`apps/desktop/packaging/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/packaging/README.md)，Linux 留存与发布目前仅支持 `test` 预设与 `nightly` 通道，生产 COS 通道及其他 Linux 通道尚未启用（无 ARM64 桌面包）。**Linux 生产用户仍应直接使用 `@deepseek-ai/dsh` + `dsh web`**，核心 Agent 与插件能力完全一致 |
 
 ### 关于更新通道的一个常见误会
 

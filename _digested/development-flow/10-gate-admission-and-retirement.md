@@ -55,7 +55,7 @@ DSH 没有独立的“加规则审批单”，四条准入判据直接嵌在根�
 ### 2.4 第四关：语料型门禁必须防“空集合通过”
 
 [`scripts/AGENTS.md`](../../scripts/AGENTS.md) 强制要求源码归属类检查“语法感知发现语料，并**防止语料为空或被收窄时安静通过**”。仓库里同时存在鲜明的正反对照：
-- **正例**（[`scripts/baseline-inventory.ts`](../../scripts/baseline-inventory.ts) 的 `listInventorySources`，供 [`scripts/verify-no-unknown-casts.ts`](../../scripts/verify-no-unknown-casts.ts) 等 6 个库存门禁共享）：扫描结束后显式校验 `packages/`、`apps/`、`scripts/`、`website/` 四大核心目录均至少命中文件，否则直接抛出错误拒绝退出 `0`。
+- **正例**（[`scripts/baseline-inventory.ts`](../../scripts/baseline-inventory.ts) 的 `listInventorySources`，供 [`scripts/verify-no-unknown-casts.ts`](../../scripts/verify-no-unknown-casts.ts) 等 5 个共享 `runInventoryGate` 的存量棘轮门禁以及复用该扫描器的 [`scripts/verify-empty-catch.ts`](../../scripts/verify-empty-catch.ts) 共 6 个门禁共享；另 [`scripts/verify-css-selectors.ts`](../../scripts/verify-css-selectors.ts) 独立维护 `.css` 语料发现与基线）：扫描结束后显式校验 `packages/`、`apps/`、`scripts/`、`website/` 四大核心目录均至少命中文件，否则直接抛出错误拒绝退出 `0`。
 - **反例**（[`scripts/verify-skill-invocation-metadata.ts`](../../scripts/verify-skill-invocation-metadata.ts)）：扫描 `.agents/skills/*/agents/openai.yaml`，但 [`.agents/skills/.gitignore`](../../.agents/skills/.gitignore) 恰好忽略了该文件；由于脚本缺少空语料守卫，干净工作树下会直接输出 `0 cross-product skill policy pair(s) aligned.` 并以退出码 **`0`** 结束。
 
 ---
@@ -102,7 +102,7 @@ DSH 在这一层的真实剖面呈现出极强的**入口/出口不对称**：
 
 1. **规则集规范化 SHA-256 指纹**（[`scripts/lint-rule-fingerprint.spec.ts`](../../scripts/lint-rule-fingerprint.spec.ts)）：读取 [`.oxlintrc.json`](../../.oxlintrc.json)，将 `source` / `example` / `test` 三个 profile 的启用规则按名字典序排列、严重度归一化、过滤 `off` 后计算 SHA-256 并与断言常量比对。改动任一被锁 override 里的规则级别或参数，测试立刻变红。
    - **必须看清的哈希边界**：`plugins`、`jsPlugins`、`ignorePatterns` 以及其余未入表的 override 不在该 SHA-256 覆盖范围内，所以“通过扩大 `ignorePatterns` 削弱检查”仍需评审把关。
-2. **AST Token 哈希存量棘轮**（共享引擎 [`scripts/baseline-inventory.ts`](../../scripts/baseline-inventory.ts)，被 [`scripts/verify-no-unknown-casts.ts`](../../scripts/verify-no-unknown-casts.ts) 等 6 个库存门禁复用）：
+2. **AST Token 哈希存量棘轮**（共享引擎 [`scripts/baseline-inventory.ts`](../../scripts/baseline-inventory.ts) 的 `runInventoryGate`，被 [`scripts/verify-no-unknown-casts.ts`](../../scripts/verify-no-unknown-casts.ts)、`verify-no-nested-ternary`、`verify-cordis-root`、`verify-no-new-deprecated-api-uses`、`verify-typed-errors` 共 5 个存量棘轮门禁复用；[`scripts/verify-empty-catch.ts`](../../scripts/verify-empty-catch.ts) 另复用其 `listInventorySources`；而 [`scripts/verify-css-selectors.ts`](../../scripts/verify-css-selectors.ts) 独立维护自己的 CSS 选择器基线）：
    ```ts
    export function syntaxFingerprint(node: ts.Node, source: ts.SourceFile): string {
      const tokens: string[] = []

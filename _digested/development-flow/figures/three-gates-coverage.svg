@@ -6,7 +6,7 @@
   </defs>
   <rect width="980" height="500" fill="#fafafa" rx="6"/>
   <text x="490" y="32" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937">三个 leaf 门禁：谁能判的就进红灯，判不了的交给人</text>
-  <text x="490" y="54" text-anchor="middle" font-size="11" fill="#6b7280">三者全部注册在 scripts/run-gates.ts 的 doc-sync quick 组（:852-854）；第四个相邻门禁是 verify-translation-pairing</text>
+  <text x="490" y="54" text-anchor="middle" font-size="11" fill="#6b7280">三者全部注册在 scripts/run-gates.ts 的 docSyncLeafGates（doc-sync quick 组）；第四个相邻门禁是 verify-translation-pairing</text>
 
   <rect x="40" y="76" width="290" height="212" rx="8" fill="#fff" stroke="#818cf8" stroke-width="1.6"/>
   <text x="56" y="100" font-weight="700" fill="#3730a3">verify-agent-note-classification</text>

@@ -70,7 +70,7 @@ dsh --profile kanban --dump-config
     "@acme/kanban-tools": "1.0.0"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.1.0",
+    "@deepseek-ai/cordis": "^4.2.0",
     "@deepseek-ai/dsh-agent-preset": "^0.3.0",
     "@deepseek-ai/dsh-tool-present": "^0.3.0"
   },
@@ -80,7 +80,7 @@ dsh --profile kanban --dump-config
     },
     "client": {
       "platform": "web",
-      "inject": ["@deepseek-ai/dsh-client-ui-workspace", "@deepseek-ai/dsh-client-sessions"]
+      "inject": ["@deepseek-ai/dsh-client-ui-workspace", "@deepseek-ai/dsh-client-ui-session"]
     }
   },
   "engines": {

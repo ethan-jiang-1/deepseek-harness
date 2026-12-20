@@ -23,7 +23,7 @@ tool/result（log，surface）
 
 - **`ToolStep`**（`packages/core/tools/src/step.ts`）：loop 在每步 prompt assembly 前调用 `ToolStep.capture(ctx.tools, agent)` 捕获当前根注册表向该 agent 声明的精确 `ToolDefinition` 集合（PTC 根同时锁定本步声明的程序绑定）。该步及其重试、工具批次和嵌套程序调用只执行 `toolStep.declares(definition)` 匹配的确切定义；模型流式响应期间的新增或替换顺延到下一步生效，若某已声明工具在 dispatch 前被移除或收回，未开始的调用以 `UNKNOWN_TOOL` 失败。
 - **`ToolCallParent`**（`packages/core/tools/src/contracts.ts`）：`ToolExecutionInput.parent` 的类型为 `{ readonly token: ToolExecutionToken; readonly host: ToolHostTarget | undefined }`。PTC 根注册表为嵌套程序调用写入 `parent`：一方面通过不透明 `token` 关联外层程序执行而不暴露外层可变状态，另一方面让嵌套调用继承外层已解析的 `host` 目标（`undefined` 表示本地宿主）；同时它的存在区分了程序内调用与模型直调——`ctx.tools.execute()` 只跑模型直调，直调若命中仅在程序内提供的工具会在策略管道之前以 `UNKNOWN_TOOL` 失败。
-- **`tool-registry-native` 的 `allow` 白名单**（`packages/core/tool-registry-native/src/index.ts`）：原生根注册表插件接受可选配置 `Config.allow?: string[] | undefined`。省略时开放全部可见工具，传空数组时屏蔽全部工具，传名称列表时只在 `get` / `getAll` 暴露白名单内的工具（例如 Chat preset `packages/bundle/sdk-preset/presets/chat.patch.yml` 配置 `allow: [web_search, web_fetch]`）。
+- **`tool-registry-native` 的 `allow` 白名单**（`packages/core/tool-registry-native/src/index.ts`）：原生根注册表插件接受可选配置 `Config.allow?: string[] | undefined`。省略时开放全部可见工具，传空数组时屏蔽全部工具，传名称列表时只在 `get` / `getAll` 暴露白名单内的工具（例如 Chat preset `packages/bundle/web-app/presets/chat.patch.yml` 配置 `allow: [web_search, web_fetch]`，并由生成器同步镜像至 `packages/bundle/sdk-preset/presets/chat.patch.yml`）。
 
 `pre-execute` 默认 inner 是 allow。`ask` 没有审批支持 → 否决。异步门必须看 `exec.signal`；注册表在它们结算后复核取消，但**不丢弃**它们的 promise。
 

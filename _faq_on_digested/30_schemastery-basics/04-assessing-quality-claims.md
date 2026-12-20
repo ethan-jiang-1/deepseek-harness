@@ -12,17 +12,17 @@
 
 代码、当前状态文档和行为证据共同交付，是有依据的工程归纳。不过行为证据要匹配改动，不能统一改写成“任何修改都必须更新会话快照”。
 
-[测试政策](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/testing.md#L53)明确要求的是：每个非平凡的模型、协议或用户可见变化，在同一 PR 新增或更新无密钥录制会话场景。包测试、e2e 和仅 mock 的证据不能替代对应的组装会话。纯内部变化仍需匹配其影响的检查，但不能据此推出一律新增会话录制。
+[测试政策](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/testing.md#when-a-snapshot-test-is-required)明确要求的是：每个非平凡的模型、协议或用户可见变化，在同一 PR 新增或更新无密钥录制会话场景。包测试、e2e 和仅 mock 的证据不能替代对应的组装会话。纯内部变化仍需匹配其影响的检查，但不能据此推出一律新增会话录制。
 
-“文档就是 README 或 Agent Note”也不准确。当前行为文档和决策理由有不同归属；[文档分层](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/AGENTS.md#L15)区分包说明、子系统、操作指南和决策记录。Agent Note 不是每次修改的替代文档，机械修改也不自动需要新 Note，见[根规则](https://github.com/deepseek-ai/deepseek-harness/blob/master/AGENTS.md#L99)。
+“文档就是 README 或 Agent Note”也不准确。当前行为文档和决策理由有不同归属；[文档分层](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/AGENTS.md#the-tier-taxonomy-one-home-per-fact)区分包说明、子系统、操作指南和决策记录。Agent Note 不是每次修改的替代文档，机械修改也不自动需要新 Note，见[根规则](https://github.com/deepseek-ai/deepseek-harness/blob/master/AGENTS.md#conventions)。
 
-最需要校准的是“模型输出风格微调，快照立刻报红”。回放消费的是已录制的模型输出，不会重新向线上模型采样。它可以发现当前代码导致请求、工具处理、日志或界面结果偏离该场景预期，**不能主动发现线上模型后来改变了风格或能力**。这种区别在[无密钥与真实 API 政策](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/testing.md#L23)中写得很明确。
+最需要校准的是“模型输出风格微调，快照立刻报红”。回放消费的是已录制的模型输出，不会重新向线上模型采样。它可以发现当前代码导致请求、工具处理、日志或界面结果偏离该场景预期，**不能主动发现线上模型后来改变了风格或能力**。这种区别在[无密钥与真实 API 政策](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/testing.md#the-with-key-policy-inference-is-cheap-here)中写得很明确。
 
 值得借鉴的是：把行为影响变成有独立预期、可以复跑的证据，并评审预期变化；不要机械追求“每个 PR 都改一个快照”，更不能把刷新预期当成证明。
 
 ## 二、五大防御习惯确实存在，属于评审原则
 
-所列五条基本忠实于[防御模式入口](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/defensive-patterns/README.md#L5)：显式正确性、单一事实来源、经注册扩展、改动范围与评审范围一致、要求可反驳和可重算的证据。
+所列五条基本忠实于[防御模式入口](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/defensive-patterns/README.md)：显式正确性、单一事实来源、经注册扩展、改动范围与评审范围一致、要求可反驳和可重算的证据。
 
 需要改变的是把它们称为“五大自动门禁”。入口明确说是仓库在 review 中执行的要求，各页按具体产物应用这些习惯。部分要求可以接入脚本，另一些要由评审者判断；不能从原则存在推断每条都有一个 CI 检查器。
 
@@ -32,9 +32,9 @@
 
 ## 三、可执行检查确实重要，但独立 FAQ 不等于产品 CI
 
-主仓确实把许多机械一致性要求接入执行链。例如[门禁清单](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts#L996)组织文档链接、类型抄录、翻译配对、配置目录和持久化变化等检查。[文档部署工作流](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/docs-pages.yml#L73)调用 doc-sync。
+主仓确实把许多机械一致性要求接入执行链。例如[`docSyncLeafGates` 门禁清单](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/run-gates.ts)组织文档链接、类型抄录、翻译配对、配置目录和持久化变化等检查。[文档部署工作流](https://github.com/deepseek-ai/deepseek-harness/blob/master/.github/workflows/docs-pages.yml)调用 `doc-sync`。
 
-但本目录的[FAQ 校验器](../verify.mjs)是研究语料自己的完整性检查；[目录约定](../00-index.md#验证命令)要求修改后运行它。主仓的执行清单、脚本配置和 CI 文件中均未接入它，不能列为 DSH 产品 CI 的既有保障。主仓的[引用检查器](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-repository-references.ts#L15)也明确识别这类研究语料，不把它等同于维护中的产品引用。
+但本目录的[FAQ 校验器](../verify.mjs)是研究语料自己的完整性检查；[目录约定](../00-index.md#验证命令)要求修改后运行它。主仓的执行清单、脚本配置和 CI 文件中均未接入它，不能列为 DSH 产品 CI 的既有保障。主仓的[引用检查器](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/verify-repository-references.ts)也明确识别这类研究语料，不把它等同于维护中的产品引用。
 
 此外，链接和锚点有效只能证明目标存在，无法证明解释正确；生成目录新鲜也不能保证散文中的因果判断正确。对照实现核出的注释与教程差异，见[具体质量观察](./03-repo-quality-practices.md)。
 
@@ -42,7 +42,7 @@
 
 ## 四、Tombstone 有具体用途，不能泛化为所有逻辑退役
 
-持久化变更历史确实保留删除记录。[变更记录规则](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/persistence-changes/README.md#L44)规定，被删除的持久化根类型没有 after schema，保留 tombstone；[回归测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/persistence-changes.spec.ts#L610)检查重新加入时必须承接删除历史。
+持久化变更历史确实保留删除记录。[变更记录规则](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/persistence-changes/README.md#files-and-ownership)规定，被删除的持久化根类型没有 after schema，保留 tombstone；[回归测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/persistence-changes.spec.ts)检查重新加入时必须承接删除历史。
 
 这个机制防止同名持久化根类型被当成从未存在过，从而跳过类型演进关系。其对象是持久化历史中的根类型，不是每一段删除代码、每一条不再成立的推论或每一个插件逻辑分支。
 
@@ -54,11 +54,11 @@
 
 这些说法识别到了重要机制，不过“所有内存状态”“所有 Session 格式变化”“记录在一个目录文件里”都需要更精确。
 
-[持久化目录说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/persistence-catalog.md#L6)覆盖仓库声明的持久 Session 头、事件封套和事件类型；[指纹规则](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/persistence-catalog.md#L14)按规范化类型及引用类型计算摘要。字段名、值类型、可选性等变化影响指纹；注释、位置或无害重排等不会。这不是任意进程内状态或全部 Conversation 视图的通用快照。
+[持久化目录说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/persistence-catalog.md)覆盖仓库声明的持久 Session 头、事件封套和事件类型；[指纹规则](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/persistence-catalog.md#persistence-type-fingerprints)按规范化类型及引用类型计算摘要。字段名、值类型、可选性等变化影响指纹；注释、位置或无害重排等不会。这不是任意进程内状态或全部 Conversation 视图的通用快照。
 
-可读目录、机器 schema inventory、逐次变更记录和兼容性决定各有文件归属，见[记录所有权](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/persistence-changes/README.md#L27)。检查比较当前源码和确认历史，阻止未确认的声明变化；兼容性需要说明旧读者、新读者和数据怎样被解释或拒绝。
+可读目录、机器 schema inventory、逐次变更记录和兼容性决定各有文件归属，见[记录所有权](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/persistence-changes/README.md#files-and-ownership)。检查比较当前源码和确认历史，阻止未确认的声明变化；兼容性需要说明旧读者、新读者和数据怎样被解释或拒绝。
 
-上限也明确：不改变类型的行为变化、`unknown` 等不透明数据内部的语义，超出这种结构比较的范围。变更已登记，不代表人类已经认真评审；[评审指南](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/reviewing-persistence-type-changes.md#L34)专门说明，确认历史不能替代 base/head 的独立比较，也不能证明人类审查已发生。
+上限也明确：不改变类型的行为变化、`unknown` 等不透明数据内部的语义，超出这种结构比较的范围。变更已登记，不代表人类已经认真评审；[评审指南](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/reviewing-persistence-type-changes.md#optional-inspect-the-change)专门说明，确认历史不能替代 base/head 的独立比较，也不能证明人类审查已发生。
 
 所以它降低跨版本误读风险，但不能直接许诺“Agent 记忆不会混乱”。后者还涉及日志重建、模型上下文、摘要质量和任务理解等问题。
 

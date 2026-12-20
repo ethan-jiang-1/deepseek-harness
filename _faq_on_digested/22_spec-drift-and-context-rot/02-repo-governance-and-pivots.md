@@ -67,7 +67,7 @@ DSH 主仓历史上的 Note 总量早已破千篇。如果全堆在活跃目录�
 4. **整条产品支线喊停（删掉未落地提案，只留一篇写明重开条件的移除记录）**
    团队决定放弃交付独立 SDK 项目编辑工具链（[`2026-08-11-remove-sdk-project-toolchain.md`](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/simplification/2026-08-11-remove-sdk-project-toolchain.md)）时，没有把三篇悬在半空的关联提案留着充数，而是直接删除，只在一篇移除记录里保留了当初共享的动机、放弃的能力以及重新考虑的前提条件。
 5. **长周期提案证伪与一次性规模化清仓**
-   一份“用运行时 schema 注册表替换编译期事件映射”的提案挂了 11 周后被证伪，在提交 [`a7a5be1703`](https://github.com/deepseek-ai/deepseek-harness/commit/a7a5be1703) 中移入 `rejected/` 并在 `Status:` 行钉死否决理由（该历史否决稿随后已从工作树清理，可经由该提交查证）。同一次提交按语义判据一次性归档了 **453 组**已完成三件套（逾 41 万英文词）、否决 7 篇前提消失的旧提案、删掉 2 篇已无警示意义的旧否决稿，只把 201 篇仍有指导价值的记录留在活跃树里——证明这套容量治理在百人/多 Agent 规模下真能跑通。
+   一份“用运行时 schema 注册表替换编译期事件映射”的提案挂了 11 周后被证伪，在提交 [`a7a5be1703`](https://github.com/deepseek-ai/deepseek-harness/commit/a7a5be1703) 中移入 `rejected/` 并在 `Status:` 行钉死否决理由（该历史否决稿随后已从工作树清理，可经由该提交查证）。同一次提交按语义判据一次性归档了 **452 组**已完成三件套（commit 信息自报 453，实际 tree diff 归档 452 组、逾 41 万英文词）、否决 7 篇前提消失的旧提案、删掉 2 篇已无警示意义的旧否决稿，只把 201 篇仍有指导价值的记录留在活跃树里——证明这套容量治理在百人/多 Agent 规模下真能跑通。
 6. **次日闪电回滚与未发版能力撤回（连代码带 Note 干净退场）**
    某项客户端代码块预览优化合入次日被提交 [`81e05abaab`](https://github.com/deepseek-ai/deepseek-harness/commit/81e05abaab) 整单 revert，随附的四组 Note 三件套及归档清单条目一并删除（期间误删的一条已封存图表预览 Note 紧接着在 [`e0427f38e9`](https://github.com/deepseek-ai/deepseek-harness/commit/e0427f38e9) 按原 `sha256` 哈希原样恢复）；而从未正式发布过的内部探针残留被撤回时（[`26706559b2`](https://github.com/deepseek-ai/deepseek-harness/commit/26706559b2)），代码、Note 三件套和清单条目同提交一扫而空，绝不给未发版废案留历史牌位。
 

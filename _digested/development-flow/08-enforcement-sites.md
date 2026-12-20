@@ -61,7 +61,7 @@ export function isArchivedAgentNotePath(path: string): boolean
 | [`scripts/verify-concrete-terms.ts`](../../scripts/verify-concrete-terms.ts) | 排除 | 自己的 `excludedPrefixes` 字面量 |
 | [`scripts/verify-public-repository-links.ts`](../../scripts/verify-public-repository-links.ts) | 排除 | 自己的 `archivedAgentNotePrefix` 字面量 |
 | [`scripts/verify-repository-references.ts`](../../scripts/verify-repository-references.ts) | 排除 | 自己的 `excludedPrefixes` 字面量 |
-| [`scripts/baseline-inventory.ts`](../../scripts/baseline-inventory.ts) | 排除 | 共享 `isInventorySource` 谓词里硬编码 `.agents/notes/archived/`（供 `verify-no-unknown-casts` 等 6 个库存门禁复用） |
+| [`scripts/baseline-inventory.ts`](../../scripts/baseline-inventory.ts) | 排除 | 共享 `isInventorySource` 谓词里硬编码 `.agents/notes/archived/`（供 `verify-no-unknown-casts` 等 5 个共享 `runInventoryGate` 的存量棘轮门禁与复用 `listInventorySources` 的 `verify-empty-catch` 共 6 个门禁使用；`verify-css-selectors` 独立维护 `.css` 基线） |
 | [`scripts/translation-pairing.ts`](../../scripts/translation-pairing.ts) | 排除 | 自己的 `TRANSLATION_SCOPE_GLOB_EXCLUDES` 与路径谓词，两处 |
 | `lefthook.yml` | 配对门禁排除，归档门禁专门覆盖 | glob |
 

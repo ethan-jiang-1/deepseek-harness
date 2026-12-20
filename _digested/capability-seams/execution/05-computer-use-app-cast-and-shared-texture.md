@@ -68,7 +68,7 @@ Host 插件通过两个精确分界的时间点事件介入 CUA 动作：
    - 该提示共享 `approvalTimeoutMs` 倒计时（显示在 **Got it** 按钮上）：超时关闭但**不落盘**，下次 `getApp` 会再次出现；任一会话手动确认会 abort `firstUseGate` 同步关闭其他会话打开的提示，并**移除同一次 `getApp` 调用紧随其后的应用审批超时**。
 3. **30 秒审批超时与交互保活**：
    - `approvalTimeoutMs` 默认 `30_000` ms（可设为正整数或 `false` 无限等待），但**仅当 profile 挂载 `ui-cua`（存在 `cuaInputPreference`）时生效**——因为只有 `ui-cua` 前端展示 Reject 倒计时并能向 Host 上报交互保活；其他组合忽略超时并无限等待。
-   - 切入该 Session、指针移入审批卡片或卡片内键盘操作一旦经 Host 确认即取消超时计时（仍须显式选择）。超时分别返回 `APP_ACCESS_TIMED_OUT` 或 `SYSTEM_INPUT_APPROVAL_TIMED_OUT`，**不保存也不缓存拒绝记录**。拒绝或撤销会关闭受影响 Agent 的原生连接并废止旧句柄，绝不重放输入。
+   - 切入该 Session、指针移入审批卡片或卡片内键盘操作一旦经 Host 确认即取消超时计时（仍须显式选择）。超时分别返回 `APP_ACCESS_TIMED_OUT` 或 `SYSTEM_INPUT_APPROVAL_TIMED_OUT`，**不保存也不缓存拒绝记录**。三种拒绝与撤销语义互不混淆：权限页撤销已存永久允许（`revoke()`）仅清除 `always` 授权以便未来会话重新询问，**不打断活跃会话**；单次审批选择 **Deny** 仅抛出 `APP_ACCESS_DENIED` 拒绝本次选取，**不关闭活跃连接**；唯有持久化 **Always deny**（`denyAlways()`）会递增同连通属性组的 `revoked` 计数、跨会话中止受影响的活跃句柄与在途操作并关闭对应 `NativeClient` 连接，绝不重放输入。
 
 ### 扰动分级、静默输入闸门、平台边界与持键反序释放
 

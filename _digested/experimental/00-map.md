@@ -65,7 +65,7 @@
 | 面 | 现况 / 预判去向 | 依据 |
 |---|---|---|
 | Agent Teams | **已毕业**：迁入 `packages/team/{agent-team,tool-agent-team}` 与 `packages/client/ui-agent-team`；`agent-team-profile` 已入 `RETIRED_BUNDLES` | 改用标准具名 subagent 委派与控制工具，并入 `dsh-base` / `dsh-web-app` 按每根会话 `team/mode` 启停（见 [`02-agent-teams.md`](./02-agent-teams.md)） |
-| 原生 CUA / 个性化推荐 / Chat 导入 / Node PTC | **已毕业**：分别迁入 `packages/computer-use/`、`packages/recommendation/`（及客户端卡片）、`packages/session/` 与 `packages/ptc-runtime/ptc-runtime-node`；旧 bundle 入 `RETIRED_BUNDLES` 或已退役 | 均已转入对应产品组或内置 profile 组合；Python PTC 运行时 `ptc-runtime-python` 已删除（见 [`01-code-runtime-python.md`](./01-code-runtime-python.md)） |
+| 原生 CUA / 个性化推荐 / Chat 导入 / Node PTC | **已毕业**：分别迁入 `packages/computer-use/`、`packages/extensions/`（`creation-recommendations`、`plugin-recommendations` 及 `packages/client/ui-{creation,plugin}-recommendations`）、`packages/account/deepseek-chat-import/` 与 `packages/ptc-runtime/ptc-runtime-node`；旧 bundle 入 `RETIRED_BUNDLES` 或已退役 | 均已转入对应产品组或内置 profile 组合；Python PTC 运行时 `ptc-runtime-python` 已删除（见 [`01-code-runtime-python.md`](./01-code-runtime-python.md)） |
 | 远程执行宿主（Exec Host） / IM 自动化 | 独立产品组或执行/连接器产品组 | 均已形成完整的服务定义、provider 与 UI 闭环，且包名已在 `EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS` 中免前缀 |
 | 会话检索与自动恢复 / 持久终端 / ralph / 时间线 / 徽章 / 标题 | 各自产品组（session-query、session、terminal、workflow、skill） | 围绕对应能力域拆出的实验包，opt bundle 只是启用通道 |
 | hook 桥 / webhook / subagent-oar / claude-code-mods | boot、subagent 或独立产品组 | 桥接面已经有稳定的线协议（`hook-protocol`）或接在现有 seam 上（`subagent-oar` 实现 `ctx.subagents`） |

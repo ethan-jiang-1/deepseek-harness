@@ -75,7 +75,7 @@
 
 | 服务与包 | 挂载来源 | 持有状态 | 对外能力面 |
 |---|---|---|---|
-| `ctx.deepseekAccount` (`@deepseek-ai/dsh-deepseek-account`) | Web/Desktop 组合（注入 `credentials`、`authorization`） | 通过 `ctx.credentials` 存 `deepseek-account-platform/default` 授权 Grant 与 `.../device` 设备 UUID；内存存登录尝试态与最近有效 profile 缓存 | Remote（`ctx.remote.account`）仅安全视图与流程控制；Host-only 释放单请求凭据、内嵌 Platform 会话与聊天导出句柄 |
+| `ctx.deepseekAccount` (`@deepseek-ai/dsh-deepseek-account`) | `dsh-base` 组合（`headless` 显式 `disabled: true`；注入 `credentials`、`authorization`） | 通过 `ctx.credentials` 存 `deepseek-account-platform/default` 授权 Grant 与 `.../device` 设备 UUID；内存存登录尝试态与最近有效 profile 缓存 | Remote（`ctx.remote.account`）仅安全视图与流程控制；Host-only 释放单请求凭据、内嵌 Platform 会话与聊天导出句柄 |
 | `ctx.deepseekAuth` (`@deepseek-ai/dsh-deepseek-auth`) | 基础/SDK/Web 组合（可选读取 `credentials` 与 `deepseekAccount`） | **零凭据存储**；仅存模型路由插件注册的 `connect()` 部署映射 | 纯 Host 服务：`connect`、`routeKind`、`candidates`、`authorize` |
 | `ctx.deepseekChatImport` (`@deepseek-ai/dsh-deepseek-chat-import`) | `@deepseek-ai/dsh-web-app` 默认内置行（可由 patch 设 `disabled: true` 关闭） | 单导入并发槽 `active`；归档流式暂存于 `stagingDirectory` 的无名文件 | 仅 owner：`@Remote limits()` + 两条 `ctx.connection.fetch` 路由（`/api/deepseek-chat-import/archive` 与 `/account`） |
 

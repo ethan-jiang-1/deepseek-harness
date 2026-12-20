@@ -15,7 +15,7 @@
 核心判断：**能力面由通道决定，不由任务决定。**
 
 - 四条通道：spawn（独立子会话）、fork（父已完成轮前缀）、workflow 分支（脚本调用）、team 协作成员（Lead 与具名 subagent 共享任务板）。
-- 只有 spawn 能钉独立 preset；其余三条加入父或 Lead 的组合修订——「给子代理换一套工具」在这些通道上不成立。
+- 只有 in-process spawn 能钉独立 preset；fork 与 workflow 分支加入父组合修订，无法换一套工具；team 模式下的成员复用底层通道——经 `subagent`（spawn）启动时支持独立 `agent_preset`，经 `subagent_fork`（fork）启动时继承父修订。
 - 深度是同一套绝对计数；通道改的是继承与寻址，不改深度规则。
 
 ## 一句话
@@ -73,7 +73,7 @@
 
 | 你以为 | 实际上 |
 |---|---|
-| `agent_preset` 传了就生效 | 只有 in-process spawn 支持；fork / workflow / team 跟随父或 Lead 的组合修订 |
+| `agent_preset` 传了就生效 | 只有 in-process spawn 支持；fork 与 workflow 跟随父组合修订；team 模式下的成员随底层通道走（`subagent` 支持，`subagent_fork` 继承父修订） |
 | 外部 provider 只是「远端 spawn」 | 能力位更少，声明 `agentPreset: false`，且不接受后续消息 |
 | 通道能改变深度规则 | 深度是绝对量，任何通道起的 child 都 +1 |
 | 通道只影响性能 | 它决定子代拿到的身份、上下文、工具面与寻址 |
@@ -82,7 +82,7 @@
 
 - `allowedAgentPresets` 打开后，模型在真实任务里的**误选率**：需要一次真模型探针（记录 `agent_preset` 参数与任务匹配度）。
 - 外部 provider（ACP / Codex / Claude Code / SDK）的能力位差异对继承与寻址的影响：本页只覆盖进程内 spawn/fork；核对方法是分别读 `SubagentCapabilities`（`packages/subagent/subagent/src/types.ts`，进程外后端由 `NO_START_CAPABILITIES` 一律置 `false`，见 `out-of-process.ts:56`-`61`）与 `SubagentProvider.inheritsParentContext`（`types.ts:323`，描述性、非 start 能力位），再用一次外部后端会话验证寻址。
-- team 成员在 `context: 'fork'` 下与 Lead 的修订关系是否与 `fresh` 完全相同：源码路径一致，但缺少真会话证据。
+- 开启 `team/mode` 后，成员由标准 `subagent`（支持独立 `agent_preset`，未传时加入父修订）与 `subagent_fork`（固定继承父修订）分别启动：两者在源码上完全复用标准子代理组合路径，但混编于同一 Team 时的真会话协作表现缺少实测证据。
 
 ## 源码入口
 

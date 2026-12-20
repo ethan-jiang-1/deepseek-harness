@@ -75,7 +75,7 @@ Cordis bundle 只能引用自己包内的 patch 文件，因此 `packages/bundle
    - 新建 Session 时，服务端调用 `ctx.agentPresets.resolve()` 解析注册表默认预设（缺省 `standard`），写入 `Session.header`（`meta.agentPreset`）并在 `setup` 中挂载；
    - `session/resume` 时挂载日志中记录的预设（不受当前默认预设变化影响）；若历史日志未记录预设（如 `sdk` profile 写的会话），则挂载当前默认预设并在下一回合落盘记录；
    - 子代理继承父 Session 的预设；若默认预设或历史记录的预设未声明，请求直接失败，**绝不**静默回退到 Host 平面行。
-2. **`chat` 预设的工具收窄**：与 Web 相同，`presets/chat.patch.yml` 在作用域内通过 `tool-registry-native` 的 `allow: [web_search, web_fetch]` 限制可见工具，并挂载 `optional-working-directory-context`（`required: false`）与 `persona.includeRuntimeContext: false`。因此即使 Host 平面额外注册了工具（如 MCP 客户端），`chat` 预设的 SDK Agent 也只能看到 `web_search` / `web_fetch`，调用其他工具名一律返回 `UNKNOWN_TOOL`；其他预设（`standard` / `ptc` / `cordis`）则会继承 Host 平面注册的全局工具。
+2. **`chat` 预设的工具收窄**：与 Web 相同，`presets/chat.patch.yml` 在作用域内通过 `tool-registry-native` 的 `allow: [web_search, web_fetch]` 限制可见工具，并挂载 `optional-working-directory-context`（`required: false`）与 `persona.includeRuntimeContext: false`。因此即使 Host 平面额外注册了工具（如 MCP 客户端），`chat` 预设的 SDK Agent 也只能看到 `web_search` / `web_fetch`，调用其他工具名一律返回 `UNKNOWN_TOOL`；其余四套预设（`standard` / `ptc` / `minimal` / `cordis`）则会继承 Host 平面注册的全局工具。
 3. **两类行的 Patch 规则**：
    - **Host 服务行**（模型适配器、MCP client、`sandbox-policy`、持久化、`llm-retry`、`action-cards`、`subagent-model-selection-settings`、`agent-preset-registry`）：按行 id 直接 patch，与 `sdk` 相同；
    - **预设子行**（`persona`、`tool-web`、`tool-subagent`、`compaction-basic` 等）：由于 patch 替换整段 `config`，必须针对声明行 `preset-<id>` 重申完整 `id`、`order` 与 `plugins` 列表（先用 `--dump-default-config` 导出再改写）。直接 patch 已禁用的 Host 同名行（如 `tool-web`）或 `system-prompt.personaSuffix` 不会影响预设 Agent。

@@ -17,12 +17,12 @@
 
 | 维度 | Desktop（独立桌面安装包） | CLI / Web（`@deepseek-ai/dsh`） |
 |---|---|---|
-| **打包内容** | `dmg` / `exe` 安装包，内置 Electron、独立 Node、pnpm、Python（含 Office 依赖轮子）及整棵 `app.asar/dsh` 运行时 | 纯 npm 包（Python SDK 的 wheel 内置的也是同一个 `dsh` 启动器），无自带 Node 运行时 |
+| **打包内容** | `dmg` / `exe` 安装包（另提供 Linux x64 `AppImage` 测试构建），内置 Electron、独立 Node、pnpm、Python（含 Office 依赖轮子）及整棵 `app.asar/dsh` 运行时 | 纯 npm 包（Python SDK 的 wheel 内置的也是同一个 `dsh` 启动器），无自带 Node 运行时 |
 | **进程与网络** | Electron 主进程 + `ELECTRON_RUN_AS_NODE=1` 启动的 `desktop-host` 子进程；严格绑死 `127.0.0.1` 随机端口，通过 `dsh-app://` 转发 | 系统 `node` 直接运行 `dsh`；`dsh web` 默认监听 `3080`，支持配置公网反代与 TLS，也支持 `headless` / `sdk` / `acp` 模式 |
 | **谁执行装插件** | 桌面应用内置的 pnpm（不依赖系统 `PATH` 上的 Node/pnpm） | 当前机器 `PATH` 上的 pnpm（由 Web Host 或 `dsh plugin` 调用） |
 | **插件与设置落点** | `$DSH_HOME/profiles/desktop`（Electron 独占写锁） | `$DSH_HOME/profiles/web`（或 `headless` 等对应 Profile 目录） |
 | **升级方式** | 启动时异步轮询 Nightly 更新源，支持任务排空确认与失败回滚；与内核严格同版本号发版 | 手动运行 `npm install -g @deepseek-ai/dsh@latest`（或 `pnpm add -g`）整包替换 |
-| **平台支持** | **macOS arm64** 与 **Windows x64** 为主线同步发版；**macOS x64（Intel）** 支持但构建偶有滞后；**Linux 官方不支持** | 凡满足 Node `^24.22.3 \|\| >=26.13.1` 的 macOS / Linux / Windows 均可运行（Linux 用户的官方主力形态） |
+| **平台支持** | **macOS arm64** 与 **Windows x64** 为主线同步发版；**macOS x64（Intel）** 支持但构建偶有滞后；**Linux x64** 已有官方 `AppImage` 打包（仅限 `test`/`nightly` 测试更新源，生产 COS 通道尚未启用） | 凡满足 Node `^24.22.3 \|\| >=26.13.1` 的 macOS / Linux / Windows 均可运行（Linux 生产用户的主力形态） |
 
 ---
 

@@ -44,7 +44,7 @@ Loader 的启动与配置组合见原仓 [Cordis 教程](https://github.com/deep
 
 ## 二、同名 Config 为什么有两份
 
-[JSON 存储插件](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/storage/storage-json/src/index.ts#L22)使用下面的声明方式：
+[JSON 存储插件](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/storage/storage-json/src/index.ts)使用下面的声明方式：
 
 ```typescript
 import Schema from '@deepseek-ai/schemastery'
@@ -64,11 +64,11 @@ export const Config: Schema<Config> = Schema.object({
 
 Schemastery 实例是带 `type`、`dict`、`list`、`meta` 等描述的可调用函数对象。`Config(raw)` 返回解析结果；其他组件还可以读取它的字段和元数据。DSH 使用的是[随仓维护的版本](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/README.md)，具体行为应以这份实现为准。
 
-Cordis 通过 Standard Schema 协议调用校验器。这个协议统一的是“怎样调用并取得值或错误”，并不规定配置文件格式。当前 Cordis 接受同步实现；有错误时不进入正常的插件启动，成功时采用解析结果。它会等待依赖满足后才激活，所以不能把“YAML 已读到”当成“Config 已通过”。依据见 [resolveConfig](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/cordis/src/fiber.ts#L42)与[Fiber 激活](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/cordis/src/fiber.ts#L641)。Fiber 是 Cordis 跟踪一次挂载状态和资源的内部对象。
+Cordis 通过 Standard Schema 协议调用校验器。这个协议统一的是“怎样调用并取得值或错误”，并不规定配置文件格式。当前 Cordis 接受同步实现；有错误时不进入正常的插件启动，成功时采用解析结果。它会等待依赖满足后才激活，所以不能把“YAML 已读到”当成“Config 已通过”。依据见 [`resolveConfig`](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/cordis/src/fiber.ts)与 [Fiber 激活逻辑](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/cordis/src/fiber.ts)。Fiber 是 Cordis 跟踪一次挂载状态和资源的内部对象。
 
 ## 三、沿一个真实字段看即时更新
 
-[LocalBashExecutor](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/shell/bash-local/src/index.ts#L100)声明：
+[`LocalBashExecutor`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/shell/bash-local/src/index.ts)（`static Config`）声明：
 
 ```javascript
 timeoutMs: z.number().default(120_000).volatile()
@@ -76,13 +76,13 @@ timeoutMs: z.number().default(120_000).volatile()
 
 把这条声明从左到右读：`number()` 检查数字，`default(120_000)` 在缺值时补 120 秒，`volatile()` 让解析结果变为可读取当前值的对象。因此运行代码拿到的不是数字 `120000`，而是需要调用 `.get()` 的引用。“引用身份保持”就是更新前后仍是同一个对象，持有它的插件不必换对象就能读取新值。
 
-输入可以省略该字段，解析时补上默认值并产生引用。执行器在 [resolve(request)](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/shell/bash-local/src/index.ts#L120) 中读取 `config.timeoutMs.get()`，结合请求自己的超时和最大超时，得到一次执行使用的明确参数。
+输入可以省略该字段，解析时补上默认值并产生引用。执行器在 [`resolve(request)`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/shell/bash-local/src/index.ts) 中读取 `config.timeoutMs.get()`，结合请求自己的超时和最大超时，得到一次执行使用的明确参数。
 
 这比“字段可热更新”更具体：**旧操作已捕获的超时保持原值，后续操作重新读取引用。** 引用更新不会自动改写进行中的命令。下面的数值用于说明时间关系；需要同时满足 Loader 的即时更新条件。
 
 ![即时更新的时间关系：同一引用提交新值，已解析操作保留旧参数，后续操作读取新值](./assets/volatile-timeline.svg)
 
-用户从设置页保存时，[SettingsForms](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/settings/settings/src/index.ts#L377)限制可写路径并检查修订号，[ConfigEditor](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/config-editor/src/index.ts#L87)校验完整候选、写 profile patch、协调运行配置。在活跃实例、上下文未变、仅配置改变且普通有效值相同等条件成立时，[Loader](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/loader/src/config/entry.ts#L141)提交新值到原引用，保持实例身份。
+用户从设置页保存时，[`SettingsForms.update`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/settings/settings/src/index.ts) 限制可写路径并检查修订号，[`ConfigEditor`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/config-editor/src/index.ts) 校验完整候选、写 profile patch、协调运行配置。在活跃实例、上下文未变、仅配置改变且普通有效值相同等条件成立时，[Loader `Entry.update`](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/loader/src/config/entry.ts) 提交新值到原引用，保持实例身份。
 
 这些条件的含义是：插件已经工作，提供给它的依赖环境没有换掉，而且除即时字段外，插件实际收到的其他参数仍然相同。框架才有理由继续复用旧实例。仅看文件里哪些文字改了还不够，因为配置表达式求值后，其他参数也可能变化。
 

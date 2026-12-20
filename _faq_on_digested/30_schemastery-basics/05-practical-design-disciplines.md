@@ -91,7 +91,7 @@ JSON Schema 投影的历史 [#4705](https://github.com/deepseek-ai/deepseek-harn
 
 ### 具体看一个通知失败：为什么不能把提交和业务完成混为一谈
 
-Loader 的即时更新先校验完整候选、更新所有引用，再发 `loader/volatile-update` 通知。如果监听器失败，[实现](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/loader/src/config/entry.ts#L181)记录错误，不撤销已提交值；[volatile 决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-18-volatile-config-references.md)也明确监听器完成不是提交条件。因此某个消费者若想收到通知后重建连接，不能仅凭“收到事件”就报告连接重建完成，更不能假定自己抛错会把所有配置恢复原样。
+Loader 的即时更新先校验完整候选、更新所有引用，再发 `loader/volatile-update` 通知。如果监听器失败，[`Entry.update` 实现](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/loader/src/config/entry.ts)记录错误，不撤销已提交值；[volatile 决定](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/archived/architecture/2026-09-18-volatile-config-references.md)也明确监听器完成不是提交条件。因此某个消费者若想收到通知后重建连接，不能仅凭“收到事件”就报告连接重建完成，更不能假定自己抛错会把所有配置恢复原样。
 
 对按操作读取的超时，消费者可以在新操作解析时取得当前值。对需要重建资源的字段，则要先判断它是否适合即时更新；若确需独立重配置操作，负责资源的服务还要定义完成、失败和降级状态。这里吸取的是[错误处理 Skill](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-error-handling/SKILL.md)的判断：捕获异常只限制异常传播，状态是否恢复只能由拥有它的组件确认。不能用“已经 catch 并写日志”代替对运行结果的解释。
 
@@ -99,7 +99,7 @@ Loader 的即时更新先校验完整候选、更新所有引用，再发 `loade
 
 即时更新避免了不必要的实例替换，但普通字段变化仍可能重挂。重挂涉及两个结果：不再接受新工作，以及已接受的工作如何完成或取消。服务发出 `abort()` 只表示要求取消，旧操作可能还要发最后一条事件或写入最终结果；若它依赖的监听器、存储或连接已提前关闭，清理仍可能失败。
 
-[生命周期审查 Skill](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/cordis-styling-nitpicking/SKILL.md)要求沿旧操作的最后一次依赖使用追踪清理，而不是依据依赖声明或注册顺序猜测安全。当前实现会并发启动部分释放动作，声明了 `inject` 并不自动证明依赖资源活到消费者清理结束。对有进行中工作的插件，可以在测试中暂停旧操作，开始替换实例，检查其最终输出所需资源仍可用，再释放操作并等待清理结束。这是针对生命周期风险的测试设计建议；已有 [Loader 混合更新用例](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/loader-volatile-update.spec.ts#L85)证明旧实例释放与引用替换，不能把它扩大解释为每一种业务资源清理都已验证。
+[生命周期审查 Skill](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/cordis-styling-nitpicking/SKILL.md)要求沿旧操作的最后一次依赖使用追踪清理，而不是依据依赖声明或注册顺序猜测安全。当前实现会并发启动部分释放动作，声明了 `inject` 并不自动证明依赖资源活到消费者清理结束。对有进行中工作的插件，可以在测试中暂停旧操作，开始替换实例，检查其最终输出所需资源仍可用，再释放操作并等待清理结束。这是针对生命周期风险的测试设计建议；已有 [Loader 混合更新用例](https://github.com/deepseek-ai/deepseek-harness/blob/master/scripts/loader-volatile-update.spec.ts)证明旧实例释放与引用替换，不能把它扩大解释为每一种业务资源清理都已验证。
 
 ## 七、Skills 怎样把这些思考变成开发动作
 

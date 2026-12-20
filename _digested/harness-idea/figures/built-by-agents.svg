@@ -8,11 +8,12 @@
   <text x="480" y="30" text-anchor="middle" font-size="17" font-weight="bold" fill="#24364d">dsh 对 coding agent 可读：生产方式的结果（自述 + 推断），不是设计宣言</text>
 
   <rect x="30" y="60" width="200" height="145" rx="10" fill="#f2f6fc" stroke="#4a6fa5"/>
-  <text x="130" y="88" text-anchor="middle" font-size="14" font-weight="bold" fill="#24364d">写作者 = coding agent（第一方自述）</text>
-  <text x="130" y="114" text-anchor="middle" font-size="12" fill="#333">没有免费的部落知识通道：</text>
-  <text x="130" y="134" text-anchor="middle" font-size="12" fill="#333">不能问、不能体感、</text>
-  <text x="130" y="154" text-anchor="middle" font-size="12" fill="#333">不能「在这仓库干三年」</text>
-  <text x="130" y="178" text-anchor="middle" font-size="11" fill="#555">[推断] 想继续工作 → 知识必须外置</text>
+  <text x="130" y="84" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#24364d">写作者 = coding agent</text>
+  <text x="130" y="102" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#4a6fa5">（第一方自述）</text>
+  <text x="130" y="124" text-anchor="middle" font-size="12" fill="#333">没有免费的部落知识通道：</text>
+  <text x="130" y="144" text-anchor="middle" font-size="12" fill="#333">不能问、不能体感、</text>
+  <text x="130" y="164" text-anchor="middle" font-size="12" fill="#333">不能「在这仓库干三年」</text>
+  <text x="130" y="186" text-anchor="middle" font-size="11" fill="#555">[推断] 想继续工作 → 知识必须外置</text>
 
   <rect x="280" y="60" width="200" height="145" rx="10" fill="#fdf6ec" stroke="#b07818"/>
   <text x="380" y="88" text-anchor="middle" font-size="14" font-weight="bold" fill="#5c3a08">门禁偏好（原文直接支持）</text>

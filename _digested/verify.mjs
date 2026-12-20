@@ -1309,7 +1309,7 @@ function checkCorpusHygiene(files) {
         if (/<text[^>]*>.*\*\*.*\*\*/.test(lines[index])) {
           report(path, index + 1, 'SVG <text> contains literal Markdown **bold** markers')
         }
-        if (/<text[^>]*>.*(?:(?:packages|apps|docs|scripts|vendor)\/[^\s<"]+:\d+|\b(?:bundles|webserver|architecture)\.[a-z]+:\d+)/.test(lines[index])) {
+        if (/<text[^>]*>.*(?:(?:packages|apps|docs|scripts|vendor|\.agents|\.github)\/[^\s<"]+:\d+|\b[A-Za-z0-9_.-]+\.(?:ts|tsx|js|mjs|cjs|yml|yaml|json|md):\d+|[（(]:\d+)/.test(lines[index])) {
           report(path, index + 1, 'SVG <text> pins a brittle :line reference; use file + symbol only')
         }
       }

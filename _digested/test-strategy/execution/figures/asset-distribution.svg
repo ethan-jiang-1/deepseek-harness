@@ -15,8 +15,8 @@
   <rect x="883.4" y="92" width="7.7" height="46" fill="#722ed1"/>
   <rect x="891.1" y="92" width="7.0" height="46" fill="#52c41a"/>
   <rect x="898.1" y="92" width="1.9" height="46" rx="2" fill="#8b5cf6"/>
-  <text x="90" y="120" font-size="14" font-weight="700" fill="#ffffff">Unit 95.77% · 44,494 cases</text>
-  <text x="846" y="120" text-anchor="end" font-size="11" fill="#ffffff">合计 46,460</text>
+  <text x="90" y="120" font-size="14" font-weight="700" fill="#ffffff">Unit 95.77% · 44,485 cases</text>
+  <text x="846" y="120" text-anchor="end" font-size="11" fill="#ffffff">合计 46,451</text>
 
   <!-- legend -->
   <rect x="60" y="160" width="10" height="10" fill="#fa8c16"/>
@@ -43,7 +43,7 @@
   <!-- cards row 1 -->
   <rect x="60" y="268" width="266" height="86" rx="8" fill="#e6f4ff" stroke="#1677ff" stroke-width="1.2"/>
   <text x="76" y="290" font-size="12" font-weight="700" fill="#1d4ed8">Unit · 宽底</text>
-  <text x="76" y="310" fill="#374151">3,399 文件 / 44,494 用例</text>
+  <text x="76" y="310" fill="#374151">3,399 文件 / 44,485 用例</text>
   <text x="76" y="328" fill="#374151">进程内、无网络、可并行</text>
   <text x="76" y="346" fill="#6b7280">per-file 100% 覆盖率门</text>
 
@@ -55,7 +55,7 @@
 
   <rect x="624" y="268" width="276" height="86" rx="8" fill="#f9f0ff" stroke="#722ed1" stroke-width="1.2"/>
   <text x="640" y="290" font-size="12" font-weight="700" fill="#531dab">Snapshot · 组装证据</text>
-  <text x="640" y="310" fill="#374151">390 场景 / 2,343 树内项</text>
+  <text x="640" y="310" fill="#374151">390 场景 / 2,344 树内项</text>
   <text x="640" y="328" fill="#374151">经 shipped dsh 起真进程</text>
   <text x="640" y="346" fill="#6b7280">record 要 key，replay 无 key</text>
 

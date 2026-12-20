@@ -106,7 +106,7 @@ DSH 存在两套面向远端机器的机制，但它们解决的是完全不同�
 | **省略（默认）** | **仅限本地主机**：若调用绑定了非本地 `ToolHostTarget`，在 `tools/pre-execute` 之前直接抛出 `HostUnsupportedError`（`HOST_UNSUPPORTED`），**绝不静默回退到本地** | 仅支持本地宿主的定制或平台工具 |
 | `'bound'` | 跟随调用目标 `exec.host` 在远端执行；若未挂载 `ctx.execHosts` 服务，抛出 `HostUnavailableError`（`HOST_UNAVAILABLE`） | `read`、`read_image`、`write`、`edit`、`apply_patch`、`glob`、`grep`、`bash`、`run_code` |
 | `'explicit'` | 在自身参数中显式接收主机名；主机样式不对其附加 `resolveHost`，调用永不绑定目标机器 | `change_host` |
-| `'independent'` | 效果不依赖特定执行主机（或自行决定读取目标）；在任意主机选择下正常放行，不触发 `resolveHost` | `list_host`、`ask_user_question`、`todo`、计划/子代理/日程/作业管理类工具 |
+| `'independent'` | 效果不依赖特定执行主机（或自行决定读取目标）；在任意主机选择下正常放行，不触发 `resolveHost` | `list_host`、`ask_user_question`、`todo_write`、计划/子代理/日程/作业管理类工具 |
 
 整条路由链由三个协作角色串起：
 

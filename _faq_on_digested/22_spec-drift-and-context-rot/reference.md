@@ -61,7 +61,7 @@
 git show --stat 4553c9d957
 git show 4553c9d957 -- .agents/notes/archived/simplification/2026-08-30-jsonl-only-session-persistence.md
 
-# 2. 提案挂起 11 周后否决（进 rejected/），并一次性归档 453 组已完成三件套
+# 2. 提案挂起 11 周后否决（进 rejected/），并一次性归档 452 组（commit 信息自报 453，实际 tree diff 归档 452 组三件套）已完成三件套
 git log -1 a7a5be1703
 git show a7a5be1703 -- .agents/notes/rejected/architecture/2026-06-16-typed-event-schemas.md
 

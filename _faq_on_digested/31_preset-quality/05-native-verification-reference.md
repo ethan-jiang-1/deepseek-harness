@@ -16,13 +16,13 @@
 
 DSH 的插件行由 Loader 导入，再按依赖激活。手工在测试里 `ctx.plugin(...)` 挂几个对象，可以绕过实际导出形式、依赖声明、配置表达式与加载次序。[测试政策](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/testing.md#test-the-real-entry-path)因此要求产品可见插件有非单测的真实组合验证；只 mock 外部服务或不确定输入，保留其后的真实实现。
 
-Web preset 测试的 `bootWeb` 读取实际 Web 组合，经 Loader 启动，再创建选用目标 preset 的 Agent。`standard` 断言精确工具集合，`minimal` 则组装系统提示词并检查完整段落、工具列表和 shell 说明。工具根本没注册、注册在全局而没有进入 Agent、意外继承其他能力，都可能让 YAML 正常加载，却被这些断言发现。[启动代码](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L108-L231)、[能力断言](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L284-L508)。
+Web preset 测试的 `bootWeb` 读取实际 Web 组合，经 Loader 启动，再创建选用目标 preset 的 Agent。`standard` 断言精确工具集合，`minimal` 则组装系统提示词并检查完整段落、工具列表和 shell 说明。工具根本没注册、注册在全局而没有进入 Agent、意外继承其他能力，都可能让 YAML 正常加载，却被这些断言发现。[`bootWeb` 启动代码与能力断言（`web-agent-presets.e2e.ts`）](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts)。
 
 这些真实组合测试仍会替换外部服务或不确定输入；普通 headless 回放 patch 还可固定权限并使用 passthrough sandbox runner。因此“真实组合”指保留被测加载与执行路径，不表示生产默认提示词、网络和操作系统隔离均被覆盖。实际限制应由相应专门场景验证。
 
 这个测试不依赖浏览器操作，也不能替代完整 Web 交互验收。原生 Web 录制场景继续覆盖 Session 驱动的界面结果。测试应走实际交付入口：Web、SDK、headless 各有用途，不要求每个外部 preset 都建设 Web RPC 驱动。
 
-激活状态也需要正确解释：声明可读、名册无 broken、Agent 挂载成功和模型实际看到能力分别取证。禁用行不参与激活失败审计，兼容策略也可能禁用某行；所以必需能力应有正向集合断言。[激活审计实现](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset-registry/src/mount.ts#L134-L158)。
+激活状态也需要正确解释：声明可读、名册无 broken、Agent 挂载成功和模型实际看到能力分别取证。禁用行不参与激活失败审计，兼容策略也可能禁用某行；所以必需能力应有正向集合断言。[`auditRows` 激活审计实现](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset-registry/src/mount.ts)。
 
 ## 二、模型输入怎样成为可审查的产物？
 
@@ -47,7 +47,7 @@ DSH 的基础要求是 **model-visible means logged**：请求中的输入必须
 3. 通过 `dsh` 启动当前 headless profile。当前 loop 接收这些模型流，调用当前工具，重新读取或写入临时工作区，并产生新的真实 Session。
 4. 驱动比较标准输出、错误输出、父子日志、提示词/schema，以及完整工作区。没有声明工作区可变的场景还要保持运行前后状态一致。
 
-[回放提取与执行实现](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/test-support/llm-replay/src/index.ts)、[headless 结果比较](https://github.com/deepseek-ai/deepseek-harness/blob/master/snapshots/session/headless.snapshot.ts#L1391-L1453)是精确依据。纯工具调用返回值没有被旧录制直接塞回去；否则文件工具损坏时旧“成功”结果仍会让测试变绿。
+[回放提取与执行实现](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/test-support/llm-replay/src/index.ts)、[headless 结果比较（`headless.snapshot.ts`）](https://github.com/deepseek-ai/deepseek-harness/blob/master/snapshots/session/headless.snapshot.ts)是精确依据。纯工具调用返回值没有被旧录制直接塞回去；否则文件工具损坏时旧“成功”结果仍会让测试变绿。
 
 回放也支持显式编写的模型轨迹。比如原生 `skill-load` 的 manifest 标为 `authored`；它适合检查给定决策的执行路径，不能称为一次真实模型自主选择的证据。发生在首个 chunk 前的错误、挂起和取消，还可能需要 `replay.override.json` 补充，不能仅从完成的 Assistant 消息还原。[回放说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/test-support/llm-replay/README.md#failure-modes-and-overrides)。
 

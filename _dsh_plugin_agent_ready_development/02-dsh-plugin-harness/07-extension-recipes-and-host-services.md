@@ -22,7 +22,7 @@
 | **`ctx.systemPrompt`** | `@deepseek-ai/dsh-system-prompt` | 通过 `section()` 按稳定顺序或作用域遮蔽贡献系统提示词片段，保护前缀 KV Cache 稳定性 |
 | **`ctx.fs`** + **`ctx.workingDirectory`** | `@deepseek-ai/dsh-fs`、`@deepseek-ai/dsh-working-directory`（配 `@deepseek-ai/dsh-working-directory-context`） | 感知当前会话有效工作目录、自动受宿主沙箱策略约束的文件读写（替代裸 `node:fs`）；`dsh-working-directory-context` 负责在请求前调用 `ensure()` 并贡献 `Current working directory:` 运行时上下文行；宿主调用 `ctx.workingDirectory.set()` 会写入 `workspace-root/change` 事件并同步移动 `workspace-write` 沙箱边界（模型无权自行移动工作目录，既有子进程保留原目录） |
 | **`ctx.shell`** / **`ctx.subprocess`** | `@deepseek-ai/dsh-shell`、`@deepseek-ai/dsh-subprocess` | 受沙箱包装、信号升级终止与进程树生命周期保护的 Shell 或子进程执行；替代裸 `child_process.spawn` 防孤儿进程泄漏 |
-| **`ctx.jobs`** | `@deepseek-ai/dsh-jobs` | 将长耗时命令或后台流注册为宿主受管后台任务（自动对接 `job_list` / `job_read` / `job_kill` 与会话销毁清理） |
+| **`ctx.jobs`** | `@deepseek-ai/dsh-jobs` | 将长耗时命令或后台流注册为宿主受管后台任务（自动对接 `job_list` / `job_output` / `job_kill` 与会话销毁清理） |
 | **`ctx.approval`** + **`ctx.userQuestions`** | `@deepseek-ai/dsh-user-approval`、`@deepseek-ai/dsh-user-questions` | `ctx.approval` 在无回答器时默认安全拒绝（fail-closed）地请求高危动作单次放行；`ctx.userQuestions` 挂起等待人类结构化回答，支持宿主阻塞超时 `ask({ ..., timeoutMs })`（配套 `@Remote` `watchTimeout` / `holdTimeout`，超时抛 `ASK_TIMED_OUT`）、前台限时等待 `askTimed()`（超时转 `{ pending: true, callId }` 待后续 `answer()` 注入），并拒绝委派子代理调用（`DELEGATED_CALLER`） |
 | **`ctx.credentials`** | `@deepseek-ai/dsh-credentials` | 配置文件只存凭据引用，每次操作按需解析最新密钥值（密钥轮换无需重启，且图形设置页读取自动脱敏） |
 | **`ctx.sessionData`** | `@deepseek-ai/dsh-session-data`（定义库）、`@deepseek-ai/dsh-session-data-persisted`（提供方） | 创建、打开与分叉会话底层数据（`create` / `open` / `fork`）并持有全局 **State Map**（按会话数据视图增量折叠注册状态）；是 `SessionProjectionRegistry`、`SystemPrompt` 与 `AgentLoop` 激活的**必选依赖** |

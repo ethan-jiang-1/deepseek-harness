@@ -51,15 +51,15 @@ Agent 是活跃的执行对象，Session 是保存该次交互的日志。下文
 | 行为能否追查和回归 | Agent loop、Session 日志、测试驱动 | 结果要关联实际输入、调用和副作用 |
 | 成果是否值得采用 | 独立期望、领域计算与人工验收 | 加载和执行成功不自动说明结论正确 |
 
-DSH 用“按 Agent 生效的注册”让不同 preset 的工具、提示词和方法贡献分别可见，这称为 scope。需要不同服务实例时另用 `isolate`。二者都不能直接解释为操作系统安全隔离。[作用域测试](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset-registry/tests/registry.spec.ts#L17-L35)、[服务放置说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset-registry/README.md#L56-L60)。
+DSH 用“按 Agent 生效的注册”让不同 preset 的工具、提示词和方法贡献分别可见，这称为 scope。需要不同服务实例时另用 `isolate`。二者都不能直接解释为操作系统安全隔离。[作用域测试（`registry.spec.ts`）](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset-registry/tests/registry.spec.ts)、[服务放置说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset-registry/README.md#understand-the-implementation)。
 
 ## 四、用 minimal 与 chat 理解“最终输入要实测”
 
 原生 [minimal 配置](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/presets/minimal.patch.yml)的 persona 设置 `complete: true`，把给定文字用作完整系统提示词；`includeRuntimeContext: false` 抑制可选运行上下文。工具 schema 和独立注入的上下文仍各有路径，标记为必需的当前工作目录也会保留。
 
-所以完整系统提示词并不等于模型只看到这一段话。原生测试分别检查系统段落、实际工具集和会话中的运行上下文；minimal 的工具集恰为 `bash`、`read_image`。[组合断言](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts#L478-L504)、[必需上下文断言](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/web/tests/minimal-preset.snapshot.ts#L87-L150)。
+所以完整系统提示词并不等于模型只看到这一段话。原生测试分别检查系统段落、实际工具集和会话中的运行上下文；minimal 的工具集恰为 `bash`、`read_image`。[组合断言（`web-agent-presets.e2e.ts`）](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts)、[必需上下文断言（`minimal-preset.snapshot.ts`）](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/web/tests/minimal-preset.snapshot.ts)。
 
-内置 [chat 配置](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/presets/chat.patch.yml)进一步展示了上下文与工具面的组合控制：它在 `persona` 设置 `complete: true`、`includeRuntimeContext: false` 的基础上，挂载 `optional-working-directory-context`（`required: false`），让宿主继续校验会话目录却不再向模型注入当前工作目录行；同时用 `tool-registry-native` 配置 `allow: [web_search, web_fetch]`，即使宿主或 Agent 作用域额外注册了其他工具，最终声明与允许调用的也只有 `web_fetch`、`web_search`。[chat 快照断言](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/web/tests/chat-preset.snapshot.ts#L79-L95)。
+内置 [chat 配置](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/presets/chat.patch.yml)进一步展示了上下文与工具面的组合控制：它在 `persona` 设置 `complete: true`、`includeRuntimeContext: false` 的基础上，挂载 `optional-working-directory-context`（`required: false`），让宿主继续校验会话目录却不再向模型注入当前工作目录行；同时用 `tool-registry-native` 配置 `allow: [web_search, web_fetch]`，即使宿主或 Agent 作用域额外注册了其他工具，最终声明与允许调用的也只有 `web_fetch`、`web_search`。[chat 快照断言（`chat-preset.snapshot.ts`）](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/web/tests/chat-preset.snapshot.ts)。
 
 这也是为什么开发时应检查模型真正收到的请求。源文件、已注册插件、已组装段落与最终模型输入是不同观察位置。
 

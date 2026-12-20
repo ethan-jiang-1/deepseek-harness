@@ -20,7 +20,7 @@
   <text x="87" y="202" text-anchor="middle" font-size="10" fill="#64748b">运行时归属</text>
 
   <rect x="164" y="144" width="414" height="84" rx="8" fill="#ffffff" stroke="#bfdbfe"/>
-  <text x="184" y="168" font-size="11" font-weight="700" fill="#1e3a8a">macOS dmg/zip · Windows NSIS exe 安装包</text>
+  <text x="184" y="168" font-size="11" font-weight="700" fill="#1e3a8a">macOS dmg/zip · Windows exe（含 Linux x64 测试 AppImage）</text>
   <text x="184" y="188" font-size="11" fill="#334155">整棵 dsh 运行时封入 app.asar，附带 Office Python 依赖库</text>
   <text x="184" y="208" font-size="10.5" fill="#475569">完全独立于开发者本机 Node 环境中的全局 dsh</text>
 
@@ -66,11 +66,11 @@
 
   <rect x="164" y="438" width="414" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
   <text x="184" y="462" font-size="11" fill="#334155">后台轮询 Nightly 更新源，排空任务后替换并支持失败回滚</text>
-  <text x="184" y="484" font-size="10.5" fill="#475569">支持 macOS arm64/x64 与 Windows x64；Linux 官方不发桌面包</text>
+  <text x="184" y="484" font-size="10.5" fill="#475569">生产：macOS arm64/x64 与 Windows x64；Linux x64 仅 test/nightly</text>
 
   <rect x="596" y="438" width="414" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
   <text x="616" y="462" font-size="11" fill="#334155">手动执行 npm i -g @deepseek-ai/dsh@latest，指定旧版秒级回退</text>
-  <text x="616" y="484" font-size="10.5" fill="#475569">macOS / Linux / Windows 全平台通用（Linux 官方主力形态）</text>
+  <text x="616" y="484" font-size="10.5" fill="#475569">macOS / Linux / Windows 全平台通用（Linux 生产主力形态）</text>
 
   <!-- Footer -->
   <rect x="28" y="522" width="982" height="34" rx="6" fill="#eef2ff" stroke="#c7d2fe"/>
