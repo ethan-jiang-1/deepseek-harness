@@ -4,7 +4,7 @@
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#475569"/></marker>
   </defs>
-  <rect width="1120" height="560" rx="6" fill="#fafafa"/>
+  <rect width="1120" height="560" fill="#ffffff"/>
   <text x="560" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="#172033">跨仓库协同可读性：平台底座仓 · 独立扩展/业务仓 · 合成运行环境</text>
   <text x="560" y="52" text-anchor="middle" font-size="11" fill="#667085">通用多仓协同原则：运行时契约与领域词汇 100% 同构，各仓库内部治理规模按自身复杂度独立裁剪</text>
 

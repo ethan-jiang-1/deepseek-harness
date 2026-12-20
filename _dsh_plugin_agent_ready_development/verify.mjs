@@ -822,8 +822,16 @@ function checkSvgTextGeometry(path, viewBox, rects, texts) {
     }
     if (item.hasNonTranslate) continue
 
-    const left = item.anchor === 'middle' ? item.x - width / 2 : item.anchor === 'end' ? item.x - width : item.x
-    const right = item.anchor === 'middle' ? item.x + width / 2 : item.anchor === 'end' ? item.x : item.x + width
+    let left = item.x
+    let right = item.x
+    if (item.anchor === 'middle') {
+      left = item.x - width / 2
+      right = item.x + width / 2
+    } else if (item.anchor === 'end') {
+      left = item.x - width
+    } else {
+      right = item.x + width
+    }
     if (left < vbX - 2 || right > vbX + vbW + 2 || item.y < vbY || item.y > vbY + vbH) {
       report(path, item.line, `SVG <text> (${JSON.stringify(content)}) overflows viewBox bounds [${vbX}, ${vbX + vbW}]`)
       continue

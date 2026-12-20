@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="760" viewBox="0 0 1120 760" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
   <title id="title">什么会成为一篇 Agent Note</title>
   <desc id="desc">先按三个出口判断这次改动会不会成为 Note，再看 proposed、implemented、rejected 与 archived，最后分开留下、归档和合并后删除。</desc>
-  <rect width="1120" height="760" rx="6" fill="#fafafa"/>
+  <rect width="1120" height="760" fill="#ffffff"/>
   <text x="560" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#172033">什么会成为一篇 Agent Note</text>
   <text x="560" y="56" text-anchor="middle" font-size="12" fill="#667085">代码、测试和现有文档都解释不了的持久决定理由，才在同一次变更里写下来。</text>
 

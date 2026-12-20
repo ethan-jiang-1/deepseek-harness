@@ -7,7 +7,7 @@
     <marker id="arrS" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#475569"/></marker>
   </defs>
 
-  <rect width="1140" height="700" fill="#f8fafc"/>
+  <rect width="1140" height="700" fill="#ffffff"/>
   <text x="570" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0f172a">门禁防空心化：约束力 = 修复成本 / 绕过成本</text>
   <text x="570" y="68" text-anchor="middle" font-size="12.5" fill="#475569">Agent 没有社交羞耻，只优化退出码 0；堵住近道才能逼它修根因</text>
 

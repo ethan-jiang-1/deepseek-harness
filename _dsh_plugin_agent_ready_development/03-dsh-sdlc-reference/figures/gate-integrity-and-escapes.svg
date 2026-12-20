@@ -2,7 +2,7 @@
   <title id="title">DSH 调度器硬不变量、入口指纹与抑制出口不对称</title>
   <desc id="desc">展示 DSH 主仓 scripts/run-gates.ts 的跳过等价失败与 aborted 防伪装机制、lint 规则 SHA-256 指纹锁与 AST 棘轮，以及未审计抑制出口与空语料门禁边界，底部附诊断断点。</desc>
 
-  <rect width="1140" height="680" fill="#f8fafc"/>
+  <rect width="1140" height="680" fill="#ffffff"/>
   <text x="570" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0f172a">DSH 门禁硬契约：调度防假绿、入口指纹锁与出口缺口</text>
   <text x="570" y="68" text-anchor="middle" font-size="12.5" fill="#475569">来源：run-gates.ts / lint-rule-fingerprint.spec.ts / verify-no-unknown-casts.ts / oxlint-contract.spec.ts</text>
 

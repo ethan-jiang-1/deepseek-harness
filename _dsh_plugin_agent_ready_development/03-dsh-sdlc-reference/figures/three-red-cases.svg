@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="640" viewBox="0 0 1120 640" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
   <title id="title">红灯的三种情况</title>
   <desc id="desc">改行为、修 bug、新守卫都要求检查能在目标失误时变红。前两种不必先看见红。新守卫必须亲手造出错误，看检查变红，再把错误撤掉。覆盖率变红常常表示有一行代码该删。</desc>
-  <rect width="1120" height="640" rx="6" fill="#fafafa"/>
+  <rect width="1120" height="640" fill="#ffffff"/>
   <text x="560" y="36" text-anchor="middle" font-size="18" font-weight="700" fill="#172033">红灯的三种情况</text>
   <text x="560" y="60" text-anchor="middle" font-size="12" fill="#667085">检查都要能在目标失误出现时变红。要不要先看见那次红，三种情况不同。</text>
 

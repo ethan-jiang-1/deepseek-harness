@@ -4,7 +4,7 @@
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#475569"/></marker>
   </defs>
-  <rect width="1120" height="580" rx="6" fill="#fafafa"/>
+  <rect width="1120" height="580" fill="#ffffff"/>
   <text x="560" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="#172033">存量老仓库（Brownfield Repo）不停工改造：三阶段演进与指纹棘轮锁</text>
   <text x="560" y="52" text-anchor="middle" font-size="11" fill="#667085">核心铁律：绝不因为“历史欠账还没清完”推迟上线门禁——先用精确指纹锁死新增恶化，再随日常触碰自然消债</text>
 

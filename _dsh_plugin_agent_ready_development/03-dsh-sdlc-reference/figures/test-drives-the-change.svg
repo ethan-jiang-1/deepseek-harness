@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="840" viewBox="0 0 1120 840" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
   <title id="title">测试怎样推动一笔变更</title>
   <desc id="desc">计划时点名测试车道，同一笔变更带上会为这次回归失败的证据。亲手看红再撤只用于新守卫。推送时红灯停住，覆盖率变红时先看要不要删代码。仓库不把先写失败测试再写实现再重构写成必经顺序。</desc>
-  <rect width="1120" height="840" rx="6" fill="#fafafa"/>
+  <rect width="1120" height="840" fill="#ffffff"/>
   <text x="560" y="36" text-anchor="middle" font-size="18" font-weight="700" fill="#172033">测试怎样推动这笔变更</text>
   <text x="560" y="60" text-anchor="middle" font-size="12" fill="#667085">成文义务是同一笔变更里的证据。写测试和写实现的先后没有成文顺序。</text>
 

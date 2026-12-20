@@ -4,7 +4,7 @@
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#475569"/></marker>
   </defs>
-  <rect width="1000" height="530" rx="6" fill="#fafafa"/>
+  <rect width="1000" height="530" fill="#ffffff"/>
   <text x="500" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="#172033">仓库分类学：形态由 owner 与机器边界决定，不由目录名决定</text>
   <text x="500" y="51" text-anchor="middle" font-size="11" fill="#667085">从左到右机器参与度递增；判断一个文件属于哪种形态，看它的 owner 和 gate，不看它在哪个目录。</text>
 
