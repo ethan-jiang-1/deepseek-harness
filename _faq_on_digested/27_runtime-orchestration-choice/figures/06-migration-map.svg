@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 570" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>编排原语换挡地图：什么时候升级，每次换挡会丢掉什么</title>
-  <desc>上半为两条换挡路径。单轮拆分与协作链：多轮工具调（自己做）遇到纯代码批处理筛选可切 PTC (run_code)，遇到独立推理拆给 subagent，同构项扩至 5 个以上升为 workflow 脚本，需要多成员互发消息与持久任务板则在根会话开启 agent-team（虚线可关闭回归普通 subagent 或转为 workflow 批处理，预设错配时重开会话切换）。跨轮推进链：人工逐轮对话 → goal（空闲自动续轮）→ ralph（每轮清空上下文）。下半说明每次换挡丢掉的已有状态与代价。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="570" viewBox="0 0 1200 570" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
+  <title id="title">编排原语换挡地图：什么时候升级，每次换挡会丢掉什么</title>
+  <desc id="desc">上半为两条换挡路径。单轮拆分与协作链：多轮工具调（自己做）遇到纯代码批处理筛选可切 PTC (run_code)，遇到独立推理拆给 subagent，同构项扩至 5 个以上升为 workflow 脚本，需要多成员互发消息与持久任务板则在根会话开启 agent-team（虚线可关闭回归普通 subagent 或转为 workflow 批处理，预设错配时重开会话切换）。跨轮推进链：人工逐轮对话 → goal（空闲自动续轮）→ ralph（每轮清空上下文）。下半说明每次换挡丢掉的已有状态与代价。</desc>
   <defs>
     <marker id="s1" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
       <path d="M0,0 L9,3.5 L0,7 Z" fill="#475569"/>
@@ -13,7 +13,7 @@
     </marker>
   </defs>
 
-  <rect width="1200" height="570" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="570" fill="#ffffff"/>
   <text x="600" y="36" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">编排原语换挡地图：瓶颈驱动升级与状态损耗</text>
   <text x="600" y="58" text-anchor="middle" fill="#64748b">实线表示撞上容量或协作瓶颈后升级，虚线表示降级或重开会话；每次换挡都伴随明确的状态取舍</text>
 
@@ -24,7 +24,7 @@
 
   <!-- Branch 1: PTC (run_code) -->
   <path d="M208,146 C240,146 244,111 280,111" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#s3)"/>
-  <text x="244" y="102" text-anchor="middle" font-size="9.5" fill="#1d4ed8">确定性筛选</text>
+  <text x="244" y="102" text-anchor="middle" font-size="10" fill="#1d4ed8">确定性筛选</text>
 
   <rect x="284" y="84" width="180" height="54" rx="10" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
   <text x="374" y="107" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">PTC (run_code)</text>
@@ -33,21 +33,21 @@
 
   <!-- Branch 2: subagent -> workflow -> agent-team -->
   <path d="M208,172 C240,172 244,195 280,195" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#s1)"/>
-  <text x="244" y="212" text-anchor="middle" font-size="9.5" fill="#475569">需独立推理</text>
+  <text x="244" y="212" text-anchor="middle" font-size="10" fill="#475569">需独立推理</text>
 
   <rect x="284" y="168" width="180" height="54" rx="10" fill="#ffffff" stroke="#5eead4" stroke-width="1.5"/>
   <text x="374" y="191" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">subagent / fork</text>
   <text x="374" y="209" text-anchor="middle" font-size="10" fill="#64748b">1–2 个独立任务 · 隔离子上下文</text>
 
   <line x1="464" y1="195" x2="528" y2="195" stroke="#475569" stroke-width="1.8" marker-end="url(#s1)"/>
-  <text x="496" y="185" text-anchor="middle" font-size="9.5" fill="#475569">5+ 同构项</text>
+  <text x="496" y="185" text-anchor="middle" font-size="10" fill="#475569">5+ 同构项</text>
 
   <rect x="532" y="168" width="172" height="54" rx="10" fill="#ffffff" stroke="#fbbf24" stroke-width="1.5"/>
   <text x="618" y="191" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">workflow 脚本</text>
   <text x="618" y="209" text-anchor="middle" font-size="10" fill="#64748b">星形宽扇出 · 纯内存运行</text>
 
   <line x1="704" y1="195" x2="768" y2="195" stroke="#475569" stroke-width="1.8" marker-end="url(#s1)"/>
-  <text x="736" y="185" text-anchor="middle" font-size="9.5" fill="#475569">要对等通信</text>
+  <text x="736" y="185" text-anchor="middle" font-size="10" fill="#475569">要对等通信</text>
 
   <rect x="772" y="168" width="176" height="54" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.5"/>
   <text x="860" y="191" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">agent-team</text>
@@ -55,10 +55,10 @@
 
   <!-- Downgrade & Reopen -->
   <path d="M860,224 C860,262 618,262 618,226" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#s2)"/>
-  <text x="739" y="270" text-anchor="middle" font-size="9.5" fill="#b91c1c">降级：协作定型后转为机械批处理</text>
+  <text x="739" y="270" text-anchor="middle" font-size="10" fill="#b91c1c">降级：协作定型后转为机械批处理</text>
 
   <line x1="948" y1="195" x2="1004" y2="195" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#s2)"/>
-  <text x="976" y="185" text-anchor="middle" font-size="9.5" fill="#b91c1c">环境错配</text>
+  <text x="976" y="185" text-anchor="middle" font-size="10" fill="#b91c1c">环境错配</text>
 
   <rect x="1008" y="168" width="152" height="54" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4"/>
   <text x="1084" y="191" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">重开 · 切 Profile</text>
@@ -70,14 +70,14 @@
   <text x="124" y="339" text-anchor="middle" font-size="10" fill="#64748b">每轮人工审阅拍板</text>
 
   <line x1="208" y1="325" x2="280" y2="325" stroke="#475569" stroke-width="1.8" marker-end="url(#s1)"/>
-  <text x="244" y="315" text-anchor="middle" font-size="9.5" fill="#475569">空闲自动续轮</text>
+  <text x="244" y="315" text-anchor="middle" font-size="10" fill="#475569">空闲自动续轮</text>
 
   <rect x="284" y="298" width="180" height="54" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
   <text x="374" y="321" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">goal</text>
   <text x="374" y="339" text-anchor="middle" font-size="10" fill="#64748b">同会话累积 + 持久记录</text>
 
   <line x1="464" y1="325" x2="528" y2="325" stroke="#475569" stroke-width="1.8" marker-end="url(#s1)"/>
-  <text x="496" y="315" text-anchor="middle" font-size="9.5" fill="#475569">人点名清零</text>
+  <text x="496" y="315" text-anchor="middle" font-size="10" fill="#475569">人点名清零</text>
 
   <rect x="532" y="298" width="172" height="54" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="1.5"/>
   <text x="618" y="321" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">ralph（实验包）</text>

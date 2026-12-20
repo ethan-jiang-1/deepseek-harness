@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 630" width="1000" height="630" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>$DSH_HOME 目录全景地图：Home 级共享项与 Profile 级独立项</title>
-  <desc>拆解默认 ~/.dsh 内部结构：上半区会话、工作区注册表、凭据、附件、缓存与离线运行时按 Home 共享；下半区 profiles/&lt;name&gt; 下的插件依赖树与界面设置按 Profile 各自独立；工作区代码仓与 Electron userData 位于 Home 之外。</desc>
-  <rect width="1000" height="630" rx="8" fill="#f8fafc"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="630" viewBox="0 0 1000 630" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">$DSH_HOME 目录全景地图：Home 级共享项与 Profile 级独立项</title>
+  <desc id="desc">拆解默认 ~/.dsh 内部结构：上半区会话、工作区注册表、凭据、附件、缓存与离线运行时按 Home 共享；下半区 profiles/&lt;name&gt; 下的插件依赖树与界面设置按 Profile 各自独立；工作区代码仓与 Electron userData 位于 Home 之外。</desc>
+  <rect width="1000" height="630" fill="#ffffff"/>
   <text x="500" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">$DSH_HOME 全景地图：哪些按 Home 共享，哪些按 Profile 独立</text>
   <text x="500" y="54" text-anchor="middle" font-size="11.5" fill="#475569">默认“数据互通”仅指上半区；界面设置与第三方插件依赖在下半区本来就按 Profile 各存一份</text>
 
@@ -62,15 +62,15 @@
   <rect x="32" y="524" width="936" height="90" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
   <text x="52" y="546" font-size="12" font-weight="700" fill="#334155">位于 $DSH_HOME 之外的三处关联状态</text>
 
-  <rect x="52" y="556" width="288" height="44" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="52" y="556" width="288" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
   <text x="68" y="574" font-size="10.5" font-weight="700" fill="#334155">工作区项目源码目录</text>
   <text x="68" y="591" font-size="10" fill="#64748b">硬盘上的真实代码库，实验请挂测试目录</text>
 
-  <rect x="356" y="556" width="288" height="44" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="356" y="556" width="288" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
   <text x="372" y="574" font-size="10.5" font-weight="700" fill="#334155">Electron userData 目录</text>
   <text x="372" y="591" font-size="10" fill="#64748b">快捷键、壳设置与单实例锁（--user-data-dir）</text>
 
-  <rect x="660" y="556" width="288" height="44" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="660" y="556" width="288" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
   <text x="676" y="574" font-size="10.5" font-weight="700" fill="#334155">跨工具共享 ~/.agents 与桌面日志</text>
   <text x="676" y="591" font-size="10" fill="#64748b">技能由 DSH_AGENTS_HOME 控制；系统日志共享</text>
 </svg>

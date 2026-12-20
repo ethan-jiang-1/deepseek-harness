@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="545" viewBox="0 0 1120 545" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="545" viewBox="0 0 1120 545" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
 <title id="title">Preset 开发：让行为改动带着相应证据交付</title><desc id="desc">依据 DSH 原生纪律整理的工作方式；外部项目自行接入场景与 CI；分工：本地按影响选最窄检查；pre-push 类型检查；CI 承担规定的全面检查与平台验证。</desc>
 <defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#64748b"/></marker></defs>
-<rect width="1120" height="545" rx="20" fill="#f8fafc"/>
-<g font-family="PingFang SC, Microsoft YaHei, sans-serif">
+<rect width="1120" height="545" fill="#ffffff"/>
+<g>
 <text x="40" y="49" font-size="26" font-weight="700" fill="#0f172a">Preset 开发：让行为改动带着相应证据交付</text>
 <text x="40" y="82" font-size="16" fill="#475569">依据 DSH 原生纪律整理的工作方式；外部项目自行接入场景与 CI</text>
 <path d="M350 195L400 195" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)"/>

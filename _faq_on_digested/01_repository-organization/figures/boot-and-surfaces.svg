@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>从 CLI 与 Desktop 入口到 Host 与 Client 插件树</title>
-  <desc>apps/cli（7 套 PROFILE_TEMPLATES：web / headless / sdk / sdk-preset / acp 共享 base，sdk-minimal / cua-mcp 独立）与 apps/desktop（Electron + desktop-host 三层元组）两条受支持启动入口汇入同一套 runProfile 补丁合成与 app-boot，在 Node 侧构建 Host 插件树，并在 Web/Desktop 形态下驱动浏览器侧 Client 插件树。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">从 CLI 与 Desktop 入口到 Host 与 Client 插件树</title>
+  <desc id="desc">apps/cli（7 套 PROFILE_TEMPLATES：web / headless / sdk / sdk-preset / acp 共享 base，sdk-minimal / cua-mcp 独立）与 apps/desktop（Electron + desktop-host 三层元组）两条受支持启动入口汇入同一套 runProfile 补丁合成与 app-boot，在 Node 侧构建 Host 插件树，并在 Web/Desktop 形态下驱动浏览器侧 Client 插件树。</desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#475569"/>
@@ -10,7 +10,7 @@
     </marker>
   </defs>
 
-  <rect width="1200" height="720" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="720" fill="#ffffff"/>
   <text x="600" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">薄入口装配全景：从 CLI / Desktop 到宿主与前端插件树</text>
   <text x="600" y="56" text-anchor="middle" font-size="12.5" fill="#475569">启动器只管参数解析与进程拉起；无论命令行还是 Electron 桌面版，底层都走同一套 runProfile 补丁合成与 Cordis 加载器。</text>
 

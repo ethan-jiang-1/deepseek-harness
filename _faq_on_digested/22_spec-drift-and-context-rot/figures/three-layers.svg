@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>四类失败 × 三层防线：谁接住什么</title>
-  <desc>将上下文腐化、规格漂移、方向反复、存量堆积四类腐烂症状与 DSH 三层防线交叉对照。第一层运行时会话层靠只追加日志与 surface 纯函数投影、工具大输出裁剪留底账、compaction 记账遮蔽并主动淘汰过期旧结论、goal/plan 独立状态落盘（todo 仅 UI 不回灌）、AGENTS.md 遮蔽后自动补发以及 skill/subagent 控量隔离，接住单次会话内的上下文腐化。第二层仓库文档与决策层靠分层说明书（一个事实一个家、docs 只写当前 HEAD）、Agent Notes 四态归档（含同 PR 取代检查、决定绝不原地篡改、archived 冻结并移出默认搜索）与 dsh-trim-cot-leakage 防推理残渣串味，接住长期规范漂移、方向反复与存量堆积。第三层生成器与门禁层靠 17 对 gen-*/verify-* 新鲜度校验、doc-sync 死链与类型块等价、常驻文档词数预算（如根 AGENTS.md 2,000 词上限）与同 PR 录制快照，把账实不符拦在合入前。底部点明跨文档语义矛盾、漏改散文与方向对错属于机器跨不过的边界，归作者与 Code Review 兜底。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">四类失败 × 三层防线：谁接住什么</title>
+  <desc id="desc">将上下文腐化、规格漂移、方向反复、存量堆积四类腐烂症状与 DSH 三层防线交叉对照。第一层运行时会话层靠只追加日志与 surface 纯函数投影、工具大输出裁剪留底账、compaction 记账遮蔽并主动淘汰过期旧结论、goal/plan 独立状态落盘（todo 仅 UI 不回灌）、AGENTS.md 遮蔽后自动补发以及 skill/subagent 控量隔离，接住单次会话内的上下文腐化。第二层仓库文档与决策层靠分层说明书（一个事实一个家、docs 只写当前 HEAD）、Agent Notes 四态归档（含同 PR 取代检查、决定绝不原地篡改、archived 冻结并移出默认搜索）与 dsh-trim-cot-leakage 防推理残渣串味，接住长期规范漂移、方向反复与存量堆积。第三层生成器与门禁层靠 17 对 gen-*/verify-* 新鲜度校验、doc-sync 死链与类型块等价、常驻文档词数预算（如根 AGENTS.md 2,000 词上限）与同 PR 录制快照，把账实不符拦在合入前。底部点明跨文档语义矛盾、漏改散文与方向对错属于机器跨不过的边界，归作者与 Code Review 兜底。</desc>
 
-  <rect width="1200" height="660" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="660" fill="#ffffff"/>
   <text x="600" y="36" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">四类失败 × 三层防线：谁接住什么</text>
   <text x="600" y="60" text-anchor="middle" fill="#64748b">绿色＝该层主力防线；蓝色＝协同辅助防线；灰色＝不在该层职责范围；底部琥珀条＝机器跨不过的语义盲区</text>
 
@@ -44,7 +44,7 @@
   <text x="138" y="288" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">规格漂移</text>
   <text x="138" y="312" text-anchor="middle" font-size="11" fill="#64748b">文档清单与代码对不上</text>
 
-  <rect x="252" y="248" width="294" height="98" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="252" y="248" width="294" height="98" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
   <text x="399" y="282" text-anchor="middle" font-size="12" font-weight="700" fill="#94a3b8">不在职责内</text>
   <text x="399" y="306" text-anchor="middle" font-size="11" fill="#94a3b8">运行时只管单次会话，不校验仓库文档同步</text>
 

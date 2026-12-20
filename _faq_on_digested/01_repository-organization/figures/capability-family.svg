@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 620" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>以文件系统为例的包角色切分</title>
-  <desc>Service Definition（packages/fs/fs）位于中心，左侧是三个实现方 Provider（fs-local、fs-sandbox、跨组的 ssh/fs-ssh），右侧是工具消费方（tool-fs 与不扩张接口的 tool-fs-search），下方是监听 fs/* 事件的策略插件 fs-observation-policy，顶部由组装层选定本次组合。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="620" viewBox="0 0 1160 620" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">以文件系统为例的包角色切分</title>
+  <desc id="desc">Service Definition（packages/fs/fs）位于中心，左侧是三个实现方 Provider（fs-local、fs-sandbox、跨组的 ssh/fs-ssh），右侧是工具消费方（tool-fs 与不扩张接口的 tool-fs-search），下方是监听 fs/* 事件的策略插件 fs-observation-policy，顶部由组装层选定本次组合。</desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#475569"/>
@@ -13,7 +13,7 @@
     </marker>
   </defs>
 
-  <rect width="1160" height="620" rx="8" fill="#f8fafc"/>
+  <rect width="1160" height="620" fill="#ffffff"/>
   <text x="580" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">拆包逻辑示例（文件系统）：接口居中，实现、消费与策略解耦</text>
   <text x="580" y="56" text-anchor="middle" font-size="12.5" fill="#475569">扩展插件只依赖中间的服务定义包；只有顶部的组装层（bundle / profile / preset）才会同时点名具体实现。</text>
 

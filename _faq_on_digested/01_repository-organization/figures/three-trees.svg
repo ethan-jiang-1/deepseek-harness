@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 620" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>同一个 DSH 的三张结构图</title>
-  <desc>阅读 DSH 需要区分三张图：仓库目录树（维护归属）、包依赖图（静态接口契约）与运行时插件树（Context 作用域与 Effect 清理生命周期）。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="620" viewBox="0 0 1160 620" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">同一个 DSH 的三张结构图</title>
+  <desc id="desc">阅读 DSH 需要区分三张图：仓库目录树（维护归属）、包依赖图（静态接口契约）与运行时插件树（Context 作用域与 Effect 清理生命周期）。</desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#475569"/>
@@ -10,7 +10,7 @@
     </marker>
   </defs>
 
-  <rect width="1160" height="620" rx="8" fill="#f8fafc"/>
+  <rect width="1160" height="620" fill="#ffffff"/>
   <text x="580" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">同一个 DSH，脑子里要同时分开三张结构图</text>
   <text x="580" y="56" text-anchor="middle" font-size="12.5" fill="#475569">目录树回答“在哪维护”，包依赖图回答“谁认识谁的接口”，运行时插件树回答“这次实际挂了谁、怎么隔离与清理”。</text>
 

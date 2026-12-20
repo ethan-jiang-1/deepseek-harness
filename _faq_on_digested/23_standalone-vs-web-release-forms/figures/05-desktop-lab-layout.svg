@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 580" width="1000" height="580" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>双根隔离：日常生产环境与独立实验 Desktop 并行运行</title>
-  <desc>同一台机器同时运行日常生产 dsh web 与实验 Desktop Lab，需成对分离 DSH_HOME 与 Electron --user-data-dir，解开 Profile 写锁与单实例进程锁。</desc>
-  <rect width="1000" height="580" rx="8" fill="#f8fafc"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="580" viewBox="0 0 1000 580" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">双根隔离：日常生产环境与独立实验 Desktop 并行运行</title>
+  <desc id="desc">同一台机器同时运行日常生产 dsh web 与实验 Desktop Lab，需成对分离 DSH_HOME 与 Electron --user-data-dir，解开 Profile 写锁与单实例进程锁。</desc>
+  <rect width="1000" height="580" fill="#ffffff"/>
   <text x="500" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">一台机器两套环境并行：日常生产跑 Web，插件实验跑隔离 Desktop</text>
   <text x="500" y="56" text-anchor="middle" font-size="11.5" fill="#475569">隔离边界不是“换个应用”，而是同时拆开两个根目录：DSH_HOME（Host 数据）与 Electron userData（渲染壳状态）</text>
 

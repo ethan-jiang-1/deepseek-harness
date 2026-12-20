@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 770" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>插件仓测试推进阶梯：前 3 步默认必做，第 4 步按交付面按需启用</title>
-  <desc>上半列出进入第 4 步回归快照的触发判据：若修改模型可见输入、锁死模型流耦合 bug、验证日志外异常流或跨 DSH 版本编排回归，建立录制会话回放；若核心交付面在 Web 自定义卡片或面板，优先建立轻量 DOM 渲染期望（expected.dom.json）；纯内部重构、纯样式微调与并发子智能体扇出明确不建回放。中部展示从第 1 步导出检查到第 4 步回归快照的递进阶梯。底部列出六条避坑底线与先红后绿验收铁律。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="770" viewBox="0 0 1200 770" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">插件仓测试推进阶梯：前 3 步默认必做，第 4 步按交付面按需启用</title>
+  <desc id="desc">上半列出进入第 4 步回归快照的触发判据：若修改模型可见输入、锁死模型流耦合 bug、验证日志外异常流或跨 DSH 版本编排回归，建立录制会话回放；若核心交付面在 Web 自定义卡片或面板，优先建立轻量 DOM 渲染期望（expected.dom.json）；纯内部重构、纯样式微调与并发子智能体扇出明确不建回放。中部展示从第 1 步导出检查到第 4 步回归快照的递进阶梯。底部列出六条避坑底线与先红后绿验收铁律。</desc>
   <defs>
     <marker id="ld-s" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
       <path d="M0,0 L9,3.5 L0,7 Z" fill="#64748b"/>
@@ -10,7 +10,7 @@
     </marker>
   </defs>
 
-  <rect width="1200" height="770" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="770" fill="#ffffff"/>
   <text x="600" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">插件仓四步测试推进阶梯</text>
   <text x="600" y="58" text-anchor="middle" fill="#64748b">前 3 步低成本挡住绝大多数装载与逻辑缺陷；第 4 步贵在长期重录与审 diff，命中判据再启用</text>
 

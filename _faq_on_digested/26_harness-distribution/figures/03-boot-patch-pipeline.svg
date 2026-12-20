@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 620" width="1160" height="620" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>启动流水线：四层 Patch 合成、模块解析与失败分级</title>
-  <desc>拆解 app-boot 启动三阶段：四层 Patch 按固定顺序覆盖（同名行 config 整块替换）、先内置底座后单 Profile node_modules 解析模块、按必需行/可选行/跳过 Bundle 分级容错，以及三种 --dump 静态检查旁路。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="620" viewBox="0 0 1160 620" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">启动流水线：四层 Patch 合成、模块解析与失败分级</title>
+  <desc id="desc">拆解 app-boot 启动三阶段：四层 Patch 按固定顺序覆盖（同名行 config 整块替换）、先内置底座后单 Profile node_modules 解析模块、按必需行/可选行/跳过 Bundle 分级容错，以及三种 --dump 静态检查旁路。</desc>
   <defs>
     <marker id="arr26c" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#64748b"/>
     </marker>
   </defs>
-  <rect width="1160" height="620" rx="8" fill="#f8fafc"/>
+  <rect width="1160" height="620" fill="#ffffff"/>
   <text x="580" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">启动装载流水线：四层 Patch 合成 → 模块解析 → 分级激活</text>
   <text x="580" y="56" text-anchor="middle" font-size="11.5" fill="#475569">从空白根配置起步按序叠加；模块绝不跨 Profile 借用；失败按 Bundle 级与插件行重要性分级处置</text>
 

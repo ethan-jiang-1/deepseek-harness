@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>拆开一份 session.jsonl：24 行看清完整会话轨迹、三种取用粒度与日志外异常</title>
-  <desc>左侧展示 snapshots/session/bash-tool-turn/session.v4.jsonl 的 24 行真实会话轨迹：首行 session 头、权限与沙箱配置、轮次与步骤边界、模型可见输入（其中第 9 行 system/message 记录系统提示词）、第 12 行 request/header（记录模型配置 config 与工具目录 tools）、以及模型流式输出与工具调用结算。右侧三张卡片对比单条事件断言、请求头与模型可见输入核验、整轮无密钥轨迹回放三种取用粒度，并说明常规结算日志无法表达的四类流异常如何用 replay.override.json 补齐。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">拆开一份 session.jsonl：24 行看清完整会话轨迹、三种取用粒度与日志外异常</title>
+  <desc id="desc">左侧展示 snapshots/session/bash-tool-turn/session.v4.jsonl 的 24 行真实会话轨迹：首行 session 头、权限与沙箱配置、轮次与步骤边界、模型可见输入（其中第 9 行 system/message 记录系统提示词）、第 12 行 request/header（记录模型配置 config 与工具目录 tools）、以及模型流式输出与工具调用结算。右侧三张卡片对比单条事件断言、请求头与模型可见输入核验、整轮无密钥轨迹回放三种取用粒度，并说明常规结算日志无法表达的四类流异常如何用 replay.override.json 补齐。</desc>
 
-  <rect width="1200" height="760" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="760" fill="#ffffff"/>
   <text x="600" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">拆开一份 session.jsonl：24 行看清完整会话轨迹</text>
   <text x="600" y="58" text-anchor="middle" fill="#64748b">一行一事件、首行带整数 version；同时记录「模型实际收到了什么」「输出了什么流」「工具结算出了什么」</text>
 

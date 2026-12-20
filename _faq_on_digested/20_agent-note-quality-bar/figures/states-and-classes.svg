@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>Agent Note 的三个状态、六个分类、冻结归档库与整套删除闭环</title>
-  <desc>活跃生命周期包含 proposed、implemented、rejected 三个目录；已想清的决定可直接写入 implemented，大体量方案先写 proposed 评审后同 PR 改写转正。已完成使命但留有历史备查价值的 implemented 记录迁入 archived 永久哈希冻结；完全被取代合并、旧规误建的局部 UI 或纯机械记录、以及诱惑前提已消失的 rejected 记录则整套删除三件套。底部以 3x2 卡片列出 architecture、feature、process、simplification、bug-fix、testing 六个封闭领域分类。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Agent Note 的三个状态、六个分类、冻结归档库与整套删除闭环</title>
+  <desc id="desc">活跃生命周期包含 proposed、implemented、rejected 三个目录；已想清的决定可直接写入 implemented，大体量方案先写 proposed 评审后同 PR 改写转正。已完成使命但留有历史备查价值的 implemented 记录迁入 archived 永久哈希冻结；完全被取代合并、旧规误建的局部 UI 或纯机械记录、以及诱惑前提已消失的 rejected 记录则整套删除三件套。底部以 3x2 卡片列出 architecture、feature、process、simplification、bug-fix、testing 六个封闭领域分类。</desc>
   <defs>
     <marker id="sc-arrow" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
       <path d="M0,0 L9,3.5 L0,7 Z" fill="#64748b"/>
@@ -13,7 +13,7 @@
     </marker>
   </defs>
 
-  <rect width="1200" height="640" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="640" fill="#ffffff"/>
   <text x="600" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">三个状态 · 六个分类 · 冻结归档与清退闭环</text>
   <text x="600" y="58" text-anchor="middle" fill="#64748b">路径固定为 {生命周期}/{分类}/yyyy-mm-dd-topic.md（禁建 INDEX.md）；每篇落盘为 .md + .zh.md + .i18n.yaml 三件套</text>
 

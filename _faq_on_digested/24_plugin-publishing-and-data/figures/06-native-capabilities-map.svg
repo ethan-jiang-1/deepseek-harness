@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 620" width="1060" height="620" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>DSH 运行期数据的四大原生能力分组地图</title>
-  <desc>按会话上下文、$DSH_HOME 宿主状态、工作区交付物与浏览器设备视图四个象限，汇总各原生接口的职责、作用域与禁用红线。</desc>
-  <rect width="1060" height="620" rx="8" fill="#f8fafc"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="620" viewBox="0 0 1060 620" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">DSH 运行期数据的四大原生能力分组地图</title>
+  <desc id="desc">按会话上下文、$DSH_HOME 宿主状态、工作区交付物与浏览器设备视图四个象限，汇总各原生接口的职责、作用域与禁用红线。</desc>
+  <rect width="1060" height="620" fill="#ffffff"/>
   <text x="530" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">原生数据能力地图：四大归属域与各自的使用红线</text>
   <text x="530" y="56" text-anchor="middle" font-size="11.5" fill="#475569">告别手拼路径与裸调 node:fs——按“谁拥有生命周期、模型是否可见”直接选用对应的宿主服务</text>
 
@@ -57,15 +57,15 @@
   <rect x="542" y="328" width="486" height="222" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
   <text x="562" y="354" font-size="13.5" font-weight="700" fill="#0f172a">④ 客户端视图边界与卸载留存契约</text>
 
-  <rect x="562" y="368" width="446" height="54" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="562" y="368" width="446" height="54" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
   <text x="578" y="388" font-size="11" font-weight="700" fill="#334155">浏览器 localStorage / Electron userData（纯视图偏好）</text>
   <text x="578" y="408" font-size="10" fill="#475569">分栏宽度、折叠状态等设备级 UI 状态；自己带包名前缀，禁存身份与真值</text>
 
-  <rect x="562" y="430" width="446" height="52" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="562" y="430" width="446" height="52" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
   <text x="578" y="450" font-size="11" font-weight="700" fill="#334155">单进程写假设（storageDomain 并发边界）</text>
   <text x="578" y="468" font-size="10" fill="#475569">无跨进程文件锁，切勿让多个活跃 Host 进程同时共享同一 DSH_HOME 写表</text>
 
-  <rect x="562" y="490" width="446" height="46" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="562" y="490" width="446" height="46" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
   <text x="578" y="510" font-size="11" font-weight="700" fill="#334155">卸载插件默认保留数据</text>
   <text x="578" y="527" font-size="10" fill="#475569">卸载仅移除依赖与配置行；storages/、附件与工作区文件留存须写入 README</text>
 

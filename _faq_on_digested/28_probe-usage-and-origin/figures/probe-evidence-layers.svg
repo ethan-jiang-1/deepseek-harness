@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>探针与四层正式测试的分工、三大盲区及三条 DSH 底层不变量</title>
-  <desc>左列展示单元测试、覆盖率门禁、录制会话快照与真 API e2e 四层正式测试各自验证的对象与局限；中列展示探针填补的三个盲区（尚无期望基线、验证多插件真实装配产物、排查某项缺席），强调探针跑在真实 Profile 插件组装之上而非手写裸脚本；右列展示支撑探针可信的三条 DSH 不变量（model-visible 与 logged 等价、结构化版本日志分离存储提示词与工具、llm-replay 固定模型流）。底部说明探针毕业为回归门禁的条件、三档机器退出码（0/1/2 BLOCKED）以及三类静默假绿防线。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
+  <title id="title">探针与四层正式测试的分工、三大盲区及三条 DSH 底层不变量</title>
+  <desc id="desc">左列展示单元测试、覆盖率门禁、录制会话快照与真 API e2e 四层正式测试各自验证的对象与局限；中列展示探针填补的三个盲区（尚无期望基线、验证多插件真实装配产物、排查某项缺席），强调探针跑在真实 Profile 插件组装之上而非手写裸脚本；右列展示支撑探针可信的三条 DSH 不变量（model-visible 与 logged 等价、结构化版本日志分离存储提示词与工具、llm-replay 固定模型流）。底部说明探针毕业为回归门禁的条件、三档机器退出码（0/1/2 BLOCKED）以及三类静默假绿防线。</desc>
   <defs>
     <marker id="pb-a" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
       <path d="M0,0 L9,3.5 L0,7 Z" fill="#0f766e"/>
@@ -10,7 +10,7 @@
     </marker>
   </defs>
 
-  <rect width="1200" height="680" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="680" fill="#ffffff"/>
   <text x="600" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">探针在测试体系中的分工与三条底层不变量</text>
   <text x="600" y="56" text-anchor="middle" fill="#64748b">探针跑在真实 Profile 插件组装之上，不是脱离宿主手写裸调用脚本——靠会话日志与外部产物拿铁证</text>
 

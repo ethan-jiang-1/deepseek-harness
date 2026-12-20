@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 710" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>按目标选择 DSH 代码阅读路线</title>
-  <desc>先花 15 分钟读完五个全局锚点建立坐标，再按四个具体目标选路线：一、搞懂一轮对话怎么跑通；二、查某个工具怎么实现与默认值在哪配；三、写外部插件或加扩展；四、看 Web 前后端怎么通信。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="710" viewBox="0 0 1180 710" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">按目标选择 DSH 代码阅读路线</title>
+  <desc id="desc">先花 15 分钟读完五个全局锚点建立坐标，再按四个具体目标选路线：一、搞懂一轮对话怎么跑通；二、查某个工具怎么实现与默认值在哪配；三、写外部插件或加扩展；四、看 Web 前后端怎么通信。</desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#64748b"/>
     </marker>
   </defs>
 
-  <rect width="1180" height="710" rx="8" fill="#f8fafc"/>
+  <rect width="1180" height="710" fill="#ffffff"/>
   <text x="590" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">按目标选阅读路线：别按字母序硬啃四百多个包</text>
   <text x="590" y="56" text-anchor="middle" font-size="12.5" fill="#475569">先用 15 分钟建立全局坐标，再顺着你手头的具体问题挑一条路线追到底。</text>
 

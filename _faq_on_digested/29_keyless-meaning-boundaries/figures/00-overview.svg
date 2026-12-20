@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>keyless 核心机制全貌：唯一判据、反直觉现象、三档流转与证明边界</title>
-  <desc>左上说明 keyless 的唯一判据（单次运行未向真实服务商发起网络请求）及主力录制回放做法（只替换模型请求一格）；右上解释四个反直觉现象（哨兵假 Key、refresh 写盘、低档 mock 含金量差异、record 属 with-key）；中间展示 record、snapshot、replay/refresh 的流转关系；底部基于仓库定义（docs/testing.md）划清 keyless 能证明与不能证明的边界。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
+  <title id="title">keyless 核心机制全貌：唯一判据、反直觉现象、三档流转与证明边界</title>
+  <desc id="desc">左上说明 keyless 的唯一判据（单次运行未向真实服务商发起网络请求）及主力录制回放做法（只替换模型请求一格）；右上解释四个反直觉现象（哨兵假 Key、refresh 写盘、低档 mock 含金量差异、record 属 with-key）；中间展示 record、snapshot、replay/refresh 的流转关系；底部基于仓库定义（docs/testing.md）划清 keyless 能证明与不能证明的边界。</desc>
   <defs>
     <marker id="ov-a" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
       <path d="M0,0 L9,3.5 L0,7 Z" fill="#6d28d9"/>
     </marker>
   </defs>
 
-  <rect width="1200" height="680" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="680" fill="#ffffff"/>
   <text x="600" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">keyless 核心机制全貌：一条判据看懂用法与边界</text>
   <text x="600" y="56" text-anchor="middle" fill="#64748b">唯一判据：这一遍测试运行下来，有没有向真实模型（或外部搜索等）服务商发起网络请求</text>
 

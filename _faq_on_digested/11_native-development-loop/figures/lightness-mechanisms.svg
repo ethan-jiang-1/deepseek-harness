@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
   <title id="title">仓库研发“顺手敢改”的三个机制来源</title>
   <desc id="desc">三个机制来源：记忆外包（门禁替人盯住死规矩）、反馈延迟分层（本地只跑最小检查，全量交 CI）、试错代价低（同 PR 原子回退，不背历史兼容包袱）。三者合流让正确路径成为阻力最小的默认路径。</desc>
 
-  <rect width="1200" height="620" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="620" fill="#ffffff"/>
   <text x="600" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#0f172a">仓库研发“顺手、敢改”的三个机制来源</text>
   <text x="600" y="64" text-anchor="middle" font-size="13" fill="#475569">顺手不是因为没有规矩，而是工程制度把“正确的做法”铺成了阻力最小的默认路径</text>
 

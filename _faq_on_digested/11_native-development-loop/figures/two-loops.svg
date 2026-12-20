@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 620" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="620" viewBox="0 0 1180 620" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
   <title id="title">主仓研发的内外双环：人类切窄片审证据，Coding Agent 跑六步闭环</title>
   <desc id="desc">外圈是人类维护者的指挥回路：切窄片（代码、测试、文档同 PR，跨切面决策按需补 Note）、说清意图、委派执行、审最小证据并决定合入或整包回滚；内圈是 Coding Agent 的六步窄证据切片闭环。右侧区分日常用户与仓库维护者两个主语并标明双环交接契约。</desc>
   <defs>
@@ -10,7 +10,7 @@
     </marker>
   </defs>
 
-  <rect width="1180" height="620" rx="8" fill="#f8fafc"/>
+  <rect width="1180" height="620" fill="#ffffff"/>
   <text x="590" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">主仓研发的内外双环：人类切窄片审证据，Agent 跑六步闭环</text>
   <text x="590" y="62" text-anchor="middle" font-size="12.5" fill="#475569">日常使用的省心来自运行时产品姿态；仓库开发的顺手则来自“外圈掌方向、内圈扛合规”的双环分工</text>
 

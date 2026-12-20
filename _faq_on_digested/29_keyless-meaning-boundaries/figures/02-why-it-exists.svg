@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>为什么把“跑一遍”切开：真实装配、零密钥可跑与结果确定的三难拆解</title>
-  <desc>上半对比两条传统单选路径的短板：只跑真模型 API 虽然组装真实，但外部 PR 无密钥会触发跳过，且模型采样有波动；只靠手搭单测与 mock 虽然人人零密钥可跑且结果确定，但脱离真实发布入口（postmortem 0001 中 178 个单测全绿仍崩溃）。下半展示 DSH 将运行拆成有密钥的 record（跑一次入库）与无密钥的 replay（每个 PR 无限次重演真实装配），同时满足三项工程要求，并标明仍需真模型兜底的边界。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
+  <title id="title">为什么把“跑一遍”切开：真实装配、零密钥可跑与结果确定的三难拆解</title>
+  <desc id="desc">上半对比两条传统单选路径的短板：只跑真模型 API 虽然组装真实，但外部 PR 无密钥会触发跳过，且模型采样有波动；只靠手搭单测与 mock 虽然人人零密钥可跑且结果确定，但脱离真实发布入口（postmortem 0001 中 178 个单测全绿仍崩溃）。下半展示 DSH 将运行拆成有密钥的 record（跑一次入库）与无密钥的 replay（每个 PR 无限次重演真实装配），同时满足三项工程要求，并标明仍需真模型兜底的边界。</desc>
   <defs>
     <marker id="wy-a" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
       <path d="M0,0 L9,3.5 L0,7 Z" fill="#6d28d9"/>
@@ -10,7 +10,7 @@
     </marker>
   </defs>
 
-  <rect width="1200" height="660" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="660" fill="#ffffff"/>
   <text x="600" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">为什么要把“跑一遍”切开：破解测试三难困局</text>
   <text x="600" y="56" text-anchor="middle" fill="#64748b">测试全插件 Agent 运行时同时想要「真实装配 × 零密钥人人可跑 × 结果确定可比」—— 单选传统路径总有短板</text>
 

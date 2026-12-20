@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>Coding Agent 在探针闭环中的角色分工：负责读日志与校准尺子，绝不负责做 Pass/Fail 裁判</title>
-  <desc>上半展示一次完整探针诊断的七个步骤及执行主体：Agent 负责读日志定位断点、提出假设、编写窄视口或多路并行构造条件；探针脚本机械运行取证；硬编码确定性判据负责裁决 Pass/Fail；Agent 协助校准过严或失准的旧判据；人工审阅 diff 后更新基线。下半左侧对比人工与 Agent 读取长轨迹的效率及 83 个真实探针统计（0 个调 LLM 做判定），右侧说明将判定交给大模型会因采样波动丧失可复现性。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
+  <title id="title">Coding Agent 在探针闭环中的角色分工：负责读日志与校准尺子，绝不负责做 Pass/Fail 裁判</title>
+  <desc id="desc">上半展示一次完整探针诊断的七个步骤及执行主体：Agent 负责读日志定位断点、提出假设、编写窄视口或多路并行构造条件；探针脚本机械运行取证；硬编码确定性判据负责裁决 Pass/Fail；Agent 协助校准过严或失准的旧判据；人工审阅 diff 后更新基线。下半左侧对比人工与 Agent 读取长轨迹的效率及 83 个真实探针统计（0 个调 LLM 做判定），右侧说明将判定交给大模型会因采样波动丧失可复现性。</desc>
   <defs>
     <marker id="llm-a" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#2563eb"/></marker>
     <marker id="llm-b" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#16a34a"/></marker>
     <marker id="llm-c" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#ea580c"/></marker>
   </defs>
 
-  <rect width="1200" height="660" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="660" fill="#ffffff"/>
   <text x="600" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Coding Agent 在探针循环里的分工边界</text>
   <text x="600" y="56" text-anchor="middle" fill="#64748b">让 Agent 读千行日志、写构造脚本、校准尺子；把 Pass / Fail 裁决严格留给确定性代码</text>
 

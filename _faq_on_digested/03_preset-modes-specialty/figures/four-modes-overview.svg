@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 660" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="11.5">
-  <title>五个内置模式总览：共享同一套宿主底座，五份声明式补丁拼出五种性格</title>
-  <desc>顶部是共享宿主底座（Agent loop、工具执行管道、权限审批与沙箱、会话日志）；下方五张卡片按 order 1 到 5 依次对比 Standard、Chat、PTC、Minimal 与 Creator 五个内置预设。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="660" viewBox="0 0 1440 660" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="11.5">
+  <title id="title">五个内置模式总览：共享同一套宿主底座，五份声明式补丁拼出五种性格</title>
+  <desc id="desc">顶部是共享宿主底座（Agent loop、工具执行管道、权限审批与沙箱、会话日志）；下方五张卡片按 order 1 到 5 依次对比 Standard、Chat、PTC、Minimal 与 Creator 五个内置预设。</desc>
   <defs>
     <marker id="arrowGray" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#64748b"/>
     </marker>
   </defs>
 
-  <rect width="1440" height="660" rx="8" fill="#f8fafc"/>
+  <rect width="1440" height="660" fill="#ffffff"/>
   <text x="720" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">五个内置模式：共享同一套 Agent 底座，五份 YAML 拼出五种性格</text>
   <text x="720" y="56" text-anchor="middle" font-size="12.5" fill="#475569">五份预设补丁（packages/bundle/web-app/presets/*.patch.yml）不改一行主循环代码，只按会话 scope 重新组装工具与提示词。</text>
 

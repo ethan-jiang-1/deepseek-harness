@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>标准场景目录结构、沉淀快照基线的四道安全门与三条去路</title>
-  <desc>左列以 snapshots/web/minimal-preset/ 为例展示标准场景目录内的会话轨迹、系统提示词、工具 Schema、浏览器 ARIA 树与 snapshot.yml 契约文件；中列展示探针沉淀为快照基线前必须通过的四道安全门（显式 refresh 唯一写路径、动态字段令牌化、写入前运行健康检查、workspace.expected 独立维护不自动覆盖）；右列展示探针产出的三条去路（一次性排障即删、沉淀进 snapshots/、抽纯函数进 pnpm test）。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
+  <title id="title">标准场景目录结构、沉淀快照基线的四道安全门与三条去路</title>
+  <desc id="desc">左列以 snapshots/web/minimal-preset/ 为例展示标准场景目录内的会话轨迹、系统提示词、工具 Schema、浏览器 ARIA 树与 snapshot.yml 契约文件；中列展示探针沉淀为快照基线前必须通过的四道安全门（显式 refresh 唯一写路径、动态字段令牌化、写入前运行健康检查、workspace.expected 独立维护不自动覆盖）；右列展示探针产出的三条去路（一次性排障即删、沉淀进 snapshots/、抽纯函数进 pnpm test）。</desc>
   <defs>
     <marker id="sg-a" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#16a34a"/></marker>
     <marker id="sg-b" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#64748b"/></marker>
   </defs>
 
-  <rect width="1200" height="650" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="650" fill="#ffffff"/>
   <text x="600" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">从探针观察到快照基线：目录长相、四道门与三条去路</text>
   <text x="600" y="56" text-anchor="middle" fill="#64748b">探针取回的原始产物与主仓 snapshots/ 同构；区别只在于是否经过归一化与安全校验锁入 Git 基线</text>
 

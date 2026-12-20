@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>一根会话日志与四个取证切面：探针解剖图</title>
-  <desc>最上方为探针标准执行四步（真实 Profile 装配 → 驱动一轮交互 → 同步采集会话事件与 UI/产物快照 → 人工审阅或固化为快照断言）。中间为 bash-tool-turn/session.v4.jsonl 真实事件时间轴，标明 system/message 与 request/header 分离存储系统提示词与工具 Schema。下方并列四个取证切面卡片：只读会话轨迹、请求侧双存档、真浏览器 ARIA 树、故障注入与工作区独立校验。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
+  <title id="title">一根会话日志与四个取证切面：探针解剖图</title>
+  <desc id="desc">最上方为探针标准执行四步（真实 Profile 装配 → 驱动一轮交互 → 同步采集会话事件与 UI/产物快照 → 人工审阅或固化为快照断言）。中间为 bash-tool-turn/session.v4.jsonl 真实事件时间轴，标明 system/message 与 request/header 分离存储系统提示词与工具 Schema。下方并列四个取证切面卡片：只读会话轨迹、请求侧双存档、真浏览器 ARIA 树、故障注入与工作区独立校验。</desc>
   <defs>
     <marker id="ta-a" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#0f766e"/></marker>
     <marker id="ta-b" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#b45309"/></marker>
@@ -9,7 +9,7 @@
     <marker id="ta-g" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#64748b"/></marker>
   </defs>
 
-  <rect width="1200" height="650" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="650" fill="#ffffff"/>
   <text x="600" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">探针解剖图：四步实证闭环与四个取证切面</text>
   <text x="600" y="56" text-anchor="middle" fill="#64748b">基于主仓真实夹具（bash-tool-turn · minimal-preset · background-confinement-failure）</text>
 

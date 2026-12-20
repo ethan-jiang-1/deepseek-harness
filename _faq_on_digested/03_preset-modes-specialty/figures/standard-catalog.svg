@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 690" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>Standard 模式：冷启动 33 项工具分组、环境附加与按需披露全景</title>
-  <desc>左列列出 Standard 模式冷启动 33 项工具（关 CUA、含搜索；关搜索 32；默认 CUA +1 cua_run_code；Desktop 主运行时 +1 load_workspace_dependencies）及按需渐进披露工具；中列展示三个 isolate 隔离组与满配上下文输入；右列说明刻意收口能力与风险闭环准入判据。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="690" viewBox="0 0 1240 690" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Standard 模式：冷启动 33 项工具分组、环境附加与按需披露全景</title>
+  <desc id="desc">左列列出 Standard 模式冷启动 33 项工具（关 CUA、含搜索；关搜索 32；默认 CUA +1 cua_run_code；Desktop 主运行时 +1 load_workspace_dependencies）及按需渐进披露工具；中列展示三个 isolate 隔离组与满配上下文输入；右列说明刻意收口能力与风险闭环准入判据。</desc>
 
-  <rect width="1240" height="690" rx="8" fill="#f8fafc"/>
+  <rect width="1240" height="690" fill="#ffffff"/>
   <text x="620" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Standard 模式：冷启动 33 项工具全景、隔离组与安全收口判据</text>
   <text x="620" y="56" text-anchor="middle" font-size="12.5" fill="#475569">冷启动清单由 web-agent-presets.e2e.ts（31 + glob/grep）与 shipped-composition.e2e.ts（无搜索 30 + glob/grep）逐项锁死。</text>
 
@@ -10,35 +10,35 @@
   <rect x="36" y="78" width="380" height="524" rx="12" fill="#eff6ff" stroke="#93c5fd"/>
   <text x="226" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af">冷启动 33 项（关 CUA · 含搜索凭证）</text>
 
-  <rect x="56" y="120" width="340" height="68" rx="8" fill="#ffffff" stroke="#60a5fa"/>
-  <text x="72" y="141" font-weight="700" fill="#1e3a8a">1. 终端（1）+ 2. 文件与搜索（7）</text>
-  <text x="72" y="160" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#334155">bash/pwsh · read · read_image · edit · write</text>
-  <text x="72" y="177" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#475569">apply_patch（随 edit）· glob · grep（内置 rg）</text>
+  <rect x="46" y="120" width="360" height="68" rx="8" fill="#ffffff" stroke="#60a5fa"/>
+  <text x="58" y="141" font-weight="700" fill="#1e3a8a">1. 终端（1）+ 2. 文件与搜索（7）</text>
+  <text x="58" y="160" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#334155">bash/pwsh · read · read_image · edit · write</text>
+  <text x="58" y="177" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#475569">apply_patch（随 edit）· glob · grep（内置 rg）</text>
 
-  <rect x="56" y="196" width="340" height="66" rx="8" fill="#ffffff" stroke="#60a5fa"/>
-  <text x="72" y="217" font-weight="700" fill="#1e3a8a">3. 后台任务（3）+ 4. 定时调度（4）</text>
-  <text x="72" y="236" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#334155">job_list · job_output · job_kill</text>
-  <text x="72" y="253" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#475569">schedule_list · create · edit · view</text>
+  <rect x="46" y="196" width="360" height="66" rx="8" fill="#ffffff" stroke="#60a5fa"/>
+  <text x="58" y="217" font-weight="700" fill="#1e3a8a">3. 后台任务（3）+ 4. 定时调度（4）</text>
+  <text x="58" y="236" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#334155">job_list · job_output · job_kill</text>
+  <text x="58" y="253" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#475569">schedule_list · create · edit · view</text>
 
-  <rect x="56" y="270" width="340" height="68" rx="8" fill="#ffffff" stroke="#60a5fa"/>
-  <text x="72" y="291" font-weight="700" fill="#1e3a8a">5. 长任务推进（4）+ 6. 委派与编排（7）</text>
-  <text x="72" y="310" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#334155">create/get/update_goal · todo_write</text>
-  <text x="72" y="327" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.6" fill="#475569">subagent×2 · list_agents/models · wait/send · workflow</text>
+  <rect x="46" y="270" width="360" height="68" rx="8" fill="#ffffff" stroke="#60a5fa"/>
+  <text x="58" y="291" font-weight="700" fill="#1e3a8a">5. 长任务推进（4）+ 6. 委派与编排（7）</text>
+  <text x="58" y="310" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#334155">create/get/update_goal · todo_write</text>
+  <text x="58" y="327" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#475569">subagent×2 · list_agents/models · wait/send · workflow</text>
 
-  <rect x="56" y="346" width="340" height="72" rx="8" fill="#ffffff" stroke="#60a5fa"/>
-  <text x="72" y="367" font-weight="700" fill="#1e3a8a">7. 联网（2）+ 8. 技能 / 探查 / 交付 / 管理（5）</text>
-  <text x="72" y="386" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#334155">web_fetch · web_search（凭证就绪时）</text>
-  <text x="72" y="404" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.4" fill="#334155">skill · cordis_inspect · present · ask_user · plugin_mgr</text>
+  <rect x="46" y="346" width="360" height="72" rx="8" fill="#ffffff" stroke="#60a5fa"/>
+  <text x="58" y="367" font-weight="700" fill="#1e3a8a">7. 联网（2）+ 8. 技能 / 探查 / 交付 / 管理（5）</text>
+  <text x="58" y="386" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#334155">web_fetch · web_search（凭证就绪时）</text>
+  <text x="58" y="404" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#334155">skill · cordis_inspect · present · ask_user · plugin_mgr</text>
 
-  <rect x="56" y="426" width="340" height="76" rx="8" fill="#f0fdf4" stroke="#4ade80"/>
-  <text x="72" y="447" font-weight="700" fill="#166534">运行环境附加（常见 34 / 35 项）</text>
-  <text x="72" y="467" font-size="11" fill="#14532d">· macOS/Win 默认 ui-cua → +1 cua_run_code（34）</text>
-  <text x="72" y="487" font-size="11" fill="#15803d">· Desktop 主运行时 → +1 load_workspace_deps（35）</text>
+  <rect x="46" y="426" width="360" height="76" rx="8" fill="#f0fdf4" stroke="#4ade80"/>
+  <text x="58" y="447" font-weight="700" fill="#166534">运行环境附加（常见 34 / 35 项）</text>
+  <text x="58" y="467" font-size="11" fill="#14532d">· macOS/Win 默认 ui-cua → +1 cua_run_code（34）</text>
+  <text x="58" y="487" font-size="11" fill="#15803d">· Desktop 主运行时 → +1 load_workspace_deps（35）</text>
 
-  <rect x="56" y="510" width="340" height="76" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 3"/>
-  <text x="72" y="531" font-weight="700" fill="#334155">按需渐进披露（不占冷启动列表）</text>
-  <text x="72" y="551" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#475569">exit_plan_mode · document_{render,convert,recalc}</text>
-  <text x="72" y="571" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#475569">team_task_{create,list,get,update} · MCP 资源工具</text>
+  <rect x="46" y="510" width="360" height="76" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <text x="58" y="531" font-weight="700" fill="#334155">按需渐进披露（不占冷启动列表）</text>
+  <text x="58" y="551" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#475569">exit_plan_mode · document_{render,convert,recalc}</text>
+  <text x="58" y="571" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#475569">team_task_{create,list,get,update} · MCP 资源工具</text>
 
   <!-- 中列：三个 isolate 隔离组 + 满配上下文 -->
   <rect x="434" y="78" width="372" height="524" rx="12" fill="#fefce8" stroke="#fde047"/>

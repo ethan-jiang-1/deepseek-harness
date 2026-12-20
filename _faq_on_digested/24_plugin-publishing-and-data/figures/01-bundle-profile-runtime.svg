@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 580" width="1040" height="580" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>作者发布 Bundle、用户组装 Profile 与运行时插件树</title>
-  <desc>Bundle 是作者唯一发布的扩展包（声明 dsh.bundle.patch 与 engines.dsh）；Profile 是用户运行期的组合目录；运行期装载为共享 Host 服务与按会话钉住版本的 Preset 子树，一切运行数据留在包外。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="580" viewBox="0 0 1040 580" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">作者发布 Bundle、用户组装 Profile 与运行时插件树</title>
+  <desc id="desc">Bundle 是作者唯一发布的扩展包（声明 dsh.bundle.patch 与 engines.dsh）；Profile 是用户运行期的组合目录；运行期装载为共享 Host 服务与按会话钉住版本的 Preset 子树，一切运行数据留在包外。</desc>
   <defs>
     <marker id="arr24a" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#475569"/>
     </marker>
   </defs>
-  <rect width="1040" height="580" rx="8" fill="#f8fafc"/>
+  <rect width="1040" height="580" fill="#ffffff"/>
   <text x="520" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">三层分工：作者发 Bundle、用户组 Profile、运行时挂插件树</text>
   <text x="520" y="56" text-anchor="middle" font-size="11.5" fill="#475569">Bundle 是唯一安装启用单位，Plugin 与 Preset 是配置行，包内只放代码与只读定义，运行数据一律在包外</text>
 

@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 660" width="1160" height="660" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>Kanban 定制工作台端到端组装与运行流</title>
-  <desc>上半部展示从专属 Profile 清单与 Kanban Bundle 装配出宿主 Runtime 与前端模块；下半部展示前端自定义视图经 Web BFF 控制器创建会话、绑定 kanban 预设并通过 ctx.fs.contains 限界读写用户看板文件的闭环。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="660" viewBox="0 0 1160 660" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Kanban 定制工作台端到端组装与运行流</title>
+  <desc id="desc">上半部展示从专属 Profile 清单与 Kanban Bundle 装配出宿主 Runtime 与前端模块；下半部展示前端自定义视图经 Web BFF 控制器创建会话、绑定 kanban 预设并通过 ctx.fs.contains 限界读写用户看板文件的闭环。</desc>
   <defs>
     <marker id="arr26a" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#64748b"/>
     </marker>
   </defs>
-  <rect width="1160" height="660" rx="8" fill="#f8fafc"/>
+  <rect width="1160" height="660" fill="#ffffff"/>
   <text x="580" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Kanban 定制工作台：从启动组装到安全读写看板文件的完整闭环</text>
   <text x="580" y="56" text-anchor="middle" font-size="11.5" fill="#475569">上半区完成启动期插件树合成；下半区串联定制前端视图、Web BFF 控制器、智能体专属工具与用户项目文件</text>
 

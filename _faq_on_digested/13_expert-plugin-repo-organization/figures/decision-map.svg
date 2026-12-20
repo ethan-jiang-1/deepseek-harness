@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 690" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="690" viewBox="0 0 1160 690" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
   <title id="title">领域专家插件仓组织：五个核心决策、四种仓库布局与推荐演进路线</title>
   <desc id="desc">左侧列出五个无需重造轮子的核心决策（入口形态、包粒度、DSH 宿主源码引入方式、UI 分层、规范与门禁流）；右侧对应方案 A、B、C 与形态 D 四种仓库布局；底部给出从方案 A 单包起步按痛点触发的三条演进分支。</desc>
   <defs>
@@ -10,7 +10,7 @@
     </marker>
   </defs>
 
-  <rect width="1160" height="690" rx="8" fill="#f8fafc"/>
+  <rect width="1160" height="690" fill="#ffffff"/>
   <text x="580" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">领域专家插件仓组织：五个核心决策 × 四种仓库布局</text>
   <text x="580" y="62" text-anchor="middle" font-size="12.5" fill="#475569">前三种方案按“DSH 宿主源码怎么引”切分，形态 D 为多专家规模化终局；第 0 天首选单包方案 A 起步</text>
 

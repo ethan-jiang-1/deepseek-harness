@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>三种跨轮推进方式：人工逐轮对话、goal、ralph 的记忆与续跑边界</title>
-  <desc>三行时间线。第一行「人工逐轮对话」：人类每轮审阅后再发下一条，轮次共享同一会话上下文。第二行「goal」：Goal Round Driver 在会话空闲后自动续轮，共享同一持久会话与 goal 记录。第三行「ralph」：人类点名启用，固定前台脚本每轮拉起全新空上下文 child，仅靠工作区真实文件与五字段有界报告接力。底部结论：核心差异在于谁负责推下一轮、记忆在哪里断开。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
+  <title id="title">三种跨轮推进方式：人工逐轮对话、goal、ralph 的记忆与续跑边界</title>
+  <desc id="desc">三行时间线。第一行「人工逐轮对话」：人类每轮审阅后再发下一条，轮次共享同一会话上下文。第二行「goal」：Goal Round Driver 在会话空闲后自动续轮，共享同一持久会话与 goal 记录。第三行「ralph」：人类点名启用，固定前台脚本每轮拉起全新空上下文 child，仅靠工作区真实文件与五字段有界报告接力。底部结论：核心差异在于谁负责推下一轮、记忆在哪里断开。</desc>
   <defs>
     <marker id="t1" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
       <path d="M0,0 L9,3.5 L0,7 Z" fill="#64748b"/>
     </marker>
   </defs>
 
-  <rect width="1200" height="560" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="560" fill="#ffffff"/>
   <text x="600" y="36" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">三种跨轮推进方式：谁推下一轮 × 记忆断在哪</text>
   <text x="600" y="58" text-anchor="middle" fill="#64748b">差别不在“谁跑得更久”，而在谁承担续轮决策、上一轮对话历史要不要带进下一轮</text>
 
@@ -59,17 +59,17 @@
   <text x="48" y="376" font-size="13.5" font-weight="700" fill="#0f766e">ralph（实验包）</text>
   <text x="48" y="396" font-size="10.5" fill="#64748b">人类点名启用</text>
 
-  <text x="285" y="350" text-anchor="middle" font-size="9.5" fill="#0f766e">全新空上下文 child</text>
+  <text x="285" y="350" text-anchor="middle" font-size="10" fill="#0f766e">全新空上下文 child</text>
   <rect x="210" y="356" width="150" height="40" rx="8" fill="#ffffff" stroke="#5eead4"/>
   <text x="285" y="381" text-anchor="middle" font-size="11" fill="#0f766e">round 1</text>
   <line x1="360" y1="376" x2="464" y2="376" stroke="#64748b" stroke-width="2" marker-end="url(#t1)"/>
   <text x="412" y="366" text-anchor="middle" font-size="10" fill="#64748b">五字段有界报告</text>
-  <text x="545" y="350" text-anchor="middle" font-size="9.5" fill="#0f766e">全新空上下文 child</text>
+  <text x="545" y="350" text-anchor="middle" font-size="10" fill="#0f766e">全新空上下文 child</text>
   <rect x="470" y="356" width="150" height="40" rx="8" fill="#ffffff" stroke="#5eead4"/>
   <text x="545" y="381" text-anchor="middle" font-size="11" fill="#0f766e">round 2</text>
   <line x1="620" y1="376" x2="724" y2="376" stroke="#64748b" stroke-width="2" marker-end="url(#t1)"/>
   <text x="672" y="366" text-anchor="middle" font-size="10" fill="#64748b">五字段有界报告</text>
-  <text x="805" y="350" text-anchor="middle" font-size="9.5" fill="#0f766e">全新空上下文 child</text>
+  <text x="805" y="350" text-anchor="middle" font-size="10" fill="#0f766e">全新空上下文 child</text>
   <rect x="730" y="356" width="150" height="40" rx="8" fill="#ffffff" stroke="#5eead4"/>
   <text x="805" y="381" text-anchor="middle" font-size="11" fill="#0f766e">round 3</text>
   <text x="904" y="372" font-size="10.5" fill="#475569">谁续轮：固定前台脚本（≤64 轮）</text>

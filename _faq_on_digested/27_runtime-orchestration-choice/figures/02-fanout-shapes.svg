@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>workflow 脚本的三种并发扇出形状：parallel、pipeline 与手写循环</title>
-  <desc>左面板：parallel 并发拉起所有项，设全局同步屏障等最慢一项完成后统一汇总。中面板：pipeline 让每项独立依次穿过各阶段，无跨阶段屏障，多阶段批处理默认首选。右面板：手写 for 循环加 agent()，根据中间结果动态决定下一批节点。单分支报错均返回 null，聚合时需显式过滤或统计。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
+  <title id="title">workflow 脚本的三种并发扇出形状：parallel、pipeline 与手写循环</title>
+  <desc id="desc">左面板：parallel 并发拉起所有项，设全局同步屏障等最慢一项完成后统一汇总。中面板：pipeline 让每项独立依次穿过各阶段，无跨阶段屏障，多阶段批处理默认首选。右面板：手写 for 循环加 agent()，根据中间结果动态决定下一批节点。单分支报错均返回 null，聚合时需显式过滤或统计。</desc>
   <defs>
     <marker id="ar" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
       <path d="M0,0 L9,3.5 L0,7 Z" fill="#64748b"/>
@@ -10,7 +10,7 @@
     </marker>
   </defs>
 
-  <rect width="1200" height="560" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="560" fill="#ffffff"/>
   <text x="600" y="36" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">workflow 脚本的三种扇出形状</text>
   <text x="600" y="58" text-anchor="middle" fill="#64748b">在沙箱化 PTC Node 子进程里用 JS 代码接管并发与聚合——无需预先声明静态 DAG 图</text>
 

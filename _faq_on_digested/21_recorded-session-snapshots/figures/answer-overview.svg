@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>录制会话快照对 DSH 插件开发的价值：一页总览</title>
-  <desc>三列并排总结录制会话快照对插件开发的决策要点。左列说明主仓为什么离不开它：源自 postmortem 0001（178 个单测全绿、100% 行覆盖率但生产不可用），锁住真实组装后的完整会话转录并在无密钥 CI 中确定性重放。中列说明插件仓可复用公开 npm 包 @deepseek-ai/dsh-llm-replay，直接读取原始明文 session.jsonl，解决多步跨版回归、偶发流 bug 复现与模型可见面核验三类问题。右列说明维护代价与硬上限：主仓多世代配额制度不要照抄，且快照只是变更探测器而非正确性裁判（postmortem 0002）。底部展示插件测试四步推进阶梯。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">录制会话快照对 DSH 插件开发的价值：一页总览</title>
+  <desc id="desc">三列并排总结录制会话快照对插件开发的决策要点。左列说明主仓为什么离不开它：源自 postmortem 0001（178 个单测全绿、100% 行覆盖率但生产不可用），锁住真实组装后的完整会话转录并在无密钥 CI 中确定性重放。中列说明插件仓可复用公开 npm 包 @deepseek-ai/dsh-llm-replay，直接读取原始明文 session.jsonl，解决多步跨版回归、偶发流 bug 复现与模型可见面核验三类问题。右列说明维护代价与硬上限：主仓多世代配额制度不要照抄，且快照只是变更探测器而非正确性裁判（postmortem 0002）。底部展示插件测试四步推进阶梯。</desc>
   <defs>
     <marker id="ov-a" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
       <path d="M0,0 L9,3.5 L0,7 Z" fill="#64748b"/>
@@ -10,7 +10,7 @@
     </marker>
   </defs>
 
-  <rect width="1200" height="640" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="640" fill="#ffffff"/>
   <text x="600" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">录制会话快照与插件开发：一页总览</text>
   <text x="600" y="58" text-anchor="middle" fill="#64748b">核心铁律：回放机制随时可拿，主仓配额制度别抄，正确性判断绝不能外包</text>
 

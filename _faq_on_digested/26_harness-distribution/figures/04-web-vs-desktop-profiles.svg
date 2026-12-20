@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 630" width="1160" height="630" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>Web 与 Desktop：同一份 Bundle，两个独立的 Profile</title>
-  <desc>对比同一份定制能力 Bundle 在 Web 形态（profiles/web 或自命名 Profile）与 Desktop 形态（profiles/desktop）下的安装入口、CLI 门禁与首屏组件差异。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="630" viewBox="0 0 1160 630" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Web 与 Desktop：同一份 Bundle，两个独立的 Profile</title>
+  <desc id="desc">对比同一份定制能力 Bundle 在 Web 形态（profiles/web 或自命名 Profile）与 Desktop 形态（profiles/desktop）下的安装入口、CLI 门禁与首屏组件差异。</desc>
   <defs>
     <marker id="arr26d" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#6366f1"/>
     </marker>
   </defs>
-  <rect width="1160" height="630" rx="8" fill="#f8fafc"/>
+  <rect width="1160" height="630" fill="#ffffff"/>
   <text x="580" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Web 与 Desktop：同一份 Bundle，落入两个互不相通的 Profile</text>
   <text x="580" y="56" text-anchor="middle" font-size="11.5" fill="#475569">应用内 Plugins 页是唯一“一句指引通吃双端”的安装入口；命令行写死 --profile web 会让桌面端用户装错目录</text>
 

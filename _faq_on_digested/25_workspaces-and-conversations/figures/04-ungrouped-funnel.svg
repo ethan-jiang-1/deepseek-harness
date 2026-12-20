@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>客户端可见性筛选与 Ungrouped 差集漏斗</title>
-  <desc>左侧以真实 ~/.dsh 体检样本（3864 会话 → 剔除 2890 子会话 → 974 可见主会话 → 916 入组 + 58 Ungrouped）展示差集漏斗；右侧对照掉入 Ungrouped 的四种原因与被提前过滤的四类会话。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">客户端可见性筛选与 Ungrouped 差集漏斗</title>
+  <desc id="desc">左侧以真实 ~/.dsh 体检样本（3864 会话 → 剔除 2890 子会话 → 974 可见主会话 → 916 入组 + 58 Ungrouped）展示差集漏斗；右侧对照掉入 Ungrouped 的四种原因与被提前过滤的四类会话。</desc>
   <defs>
     <marker id="arr25d" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#64748b"/>
     </marker>
   </defs>
-  <rect width="1200" height="660" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="660" fill="#ffffff"/>
   <text x="600" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Ungrouped 差集漏斗：为什么磁盘有 3,864 个会话，末尾只剩 58 条未分组？</text>
   <text x="600" y="56" text-anchor="middle" font-size="11.5" fill="#475569">左侧数字来自单机日常 ~/.dsh 静态体检实测：先做可见性过滤，再拿主会话与全部 Workspace 名册做减法</text>
 

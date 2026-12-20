@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>时间等待分工：前台阻塞调用、后台 jobs 并行推进、定时 schedule 到点投递</title>
-  <desc>三条时间线对比等待成本归属。前台阻塞：工具占住整段时间，模型等待结果返回才能继续。后台 jobs：由 bash、pwsh 或 workflow 的 run_in_background 发起，模型同时推进其他独立工作，完成时系统自动投递通知（严禁 sleep 轮询，宿主退出即终止）。定时 schedule：由时钟触发，到点只往原会话投递一条跟进消息。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
+  <title id="title">时间等待分工：前台阻塞调用、后台 jobs 并行推进、定时 schedule 到点投递</title>
+  <desc id="desc">三条时间线对比等待成本归属。前台阻塞：工具占住整段时间，模型等待结果返回才能继续。后台 jobs：由 bash、pwsh 或 workflow 的 run_in_background 发起，模型同时推进其他独立工作，完成时系统自动投递通知（严禁 sleep 轮询，宿主退出即终止）。定时 schedule：由时钟触发，到点只往原会话投递一条跟进消息。</desc>
   <defs>
     <marker id="tm" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
       <path d="M0,0 L9,3.5 L0,7 Z" fill="#64748b"/>
     </marker>
   </defs>
 
-  <rect width="1200" height="540" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="540" fill="#ffffff"/>
   <text x="600" y="36" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">时间轴上的等待分工：长耗时与未来时刻交给谁等</text>
   <text x="600" y="58" text-anchor="middle" fill="#64748b">这组机制不改变谁做决策，只改变二十分钟构建或一小时后的复查由谁承担等待</text>
 
@@ -51,7 +51,7 @@
   <circle cx="216" cy="386" r="15" fill="#ffffff" stroke="#0d9488"/>
   <line x1="216" y1="386" x2="216" y2="376" stroke="#0d9488" stroke-width="1.5"/>
   <line x1="216" y1="386" x2="223" y2="390" stroke="#0d9488" stroke-width="1.5"/>
-  <text x="216" y="416" text-anchor="middle" font-size="9.5" fill="#0f766e">设定时间</text>
+  <text x="216" y="416" text-anchor="middle" font-size="10" fill="#0f766e">设定时间</text>
 
   <line x1="234" y1="386" x2="846" y2="386" stroke="#5eead4" stroke-width="2" stroke-dasharray="6 5"/>
   <text x="540" y="376" text-anchor="middle" font-size="10" fill="#0f766e">rrule（一行 DTSTART + 一行 RFC 5545 RRULE）</text>

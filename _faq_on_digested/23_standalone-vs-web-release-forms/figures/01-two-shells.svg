@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 570" width="1040" height="570" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>两份官方应用发布物对比</title>
-  <desc>Desktop 独立安装包自带 Electron、Node、pnpm 与 Python 载荷；CLI/Web 包复用开发者本机 Node 环境。两者共用同一产品代码与版本号，按 Profile 隔离插件与设置，按 $DSH_HOME 默认共享用户数据。</desc>
-  <rect width="1040" height="570" rx="8" fill="#f8fafc"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="570" viewBox="0 0 1040 570" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">两份官方应用发布物对比</title>
+  <desc id="desc">Desktop 独立安装包自带 Electron、Node、pnpm 与 Python 载荷；CLI/Web 包复用开发者本机 Node 环境。两者共用同一产品代码与版本号，按 Profile 隔离插件与设置，按 $DSH_HOME 默认共享用户数据。</desc>
+  <rect width="1040" height="570" fill="#ffffff"/>
   <text x="520" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">两份官方应用发布物：一套内核同版本发版，底座与落点各自分工</text>
   <text x="520" y="56" text-anchor="middle" font-size="11.5" fill="#475569">运行同一套产品代码与 Profile 组装树；差异在于谁提供运行时底座、进程如何监听、插件写进哪个 Profile</text>
 

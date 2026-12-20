@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="555" viewBox="0 0 1120 555" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="555" viewBox="0 0 1120 555" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
 <title id="title">修改以后，究竟哪部分输入会改变？</title><desc id="desc">三种生命周期：活跃插件组合、动态 skill、已经写入的会话历史；A / B 是解释用标签。完整复现还需方法、事实、模型和部署配置；只记录 preset ID 不足够。</desc>
 <defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#64748b"/></marker></defs>
-<rect width="1120" height="555" rx="20" fill="#f8fafc"/>
-<g font-family="PingFang SC, Microsoft YaHei, sans-serif">
+<rect width="1120" height="555" fill="#ffffff"/>
+<g>
 <text x="40" y="49" font-size="26" font-weight="700" fill="#0f172a">修改以后，究竟哪部分输入会改变？</text>
 <text x="40" y="82" font-size="16" fill="#475569">三种生命周期：活跃插件组合、动态 skill、已经写入的会话历史</text>
 <path d="M350 195L400 195" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)"/>

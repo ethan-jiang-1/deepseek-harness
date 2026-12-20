@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 690" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>DSH 仓库顶层职责分区</title>
-  <desc>DSH 顶层目录按维护归属与发版边界划为六块：框架与原生底座、可复用产品能力、薄入口与默认组装、跨语言发行与性能门禁、文档与工程治理、录制快照与可选配置。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="690" viewBox="0 0 1160 690" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">DSH 仓库顶层职责分区</title>
+  <desc id="desc">DSH 顶层目录按维护归属与发版边界划为六块：框架与原生底座、可复用产品能力、薄入口与默认组装、跨语言发行与性能门禁、文档与工程治理、录制快照与可选配置。</desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#64748b"/>
     </marker>
   </defs>
 
-  <rect width="1160" height="690" rx="8" fill="#f8fafc"/>
+  <rect width="1160" height="690" fill="#ffffff"/>
   <text x="580" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">DSH 仓库顶层分区：按维护归属与发版边界切分</text>
   <text x="580" y="56" text-anchor="middle" font-size="12.5" fill="#475569">顶层十几个目录不是从下往上的调用分层，而是分别承载底座框架、业务能力、薄启动壳、跨语言包与工程门禁。</text>
 

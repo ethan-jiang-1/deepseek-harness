@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>运行时编排选型全景：两层决策主体与五个实战岔口</title>
-  <desc>左侧按实战场景列出五个编排岔口：1 单轮内拆不拆出去（bash / PTC run_code、subagent、subagent_fork）；2 一两个还是一大批同构任务（subagent vs workflow 脚本）；3 单向汇总还是多角色对等协作（workflow vs Agent Team）；4 一轮收尾还是跨轮长跑（人工逐轮对话、goal、ralph）；5 长耗时或定时跟进交给谁等（前台阻塞、后台 jobs、schedule）。右侧说明启动会话前与会话运行中两层决策主体，以及非静态 DAG 取舍与跑偏换挡。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
+  <title id="title">运行时编排选型全景：两层决策主体与五个实战岔口</title>
+  <desc id="desc">左侧按实战场景列出五个编排岔口：1 单轮内拆不拆出去（bash / PTC run_code、subagent、subagent_fork）；2 一两个还是一大批同构任务（subagent vs workflow 脚本）；3 单向汇总还是多角色对等协作（workflow vs Agent Team）；4 一轮收尾还是跨轮长跑（人工逐轮对话、goal、ralph）；5 长耗时或定时跟进交给谁等（前台阻塞、后台 jobs、schedule）。右侧说明启动会话前与会话运行中两层决策主体，以及非静态 DAG 取舍与跑偏换挡。</desc>
 
-  <rect width="1200" height="620" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="620" fill="#ffffff"/>
   <text x="600" y="36" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">运行时编排选型全景：两层决策主体 × 五个实战岔口</text>
   <text x="600" y="60" text-anchor="middle" fill="#64748b">默认用最轻够用的一档把活干完；只在上下文体积、同构规模、跨成员通信或跨轮持续出现明确信号时再升级</text>
 

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 640" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="640" viewBox="0 0 1180 640" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
   <title id="title">重度用户三条反直觉体感与 DSH 三层源码机制对位图</title>
   <desc id="desc">将 10 亿 token 重度用户的三条体感（快小模型跑长程、顺手自改造、多看图验真）逐层映射到表层驾驶舱与运行期护栏（goal、plan、workflow、read_image、预算控制），再下沉到只追加会话日志、分层并发委派与声明式组装三根底层结构支柱。</desc>
   <defs>
@@ -10,7 +10,7 @@
     </marker>
   </defs>
 
-  <rect width="1180" height="640" rx="8" fill="#f8fafc"/>
+  <rect width="1180" height="640" fill="#ffffff"/>
   <text x="590" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">三条反直觉体感的源码对位：从用户感知到底层三根结构支柱</text>
   <text x="590" y="60" text-anchor="middle" font-size="12.5" fill="#475569">把跨步记忆、完成门禁、并发拆分与视觉核验交给 Harness，只留给快模型“把眼前这一小步做好”的窄任务</text>
 

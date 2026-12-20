@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 650" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="650" viewBox="0 0 1180 650" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
   <title id="title">借鉴 DSH 的仓库治理：三条低成本工程支柱与三步接入路线</title>
   <desc id="desc">对比缺乏工程信号时 Coding Agent 常见的三大翻车泥潭（读糊涂、乱发挥、靠人盯）与跨项目可迁移的三条治理支柱（可寻址地图、最小阻力默认轨道、秒级可执行门禁），并在底部给出 Day 1 到 Month 1+ 的分步接入路线。</desc>
   <defs>
@@ -10,7 +10,7 @@
     </marker>
   </defs>
 
-  <rect width="1180" height="650" rx="8" fill="#f8fafc"/>
+  <rect width="1180" height="650" fill="#ffffff"/>
   <text x="590" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">借鉴 DSH 的仓库治理：三条低成本支柱与分步接入路线</text>
   <text x="590" y="62" text-anchor="middle" font-size="12.5" fill="#475569">普通项目无需照搬 Cordis 插件树与数百包结构；把地图、默认轨道与秒级门禁立起来即可拿走八成收益</text>
 

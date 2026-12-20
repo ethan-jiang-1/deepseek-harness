@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 620" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="620" viewBox="0 0 1180 620" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
   <title id="title">DSH 变更落位与证据地图</title>
   <desc id="desc">对比每次行为变更必交的中间原子三件套（实现代码、当前状态合同、会报红的行为证据）与两头按需启用的前置规划和后置决策载体，并以真实提交 5124a2a310 对照落盘产物。</desc>
   <defs>
@@ -10,7 +10,7 @@
     </marker>
   </defs>
 
-  <rect width="1180" height="620" rx="8" fill="#f8fafc"/>
+  <rect width="1180" height="620" fill="#ffffff"/>
   <text x="590" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">DSH 变更落位全景：中间“原子三件套”必交，两头载体按需启用</text>
   <text x="590" y="62" text-anchor="middle" font-size="12.5" fill="#475569">上方为全仓通用交付契约；下方以真实提交 5124a2a310（PR #5004，7 个文件）对照实际落盘产物</text>
 

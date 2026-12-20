@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 600" width="1040" height="600" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>插件发布的六项检查与三类失败后果</title>
-  <desc>按真实失败表现将六道关口归为三档：直接拒绝安装或启动跳过（Patch 解析、版本兼容、已声明 Config）、装时不拦用时报错（入口导出与依赖共享、打包自包含与前端挂载）、仅管理页展示降级（多语言与图标元数据）。</desc>
-  <rect width="1040" height="600" rx="8" fill="#f8fafc"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="600" viewBox="0 0 1040 600" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">插件发布的六项检查与三类失败后果</title>
+  <desc id="desc">按真实失败表现将六道关口归为三档：直接拒绝安装或启动跳过（Patch 解析、版本兼容、已声明 Config）、装时不拦用时报错（入口导出与依赖共享、打包自包含与前端挂载）、仅管理页展示降级（多语言与图标元数据）。</desc>
+  <rect width="1040" height="600" fill="#ffffff"/>
   <text x="520" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">从安装到激活的六道关口：按真实失败后果分三档核对</text>
   <text x="520" y="56" text-anchor="middle" font-size="11.5" fill="#475569">“能装进依赖树”不等于“能正常激活工作”——区分哪些当场拒装、哪些运行期才崩、哪些仅展示降级</text>
 

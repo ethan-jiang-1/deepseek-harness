@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 620" width="1040" height="620" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>Desktop 与全局 dsh 的隔离与共享边界</title>
-  <desc>Desktop 应用与开发者本机 Node 环境的全局 dsh 在可执行层、插件依赖与界面设置上天然隔离，但在用户数据层默认共用 ~/.dsh。彻底隔离需同时指定 DSH_HOME 与 --user-data-dir。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="620" viewBox="0 0 1040 620" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Desktop 与全局 dsh 的隔离与共享边界</title>
+  <desc id="desc">Desktop 应用与开发者本机 Node 环境的全局 dsh 在可执行层、插件依赖与界面设置上天然隔离，但在用户数据层默认共用 ~/.dsh。彻底隔离需同时指定 DSH_HOME 与 --user-data-dir。</desc>
   <defs>
     <marker id="arr23b" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#64748b"/>
     </marker>
   </defs>
-  <rect width="1040" height="620" rx="8" fill="#f8fafc"/>
+  <rect width="1040" height="620" fill="#ffffff"/>
   <text x="520" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Desktop 与全局 CLI：可执行与设置按 Profile 隔离，数据按 $DSH_HOME 共享</text>
   <text x="520" y="56" text-anchor="middle" font-size="11.5" fill="#475569">想在同一台机器彻底分家并同时双开，必须成对重定位 DSH_HOME（Host 数据）与 --user-data-dir（Electron 壳状态）</text>
 

@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 660" width="1160" height="660" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>定制工作台的五层运行栈与所有权划分</title>
-  <desc>基于 DSH 组装定制工作台时的五层结构：运行时底座、Profile 组合清单、唯一受支持启动器 dsh、交互面 Surface、以及设置叠层与数据主目录隔离。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="660" viewBox="0 0 1160 660" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">定制工作台的五层运行栈与所有权划分</title>
+  <desc id="desc">基于 DSH 组装定制工作台时的五层结构：运行时底座、Profile 组合清单、唯一受支持启动器 dsh、交互面 Surface、以及设置叠层与数据主目录隔离。</desc>
   <defs>
     <marker id="arr26b" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#64748b"/>
     </marker>
   </defs>
-  <rect width="1160" height="660" rx="8" fill="#f8fafc"/>
+  <rect width="1160" height="660" fill="#ffffff"/>
   <text x="580" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">定制工作台的五层运行栈：交付前必须逐层认领负责人</text>
   <text x="580" y="56" text-anchor="middle" font-size="11.5" fill="#475569">90% 场景发单包 Bundle 即可；一旦跨入独立定制工作台交付，包能装上 ≠ 入口合规 ≠ 数据已隔离</text>
 

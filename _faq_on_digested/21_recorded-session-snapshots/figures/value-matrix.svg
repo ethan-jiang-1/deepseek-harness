@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>录制快照对插件开发的实际收益、五层测试分工与硬上限</title>
-  <desc>上半对照录制快照对插件开发的三类实际收益（多步轨迹与跨版本回归、模型流相关偶发 bug 确定性复现、锁定模型可见输入面）及其触发时机与维护代价。中部并列五层测试手段各自验证与不验证的边界。底部强调 postmortem 0002 的教训：快照只是变更探测器而非正确性裁判，刷新快照不能替代外部真实状态核验与独立语义断言。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">录制快照对插件开发的实际收益、五层测试分工与硬上限</title>
+  <desc id="desc">上半对照录制快照对插件开发的三类实际收益（多步轨迹与跨版本回归、模型流相关偶发 bug 确定性复现、锁定模型可见输入面）及其触发时机与维护代价。中部并列五层测试手段各自验证与不验证的边界。底部强调 postmortem 0002 的教训：快照只是变更探测器而非正确性裁判，刷新快照不能替代外部真实状态核验与独立语义断言。</desc>
 
-  <rect width="1200" height="660" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="660" fill="#ffffff"/>
   <text x="600" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">录制快照对插件开发的收益、分工与硬上限</text>
   <text x="600" y="58" text-anchor="middle" fill="#64748b">收益在于锁住单测与假脚本够不到的「真实组装转录」；代价在于长期重录与人工逐行审 diff</text>
 

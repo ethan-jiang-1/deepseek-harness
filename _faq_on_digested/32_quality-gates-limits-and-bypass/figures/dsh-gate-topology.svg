@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="720" viewBox="0 0 1180 720" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="720" viewBox="0 0 1180 720" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
   <title id="title">DSH 门禁网络三层接线与三大实测盲区拓扑</title>
   <desc id="desc">展示 DSH 主仓的本地 Git 钩子、集中调度器 run-gates.ts 的 24 个 Mode 与 skipped 等价失败语义、以及 GitHub Policy 与发布工作流（41 个工作流、三档模式），并标出空语料通过、只查字段不查内容、缺失效力账目三个实测盲区。</desc>
   <defs>
@@ -7,8 +7,8 @@
     </marker>
   </defs>
 
-  <rect width="1180" height="720" rx="16" fill="#f8fafc"/>
-  <g font-family="PingFang SC, Microsoft YaHei, system-ui, sans-serif">
+  <rect width="1180" height="720" fill="#ffffff"/>
+  <g>
     <text x="40" y="46" font-size="23" font-weight="700" fill="#0f172a">DSH 门禁网络全景：三层接线面、五种脚本形态与三大盲区</text>
     <text x="40" y="72" font-size="14" fill="#475569">「没进 run-gates.ts」不等于没在跑；所有调度都在代码里，文档不抄清单（单一事实源）</text>
 
@@ -66,8 +66,8 @@
     <text x="62" y="504" font-size="12.5" fill="#334155">*/agents/openai.yaml，但该文件被</text>
     <text x="62" y="524" font-size="12.5" fill="#334155">.agents/skills/.gitignore 忽略了。</text>
     <rect x="62" y="544" width="308" height="62" rx="6" fill="#1e293b"/>
-    <text x="74" y="567" font-family="monospace" font-size="11.5" fill="#4ade80">0 cross-product skill policy</text>
-    <text x="74" y="587" font-family="monospace" font-size="11.5" fill="#4ade80">pair(s) aligned.   (exit=0)</text>
+    <text x="74" y="567" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#4ade80">0 cross-product skill policy</text>
+    <text x="74" y="587" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#4ade80">pair(s) aligned.   (exit=0)</text>
     <text x="62" y="632" font-size="12" font-weight="700" fill="#b91c1c">教训：不打印对象数量 + 不防空集合 = 假绿</text>
     <text x="62" y="654" font-size="11.5" fill="#7f1d1d">在 logs 里，「全过」与「一个没扫」长得一模一样</text>
 

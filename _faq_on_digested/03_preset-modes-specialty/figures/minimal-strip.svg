@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 680" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>Minimal 模式：清空预设指令栈，只留一句提示词与持久终端</title>
-  <desc>上半场展示 persona 的 complete: true 与 includeRuntimeContext: false 将多层常规提示词剥离到只剩一句英文提示词；下半场展示预设声明工具从 Standard 的冷启动 33+ 项收缩为 2 个基础工具（持久 PTY bash/pwsh 与 read_image，不含 tool-web）并保留基础压缩，作为干净的 A/B 对照实验基线。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="680" viewBox="0 0 1220 680" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Minimal 模式：清空预设指令栈，只留一句提示词与持久终端</title>
+  <desc id="desc">上半场展示 persona 的 complete: true 与 includeRuntimeContext: false 将多层常规提示词剥离到只剩一句英文提示词；下半场展示预设声明工具从 Standard 的冷启动 33+ 项收缩为 2 个基础工具（持久 PTY bash/pwsh 与 read_image，不含 tool-web）并保留基础压缩，作为干净的 A/B 对照实验基线。</desc>
   <defs>
     <marker id="arrowOrange" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#ea580c"/>
     </marker>
   </defs>
 
-  <rect width="1220" height="680" rx="8" fill="#f8fafc"/>
+  <rect width="1220" height="680" fill="#ffffff"/>
   <text x="610" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Minimal 模式：清空预设指令栈，只留一句提示词与持久终端</text>
   <text x="610" y="56" text-anchor="middle" font-size="12.5" fill="#475569">核心靠 persona 的两枚开关：complete: true（独占系统提示词）+ includeRuntimeContext: false（屏蔽可选环境快照）。</text>
 

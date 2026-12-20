@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" width="1200" height="650" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>Host 启动引导、Client 增量跟随与宿主切换工作目录联动</title>
-  <desc>Host 启动时等待持久化就绪、恢复两步写标记、校验完整性并在首次初始化时完成历史 bootstrap；Client 通过 workspace/follow 接收 baseline 与增量帧现算分组；宿主操作调用 ctx.workingDirectory.set 写 workspace-root/change 事件，同步移动 workspace-write 沙箱边界、Files 树与变更摘要，而 SessionHeader.cwd 与侧栏工作区分组保持原位。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Host 启动引导、Client 增量跟随与宿主切换工作目录联动</title>
+  <desc id="desc">Host 启动时等待持久化就绪、恢复两步写标记、校验完整性并在首次初始化时完成历史 bootstrap；Client 通过 workspace/follow 接收 baseline 与增量帧现算分组；宿主操作调用 ctx.workingDirectory.set 写 workspace-root/change 事件，同步移动 workspace-write 沙箱边界、Files 树与变更摘要，而 SessionHeader.cwd 与侧栏工作区分组保持原位。</desc>
   <defs>
     <marker id="arr25e1" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#3b82f6"/>
@@ -9,7 +9,7 @@
       <path d="M0,0 L8,3 L0,6 Z" fill="#22c55e"/>
     </marker>
   </defs>
-  <rect width="1200" height="650" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="650" fill="#ffffff"/>
   <text x="600" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">从启动引导、流式跟随到宿主切目录：三条运行链各司其职</text>
   <text x="600" y="56" text-anchor="middle" font-size="11.5" fill="#475569">Host 启动一次成形；Client 靠 baseline + 增量帧实时投影；宿主移动工作目录走会话事件流并带动沙箱边界</text>
 

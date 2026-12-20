@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 590" width="1040" height="590" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>只读插件包目录与包外三块运行期可写落点</title>
-  <desc>包目录（import.meta.dirname / node_modules）只放可执行代码、Preset 定义与 SkillProvider 注册的随包技能，升级即整目录替换；运行期数据按归属落入会话日志、$DSH_HOME 托管存储与工作区目录（另由 $DSH_AGENTS_HOME 管跨工具技能）。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="590" viewBox="0 0 1040 590" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">只读插件包目录与包外三块运行期可写落点</title>
+  <desc id="desc">包目录（import.meta.dirname / node_modules）只放可执行代码、Preset 定义与 SkillProvider 注册的随包技能，升级即整目录替换；运行期数据按归属落入会话日志、$DSH_HOME 托管存储与工作区目录（另由 $DSH_AGENTS_HOME 管跨工具技能）。</desc>
   <defs>
     <marker id="arr24d" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#475569"/>
     </marker>
   </defs>
-  <rect width="1040" height="590" rx="8" fill="#f8fafc"/>
+  <rect width="1040" height="590" fill="#ffffff"/>
   <text x="520" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">只读插件包 vs 包外运行期数据：升级整包替换，状态留在三处可写归属地</text>
   <text x="520" y="56" text-anchor="middle" font-size="11.5" fill="#475569">随版本冻结的放包内（只读）；运行期产生或因用户/项目而异的留包外（各有唯一标准接口）</text>
 

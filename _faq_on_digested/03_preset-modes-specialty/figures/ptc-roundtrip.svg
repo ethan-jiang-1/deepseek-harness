@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 710" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>PTC 模式：一次 run_code 调用的完整往返与安全审批链路</title>
-  <desc>左侧模型上下文仅见唯一工具 run_code 与生成的 .d.ts SDK；右侧受沙箱约束的 Node 进程（默认 persistent-in-memory scoped REPL）运行 TS 脚本并通过控制通道发起 tools.xxx() 子调用；下方每次子调用逐个穿过完整安全管道，左侧审计日志成对记录 tool/ptc-dispatch-start 与 tool/ptc-dispatch 供前端展示，最终只把 inspect(...values) 输出回传模型上下文。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="710" viewBox="0 0 1220 710" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">PTC 模式：一次 run_code 调用的完整往返与安全审批链路</title>
+  <desc id="desc">左侧模型上下文仅见唯一工具 run_code 与生成的 .d.ts SDK；右侧受沙箱约束的 Node 进程（默认 persistent-in-memory scoped REPL）运行 TS 脚本并通过控制通道发起 tools.xxx() 子调用；下方每次子调用逐个穿过完整安全管道，左侧审计日志成对记录 tool/ptc-dispatch-start 与 tool/ptc-dispatch 供前端展示，最终只把 inspect(...values) 输出回传模型上下文。</desc>
   <defs>
     <marker id="arrowBlue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#2563eb"/>
@@ -13,7 +13,7 @@
     </marker>
   </defs>
 
-  <rect width="1220" height="710" rx="8" fill="#f8fafc"/>
+  <rect width="1220" height="710" fill="#ffffff"/>
   <text x="610" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">PTC 模式：一次 run_code 调用的完整往返与安全管道</text>
   <text x="610" y="56" text-anchor="middle" font-size="12.5" fill="#475569">tool-registry-ptc 将工具列表折叠为唯一 run_code；子调用照走完整审批与日志，仅 inspect(...) 输出回传模型。</text>
 

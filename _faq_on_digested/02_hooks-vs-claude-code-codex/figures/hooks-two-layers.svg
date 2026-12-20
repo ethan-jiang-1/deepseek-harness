@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 640" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>DSH 的两层 Hooks 架构：原生进程内拦截链与外部兼容桥</title>
-  <desc>上方主干道为 DSH 原生进程内拦截流水线（agent/created、agent/pre-step、tools/pre-execute、ctx.tools.guard、tools/execute、tools/post-execute、tools/result、agent/turn-stopping）；下方侧挂桥为实验态 dsh-hooks-claude-code（7 事件）与 dsh-hooks-codex（5 事件），右侧标明未桥接事件与五条保留边界。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="640" viewBox="0 0 1240 640" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">DSH 的两层 Hooks 架构：原生进程内拦截链与外部兼容桥</title>
+  <desc id="desc">上方主干道为 DSH 原生进程内拦截流水线（agent/created、agent/pre-step、tools/pre-execute、ctx.tools.guard、tools/execute、tools/post-execute、tools/result、agent/turn-stopping）；下方侧挂桥为实验态 dsh-hooks-claude-code（7 事件）与 dsh-hooks-codex（5 事件），右侧标明未桥接事件与五条保留边界。</desc>
   <defs>
     <marker id="arrowBlue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#2563eb"/>
@@ -10,7 +10,7 @@
     </marker>
   </defs>
 
-  <rect width="1240" height="640" rx="8" fill="#f8fafc"/>
+  <rect width="1240" height="640" fill="#ffffff"/>
   <text x="620" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">DSH 的两层 Hooks 架构：原生进程内拦截链 vs 外部兼容桥</text>
   <text x="620" y="56" text-anchor="middle" font-size="12.5" fill="#475569">新需求直接写强类型 Cordis 插件（零子进程开销）；存量 hooks.json 经实验态兼容桥翻译挂载到同一批原生扩展点。</text>
 

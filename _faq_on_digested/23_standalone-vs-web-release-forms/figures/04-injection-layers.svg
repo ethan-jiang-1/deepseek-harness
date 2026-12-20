@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 550" width="1020" height="550" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>开发期四层配置叠加与免发版挂载手段</title>
-  <desc>DSH 按固定顺序从底层 Bundle patch 向上叠加 Profile patch、Home patch 与命令行 --patch；开发期可结合本地 link/tgz、克隆测试 Profile 或源码热构建免发版验证。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="550" viewBox="0 0 1020 550" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">开发期四层配置叠加与免发版挂载手段</title>
+  <desc id="desc">DSH 按固定顺序从底层 Bundle patch 向上叠加 Profile patch、Home patch 与命令行 --patch；开发期可结合本地 link/tgz、克隆测试 Profile 或源码热构建免发版验证。</desc>
   <defs>
     <marker id="arr23d" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#475569"/>
     </marker>
   </defs>
-  <rect width="1020" height="550" rx="8" fill="#f8fafc"/>
+  <rect width="1020" height="550" fill="#ffffff"/>
   <text x="510" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">开发期免发版调试：四层配置叠加优先级 + 三种本地挂载法</text>
   <text x="510" y="56" text-anchor="middle" font-size="11.5" fill="#475569">自下而上依次覆盖（同名插件行的 config 为整块替换）；可用 dsh --profile &lt;name&gt; --dump-config 静态核对最终合成结果</text>
 

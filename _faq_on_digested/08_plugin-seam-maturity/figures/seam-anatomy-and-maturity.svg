@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 660" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="660" viewBox="0 0 1180 660" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
   <title id="title">DSH 插件接缝全景：三角色 Capability Seam 契约与 42 条接缝四档成熟度</title>
   <desc id="desc">左侧展示一条完整 capability seam 的 Service Definition、Provider、Consumer 三角色解耦关系（以 ctx.fs 为例）；右侧展示全仓 140 个 ctx 服务收敛到 42 条可替换 seam 后的四档成熟度（18、9、11、4）及高优外部生态缺口。</desc>
   <defs>
@@ -10,7 +10,7 @@
     </marker>
   </defs>
 
-  <rect width="1180" height="660" rx="8" fill="#f8fafc"/>
+  <rect width="1180" height="660" fill="#ffffff"/>
   <text x="590" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">DSH 插件接缝全景：三角色契约与 42 条 Seam 四档成熟度</text>
   <text x="590" y="62" text-anchor="middle" font-size="12.5" fill="#475569">单个插件不叫 seam；左看“定义 + 实现 + 消费”解耦结构，右看全仓 140 个 ctx 服务的收敛漏斗与生态缺口</text>
 

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>两种协作拓扑：workflow 星形单向扇出 vs agent-team 网状通信加共享任务板</title>
-  <desc>左面板：workflow 由发起 Agent 交给 PTC Node 子进程脚本循环拉起多个独立 child，child 间无消息通道，结果经脚本变量单向汇总。右面板：agent-team 由 base 默认挂载并由根会话按需开启，复用标准 subagent 并共享带无环校验与 CAS 乐观锁的任务板；依赖解开变 ready 不会自动唤醒负责人，须显式发消息派活。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
+  <title id="title">两种协作拓扑：workflow 星形单向扇出 vs agent-team 网状通信加共享任务板</title>
+  <desc id="desc">左面板：workflow 由发起 Agent 交给 PTC Node 子进程脚本循环拉起多个独立 child，child 间无消息通道，结果经脚本变量单向汇总。右面板：agent-team 由 base 默认挂载并由根会话按需开启，复用标准 subagent 并共享带无环校验与 CAS 乐观锁的任务板；依赖解开变 ready 不会自动唤醒负责人，须显式发消息派活。</desc>
   <defs>
     <marker id="m1" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
       <path d="M0,0 L9,3.5 L0,7 Z" fill="#64748b"/>
@@ -13,7 +13,7 @@
     </marker>
   </defs>
 
-  <rect width="1200" height="560" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="560" fill="#ffffff"/>
   <text x="600" y="36" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">两种协作拓扑：星形单向扇出 vs 网状对等团队</text>
   <text x="600" y="58" text-anchor="middle" fill="#64748b">核心差异不在子代理数量，而在成员之间能不能互发消息、协作状态能不能跨重启保留</text>
 

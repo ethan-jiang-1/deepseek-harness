@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>录制会话回放机制拆解：用当前代码重演全套链路，而非静态读取旧日志</title>
-  <desc>上半对比静态看旧日志（无法验证今天的新代码）与 replay 重演（用当前工作区代码启动真实 dsh Profile、Cordis Loader、工具注册表与沙箱，仅由 dsh-llm-replay 拦截模型调用按序返回历史流）；中半列出回放期间真实执行与核对的五类产物（session.v4.jsonl、system-prompt.expected.md、tool-schemas.expected.json、ui.expected.md/协议流、workspace.expected/）；下半澄清 session log、snapshot、replay 三者的角色与因果关系。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
+  <title id="title">录制会话回放机制拆解：用当前代码重演全套链路，而非静态读取旧日志</title>
+  <desc id="desc">上半对比静态看旧日志（无法验证今天的新代码）与 replay 重演（用当前工作区代码启动真实 dsh Profile、Cordis Loader、工具注册表与沙箱，仅由 dsh-llm-replay 拦截模型调用按序返回历史流）；中半列出回放期间真实执行与核对的五类产物（session.v4.jsonl、system-prompt.expected.md、tool-schemas.expected.json、ui.expected.md/协议流、workspace.expected/）；下半澄清 session log、snapshot、replay 三者的角色与因果关系。</desc>
   <defs>
     <marker id="rp-a" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
       <path d="M0,0 L9,3.5 L0,7 Z" fill="#64748b"/>
@@ -10,7 +10,7 @@
     </marker>
   </defs>
 
-  <rect width="1200" height="680" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="680" fill="#ffffff"/>
   <text x="600" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">replay 底层运转拆解：用今天的代码重演，不是静态读录像</text>
   <text x="600" y="56" text-anchor="middle" fill="#64748b">除了“模型吐出什么流式块”按历史剧本喂回，其余进程、Loader、沙箱、工具执行与落盘全部真刀真枪重跑</text>
 

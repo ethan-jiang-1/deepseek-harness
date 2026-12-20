@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="565" viewBox="0 0 1120 565" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="565" viewBox="0 0 1120 565" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
 <title id="title">无 Key 回放：固定模型输出，重新执行当前程序</title><desc id="desc">原生 recorded-session 测试；真实模型决策的变化另做验收；注意：场景 patch 可固定权限和外部服务；一次回放不代表生产默认配置或 OS 隔离均被验证。</desc>
 <defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#64748b"/></marker></defs>
-<rect width="1120" height="565" rx="20" fill="#f8fafc"/>
-<g font-family="PingFang SC, Microsoft YaHei, sans-serif">
+<rect width="1120" height="565" fill="#ffffff"/>
+<g>
 <text x="40" y="49" font-size="26" font-weight="700" fill="#0f172a">无 Key 回放：固定模型输出，重新执行当前程序</text>
 <text x="40" y="82" font-size="16" fill="#475569">原生 recorded-session 测试；真实模型决策的变化另做验收</text>
 <path d="M350 195L400 195" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)"/>

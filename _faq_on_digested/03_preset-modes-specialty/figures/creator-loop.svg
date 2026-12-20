@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 650" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>Creator 模式：让 Agent 探查、编写、审批安装并验证 DSH 扩展的四步闭环</title>
-  <desc>Creator 模式（预设 id: cordis，order 5）串联四步自扩展闭环：一、使用单一只读工具 cordis_inspect 探查宿主与客户端；二、按需读取两份内置技能 dsh-doc（含 17 篇 references/）与 dsh-upgrade-plugin 并排除日常推荐技能；三、在 profileContext 存在时经 danger-full-access 审批调 plugin_manager 安装并按需用 plugin_market 检索；四、跨会话持久生效并回到第一步实测验证。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="650" viewBox="0 0 1240 650" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Creator 模式：让 Agent 探查、编写、审批安装并验证 DSH 扩展的四步闭环</title>
+  <desc id="desc">Creator 模式（预设 id: cordis，order 5）串联四步自扩展闭环：一、使用单一只读工具 cordis_inspect 探查宿主与客户端；二、按需读取两份内置技能 dsh-doc（含 17 篇 references/）与 dsh-upgrade-plugin 并排除日常推荐技能；三、在 profileContext 存在时经 danger-full-access 审批调 plugin_manager 安装并按需用 plugin_market 检索；四、跨会话持久生效并回到第一步实测验证。</desc>
   <defs>
     <marker id="arrowGreen" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#16a34a"/>
     </marker>
   </defs>
 
-  <rect width="1240" height="650" rx="8" fill="#f8fafc"/>
+  <rect width="1240" height="650" fill="#ffffff"/>
   <text x="620" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Creator 模式（id: cordis · order 5）：让 Agent 扩展 DSH 自身的四步闭环</text>
   <text x="620" y="56" text-anchor="middle" font-size="12.5" fill="#475569">省略 tool-document、追加宿主定制人设并开放条件 plugin_market，串联只读探查、内置文档技能与审批安装闭环。</text>
 

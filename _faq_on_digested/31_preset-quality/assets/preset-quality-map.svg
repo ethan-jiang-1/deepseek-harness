@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="530" viewBox="0 0 1120 530" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="530" viewBox="0 0 1120 530" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif">
 <title id="title">Preset 质量：沿实际交付过程设置观察点</title><desc id="desc">原生运行路径 + 测试观察；不是统一评分系统；阅读顺序：能加载 → 能力和输入符合预期 → 执行可回归 → 领域结果可接受</desc>
 <defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#64748b"/></marker></defs>
-<rect width="1120" height="530" rx="20" fill="#f8fafc"/>
-<g font-family="PingFang SC, Microsoft YaHei, sans-serif">
+<rect width="1120" height="530" fill="#ffffff"/>
+<g>
 <text x="40" y="49" font-size="26" font-weight="700" fill="#0f172a">Preset 质量：沿实际交付过程设置观察点</text>
 <text x="40" y="82" font-size="16" fill="#475569">原生运行路径 + 测试观察；不是统一评分系统</text>
 <path d="M350 195L400 195" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)"/>

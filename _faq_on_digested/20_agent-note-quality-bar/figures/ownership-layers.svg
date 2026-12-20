@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>Agent Note 质量要求的三层治理分工</title>
-  <desc>第一层是规则与门禁层，由 .agents/notes/README.md 与各子树 AGENTS.md 定义准入门槛和磁盘结构，并由 doc-sync 与 lefthook 中的四道校验脚本强制执行；第二层是语义流程层，由 dsh-archive-agent-notes、dsh-find-simplifications、dsh-prose-standard、dsh-trim-cot-leakage 四套专项技能与人工审查把关机器查不出的软判断；第三层是跨载体协作层，规定 docs/、PR 审查与破坏性变更升级指南如何同 Agent Note 分工交接。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Agent Note 质量要求的三层治理分工</title>
+  <desc id="desc">第一层是规则与门禁层，由 .agents/notes/README.md 与各子树 AGENTS.md 定义准入门槛和磁盘结构，并由 doc-sync 与 lefthook 中的四道校验脚本强制执行；第二层是语义流程层，由 dsh-archive-agent-notes、dsh-find-simplifications、dsh-prose-standard、dsh-trim-cot-leakage 四套专项技能与人工审查把关机器查不出的软判断；第三层是跨载体协作层，规定 docs/、PR 审查与破坏性变更升级指南如何同 Agent Note 分工交接。</desc>
   <defs>
     <marker id="ol-arrow" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
       <path d="M0,0 L9,3.5 L0,7 Z" fill="#64748b"/>
     </marker>
   </defs>
 
-  <rect width="1200" height="660" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="660" fill="#ffffff"/>
   <text x="600" y="36" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">质量要求分三层治理，各管一摊不重复</text>
   <text x="600" y="60" text-anchor="middle" fill="#64748b">能靠机器死查的格式全收进门禁脚本，需要动脑权衡的语义才交给专项 Skill 与 Code Review——因此仓库里不设「怎么写 Note」技能</text>
 

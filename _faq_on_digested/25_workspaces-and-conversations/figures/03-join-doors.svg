@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>会话进入工作区的四道门与五步挂接校验</title>
-  <desc>会话只有通过 GUI 带 workspaceId 新建、从已归组会话分叉、首启一次性 bootstrap 或宿主扩展显式调 attachSession 四道门之一，并通过五步路径校验后，才会写入工作区 sessionIds 名册。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">会话进入工作区的四道门与五步挂接校验</title>
+  <desc id="desc">会话只有通过 GUI 带 workspaceId 新建、从已归组会话分叉、首启一次性 bootstrap 或宿主扩展显式调 attachSession 四道门之一，并通过五步路径校验后，才会写入工作区 sessionIds 名册。</desc>
   <defs>
     <marker id="arr25c" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#3b82f6"/>
     </marker>
   </defs>
-  <rect width="1200" height="620" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="620" fill="#ffffff"/>
   <text x="600" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">会话入组只有四道显式门，每次挂接必过五步目录校验</text>
   <text x="600" y="56" text-anchor="middle" font-size="11.5" fill="#475569">仅仅把会话建在与某个 Workspace 相同的目录路径下不会自动入组——必须调用 attachSession 写进 sessionIds 名册</text>
 
@@ -55,7 +55,7 @@
 
   <text x="380" y="366" font-size="10" fill="#334155">注：若建会话成功但后续挂接失败，会话不销毁，</text>
   <text x="380" y="384" font-size="10" fill="#334155">而是保留在 Ungrouped 并返回错误码</text>
-  <text x="380" y="402" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#166534">session/workspace-attach-failed</text>
+  <text x="380" y="402" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#166534">session/workspace-attach-failed</text>
 
   <line x1="674" y1="266" x2="700" y2="266" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#arr25c)"/>
 

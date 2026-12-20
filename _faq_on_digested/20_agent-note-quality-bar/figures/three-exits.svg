@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 610" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" letter-spacing="0">
-  <title>Note 落地后的三条生命周期出路：同步留存、归档冻结与整套删除</title>
-  <desc>活跃树中的旧 Agent Note 按未来决策价值分三条出路：一是仍能指导未来改动或防重踩坑的 implemented 与 rejected 记录，留在活跃树并随代码刷新事实；二是已完整落地且不再指导后续改动、但仍有历史备查价值的 implemented 记录，三件套迁入 archived 永久冻结；三是完全被新篇合并取代、旧规误建的局部 UI 或纯机械搬迁、以及诱惑前提已失效的 rejected 记录，连同双语三件套直接删除并修平入站链接。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="610" viewBox="0 0 1200 610" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Note 落地后的三条生命周期出路：同步留存、归档冻结与整套删除</title>
+  <desc id="desc">活跃树中的旧 Agent Note 按未来决策价值分三条出路：一是仍能指导未来改动或防重踩坑的 implemented 与 rejected 记录，留在活跃树并随代码刷新事实；二是已完整落地且不再指导后续改动、但仍有历史备查价值的 implemented 记录，三件套迁入 archived 永久冻结；三是完全被新篇合并取代、旧规误建的局部 UI 或纯机械搬迁、以及诱惑前提已失效的 rejected 记录，连同双语三件套直接删除并修平入站链接。</desc>
   <defs>
     <marker id="te-blue" viewBox="0 0 9 7" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
       <path d="M0,0 L9,3.5 L0,7 Z" fill="#1d4ed8"/>
@@ -13,7 +13,7 @@
     </marker>
   </defs>
 
-  <rect width="1200" height="610" rx="8" fill="#f8fafc"/>
+  <rect width="1200" height="610" fill="#ffffff"/>
   <text x="600" y="36" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">落地之后怎么管：活跃 Note 的三条出路</text>
   <text x="600" y="60" text-anchor="middle" fill="#64748b">唯一标尺是「还能不能指导未来改动、防住未来错误」——绝不按字数多少、文件新旧或凑配额划线</text>
 

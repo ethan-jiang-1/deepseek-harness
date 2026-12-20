@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 490" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="490" viewBox="0 0 1120 490" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
   <title id="title">宿主源码与插件仓库的三种共存模型</title>
   <desc id="desc">对比同仓工作区（对应方案 B）、钉死版本的 vendor/dsh 子模块（对应方案 A 与形态 D，主力推荐）和纯外部 npm 依赖（对应方案 C）三种源码共存模型，并说明运行期双 DSH_HOME 物理隔离配套。</desc>
 
-  <rect width="1120" height="490" rx="8" fill="#f8fafc"/>
+  <rect width="1120" height="490" fill="#ffffff"/>
   <text x="560" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">宿主源码与插件仓库的三种共存模型</text>
   <text x="560" y="62" text-anchor="middle" font-size="12.5" fill="#475569">代码侧靠 vendor/dsh 子模块兼顾独立发版与 Agent 探索；运行侧靠独立 $DSH_HOME 保护日常环境</text>
 

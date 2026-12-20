@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 670" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
-  <title>静态五层文档地图与运行时上下文闭环</title>
-  <desc>左半场展示 DSH 的人机入口分流、L1–L5 五层文档归属与 verify-doc-budgets / doc-sync 硬门禁；右半场展示运行时 dsh-agent-instructions 自动推入（Push）、read/grep/glob/skill 按需拉取（Pull）与 tokenMeter + compaction 压力回收（Recycle）的上下文闭环。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="670" viewBox="0 0 1240 670" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">静态五层文档地图与运行时上下文闭环</title>
+  <desc id="desc">左半场展示 DSH 的人机入口分流、L1–L5 五层文档归属与 verify-doc-budgets / doc-sync 硬门禁；右半场展示运行时 dsh-agent-instructions 自动推入（Push）、read/grep/glob/skill 按需拉取（Pull）与 tokenMeter + compaction 压力回收（Recycle）的上下文闭环。</desc>
   <defs>
     <marker id="arrowBlue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <path d="M0,0 L8,3 L0,6 Z" fill="#2563eb"/>
@@ -13,7 +13,7 @@
     </marker>
   </defs>
 
-  <rect width="1240" height="670" rx="8" fill="#f8fafc"/>
+  <rect width="1240" height="670" fill="#ffffff"/>
   <text x="620" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">把文档地图做成工程对象：静态分层预算 ↔ 运行时推拉回收闭环</text>
   <text x="620" y="56" text-anchor="middle" font-size="12.5" fill="#475569">一个事实只住一个家（One home per fact）：写作端靠词数上限与 CI 门禁防发胖，运行端靠自动推送、按需拉取与压力压缩管窗口。</text>
 
