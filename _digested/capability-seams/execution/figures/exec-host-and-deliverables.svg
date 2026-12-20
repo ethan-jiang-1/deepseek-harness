@@ -36,7 +36,7 @@
   <text x="287" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">2. tool-document</text>
   <text x="216" y="144" font-size="10" fill="#334155">私有 AgentToolRegistry</text>
   <text x="216" y="160" font-size="10" fill="#334155">未加载前报 UNKNOWN_TOOL</text>
-  <text x="216" y="176" font-size="10" fill="#334155">下一轮注入 3 工具：</text>
+  <text x="216" y="176" font-size="10" fill="#334155">下一步注入 3 工具：</text>
   <text x="216" y="192" font-size="10" fill="#1d4ed8">document_render/convert</text>
   <text x="216" y="208" font-size="10" fill="#1d4ed8">/recalculate（1B 预读鉴权）</text>
 
@@ -145,7 +145,7 @@
   <text x="34" y="602" font-size="12" font-weight="700" fill="#0f172a">架构诊断断点（Watchpoints）</text>
 
   <text x="34" y="624" font-size="11" font-weight="700" fill="#dc2626">W1 激活与恢复：</text>
-  <text x="128" y="624" font-size="11" fill="#334155">原生模式凭 requestHeader 跨 resume/fork 保留文档工具；PTC 仅记录 run_code，恢复后需重新加载 office 技能；直接 /office 从下一轮生效。</text>
+  <text x="128" y="624" font-size="11" fill="#334155">原生模式凭 requestHeader 跨 resume/fork 保留文档工具；PTC 仅记录 run_code，恢复后需重新加载 office 技能；直接 /office 从下一步生效。</text>
 
   <text x="34" y="642" font-size="11" font-weight="700" fill="#dc2626">W2 边界与寿命：</text>
   <text x="128" y="642" font-size="11" fill="#334155">workspace-changes 超 3000ms 放弃本轮变更卡但不阻断会话；非本地 exec.host 调用不计入本地变更卡；Host 重启后旧变更卡有意不展示。</text>

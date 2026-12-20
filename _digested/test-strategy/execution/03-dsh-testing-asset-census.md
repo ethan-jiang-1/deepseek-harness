@@ -10,12 +10,12 @@ DSH 的自动化资产不是经典测试金字塔，而是**宽底 + 窄塔尖**
 
 | 层 | 选择器 | 规模 | 运行形态 | 边际成本 | PR CI 里的位置 |
 |---|---|---|---:|---|---|
-| Unit | `*.spec.{ts,tsx}`（packages / apps / scripts / website；另含 50 个不进覆盖率门的 `vendor/` spec） | **3,399 文件、44,485 条 `it`/`test`** | vitest `forks` worker，进程内真依赖 | 单条毫秒级；整仓受覆盖率插桩支配 | `node 24 / coverage`（必需）：`check:ci:coverage` 同时是单测运行与覆盖率门 |
+| Unit | `*.spec.{ts,tsx}`（packages / apps / scripts / website；另含 50 个不进覆盖率门的 `vendor/` spec） | **3,399 文件、44,485 条 `it`/`test`** | vitest `forks` worker，进程内真依赖 | 单条毫秒级；整仓受覆盖率插桩支配 | `node 24 / coverage 1/2, 2/2` + `coverage report`（必需）：`check:ci:coverage-shard` 分片执行并汇总覆盖率门 |
 | Owner-local expected | `*.expected.e2e.ts`（`apps/cli` 31 个驱动；`packages/schedule` 3 个） | **34 文件、105 条用例**（`apps/cli/` 与 `packages/schedule/` 的 expected 套件） | 起子进程、跑 built exports | 秒级 | `node 24 / snapshots and artifacts`（必需） |
 | E2E 车道（官方名 Real-API e2e） | `packages/*/*/tests/**/*.e2e.ts`、`apps/{cli,desktop}/tests/**/*.e2e.ts`（排除 `*.expected.e2e.ts` 与两份归入 web 车道的浏览器 e2e） | **148 文件、425 条用例** | 真进程：真模型与真 bash/PTY/ACP；也含 keyless 的 built/Loader 冒烟 | 120s 超时 + 30s hook + **retry 2** + 4 worker；真模型用例花 token | 独立 `e2e.yml`（trusted PR / master / 夜间 / 手动）；其中 18 文件 built 冒烟另由必需 job 重跑 |
-| Web browser | `apps/web/tests/**/*.{e2e,snapshot}.ts` + 2 个包级浏览器 e2e（`inspector/tests/client-browser.e2e.ts`、`ui-device-info/tests/built-lib.e2e.ts`） | **296 文件**（`apps/web` 286 `.e2e.ts` + 8 `.snapshot.ts` + 2 包级浏览器 e2e）、**1,046 条用例** | 构建 CSS + frontend dist，Chromium（picker 另跑 WebKit） | 真浏览器 + 组装后的 Host | `node 24 / snapshots and artifacts`（必需，Linux） |
-| Snapshot | `snapshots/**/*.snapshot.ts` + 场景目录 | **390 个场景**（`snapshot.yml`：session 246 / sdk 48 / acp 9 / web 87，其中 142 个带 `cordis.snapshot.yml` 覆盖），树内 **2,344 项**（2,338 常规文件 + 6 符号链接） | 经 shipped `dsh` profile 起真进程，回放录制模型流 | replay 可并行；record 串行且要 key；单场景 120s 预算 | `node 24 / snapshots and artifacts`（必需） |
-| Benchmarks | `benchmarks/**/*.bench.ts` / `*.bench.client.ts` | **16 个文件**（13 个用户路径子目录） | 编译产物 + plain Node；浏览器 bench 另起 Chromium | 独占 runner、逐文件串行；每文件 3 或 5 个样本，session 另跑 128MB 堆子进程 | `node 24 / benchmarks`（必需，Linux，单独 job） |
+| Web browser | `apps/web/tests/**/*.{e2e,snapshot}.ts` + 2 个包级浏览器 e2e（`inspector/tests/client-browser.e2e.ts`、`ui-device-info/tests/built-lib.e2e.ts`） | **296 文件**（`apps/web` 286 `.e2e.ts` + 8 `.snapshot.ts` + 2 包级浏览器 e2e）、**1,046 条用例** | 构建 CSS + frontend dist，Chromium（picker 另跑 WebKit） | 真浏览器 + 组装后的 Host | `node 24 / web snapshots 1/2, 2/2`（必需，Linux；`snapshots and artifacts` 显式跳过 web 适配器） |
+| Snapshot | `snapshots/**/*.snapshot.ts` + 场景目录 | **390 个场景**（`snapshot.yml`：session 246 / sdk 48 / acp 9 / web 87，其中 142 个带 `cordis.snapshot.yml` 覆盖），树内 **2,344 项**（2,338 常规文件 + 6 符号链接） | 经 shipped `dsh` profile 起真进程，回放录制模型流 | replay 可并行；record 串行且要 key；单场景 120s 预算 | `node 24 / snapshots and artifacts`（必需，跑非 Web 适配器；Web 快照归上面 `web snapshots`） |
+| Benchmarks | `benchmarks/**/*.bench.ts` / `*.bench.client.ts` | **16 个文件**（13 个用户路径子目录） | 编译产物 + plain Node；浏览器 bench 另起 Chromium | 独占 runner、两阶段调度（5 个语料/CPU 文件并行，11 个 `SERIAL_BENCH_FILES` 逐文件串行）；每文件 3 或 5 个样本，session 另跑 128MB 堆子进程 | `node 24 / benchmarks 1/2, 2/2` + `benchmark report`（必需，Linux，单独 job） |
 | 手动诊断 | `*.perf.ts` / `*.perf.client.ts` / `*.stress.ts` | **10 个文件** | 本地手动 lane | 不进任何 CI 执行清单 | 不是门；`docs/testing.md` 明说 package-local `.perf.ts` 只做诊断 |
 
 按用例口径（390 个录制快照场景各按 1 条"组装用例"计）：
@@ -41,7 +41,7 @@ benchmark 以"测量场景"计，不折算成 `it` 用例，因此不计入上�
 
 **第三，snapshot 是"一次录制、永久回放"的资产，不是"每次都跑真模型"。** 390 个场景的录制成本只在 record 时支付（要 key、串行）；每个 PR 的回放是 keyless、可并行的。这让"真模型行为"的证据能以接近 unit 的边际成本进入 PR 门禁——这是分布能保持"便宜层很宽、昂贵层不失控"的关键机制。
 
-**第四，benchmark 是一种独立的成本形态。** 它不在功能测试的预算里：需要一个空闲 runner、编译产物、逐文件串行、每个样本起新进程，还要在 128MB 堆限制下再跑一遍。所以它是独立 job，不与 unit/快照共享车道。
+**第四，benchmark 是一种独立的成本形态。** 它不在功能测试的预算里：需要空闲 runner、编译产物、两阶段调度（`scripts/run-bench-suite.ts` 先并行跑 5 个语料/CPU 基准，再逐文件串行跑 11 个 `SERIAL_BENCH_FILES`），每个样本起新进程，还要在 128MB 堆限制下再跑一遍。所以它是独立的分片 job（`benchmarks 1/2, 2/2` + `benchmark report`），不与 unit/快照共享车道。
 
 **为什么不让端到端承载更多？** 端到端不是"更真的测试"，而是"更贵、信息更少"的证据：一次失败只告诉你组装坏了，不告诉你是哪一层；unit 失败直接指到具体行为与代码行。DSH 的顺序是先用 unit 把行为空间压到最小，再用 e2e 证明组装与真实外部世界。**e2e 的数量因此被"失败类"约束，而不是被"功能数"约束**——这就是它只占不到 1% 用例的原因。
 
@@ -97,7 +97,7 @@ benchmark 以"测量场景"计，不折算成 `it` 用例，因此不计入上�
 
 ### Benchmarks：贵在"测量环境"
 
-- 编译产物、`NODE_OPTIONS` 清空、plain Node、逐文件串行；Host 基准按文件取独立样本，`benchmarks/` 按用户路径分组而不是按包分组。
+- 编译产物、`NODE_OPTIONS` 清空、plain Node、`scripts/run-bench-suite.ts` 两阶段执行（`first` 相位并行跑 5 个语料/CPU 文件，`last` 相位对 11 个 `SERIAL_BENCH_FILES` 逐文件串行）；Host 基准按文件取独立样本，`benchmarks/` 按用户路径分组而不是按包分组。
 - 预算常量本身有校准测试（例如 `expect(REOPEN_OPEN_BUDGET_MS).toBe(63)`），所以"预算被悄悄放宽"也会红。
 
 ## 自动化边界（解释）

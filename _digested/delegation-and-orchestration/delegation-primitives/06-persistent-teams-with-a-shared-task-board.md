@@ -49,14 +49,14 @@
   → Lead 等齐必需 teammates → 最终答案
 ```
 
-驾驶座要点（`TEAM_POLICY`，`packages/team/tool-agent-team/src/index.ts:27`-`33`、`:117`-`234`）：
+驾驶座要点（`TEAM_POLICY` 与 4 个 `team_task_*` 工具注册，见 `packages/team/tool-agent-team/src/index.ts`）：
 
 - **任务指派按树内名字解析**：`team_task_create` / `list` / `update` 中的 `owner` 接受 `lead`、从根算起的斜杠名（如 `reviewer/checker`）或 Session id，工具内部通过 `ctx.subagents.resolveName()` 解析并在输出时折叠为 `owner: ownerName ?? ownerId`；只有 root（`lead`）可执行 `reassign` 将任务指派给自身或任意可达 continuable 后代，其他成员对 `ready` 任务自行 `claim`（`packages/team/agent-team/src/task-board.ts:142`-`202`, `:232`-`238`）。
 - **任务板变化不唤醒等待**："`Task changes do not end wait_agent calls, add inbox messages, or start idle agents. Use send_message when another agent needs to act on a task.`"（`tool-agent-team/src/index.ts:33`）——修改、认领或完成任务只追加 `team/task` 到 Lead 日志，不触发 `agent/inbox/inserted`；必须显式 `send_message`。
 - **任务板是 CAS 工作流**："`Shared-task workflow is list, get, claim with the current revision, perform the work, then complete.`"——`team_task_update` 强制带 `expected_revision`（过期报 `TEAM_TASK_STALE_REVISION`）；`team_task_list` 支持分页与 `ready` / `owner` / `unowned` / `status` 过滤，每行返回 `ready` 与 advisory `writeScopeWarnings`。
 - **任务就绪不自动开工**："`Task readiness never starts an owner.`"——blocker 全部 `completed` 后任务变为 `ready`，但系统不会替任何 owner 开新 turn。
 
-**可写接口**（`packages/team/tool-agent-team/src/index.ts:117`-`234`）：
+**可写接口**（`packages/team/tool-agent-team/src/index.ts` 的 `team_task_create` / `team_task_list` / `team_task_get` / `team_task_update`）：
 
 ```json
 { "name": "auditor-a", "description": "审计 01-05 页引用", "prompt": "..." }
@@ -124,8 +124,7 @@ Agent Teams 依然没有独立的 Reviewer、Evaluator 或自动质量门禁。�
 
 | 路径 | 一句话 |
 |---|---|
-| `packages/team/tool-agent-team/src/index.ts:27`-`33` | `TEAM_POLICY` / `team:policy` 动态段与条件工具注册 |
-| `packages/team/tool-agent-team/src/index.ts:117`-`234` | 四个共享任务工具与按名解析的 `owner` 字段 |
+| `packages/team/tool-agent-team/src/index.ts` | `TEAM_POLICY` / `team:policy` 动态段与条件工具注册，以及四个共享任务工具与按名解析的 `owner` 字段 |
 | `packages/team/agent-team/src/index.ts:46`-`118` | `TeamService`、`@Remote setEnabled`、`maxTasks` 与 `defaultEnabled` |
 | `packages/team/agent-team/src/task-board.ts:141`-`238` | CAS 状态机、root-only `reassign` 与 `resolveAssignee` |
 | `packages/team/agent-team/src/journal.ts:62`-`74` | Lead 日志 append + flush 事务 |

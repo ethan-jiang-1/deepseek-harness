@@ -91,6 +91,6 @@ system prompt 的准入与重建由 `@deepseek-ai/dsh-system-prompt` 负责（`p
   - **append 路径**：首次提交若为空则写空头节点 0；后续按节增量追加新增、内容变化（附替换提示）或已释放注册的退役通知（`retired`），不依赖 route 是否具备 `in-history` 能力；进出 `complete` 整段替换模式时追加带 `source.reset: true` 的整段替换消息。
   - **rebuild 路径**：当 `state.needsRebuild` 为 `true` 时，先将系统头之后每个非空 `system/message` 节点单点替换为空节点，最后将重建后的完整指令写回（或追加为）系统头节点 0 并带上 `source.reset: true`；同 step 内的 retry 仅在 `needsRebuild` 时写重建，否则不重复写入。
 
-`request/context.systemPromptUpdate`（`packages/core/session/src/types.ts` 的 `RequestContext`）记录 route 能力（如 `'in-history'` 表示该 route 把任意位置的最后一条 `system` 消息当作有效 system prompt），供适配器决定序列化形态，不控制 `system/message` 的准入分支。
+`request/context.systemPromptUpdate`（`packages/core/session/src/types.ts` 的 `RequestContext` 与 `packages/llm/llm/src/types.ts` 的 `SystemPromptUpdate`）记录 route 能力（`'in-history'` 表示该 route 按原生会话中段 `system` 消息保留后续增量补充或显式取代通告，而不是合并进顶层 `system` 字段），仅供适配器决定 wire 序列化形态，不控制 `system/message` 的准入分支（见 [`../tools-prompt-llm/04-in-history-system-prompt-updates.md`](../tools-prompt-llm/04-in-history-system-prompt-updates.md)）。
 
 `turn()` 第一步先从 `next-turn` claim 一条排队消息并同步抽空 `next-step`（inject 的材料若此前已入 `next-step`，会和该条 `followup` 在**同一 step** 进入模型）；后续 step 只 claim `next-step`。

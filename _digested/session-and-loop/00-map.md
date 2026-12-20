@@ -46,7 +46,7 @@
 | 换一个 loop 要满足什么 | [`03`](./03-agent-loop-replacement-and-compatibility.md) |
 | 旧 session 文件打不开 / 格式世代怎么迁移 | [`04`](./04-session-format-generations-and-migrations.md) 的读方向四语义 |
 | idle 之后谁在推进、goal 为什么自动续轮 | [`../agent-loop/00-map.md`](../agent-loop/00-map.md) |
-| scope / preset 祖先层怎么过滤工具 | 本页 scope chain 节 + [`../plugin-system/composition/`](../plugin-system/composition/00-map.md) |
+| scope / preset 祖先层怎么过滤工具 | [`docs/subsystems/scope.md`](../../docs/subsystems/scope.md) + [`../plugin-system/composition/`](../plugin-system/composition/00-map.md) + [`../delegation-and-orchestration/preset-composition-and-contract-placement/01`](../delegation-and-orchestration/preset-composition-and-contract-placement/01-channel-capability-differences-and-inheritance.md) |
 
 ## 源码入口
 

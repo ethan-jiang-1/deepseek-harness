@@ -109,9 +109,9 @@ Activation 所有权结构（`packages/subagent/subagent/src/activation.ts` 的 
 
 `@deepseek-ai/dsh-tool-subagent-control` 提供按名字寻址的**整棵 subagent 树**统一控制面（`packages/subagent/tool-subagent-control/src/index.ts`），`subagent:identity` 上下文告诉每个成员自己的树内名字（根为 `'lead'`，后代为从根算起的斜杠路径如 `reviewer/checker`，`names.ts:13`、`subagent/src/index.ts:305`-`314`）：
 
-**`send_message` 是整棵 subagent 树内的按名双向通道**（`packages/subagent/tool-subagent-control/src/index.ts:43`-`84`）：
+**`send_message` 是整棵 subagent 树内的按名双向通道**（`packages/subagent/tool-subagent-control/src/index.ts` 的 `sendMessage` 工具注册）：
 
-- **同树任意互发（不再限相邻一跳）**：参数 `agent` 接受 `lead`、全树名字或 Session id，经 `ctx.subagents.resolveName(sender, args.agent)` 解析（`subagent/src/index.ts:331`-`343`，斜杠路径查不到直接 `AGENT_NAME_NOT_FOUND`）；根与任意驻留 continuable 成员可**跨分支互发**（`manager.ts:567`-`583`、`docs/subsystems/subagent.md:198`）。目标运行中 → steer 最近 step；idle → 开新 turn；**absent（settled/冷）→ 仅冷恢复目标自身**：`resolveCreationAncestry` 逐跳验证创建祖先目录直至 live root（祖先本身无需全部驻留）→ 折叠目标非 seed 后缀的 descriptor → 经 `agents.resume()` 重建目标 → 提交等待中的 turn（`manager.ts:586`-`619`、`:1214`-`1262`，不经任何 provider）；
+- **同树任意互发（不再限相邻一跳）**：参数 `agent` 接受 `lead`、全树名字或 Session id，经 `ctx.subagents.resolveName(sender, args.agent)` 解析（`packages/subagent/subagent/src/index.ts` 的 `resolveName`，斜杠路径查不到直接 `AGENT_NAME_NOT_FOUND`）；根与任意驻留 continuable 成员可**跨分支互发**（`packages/subagent/subagent/src/manager.ts` 的 `sendMessage`、`docs/subsystems/subagent.md` 的 tree messaging 契约）。目标运行中 → steer 最近 step；idle → 开新 turn；**absent（settled/冷）→ 仅冷恢复目标自身**：`resolveCreationAncestry` 逐跳验证创建祖先目录直至 live root（祖先本身无需全部驻留）→ 折叠目标非 seed 后缀的 descriptor → 经 `agents.resume()` 重建目标 → 提交等待中的 turn（`manager.ts` 的 `restoreTarget`，不经任何 provider）；
 - **消息前缀与归属**：送达消息以 `Agent ${senderName} sent a message: ` 开头（`continuation-messages.ts:71`）+ `AgentMessageSource{kind: 'agent-message', form: 'relay', senderSessionId}`；当子代理给直接父发消息且随后未再调工具/领新输入时，父结算通知省略重复收尾文本（`manager.ts:578`-`580`）；
 - 只确认送达（返回 `{messageId}`——inbox id 即回执），不回答案；发给 self、非同树成员、或 non-continuable child 一律拒绝。
 
@@ -125,7 +125,7 @@ Activation 所有权结构（`packages/subagent/subagent/src/activation.ts` 的 
 
 - **workflow 的 `agent()` 钩子就是 subagent 调用**：每次 `agent()` 经 `ctx.subagents.startActivation({ provider, delivery: 'caller', ... })` 发布 child（[`01`](./01-scripted-workflow-and-sandboxed-fan-out.md) 归属节）；`caller` 投递不进入命名空间也不发 parent 结算通知。
 - **agent-teams 直接使用标准 subagent 工具与统一控制面**：开启会话级 `team/mode` 后，teammate 由标准 `subagent` / `subagent_fork` 按 `name` 启动，成员发现与跨分支消息走 `list_agents` / `send_message` / `wait_agent`，`tool-agent-team` 仅叠加 4 个 `team_task_*` 工具（[`06`](./06-persistent-teams-with-a-shared-task-board.md) 与 [`../../experimental/02-agent-teams.md`](../../experimental/02-agent-teams.md)）。
-- **goal 工具对子代理可见但操作被 authority 层拒绝**：`hasDirectHumanInput` 显式检查精确活体归属并排除 `header.origin === 'subagent'` 的子会话（`packages/goal/tool-goal/src/authority.ts`，拒绝文案「this goal operation requires a direct human turn on a top-level agent」，`:101`）；`complete`/`blocked` 另接受 exact goal-round authority（`:110`-`116`），但 **fork/resume 后 goal 一律 disarmed**（`packages/goal/tool-goal/src/index.ts:117`；`goal.spec.ts:227`-`233`：fork child 继承 goal 但 `activation: 'disarmed'`）——子代理继承的 goal 永远不会自己跑轮。三道门合起来：子代理实际无法有效操作 goal。
+- **goal 工具对子代理可见但操作被 authority 层拒绝**：`hasDirectHumanInput` 显式检查精确活体归属并排除 `header.origin === 'subagent'` 的子会话（`packages/goal/tool-goal/src/authority.ts`，拒绝文案「this goal operation requires a direct human turn on a top-level agent」）；`complete`/`blocked` 另接受 exact goal-round authority（同文件 `completionAuthority`），但 **fork/resume 后 goal 一律 disarmed**（`packages/goal/tool-goal/src/index.ts` 的 `guidance()`；`packages/goal/goal/tests/goal.spec.ts`：fork child 继承 goal 但 `activation: 'disarmed'`）——子代理继承的 goal 永远不会自己跑轮。三道门合起来：子代理实际无法有效操作 goal。
 
 ## 常见误解
 
