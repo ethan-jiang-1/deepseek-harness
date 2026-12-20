@@ -526,6 +526,94 @@ function checkSvgXml(path, source) {
     index = end + 1
   }
   if (stack.length > 0) report(path, undefined, `unclosed SVG XML tag <${stack.at(-1)}>`)
+  checkSvgVisualStandard(path, source)
+}
+
+/**
+ * Enforce the White-Canvas Design System across FAQ SVGs:
+ * pure #ffffff square-cornered background rect, matching width/height/viewBox,
+ * role/aria-labelledby + non-empty <title>/<desc>, CJK sans-serif font stack,
+ * minimum font-size >= 10, and no <script>/<foreignObject>/external href.
+ */
+function checkSvgVisualStandard(path, source) {
+  const rootMatch = source.match(/<svg\b([^>]*)>/s)
+  if (rootMatch === null) return
+  const attrs = rootMatch[1]
+  const widthStr = attrs.match(/\bwidth="([^"]+)"/)?.[1]
+  const heightStr = attrs.match(/\bheight="([^"]+)"/)?.[1]
+  const viewBoxParts = attrs.match(/\bviewBox="([^"]+)"/)?.[1]?.trim().split(/[\s,]+/).map(Number)
+  if (viewBoxParts === undefined || viewBoxParts.length !== 4 || viewBoxParts.some(v => !Number.isFinite(v)) || viewBoxParts[2] <= 0 || viewBoxParts[3] <= 0) {
+    report(path, 1, 'SVG visual standard: root <svg> must declare valid numeric viewBox')
+    return
+  }
+  const [vbX, vbY, vbW, vbH] = viewBoxParts
+  if (widthStr === undefined || !/^\d+(?:\.\d+)?$/.test(widthStr) || Number(widthStr) !== vbW) {
+    report(path, 1, `SVG visual standard: root width (${widthStr ?? 'missing'}) must match viewBox width (${vbW})`)
+  }
+  if (heightStr === undefined || !/^\d+(?:\.\d+)?$/.test(heightStr) || Number(heightStr) !== vbH) {
+    report(path, 1, `SVG visual standard: root height (${heightStr ?? 'missing'}) must match viewBox height (${vbH})`)
+  }
+  if (!/\brole="img"/.test(attrs)) {
+    report(path, 1, 'SVG visual standard: root <svg> must declare role="img"')
+  }
+  if (!/\baria-labelledby="title desc"/.test(attrs)) {
+    report(path, 1, 'SVG visual standard: root <svg> must declare aria-labelledby="title desc"')
+  }
+  for (const tag of ['title', 'desc']) {
+    const m = source.match(new RegExp(`<${tag}\\b([^>]*)>([\\s\\S]*?)<\\/${tag}>`))
+    if (m === null || !new RegExp(`\\bid=(["'])${tag}\\1`).test(m[1]) || m[2].trim() === '') {
+      report(path, undefined, `SVG visual standard: non-empty <${tag} id="${tag}"> is required`)
+    }
+  }
+  const body = source.slice(rootMatch.index + rootMatch[0].length)
+  const stripped = body.replace(/<!--[\s\S]*?-->|<defs\b[\s\S]*?<\/defs>|<title\b[\s\S]*?<\/title>|<desc\b[\s\S]*?<\/desc>|<style\b[\s\S]*?<\/style>/g, '')
+  const firstRect = stripped.match(/^\s*<rect\b([^>]*?)\/?>/)
+  if (firstRect === null) {
+    report(path, 1, 'SVG visual standard: missing full-canvas pure #ffffff background <rect> (transparent canvas forbidden)')
+  } else {
+    const ra = firstRect[1]
+    const fill = (ra.match(/\bfill="([^"]+)"/)?.[1] ?? '').toLowerCase()
+    const rx = Number(ra.match(/\brx="([^"]+)"/)?.[1] ?? 0)
+    const ry = Number(ra.match(/\bry="([^"]+)"/)?.[1] ?? 0)
+    const rw = ra.match(/\bwidth="([^"]+)"/)?.[1]
+    const rh = ra.match(/\bheight="([^"]+)"/)?.[1]
+    const rOpacity = Number(ra.match(/\b(?:fill-)?opacity="([^"]+)"/)?.[1] ?? 1)
+    const rectX = Number(ra.match(/\bx="([^"]+)"/)?.[1] ?? 0)
+    const rectY = Number(ra.match(/\by="([^"]+)"/)?.[1] ?? 0)
+    const covers = (rw === '100%' && rh === '100%') || (Number(rw) >= vbW && Number(rh) >= vbH && rectX <= vbX && rectY <= vbY)
+    if (!covers || !['#ffffff', '#fff', 'white'].includes(fill)) {
+      report(path, 1, `SVG visual standard: first background <rect> must be full-canvas pure #ffffff (got fill=${fill || 'none'}, w=${rw ?? 'missing'}, h=${rh ?? 'missing'})`)
+    }
+    if (rx > 0 || ry > 0) {
+      report(path, 1, `SVG visual standard: background <rect> must have square corners (rx/ry=0, got rx=${rx}, ry=${ry})`)
+    }
+    if (rOpacity < 1) {
+      report(path, 1, `SVG visual standard: background <rect> must be opaque (opacity=${rOpacity})`)
+    }
+  }
+  const ff = attrs.match(/\bfont-family="([^"]+)"/)?.[1]
+    ?? source.match(/\bfont-family="([^"]+)"/)?.[1]
+    ?? source.match(/font-family:\s*([^;}"]+)/)?.[1]
+    ?? ''
+  if (!/(?:PingFang SC|Noto Sans SC|Hiragino|Microsoft YaHei)/.test(ff)) {
+    report(path, 1, `SVG visual standard: primary font-family must include CJK fallback (got ${JSON.stringify(ff.trim() || 'missing')})`)
+  }
+  if (/^\s*monospace\s*$/i.test(attrs.match(/\bfont-family="([^"]+)"/)?.[1] ?? '')) {
+    report(path, 1, 'SVG visual standard: root <svg> must not use bare monospace font-family')
+  }
+  for (const m of source.matchAll(/font-size\s*(?:=\s*["']|:\s*)([0-9.]+)/g)) {
+    const size = Number(m[1])
+    if (size > 0 && size < 10) {
+      const line = source.slice(0, m.index ?? 0).split('\n').length
+      report(path, line, `SVG visual standard: font-size ${size} is below minimum 10`)
+    }
+  }
+  if (/<(?:foreignObject|script)\b/i.test(source)) {
+    report(path, undefined, 'SVG visual standard: <foreignObject> and <script> are forbidden')
+  }
+  if (/\b(?:xlink:)?href\s*=\s*["']https?:/i.test(source)) {
+    report(path, undefined, 'SVG visual standard: external http(s) href references are forbidden')
+  }
 }
 
 function checkCharterCopies() {
