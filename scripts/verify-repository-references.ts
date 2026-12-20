@@ -14,6 +14,10 @@ const kitRepositoryUrl = new RegExp(`\\bgithub\\.com/${organization}/libreoffice
 // Decimal-only tokens collide with sizes, counts, and version components; see docs/AGENTS.md#repository-references.
 const commitCandidate = /(?<![a-z0-9])(?=[\da-f]{0,39}[a-f])[\da-f]{7,40}(?![a-z0-9])/gi
 const excludedPrefixes = ['vendor/', '.agents/notes/archived/']
+// Local research corpora cite historical commits as evidence by design; they are not
+// maintained product references. They still undergo the organization-URL check, which
+// looks for maintained links rather than historical evidence.
+const researchPrefixes = ['_digested/', '_faq_on_digested/', '_dsh_plugin_agent_ready_development/', '_misc/', '_model_vendors/']
 const gitOutputLimit = 64 * 1024 * 1024
 // One 41-byte line per object; 1.2 million objects produce about 49 MiB.
 const objectListingLimit = 1024 * 1024 * 1024
@@ -30,6 +34,11 @@ export interface RepositoryReference {
 
 function isMaintained(file: string): boolean {
   return !excludedPrefixes.some(prefix => file.startsWith(prefix))
+}
+
+function checksCommit(file: string): boolean {
+  if (!isMaintained(file)) return false
+  return !researchPrefixes.some(prefix => file.startsWith(prefix))
 }
 
 /**
@@ -51,7 +60,7 @@ export function findRepositoryReferences(
     if (organizationUrl.test(canonicalReferenceText(line).replace(kitRepositoryUrl, ''))) {
       references.push({ file, line: index + 1, kind: 'organization-url' })
     }
-    if ([...line.matchAll(commitCandidate)].some(match => commits.has(match[0].toLowerCase()))) {
+    if (checksCommit(file) && [...line.matchAll(commitCandidate)].some(match => commits.has(match[0].toLowerCase()))) {
       references.push({ file, line: index + 1, kind: 'commit-hash' })
     }
   }
