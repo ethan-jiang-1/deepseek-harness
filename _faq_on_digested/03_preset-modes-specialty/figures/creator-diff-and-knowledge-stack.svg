@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Creator 模式真相：相对 Standard 仅 5 处 YAML 差分 + 背后四层 DSH 知识栈</title>
+  <desc id="desc">左侧展示 standard.patch.yml 与 cordis.patch.yml 的真实逐行对比：cordis_inspect、dsh-doc/dsh-upgrade-plugin 技能和 plugin_manager 为两者共享，Creator 真正改动的仅有 5 处差分；右侧展示让 Agent 对 DSH 如数家珍的四层基础设施：Host 层 harness-dev-context、随包 dsh-doc 17 篇参考与 2 套模板、预生成 1.64MB 目录支撑的 10 个 cordis_inspect provider，以及 plugin_manager 审批落盘与 creation-recommendations 后台造包工厂。</desc>
+  <defs>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="720" fill="#ffffff"/>
+
+  <text x="640" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Creator 模式内幕：相对 Standard 仅 5 处差分 + 背后四层 DSH 知识栈</text>
+  <text x="640" y="56" text-anchor="middle" font-size="12.5" fill="#475569">反直觉事实：cordis_inspect、dsh-doc 与 plugin_manager 在 Standard 本就有；Creator 胜在“精准减噪 + 渐进披露知识底座”。</text>
+
+  <!-- 左栏：逐行 diff 真相 -->
+  <rect x="36" y="78" width="560" height="610" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="56" y="104" font-size="15" font-weight="700" fill="#0f172a">左：diff -u standard.patch.yml cordis.patch.yml 真相</text>
+
+  <!-- 共享底座框 -->
+  <rect x="54" y="120" width="524" height="148" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="70" y="142" font-size="12.5" font-weight="700" fill="#334155">两者 100% 共享的重装备（并非 Creator 专属！）</text>
+  <text x="70" y="165" font-size="11.5" fill="#1e293b">✓  tool-cordis → 只读运行时探查工具 cordis_inspect</text>
+  <text x="70" y="186" font-size="11.5" fill="#1e293b">✓  skill-filesystem → customSkillDirs 追加 @deepseek-ai/dsh-agent-preset/skills</text>
+  <text x="90" y="204" font-size="11" fill="#475569">（两份内置技能 dsh-doc 与 dsh-upgrade-plugin，Standard 与 PTC 也自带）</text>
+  <text x="70" y="226" font-size="11.5" fill="#1e293b">✓  tool-plugin-manager → disabled: !!js "!ctx.get('profileContext')"</text>
+  <text x="70" y="247" font-size="11.5" fill="#1e293b">✓  全部常规编码工具、AGENTS.md、三个 isolate 隔离组与 workflow</text>
+
+  <!-- 5 处真正差分 -->
+  <rect x="54" y="282" width="524" height="388" rx="8" fill="#ffffff" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="70" y="305" font-size="13" font-weight="700" fill="#3730a3">Creator 相对 Standard 真正不同的全部 5 处差分</text>
+
+  <rect x="68" y="318" width="496" height="62" rx="6" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="80" y="338" font-size="12" font-weight="700" fill="#166534">+ 1. persona.prefix 仅追加 1 句（+53 字节，保 KV-Cache）</text>
+  <text x="80" y="357" font-size="11" fill="#1e293b">"You help the user customize DeepSeek Harness itself."</text>
+  <text x="80" y="372" font-size="10.5" fill="#475569">绝不把长篇插件规范硬塞进 system prompt，由 creator-persona.e2e.ts 锁死增量</text>
+
+  <rect x="68" y="388" width="496" height="60" rx="6" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="80" y="408" font-size="12" font-weight="700" fill="#92400e">~ 2. tool-skill 反而做减法：屏蔽 2 个日常消费推荐技能</text>
+  <text x="80" y="426" font-size="11" fill="#1e293b">excludedSkills: [official-plugins, personalized-pages]</text>
+  <text x="80" y="441" font-size="10.5" fill="#475569">避免模型在写插件时分心去弹“推荐开官方插件”或“建议建页面”卡片</text>
+
+  <rect x="68" y="456" width="496" height="46" rx="6" fill="#fff1f2" stroke="#fda4af"/>
+  <text x="80" y="475" font-size="12" font-weight="700" fill="#be123c">- 3. 省略 tool-document（不挂 Office 转换/渲染/重算工具）</text>
+  <text x="80" y="493" font-size="10.5" fill="#475569">减少与宿主扩展无关的工具声明，聚焦代码、探查与插件包管理</text>
+
+  <rect x="68" y="510" width="496" height="60" rx="6" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="80" y="530" font-size="12" font-weight="700" fill="#166534">+ 4. 放开条件 tool-plugin-market（Standard 写死 disabled: true）</text>
+  <text x="80" y="548" font-size="11" fill="#1e293b">disabled: !!js "!ctx.get('profileContext')"，内部再软等 ctx.inject(['pluginMarket'])</text>
+  <text x="80" y="563" font-size="10.5" fill="#475569">装了可选市场包即自动激活检索；没装市场包也不报错、不拖垮预设挂载</text>
+
+  <rect x="68" y="578" width="496" height="78" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="80" y="598" font-size="12" font-weight="700" fill="#1e40af">+ 5. 预设 ID id: cordis（order: 5）绑定 4 处系统直达入口</text>
+  <text x="80" y="616" font-size="11" fill="#1e293b">• 设置页「让 Agent 帮我创建预设模式」 · 插件页「让 Agent 创建插件」</text>
+  <text x="80" y="633" font-size="11" fill="#1e293b">• 区域 More 菜单（ui-entry-customization）定制入口</text>
+  <text x="80" y="649" font-size="11" fill="#1e293b">• creation-recommendations 后台派发 agentPreset: 'cordis' 子智能体造页面包</text>
+
+  <!-- 连接箭头 -->
+  <line x1="596" y1="380" x2="628" y2="380" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+
+  <!-- 右栏：四层 DSH 知识栈 -->
+  <rect x="634" y="78" width="610" height="610" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="654" y="104" font-size="15" font-weight="700" fill="#0f172a">右：为什么它对 DSH 很熟悉？背后四层知识基础设施</text>
+
+  <!-- L1 -->
+  <rect x="652" y="120" width="574" height="104" rx="8" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.4"/>
+  <text x="668" y="143" font-size="13" font-weight="700" fill="#0369a1">L1 · Host 隐形助攻：harness-dev-context（位于 web-app Host 层）</text>
+  <text x="668" y="164" font-size="11.2" fill="#1e293b">• 向非 complete: true 预设注入 harness:source（checkout 路径）与 app:web-surface（GUI URL）</text>
+  <text x="668" y="184" font-size="11.5" fill="#1e293b">• 刻意把路径/URL 放进动态 runtime context 而非 system prompt，跨端口/仓库不击穿 KV-Cache</text>
+  <text x="668" y="204" font-size="11" fill="#475569">• 附带客户端 HMR 边界提醒：仅同 checkout 跑 pnpm run dev:web 才热更新，禁止私起替代服务</text>
+
+  <!-- L2 -->
+  <rect x="652" y="238" width="574" height="136" rx="8" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.4"/>
+  <text x="668" y="261" font-size="13" font-weight="700" fill="#047857">L2 · 按需加载技能包：dsh-doc + dsh-upgrade-plugin（渐进披露零常驻费）</text>
+  <text x="668" y="282" font-size="11.5" fill="#1e293b">• 首轮仅挂极短目录摘要；触发时再读 dsh-doc/SKILL.md（4.9KB，低于 8,192 字符裁剪线）</text>
+  <text x="668" y="302" font-size="11.5" fill="#1e293b">• 配 17 篇 references/*.md（开发/UI 槽位/配置/版本/验证/预设）+ 2 套脚手架（decoration/ 与 mcp/）</text>
+  <text x="668" y="322" font-size="11.5" fill="#1e293b">• 铁律查证序：① 先跑 cordis_inspect → ② 再读已安装文档与源码 → ③ 查不到如实声明</text>
+  <text x="668" y="342" font-size="11" fill="#065f46">• Desktop app.asar 避坑：ls/cat/glob 打不开归档，强制用 Host read 工具或 ELECTRON_RUN_AS_NODE=1</text>
+  <text x="668" y="361" font-size="11" fill="#475569">• 升级排障专项：dsh-upgrade-plugin 专治升级后 engines.dsh / peer 依赖拒载</text>
+
+  <!-- L3 -->
+  <rect x="652" y="388" width="574" height="156" rx="8" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.4"/>
+  <text x="668" y="411" font-size="13" font-weight="700" fill="#6d28d9">L3 · 编译期预生成 1.64MB 契约目录 + 活体探查：cordis_inspect（10 Provider）</text>
+  <rect x="666" y="423" width="268" height="108" rx="6" fill="#ffffff" stroke="#ddd6fe"/>
+  <text x="678" y="443" font-size="12" font-weight="700" fill="#5b21b6">Host 侧 5 Provider（cordis-host-runner）</text>
+  <text x="678" y="462" font-size="11" fill="#1e293b">• Service：139 个服务完整签名与类型</text>
+  <text x="678" y="479" font-size="11" fill="#1e293b">• Event：107 个非内部事件监听契约</text>
+  <text x="678" y="496" font-size="10.5" fill="#6d28d9">  ↑ 生成自 1.08 MB api-catalog.ts（AST 同步）</text>
+  <text x="678" y="514" font-size="11" fill="#1e293b">• Config（活体 Schema）· Runtime · Tool</text>
+
+  <rect x="944" y="423" width="268" height="108" rx="6" fill="#ffffff" stroke="#ddd6fe"/>
+  <text x="956" y="443" font-size="12" font-weight="700" fill="#5b21b6">Client 侧 5 Provider（已连接浏览器时）</text>
+  <text x="956" y="462" font-size="11" fill="#1e293b">• Slots：152 个 UI 槽位契约 + 活体占位</text>
+  <text x="956" y="479" font-size="10.5" fill="#6d28d9">  ↑ 生成自 475 KB slot-catalog.ts</text>
+  <text x="956" y="496" font-size="11" fill="#1e293b">• Service（8）· Event（4）← 82 KB 目录</text>
+  <text x="956" y="514" font-size="11" fill="#1e293b">• Builtin（5 闭包符号）· Theme（Token）</text>
+
+  <!-- L4 -->
+  <rect x="652" y="558" width="574" height="114" rx="8" fill="#fff7ed" stroke="#fdba74" stroke-width="1.4"/>
+  <text x="668" y="581" font-size="13" font-weight="700" fill="#c2410c">L4 · 审批落盘与后台造包闭环：plugin_manager + creation-recommendations</text>
+  <text x="668" y="602" font-size="11.5" fill="#1e293b">• plugin_manager（8 种动作）：每次调用强过 danger-full-access 单次审批，不放宽会话权限</text>
+  <text x="668" y="622" font-size="11.5" fill="#1e293b">• 权威结果字段 application（applied / restart-required / overridden / failed）+ nextStep 指引</text>
+  <text x="668" y="642" font-size="11.5" fill="#1e293b">• 后台自动工厂：接受页面推荐卡片 → 派发 cordis 子智能体 + structured_output({ready:true})</text>
+  <text x="668" y="660" font-size="11" fill="#7c2d12">  → validateGeneratedBundle() 校验包清单、patch 约束与相对符号链接后，再安全安装到 profile</text>
+</svg>

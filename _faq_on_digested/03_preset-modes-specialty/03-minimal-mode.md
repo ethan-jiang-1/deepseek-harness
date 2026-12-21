@@ -1,5 +1,13 @@
 # 03 · Minimal 模式：清空预设指令只留一句提示词和持久终端，专做对照实验基线
 
+> **🔥 Minimal vs Standard · 一眼差异高亮（`24 - 21 + 1 = 4` 顶层行：持久终端替换 2 行 + 净砍 19 行）**
+> - **🟢 独有替换（+1 隔离组 / 5 子行）**：新增 `persistent-shell`（`isolate: terminals`），把 Standard 的**无状态单次子进程** `tool-bash` / `tool-pwsh`（2 行）整体替换为**跨步保活的持久 PTY 终端**（`cd` 与环境变量跨轮存活，超时 300s）。
+> - **🟡 彻底改写与收窄（~2 行）**：① `persona` 改为一句英文 `You are a helpful software engineer assistant.` + `complete: true` + `includeRuntimeContext: false`（但未覆写宿主 `working-directory-context`，所以**保留必需 cwd**）；② `tool-fs` 把 `read`/`write`/`edit`（连带 `apply_patch`）全设为 `false`，**仅留 `readImage: true`**。
+> - **🔴 净砍脚手架（-19 顶层行 + 组内 `tool-result-pruner`）**：`tool-fs-search`、`tool-document`、`tool-web`（无联网）、`tool-jobs`（4 行）+ 与 Chat 完全相同的规范/时间/技能（4 行）、长任务/定时/交互（7 行 + 裁剪器）、委派与宿主自扩展（4 行）。
+> - **⚪ 保留底线（=1 行 + 沙箱）**：基础压缩隔离组（`compaction-basic` + `/compact`，无 `tool-result-pruner`）与底层沙箱审批；因不设工具白名单，macOS/Windows 默认开 `ui-cua` 时仍会由宿主附加 `cua_run_code`。
+
+![静态配置差分：Minimal 模式 vs Standard 模式逐项精确对照](./figures/minimal-vs-standard.svg)
+
 [`minimal.patch.yml`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/web-app/presets/minimal.patch.yml) 是面向编码对照实验的一份极简声明（仅次于纯聊天预设 `chat.patch.yml` 的长度）。它存在的目的非常纯粹：**把 DSH 平时给模型配齐的工程脚手架（角色指令、仓库 `AGENTS.md`、三十多个专用工具、计划与子智能体、联网工具）几乎全部卸掉，看“同一个模型 + 一句基础提示词 + 一个持久终端”的裸表现到底如何。**
 
 [`apps/web/tests/minimal-preset.snapshot.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/web/tests/minimal-preset.snapshot.ts) 与 [`apps/cli/tests/web-agent-presets.e2e.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts) 在关闭 `ui-cua` 的纯净测试基线下把它的对外契约钉死为：
@@ -16,7 +24,7 @@ tools: ["bash", "read_image"]
 
 > **提示（macOS / Windows 默认开启桌面操控时）**：由于宿主层的 `ui-cua` 默认 `enabled: true` 且会为非 `ptc` 预设的 Agent 动态挂载 `cua_run_code`，在 macOS/Windows 日常界面里直接开 Minimal 时，工具表里还会出现宿主层附加的 `cua_run_code`；若要复现纯净 2 工具 RL/A-B 对照实验，请在设置或 profile 补丁中关闭 `ui-cua`（`enabled: false`）。
 
-![Minimal 模式的提示词剥离、持久终端状态保持与对照实验用法](./figures/minimal-strip.svg)
+![运行时机制：Minimal 模式的提示词剥离哨兵实证、持久终端状态保持与对照实验用法](./figures/minimal-strip.svg)
 
 ---
 
@@ -61,4 +69,8 @@ Minimal 最核心的机制不在删工具，而在 `dsh-persona` 那三行配置
 - **正确用法：做干净的 A/B 对照实验（或强化学习对齐基线）**
   想评估某个新模型到底强了多少，或者验证你在 `AGENTS.md` / 自定义技能里写的规则究竟有没有正收益，最准的办法就是按照官方指南说的：**把模型、权限设置、任务提示词、工作区起始状态（以及是否启用 `ui-cua`）全部固定住**，分别用 Standard 和 Minimal 各跑一遍同一个修 Bug 任务，直接对比两边的完成情况、终端折腾次数和最终代码改动。
 - **最常见的误区：以为“极简模式 = 新手简单模式”**
-  恰恰相反！界面指南专门提醒：**“缺少管理长任务的内置辅助能力；工具少，不代表对新手更容易。”** 遇到跨多文件的复杂重构时，没有搜索工具防刷屏、没有待办进度条、没有先读后改保护，模型但凡跑一条输出过猛的终端命令就容易迷失方向。纯问答和轻度查资料请选 **Chat**，日常编码干活请老老实实用 **[Standard 模式](./01-standard-mode.md)**。
+  恰恰相反！界面指南专门提醒：**“缺少管理长任务的内置辅助能力；工具少，不代表对新手更容易。”** 遇到跨多文件的复杂重构时，没有搜索工具防刷屏、没有待办进度条、没有先读后改保护，模型但凡跑一条输出过猛的终端命令就容易迷失方向。纯问答和轻度查资料请选 **[Chat 模式](./01b-chat-mode.md)**，日常编码干活请老老实实用 **[Standard 模式](./01-standard-mode.md)**。
+
+---
+
+[← 上一篇：02 · PTC 模式](./02-ptc-mode.md) · [返回总览 `answer.md`](./answer.md) · [下一篇：04 · Creator 模式 →](./04-creator-mode.md)

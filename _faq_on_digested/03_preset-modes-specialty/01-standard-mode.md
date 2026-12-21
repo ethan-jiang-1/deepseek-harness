@@ -1,5 +1,8 @@
 # 01 · Standard 模式：冷启动给齐常规工具面，高危与按需能力各归其位
 
+> **📍 本篇是其余四个模式的对照锚点（Baseline）**
+> 其余四个内置预设本质上都是围绕 `standard.patch.yml`（136 行，`order: 1`）做加减法或换根改造：看懂 Standard 给了什么、挡了什么，再去看 **[Chat](./01b-chat-mode.md)**、**[PTC](./02-ptc-mode.md)**、**[Minimal](./03-minimal-mode.md)**、**[Creator](./04-creator-mode.md)** 各自顶部的「vs Standard 差异高亮与对照图」，一秒就能看透全局。
+
 为什么“最普通的默认模式”值得单独拆开看？
 
 因为 `standard` 不仅是注册表的部署默认值（`default: standard`）与关闭 Coding Tools 后的兜底选择，更是端到端组合测试 [`shipped-composition.e2e.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/web/tests/shipped-composition.e2e.ts) 与 [`web-agent-presets.e2e.ts`](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/tests/web-agent-presets.e2e.ts) 逐项锁死的**产品基线契约**。看清它在冷启动阶段给了哪些工具、哪些工具在条件满足时按需披露、又刻意把哪些能力挡在门外，另外四个模式的加减法就一目了然。
@@ -68,6 +71,10 @@
   1. `planning`（`isolate: planMode`）：把 `/plan` 注入的那大段只读探索纪律关在当前预设作用域内，进出计划模式绝不污染同进程的其他会话；
   2. `compaction`（`isolate: compaction, toolResultPruner`）：独立托管自动/手动压缩（`/compact`）以及超长工具输出裁剪器（单次工具返回超过 `8,192` 字符时，自动保留开头 `4,096` 与结尾 `1,024` 字符）；
   3. `delegation`（`isolate: workflowEngine`）：让当前预设下的子智能体池与受沙箱约束的 `workflow-ptc` Node 脚本引擎在组内协同工作。
-- **满配上下文输入**：`persona` 注入当前模型身份前缀（`You are a coding agent powered by the {{model}} model.`），`agent-instructions` 自动读取工作区 `AGENTS.md`（上限 64KB），外加 `time-context` 时间段与动态环境快照。这正是 [Minimal 模式](./03-minimal-mode.md) 做减法前的完整起点。
+- **满配上下文输入**：`persona` 注入当前模型身份前缀（`You are a coding agent powered by the {{model}} model.`），`agent-instructions` 自动读取工作区 `AGENTS.md`（上限 64KB），外加 `time-context` 时间段、Host 层 `harness-dev-context`（checkout 路径与 Web GUI 动态上下文）及完整环境快照。这正是 [Chat 模式](./01b-chat-mode.md) 与 [Minimal 模式](./03-minimal-mode.md) 做减法前的完整起点。
 
 **选型提示**：日常写业务代码、排查 Bug、整理文档，甚至让 Agent 写个临时脚本批量改几十个文件，直接选 Standard 就够了。正如界面内置指南所提醒的——**“标准模式也能编写脚本、批量处理文件；PTC 改变的是工具调用方式，批量任务并不必须使用 PTC。”**
+
+---
+
+[← 返回总览 `answer.md`](./answer.md) · [下一篇：01b · Chat 模式 →](./01b-chat-mode.md)

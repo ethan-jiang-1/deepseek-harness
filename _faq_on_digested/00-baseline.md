@@ -20,7 +20,7 @@
 |---|---|---|---|---|
 | 01 目录组织 | `map` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：6 个 `apps/`、443 包 / 56 组 / 52 双面、7 `PROFILE_TEMPLATES` + Desktop、19 可选 / 7 连接器 Bundle、5 预设、移除已退役落盘图文档并更新 5 张 SVG |
 | 02 hooks 对比 | `mechanism` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：7 CLI Profile + Desktop、`ToolExecutionInput.arguments`、`PreToolDecision.cancel` 与 `agent/created` 串行语义 |
-| 03 preset 模式 | `mechanism` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核与重写：5 预设按 `order: 1..5` 全列对齐（含 `chat` 收窄、`standard` 33/34/35 工具算术与默认开启 `ui-cua`、`minimal` 2 工具、`cordis` 单一 `cordis_inspect` 与 17 篇 `dsh-doc` 指南）及 5 张 SVG 同步 |
+| 03 preset 模式 | `mechanism` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-21 深度扩充与复核：补齐双份预设 YAML（`web-app` 事实源 + `sdk-preset` 生成副本）、`display.ts` 无 `name` 路由 8 语种字典与 Host 22 行移交；以 Standard 为锚点补齐 Chat/PTC/Minimal/Creator 醒目差异高亮与 4 套 `vs Standard` 精细 Diff 图（新增 `01b-chat-mode.md` 及 `chat/ptc/minimal-vs-standard.svg`）；揭露 Creator 四层知识栈与 `05-hardcore-runtime-internals.md` 源码解剖（共 11 张白底 SVG） |
 | 04 根入口文档 | `mechanism` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：`doc-budgets.manifest.json` 22 份上限（`AGENTS.md` 2,000 词等）、移除已退役落盘图文档、双根用户全局链与压缩/剪枝路径及 SVG 同步 |
 | 06 变更落位 | `playbook` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：`ci.yml` 10 阻断任务、`ci-windows` 阻断 `windows-coverage`、原生 GitHub `APPROVED` 审查与 Product Approval 门禁 |
 | 07 借鉴 DSH | `playbook` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：22 份预算文档、每链 `maxBytes`、4 节 PR 模板、链接与 SVG 对齐 |

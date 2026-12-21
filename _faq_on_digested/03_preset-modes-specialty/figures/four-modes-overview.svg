@@ -45,7 +45,7 @@
   <!-- 2. Chat -->
   <rect x="313" y="176" width="262" height="404" rx="12" fill="#f0f9ff" stroke="#7dd3fc"/>
   <rect x="313" y="176" width="262" height="52" rx="12" fill="#0284c7"/>
-  <text x="444" y="200" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">Chat（简洁聊天）</text>
+  <text x="444" y="200" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">Chat（聊天模式）</text>
   <text x="444" y="219" text-anchor="middle" font-size="10.5" fill="#e0f2fe">id: chat · order 2 · 纯对话与检索</text>
 
   <text x="329" y="256" font-weight="700" fill="#0369a1">· 工具：白名单硬限 2 项</text>

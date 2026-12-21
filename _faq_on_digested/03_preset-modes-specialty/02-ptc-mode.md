@@ -1,5 +1,13 @@
 # 02 · PTC 模式：把一摞工具折叠进 run_code 代码沙盒，但子调用仍走完整审批审计管道
 
+> **🔥 PTC vs Standard · 一眼差异高亮（`24 - 1 + 1 = 24` 顶层行，YAML 98% 逐字节一致，实质仅 3 类改动）**
+> - **🟢 核心换根新增（+1 行）**：挂入 `@deepseek-ai/dsh-tool-registry-ptc` 替换当前 Scope 的根工具注册表 → 发给模型的工具表从 33+ 个 JSON Schema 折叠为**唯一 1 个 `run_code`**，其余工具按字典序转为系统提示词 `.d.ts` SDK，靠 `inspect(...values)` 回传汇总；且在 macOS/Windows 开启 `ui-cua` 时，直接把原生 **`tools.cua`** 绑定进 `run_code` 持久 Node 运行时（不再挂独立 `cua_run_code`）。
+> - **🟡 显式禁用防重叠（~2 组内子行）**：`delegation` 组内的 `workflow-ptc` 与 `tool-workflow` 改为 **`disabled: true`**（`workflow` 本身也是 PTC 脚本引擎，禁用避免双入口重叠）。
+> - **🔴 省略不挂（-1 行）**：去掉 `tool-cordis`（无只读运行时探查工具 `cordis_inspect`）。
+> - **⚪ 其余 98% 原样保留**：人设、`AGENTS.md`、全部文件/搜索/终端/后台/定时/联网/办公/`dsh-doc`+`dsh-upgrade-plugin` 技能、条件 `plugin_manager`、3 个 `isolate` 隔离组与 `subagent`×2 全部与 Standard 逐字节一致。
+
+![静态配置差分：PTC 模式 vs Standard 模式逐项精确对照](./figures/ptc-vs-standard.svg)
+
 PTC 是 **Programmatic Tool Calling（程序化工具调用）** 的缩写。它的出发点来自大模型工程实践里的一个鲜明反差（详见 [PTC 设计记录](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/feature/2026-06-15-ptc.md) 与 Cloudflare [Code Mode](https://blog.cloudflare.com/code-mode/) 的同源观察）：
 
 - **常规原生调用**：每调一次工具都要经历一次完整的模型请求往返，而且**每一次中间工具返回的原始大文本都会整份塞进聊天历史**；
@@ -22,7 +30,7 @@ inspect({ checked: paths.length, missing })
 
 50 份配置文件的原文在受沙箱约束的 Node 进程内存里读完即弃，**最终回到模型上下文窗口的，只有 `inspect(...)` 输出的 `{ checked, missing }` 这一小段干净汇总**（`run_code` 会丢弃函数返回值与末行表达式值，只把 `inspect(...values)` 显式展示的内容送回上下文）。
 
-![PTC 模式一次 run_code 调用的完整往返与安全审批链路](./figures/ptc-roundtrip.svg)
+![运行时机制：PTC 模式一次 run_code 调用的完整往返与安全审批链路](./figures/ptc-roundtrip.svg)
 
 ---
 
@@ -60,7 +68,7 @@ inspect({ checked: paths.length, missing })
 
 ## 三、与 Standard 的工具取舍与选型建议
 
-翻看 `ptc.patch.yml` 可以看到两处刻意差异：
+翻看 `ptc.patch.yml`，除了把根工具注册表切换为 `tool-registry-ptc` 外，另外两处刻意取舍的原因如下：
 
 - **显式禁用 `workflow-ptc` 与 `tool-workflow`（`disabled: true`）**：`workflow` 工具本身就是把模型写的编排脚本放进 PTC 运行时执行（见 [`workflow-ptc` README](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/workflow/workflow-ptc/README.md)），与 PTC 模式主入口 `run_code` 能力高度重叠，禁用可避免模型在两套相似脚本入口之间纠结。
 - **未挂载 `tool-cordis`（无 `cordis_inspect`），保留 `tool-document` 与条件 `tool-plugin-manager`**（`tool-plugin-market` 仍为 `disabled: true`）：如需探查宿主 API 或检索市场，请直接切到 Standard 或 Creator。
@@ -72,3 +80,7 @@ inspect({ checked: paths.length, missing })
   1. 提示词里常驻一份完整 `.d.ts` SDK 声明本身有固定前缀开销，如果只是改一两个文件，用 Standard 直接调工具更轻快；
   2. 脚本内部等待人工审批或慢速工具时，等待时间会计入当次 `run_code` 的总时长预算（默认 120,000 ms，上限 600,000 ms）；
   3. 内存变量属于进程内尽力保留（不落盘持久化），进程重启、会话恢复/分叉、权限切换或超时中止都会清空常驻状态，需按宿主注入的提醒重新建立句柄。
+
+---
+
+[← 上一篇：01b · Chat 模式](./01b-chat-mode.md) · [返回总览 `answer.md`](./answer.md) · [下一篇：03 · Minimal 模式 →](./03-minimal-mode.md)

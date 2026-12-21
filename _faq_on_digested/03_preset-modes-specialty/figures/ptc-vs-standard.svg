@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="660" viewBox="0 0 1280 660" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">PTC 模式 vs Standard 模式：逐项精确差异对照图</title>
+  <desc id="desc">以 Standard（136 行，order 1）为基准，逐项对比 PTC（138 行，order 3）：两者 98% 插件行逐字节相同，真正改动只有 3 处——新增 tool-registry-ptc 把 33+ 工具折叠为唯一 run_code 与 .d.ts SDK（并与 ui-cua 联动直通 tools.cua）、显式禁用 workflow-ptc 与 tool-workflow 避免重叠、以及省略 tool-cordis。</desc>
+  <defs>
+    <marker id="arrowPurple" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="660" fill="#ffffff"/>
+
+  <text x="640" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">PTC（order 3 · 138 行）vs Standard（order 1 · 136 行）逐项差异对照</text>
+  <text x="640" y="56" text-anchor="middle" font-size="12.5" fill="#475569">反直觉事实：YAML 98% 与 Standard 逐字节相同；仅靠 3 处极小改动就把工具调用范式彻底切换为代码聚合。</text>
+
+  <!-- 顶部图例 -->
+  <rect x="36" y="72" width="1208" height="32" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="52" y="80" width="14" height="16" rx="3" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="72" y="92" font-size="11.5" font-weight="600" fill="#166534">+ 核心换根新增（1 处）</text>
+  <rect x="260" y="80" width="14" height="16" rx="3" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="280" y="92" font-size="11.5" font-weight="600" fill="#92400e">~ 显式禁用防重叠（2 行）</text>
+  <rect x="478" y="80" width="14" height="16" rx="3" fill="#ffe4e6" stroke="#fb7185"/>
+  <text x="498" y="92" font-size="11.5" font-weight="600" fill="#be123c">- 省略不挂（1 行）</text>
+  <rect x="652" y="80" width="14" height="16" rx="3" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="672" y="92" font-size="11.5" font-weight="600" fill="#334155">= 98% 与 Standard 完全一致</text>
+  <text x="920" y="92" font-size="11" fill="#64748b">实测：diff -u standard.patch.yml ptc.patch.yml</text>
+
+  <!-- 左栏：98% 共享底座 -->
+  <rect x="36" y="118" width="540" height="516" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="56" y="144" font-size="14.5" font-weight="700" fill="#334155">= 与 Standard 逐字节一致的全部能力（98% 相同）</text>
+  <text x="56" y="164" font-size="11" fill="#64748b">底层工具一个都没少，只是从“发 JSON Schema”改成了“作为 TypeScript SDK 供 run_code 调用”。</text>
+
+  <rect x="54" y="178" width="504" height="72" rx="7" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="70" y="200" font-size="12" font-weight="700" fill="#1e293b">1. 完全相同的提示词输入与技能体系</text>
+  <text x="70" y="220" font-size="11" fill="#475569">• persona（{{model}} 编码助手）· AGENTS.md（≤64KB）· time-context</text>
+  <text x="70" y="238" font-size="11" fill="#475569">• skill-filesystem + tool-skill（同样自带 dsh-doc 与 dsh-upgrade-plugin）</text>
+
+  <rect x="54" y="260" width="504" height="86" rx="7" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="70" y="282" font-size="12" font-weight="700" fill="#1e293b">2. 完全相同的本地、联网、办公与管理后端工具</text>
+  <text x="70" y="302" font-size="11" fill="#475569">• 单次 bash/pwsh · tool-fs（含 apply_patch）· glob/grep · jobs · schedule</text>
+  <text x="70" y="320" font-size="11" fill="#475569">• tool-web · tool-todo · tool-ask-user · present · tool-document（Office）</text>
+  <text x="70" y="338" font-size="11" fill="#475569">• 条件 plugin_manager（!ctx.get('profileContext')）；plugin_market 同样关闭</text>
+
+  <rect x="54" y="356" width="504" height="74" rx="7" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="70" y="378" font-size="12" font-weight="700" fill="#1e293b">3. 完全相同的三个 isolate 隔离组与子智能体</text>
+  <text x="70" y="398" font-size="11" fill="#475569">• planning（/plan）· compaction（含 8,192 字符裁剪器）· goal×2</text>
+  <text x="70" y="416" font-size="11" fill="#475569">• subagent · subagent_fork · subagent-control（同样 interrupt: false）</text>
+
+  <rect x="54" y="444" width="504" height="174" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.3"/>
+  <text x="70" y="468" font-size="12.5" font-weight="700" fill="#1e40af">安全与缓存口径：没绕过任何一道门</text>
+  <text x="70" y="492" font-size="11" fill="#1e293b">• 审批与沙箱：脚本内每次 await tools.xxx() 照常走完 pre-execute →</text>
+  <text x="84" y="510" font-size="11" fill="#1e293b">  guards → execute 管道，越权写盘照常弹窗，获批前磁盘不落一字节。</text>
+  <text x="70" y="532" font-size="11" fill="#1e293b">• 审计日志：每次子调用成对落盘 tool/ptc-dispatch-start/dispatch，</text>
+  <text x="84" y="550" font-size="11" fill="#1e293b">  前端可展开审计，回放给模型时仅保留 inspect(...) 精炼汇总。</text>
+  <text x="70" y="572" font-size="11" fill="#1e293b">• 缓存与门控：.d.ts 按字典序稳定排列保 KV-Cache；需开 Coding Tools</text>
+  <text x="84" y="590" font-size="11" fill="#1e293b">  才在菜单显示；若宿主缺少 TS ptcRuntime 则挂载时立刻报错不回退。</text>
+
+  <!-- 中间箭头 -->
+  <line x1="576" y1="366" x2="612" y2="366" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arrowPurple)"/>
+
+  <!-- 右栏：真正的 3 处 YAML 差异 + 1 处 CUA 联动差异 -->
+  <rect x="618" y="118" width="626" height="516" rx="12" fill="#faf5ff" stroke="#d8b4fe" stroke-width="1.5"/>
+  <text x="638" y="144" font-size="14.5" font-weight="700" fill="#6b21a8">PTC 相对 Standard 真正改动的全部 3 处（+ 1 处 CUA 联动）</text>
+
+  <!-- Diff 1 -->
+  <rect x="636" y="160" width="590" height="176" rx="8" fill="#f0fdf4" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="652" y="183" font-size="13" font-weight="700" fill="#166534">+ 1. 挂载 tool-registry-ptc（改变模型调用工具的根本形态）</text>
+  <text x="652" y="204" font-size="11.2" fill="#1e293b">• Standard：模型工具表冷启动发 33+ 个独立 JSON Schema，每调 1 次往返 1 轮，</text>
+  <text x="668" y="221" font-size="11" fill="#475569">中间原始大文本全部堆进对话上下文。</text>
+  <text x="652" y="242" font-size="11.2" font-weight="600" fill="#15803d">• PTC：发给模型的工具表只剩 1 个 run_code({ code, description })，其余工具转为</text>
+  <text x="668" y="259" font-size="11" fill="#1e293b">提示词里的 .d.ts SDK；模型在受沙箱约束的持久 Node REPL 中用循环/Promise.all</text>
+  <text x="668" y="276" font-size="11" fill="#1e293b">（默认上限 10 并发 / 1,024 次/分）批量消化中间数据，只通过 inspect(...values)</text>
+  <text x="668" y="293" font-size="11" fill="#1e293b">把精炼汇总送回上下文（返回值自动丢弃；绕过 run_code 直调工具名报 UNKNOWN_TOOL）。</text>
+  <text x="652" y="318" font-size="10.8" fill="#065f46">→ 划算场景：批量检查/筛选/去重/对账几十上百份文件；小改动则 Standard 更轻快。</text>
+
+  <!-- Diff 2 -->
+  <rect x="636" y="348" width="590" height="86" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.4"/>
+  <text x="652" y="371" font-size="13" font-weight="700" fill="#92400e">~ 2. 显式禁用 workflow-ptc 与 tool-workflow（disabled: true）</text>
+  <text x="652" y="393" font-size="11.2" fill="#1e293b">Standard 启用 workflow 供模型写脚本编排子智能体；PTC 里 run_code 本身就是同源</text>
+  <text x="652" y="411" font-size="11.2" fill="#1e293b">TypeScript 运行时，禁用两行避免双脚本入口重叠干扰模型选择。</text>
+
+  <!-- Diff 3 -->
+  <rect x="636" y="446" width="590" height="72" rx="8" fill="#fff1f2" stroke="#fda4af" stroke-width="1.4"/>
+  <text x="652" y="469" font-size="13" font-weight="700" fill="#be123c">- 3. 省略 tool-cordis（无只读运行时探查工具 cordis_inspect）</text>
+  <text x="652" y="491" font-size="11.2" fill="#1e293b">PTC 专注数据与代码批处理；要探查 DSH 宿主/前端 API 需切回 Standard 或 Creator。</text>
+
+  <!-- Bonus: CUA 联动 -->
+  <rect x="636" y="530" width="590" height="88" rx="8" fill="#ffffff" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="652" y="553" font-size="12.5" font-weight="700" fill="#6b21a8">★ 隐藏联动差异：与默认开启的 ui-cua（桌面操控）配合方式不同</text>
+  <text x="652" y="575" font-size="11" fill="#1e293b">• Standard / Minimal / Creator：宿主在外部额外注入独立的 cua_run_code 工具。</text>
+  <text x="652" y="594" font-size="11" font-weight="600" fill="#581c87">• PTC：平台提供方声明 agentPreset: ptc → 直接将原生 tools.cua 绑定进 run_code，</text>
+  <text x="668" y="610" font-size="10.8" fill="#475569">复用同一持久 Node 内存上下文保留窗口与应用句柄，无需再挂独立 cua_run_code。</text>
+</svg>

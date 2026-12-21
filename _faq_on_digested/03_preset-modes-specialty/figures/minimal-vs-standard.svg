@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="660" viewBox="0 0 1280 660" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Minimal 模式 vs Standard 模式：逐项精确差异对照图</title>
+  <desc id="desc">以 Standard（136 行、24 顶层插件行，order 1）为基准，逐项对比 Minimal（78 行、4 顶层插件行，order 4）：Minimal 用 1 个 persistent-shell 隔离组替换 Standard 的单次 bash/pwsh 2 行，另净砍 19 个顶层行（合计移出 21 行，24 - 21 + 1 = 4）；改写 persona 为一句英文人设并开 complete: true（但保留宿主层必需 cwd）；将 tool-fs 收窄为仅 readImage: true；保留基础压缩但删掉 compaction 组内 tool-result-pruner。</desc>
+  <defs>
+    <marker id="arrowOrange" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#ea580c"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="660" fill="#ffffff"/>
+
+  <text x="640" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Minimal（order 4 · 78 行）vs Standard（order 1 · 136 行）逐项差异对照</text>
+  <text x="640" y="56" text-anchor="middle" font-size="12.5" fill="#475569">定位转变：卸掉几乎所有 Harness 工程脚手架，换上跨步保活的持久 PTY 终端，专供固定变量的 A/B 裸测基线。</text>
+
+  <!-- 顶部图例 -->
+  <rect x="36" y="72" width="1208" height="32" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="52" y="80" width="14" height="16" rx="3" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="72" y="92" font-size="11.5" font-weight="600" fill="#166534">+ Minimal 独有替换（1 隔离组 / 5 行）</text>
+  <rect x="334" y="80" width="14" height="16" rx="3" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="354" y="92" font-size="11.5" font-weight="600" fill="#92400e">~ 彻底改写或收窄（2 项）</text>
+  <rect x="556" y="80" width="14" height="16" rx="3" fill="#ffe4e6" stroke="#fb7185"/>
+  <text x="576" y="92" font-size="11.5" font-weight="600" fill="#be123c">- 移出 21 顶层行（净砍 19）</text>
+  <rect x="774" y="80" width="14" height="16" rx="3" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="794" y="92" font-size="11.5" font-weight="600" fill="#334155">= 保留（1 行+沙箱）</text>
+  <text x="920" y="92" font-size="11" fill="#64748b">实测：diff -u standard.patch.yml minimal.patch.yml</text>
+
+  <!-- 左栏：独有替换 + 改写收窄 + 保留 -->
+  <rect x="36" y="118" width="600" height="516" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="56" y="144" font-size="14.5" font-weight="700" fill="#c2410c">Minimal 的独有替换、彻底剥离与精简保留</text>
+
+  <!-- 独有替换：持久终端 -->
+  <rect x="54" y="158" width="564" height="156" rx="8" fill="#f0fdf4" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="70" y="180" font-size="13" font-weight="700" fill="#166534">+ 独有替换：persistent-shell 隔离组（isolate: terminals）</text>
+  <text x="70" y="201" font-size="11" fill="#64748b">Standard：单次独立子进程 tool-bash / tool-pwsh（每次调用重置目录与临时变量）</text>
+  <text x="70" y="221" font-size="11.2" font-weight="600" fill="#15803d">Minimal：跨步保活的持久 PTY 终端（超时 300,000 ms，cd 与 export 跨轮存活）</text>
+  <rect x="68" y="232" width="536" height="70" rx="6" fill="#ffffff" stroke="#bbf7d0"/>
+  <text x="80" y="251" font-size="10.8" fill="#1e293b">• 非 Windows：dsh-terminal + dsh-terminal-bash + dsh-tool-bash-persistent（暴露 bash）</text>
+  <text x="80" y="269" font-size="10.8" fill="#1e293b">• Windows：dsh-terminal + dsh-terminal-bash(shellDialect: pwsh) + pwsh-persistent（暴露 pwsh）</text>
+  <text x="80" y="288" font-size="10.5" fill="#475569">• 附带 6 条简洁终端约定（状态跨步持久化、避免海量输出、长任务放后台运行）</text>
+
+  <!-- 改写与收窄 -->
+  <rect x="54" y="326" width="564" height="162" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.4"/>
+  <text x="70" y="348" font-size="13" font-weight="700" fill="#92400e">~ 2 项彻底改写与收窄：人设清场 + 文件工具砍成只读图</text>
+
+  <rect x="68" y="359" width="536" height="62" rx="6" fill="#ffffff" stroke="#fde68a"/>
+  <text x="80" y="378" font-size="11.5" font-weight="700" fill="#92400e">1. persona：一句话英文独占系统提示词</text>
+  <text x="80" y="396" font-size="10.8" fill="#1e293b">"You are a helpful software engineer assistant." + complete: true + includeRuntimeContext: false</text>
+  <text x="80" y="413" font-size="10.5" fill="#64748b">清空所有其他系统段落与 harness-dev-context，但与 Chat 不同：未覆写 cwd（必需目录提醒仍在）。</text>
+
+  <rect x="68" y="428" width="536" height="50" rx="6" fill="#ffffff" stroke="#fde68a"/>
+  <text x="80" y="447" font-size="11.5" font-weight="700" fill="#92400e">2. tool-fs：read/write/edit 全设为 false，仅留 readImage: true</text>
+  <text x="80" y="466" font-size="10.8" fill="#334155">apply_patch 随 edit 一并关闭；读写改代码全部迫使模型走持久终端，仅保留像素读图能力。</text>
+
+  <!-- 保留 -->
+  <rect x="54" y="500" width="564" height="118" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="70" y="522" font-size="13" font-weight="700" fill="#334155">= 刻意保留的 2 项生存底线（避免长实验直接崩掉）</text>
+  <text x="70" y="544" font-size="11.2" fill="#1e293b">1. compaction 隔离组（isolate: compaction）：自动压缩 + 手动 /compact（复用 Host token-meter）</text>
+  <text x="70" y="564" font-size="10.8" fill="#be123c">   差异：砍掉了 tool-result-pruner，终端超长输出不做 8,192 字符自动头尾裁剪。</text>
+  <text x="70" y="586" font-size="11.2" fill="#1e293b">2. 底层沙箱与审批寸步不让：持久终端每条命令仍走完整 sandboxPolicy 与 approval 门。</text>
+  <text x="70" y="606" font-size="10.5" fill="#64748b">   注意：Preset 不设工具白名单，macOS/Windows 默认开 ui-cua 时仍会注入 cua_run_code。</text>
+
+  <!-- 右栏：砍掉的 17 项 + 对照实验提醒 -->
+  <rect x="656" y="118" width="588" height="516" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="1.4"/>
+  <text x="676" y="144" font-size="14.5" font-weight="700" fill="#be123c">- 相对 Standard 移出的 21 个顶层行（24 - 21 + 1 = 4 行）</text>
+  <text x="676" y="164" font-size="11" fill="#881337">含被持久终端替换的 2 行 + 净砍 19 行（另删裁剪器）；预设自身仅声明 2 个工具。</text>
+
+  <rect x="674" y="178" width="552" height="72" rx="7" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="690" y="200" font-size="12" font-weight="700" fill="#9f1239">1. 单次终端替换、搜索、文档与联网（6 顶层行）</text>
+  <text x="690" y="220" font-size="11" fill="#334155">• 替换：tool-bash · tool-pwsh（由左侧 persistent-shell 整体替换）</text>
+  <text x="690" y="238" font-size="11" fill="#334155">• 净砍：tool-fs-search（glob/grep）· tool-document · tool-web（无联网）· tool-jobs</text>
+
+  <rect x="674" y="260" width="552" height="72" rx="7" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="690" y="282" font-size="12" font-weight="700" fill="#9f1239">2. 仓库规范、时间与全部技能（4 顶层行）</text>
+  <text x="690" y="302" font-size="11" fill="#334155">• 规范与时钟：agent-instructions（不自动读仓库 AGENTS.md）· time-context</text>
+  <text x="690" y="320" font-size="11" fill="#334155">• 技能：skill-filesystem · tool-skill（无 dsh-doc / office / 个人或项目技能）</text>
+
+  <rect x="674" y="342" width="552" height="72" rx="7" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="690" y="364" font-size="12" font-weight="700" fill="#9f1239">3. 长任务导航、定时与交互脚手架（7 顶层行 + 组内 1 子行）</text>
+  <text x="690" y="384" font-size="11" fill="#334155">• 长任务：command-goal · tool-goal · planning（/plan 组）· tool-schedule · tool-todo</text>
+  <text x="690" y="402" font-size="11" fill="#334155">• 交互与裁剪：tool-ask-user · present（另在 compaction 组内删去 tool-result-pruner）</text>
+
+  <rect x="674" y="424" width="552" height="72" rx="7" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="690" y="446" font-size="12" font-weight="700" fill="#9f1239">4. 子智能体委派与宿主自扩展（4 顶层行）</text>
+  <text x="690" y="466" font-size="11" fill="#334155">• 委派：delegation 隔离组（subagent / subagent_fork / control / workflow×2）</text>
+  <text x="690" y="484" font-size="11" fill="#334155">• 宿主：tool-cordis · tool-plugin-manager · tool-plugin-market</text>
+
+  <rect x="674" y="510" width="552" height="108" rx="8" fill="#fff7ed" stroke="#fdba74" stroke-width="1.3"/>
+  <text x="690" y="534" font-size="12.5" font-weight="700" fill="#c2410c">最易踩的 2 个误区：为什么它叫 Minimal 却不适合新手？</text>
+  <text x="690" y="556" font-size="11" fill="#1e293b">1. 极简 ≠ 简单：没有搜索防刷屏、待办与先读后改护栏，复杂重构极易在终端迷失；</text>
+  <text x="690" y="576" font-size="11" fill="#1e293b">2. 做纯净 2 工具 A/B 对照时，务必把 macOS/Windows 默认开启的 ui-cua 关掉，</text>
+  <text x="706" y="594" font-size="11" fill="#7c2d12">否则宿主会额外挂上 cua_run_code（另：受 Coding Tools 门控，默认隐藏）。</text>
+</svg>

@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="660" viewBox="0 0 1280 660" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="12">
+  <title id="title">Chat 模式 vs Standard 模式：逐项精确差异对照图</title>
+  <desc id="desc">以 Standard（136 行、24 顶层插件行，order 1）为基准，逐项对比 Chat（41 行、6 顶层插件行，order 2）的新增、改写、砍掉与保留：Chat 新增 3 行（可选工作目录、latest-reminder 与 native 白名单 allow: [web_search, web_fetch]）；改写 persona 为一句中文人设并开 complete: true；砍掉 21 个顶层行（6+4+7+4）及 compaction 组内 tool-result-pruner；仅保留 tool-web 与基础压缩。</desc>
+  <defs>
+    <marker id="arrowCyan" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#0891b2"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="660" fill="#ffffff"/>
+
+  <text x="640" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Chat（order 2 · 41 行）vs Standard（order 1 · 136 行）逐项差异对照</text>
+  <text x="640" y="56" text-anchor="middle" font-size="12.5" fill="#475569">定位转变：从「全能本地编码代理」一刀切为「纯网页对话 + 联网检索」；靠白名单连宿主层 CUA 一并截断。</text>
+
+  <!-- 顶部图例 -->
+  <rect x="36" y="72" width="1208" height="32" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="52" y="80" width="14" height="16" rx="3" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="72" y="92" font-size="11.5" font-weight="600" fill="#166534">+ Chat 独有新增（3 项）</text>
+  <rect x="260" y="80" width="14" height="16" rx="3" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="280" y="92" font-size="11.5" font-weight="600" fill="#92400e">~ 彻底改写（1 项）</text>
+  <rect x="448" y="80" width="14" height="16" rx="3" fill="#ffe4e6" stroke="#fb7185"/>
+  <text x="468" y="92" font-size="11.5" font-weight="600" fill="#be123c">- 砍掉 21 顶层行（+ 裁剪器）</text>
+  <rect x="708" y="80" width="14" height="16" rx="3" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="728" y="92" font-size="11.5" font-weight="600" fill="#334155">= 仅保留不变（2 项）</text>
+  <text x="936" y="92" font-size="11" fill="#64748b">实测：diff -u standard.patch.yml chat.patch.yml</text>
+
+  <!-- 左栏：新增 + 改写 + 保留 -->
+  <rect x="36" y="118" width="600" height="516" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="56" y="144" font-size="14.5" font-weight="700" fill="#0e7490">Chat 做了什么加法、改写与极简保留？</text>
+
+  <!-- 新增块 -->
+  <rect x="54" y="158" width="564" height="206" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.4"/>
+  <text x="70" y="180" font-size="13" font-weight="700" fill="#166534">+ 3 项 Chat 独有新增（Standard 里完全没有）</text>
+
+  <rect x="68" y="191" width="536" height="50" rx="6" fill="#ffffff" stroke="#bbf7d0"/>
+  <text x="80" y="210" font-size="11.5" font-weight="700" fill="#15803d">1. tool-registry-native · allow: [web_search, web_fetch]</text>
+  <text x="80" y="229" font-size="10.8" fill="#334155">覆写该 Scope 根注册表的 get/getAll，硬截断其余一切工具（含宿主层 cua_run_code / Team / MCP）</text>
+
+  <rect x="68" y="248" width="536" height="50" rx="6" fill="#ffffff" stroke="#bbf7d0"/>
+  <text x="80" y="267" font-size="11.5" font-weight="700" fill="#15803d">2. optional-working-directory-context · required: false</text>
+  <text x="80" y="286" font-size="10.8" fill="#334155">把宿主层默认必需的本地工作目录行改为可选并省略，不向纯聊天模型暴露本机路径</text>
+
+  <rect x="68" y="305" width="536" height="50" rx="6" fill="#ffffff" stroke="#bbf7d0"/>
+  <text x="80" y="324" font-size="11.5" font-weight="700" fill="#15803d">3. latest-reminder（@deepseek-ai/dsh-latest-reminder）</text>
+  <text x="80" y="343" font-size="10.8" fill="#334155">替代 time-context：每轮追加一行 &lt;system-reminder&gt;YYYY-MM-DD,星期X,,Web,中文&lt;/system-reminder&gt;</text>
+
+  <!-- 改写块 -->
+  <rect x="54" y="376" width="564" height="114" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.4"/>
+  <text x="70" y="398" font-size="13" font-weight="700" fill="#92400e">~ 1 项彻底改写：persona 一句话清场</text>
+  <text x="70" y="420" font-size="11" fill="#64748b">Standard：You are a coding agent powered by the {{model}} model.（+ AGENTS.md + 环境快照）</text>
+  <text x="70" y="440" font-size="10.8" font-weight="600" fill="#92400e">Chat："该助手为DeepSeek，由深度求索公司创造。" + complete: true + includeRuntimeContext: false</text>
+  <text x="70" y="460" font-size="10.8" fill="#334155">效果：排斥所有其他系统提示词段落与 harness-dev-context 等可选动态上下文，贴近网页端体验。</text>
+  <text x="70" y="478" font-size="10.5" fill="#78350f">提示：不改底层沙箱策略；真正让它不碰本地资源的是「不挂本地工具 + 白名单硬截断」双保险。</text>
+
+  <!-- 保留块 -->
+  <rect x="54" y="502" width="564" height="116" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="70" y="524" font-size="13" font-weight="700" fill="#334155">= 仅保留的 2 项 Standard 能力</text>
+  <text x="70" y="546" font-size="11.2" fill="#1e293b">1. tool-web（fetch: true, searchTimeoutMs: 60000）→ 联网搜索（有凭证时）+ 抓取网页</text>
+  <text x="70" y="568" font-size="11.2" fill="#1e293b">2. compaction 隔离组（isolate: compaction）→ compaction-basic + command-compact（/compact）</text>
+  <text x="70" y="590" font-size="10.8" fill="#be123c">   注意：该组内刻意删掉了 tool-result-pruner（以及 toolResultPruner: true 隔离键）。</text>
+  <text x="70" y="608" font-size="10.5" fill="#64748b">   宿主层 token-meter 照常共享，因此聊天界面依然保留上下文用量条与自动/手动压缩。</text>
+
+  <!-- 右栏：砍掉的 18 项 -->
+  <rect x="656" y="118" width="588" height="516" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="1.4"/>
+  <text x="676" y="144" font-size="14.5" font-weight="700" fill="#be123c">- 相对 Standard 砍掉的 21 个顶层行（24 - 21 + 3 = 6 行）</text>
+  <text x="676" y="164" font-size="11" fill="#881337">另在 compaction 组内删去 tool-result-pruner；工具表从 33/34/35 项骤降为 ≤ 2 项。</text>
+
+  <rect x="674" y="178" width="552" height="72" rx="7" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="690" y="200" font-size="12" font-weight="700" fill="#9f1239">1. 本地终端、文件与文档（6 顶层行）</text>
+  <text x="690" y="220" font-size="11" fill="#334155">• 终端：tool-bash · tool-pwsh · tool-jobs（后台作业）</text>
+  <text x="690" y="238" font-size="10.5" fill="#334155">• 文件：tool-fs（read/read_image/edit/write/apply_patch）· tool-fs-search · tool-document</text>
+
+  <rect x="674" y="260" width="552" height="72" rx="7" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="690" y="282" font-size="12" font-weight="700" fill="#9f1239">2. 仓库规范、时间与技能体系（4 顶层行）</text>
+  <text x="690" y="302" font-size="11" fill="#334155">• 提示词：agent-instructions（不读 AGENTS.md）· time-context（换为 latest-reminder）</text>
+  <text x="690" y="320" font-size="11" fill="#334155">• 技能：skill-filesystem · tool-skill（无 dsh-doc / office / 推荐卡片 / 本地技能）</text>
+
+  <rect x="674" y="342" width="552" height="72" rx="7" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="690" y="364" font-size="12" font-weight="700" fill="#9f1239">3. 长任务推进与交互脚手架（7 顶层行 + 组内 1 子行）</text>
+  <text x="690" y="384" font-size="11" fill="#334155">• 规划：command-goal · tool-goal · planning（/plan 组）· tool-schedule · tool-todo</text>
+  <text x="690" y="402" font-size="11" fill="#334155">• 交互与裁剪：tool-ask-user · present（另在 compaction 组内删去 tool-result-pruner）</text>
+
+  <rect x="674" y="424" width="552" height="72" rx="7" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="690" y="446" font-size="12" font-weight="700" fill="#9f1239">4. 多智能体委派与宿主自扩展（4 顶层行）</text>
+  <text x="690" y="466" font-size="11" fill="#334155">• 委派：delegation 隔离组（subagent / subagent_fork / control / workflow×2）</text>
+  <text x="690" y="484" font-size="11" fill="#334155">• 宿主：tool-cordis（无 cordis_inspect）· tool-plugin-manager · tool-plugin-market</text>
+
+  <rect x="674" y="510" width="552" height="108" rx="8" fill="#ecfeff" stroke="#67e8f9" stroke-width="1.3"/>
+  <text x="690" y="534" font-size="12.5" font-weight="700" fill="#0e7490">一眼记住 Chat vs Standard 的本质区别</text>
+  <text x="690" y="556" font-size="11.2" fill="#1e293b">• Standard = 本地全栈工程代理（默认 33/34/35 工具，读项目 AGENTS.md，可操控电脑）</text>
+  <text x="690" y="576" font-size="11.2" fill="#1e293b">• Chat = 纯净网页对话壳（≤ 2 个联网工具，一句中文人设，连 cwd 与 CUA 都彻底隔离）</text>
+  <text x="690" y="598" font-size="10.8" fill="#0369a1">→ 关闭「Coding Tools」开关后仍默认展示，适合纯问答、头脑风暴与联网查资料。</text>
+</svg>
