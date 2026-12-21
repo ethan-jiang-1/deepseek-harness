@@ -31,6 +31,8 @@
 
 - [`incidents/2026-12-18-upgrade-config-archaeology.md`](./incidents/2026-12-18-upgrade-config-archaeology.md)——考古：从已删备份名反推的 2026-09-13 → 12-18 升级/配置/归档完整时间线。
 - [`incidents/2026-12-17-web-multi-client-stall.md`](./incidents/2026-12-17-web-multi-client-stall.md)——多客户端假死（洪水 → 堵死；7689 积压）；缓解已常态化，根治方向未落地。
+- [`incidents/2026-12-18-web-native-crash-node22.md`](./incidents/2026-12-18-web-native-crash-node22.md)——3080 原生崩溃空门两天；`which dsh` 与 `node -v` 分属不同 nvm 前缀的启动陷阱。
+- [`incidents/2026-12-21-flood-wedge-recurrence.md`](./incidents/2026-12-21-flood-wedge-recurrence.md)——12-21/22 两连楔（积压 78,299 / 39,927；复发周期 22.5h → 6.7h）：64 线程只推迟不根治，缓解常态化后的首次证伪。
 - [`incidents/2026-12-18-rc4-upgrade-red-lights.md`](./incidents/2026-12-18-rc4-upgrade-red-lights.md)——升级中间态的两类设计性红灯（dump-config 关键字闸、resume 配置比对闸）与处理流程。
 - [`incidents/2026-12-18-session-tree-cleanup.md`](./incidents/2026-12-18-session-tree-cleanup.md)——会话树清扫三轮收口 + 双命名形态漏网教训。
 - [`incidents/2026-10-25-rc3-upgrade-package-birth.md`](./incidents/2026-10-25-rc3-upgrade-package-birth.md)——一日八跑升级、`latest` 落后 `next` 的发现，升级执行包由此诞生。

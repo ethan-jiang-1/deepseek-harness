@@ -14,7 +14,7 @@
 | 2026-10-30 | `sessions-archived-60d/` | 第一代会话归档（60 天口径，294M） | 归档口径此后两度演进 |
 | 2026-11-01 | `pre-upgrade-20261101-213219` + `dsh-upgrade-run-*` | 通用脚本升级（0.2.2 线开始） | 脚本按版本线拆分（0.2.1 归档 / 0.2.2 现行） |
 | 2026-11-11 | `sessions-archived-before-2026-11-11/`（46 组，2.1G） | 第二代归档（按"11-11 之前"整批切） | 归档位收敛到 `sessions-archive/` |
-| 2026-11-16 | `chrome-cookies-20261116-221804` | 浏览器 cookie 备份（用途未见文字记录，疑与 dimagent 登录排查相关） | 证据不足，仅登记；相关运维见 [`../dimagent-oauth/00-index.md`](../../dimagent-oauth/00-index.md) |
+| 2026-11-16 | `chrome-cookies-20261116-221804` | 浏览器 cookie 备份（用途未见文字记录，疑与 dimagent 登录排查相关） | 证据不足，仅登记；相关运维见 [`../dimagent-oauth/00-index.md`](../../_archive/dimagent-oauth/00-index.md) |
 | 2026-12-06 | `dsh-upgrade-022-run-20261206-205241` | 0.2.2 脚本常规升级一次 | — |
 | 2026-12-15 | `profiles-backup-20261215-171809` + `cordis.patch.yml.bak-20261215-090435-before-restore-yovole` | 全局升 `0.3.0-rc.2`（同步 0017 同日）+ yovole 条目恢复前备份 | 升级手册扩成 `plugin-migration-0.2.2-to-0.3.0/` |
 | 2026-12-17 | `sessions-archive/MANIFEST*` | 假死当日先清 652 个陈旧会话（23:31），随后产出假死处置文档 | 见 [12-17 假死](./2026-12-17-web-multi-client-stall.md) |

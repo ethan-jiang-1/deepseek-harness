@@ -63,7 +63,7 @@ DSH 发送的 `deepseek-harness/<version> (+url)` 恰好在名单内，所以插
 - 不动全局安装的 `@deepseek-ai/dsh`
 - 不动其它插件
 
-这与 [`dsh-global-upgrade/`](../dsh-global-upgrade/00-index.md) 的铁律一致：升级只走全局 npm 与
+这与 [`dsh-global-upgrade/`](../../dsh-global-upgrade/00-index.md) 的铁律一致：升级只走全局 npm 与
 `dsh plugin`，不借助本仓库、不把仓库当安装源。**本目录只记录怎么操作这一个插件。**
 
 ## 当前状态（2026-10-30 核验）

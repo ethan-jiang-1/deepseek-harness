@@ -23,7 +23,7 @@
 
 ### 本目录的处境
 
-本目录在 `_misc/` 下：[_misc/00-index.md](../00-index.md) 的默认口径是"本目录内容不重要，除非任务明确指定不要读取"，`_misc/**` 也不在仓库结构门禁（gate）的扫描范围内（所以改完必须自己跑下面的校验）。因此这六份文档**目前不在仓库的常规入口链上**：要让人或 agent 用上，需要在根入口或 `docs/` 加一行"另见"（尚未做）。文档本身不依赖仓库路由。
+本目录在 `_misc/` 下：[_misc/00-index.md](../../00-index.md) 的默认口径是"本目录内容不重要，除非任务明确指定不要读取"，`_misc/**` 也不在仓库结构门禁（gate）的扫描范围内（所以改完必须自己跑下面的校验）。因此这六份文档**目前不在仓库的常规入口链上**：要让人或 agent 用上，需要在根入口或 `docs/` 加一行"另见"（尚未做）。文档本身不依赖仓库路由。
 
 ### 标识符约定（token）
 
@@ -74,15 +74,15 @@
 
 | 来源 | 提供了什么 |
 |---|---|
-| [`_faq_on_digested/07_borrowing-dsh-harness-idea/answer.md` §一](../../_faq_on_digested/07_borrowing-dsh-harness-idea/answer.md) | **信息缺口（information gap）**总表（六个缺口 → 症状 → 缺的工程信号）、"不赌聪明赌成本结构"的反转 |
-| [`…/07/04-step-by-step-adoption.md`](../../_faq_on_digested/07_borrowing-dsh-harness-idea/04-step-by-step-adoption.md) | 三阶段渐进落地路线图、开工前用真实 PR 做垂直切片（vertical slice）体检、改造前后对照 |
-| [`…/07/03-executable-gates-and-tests.md`](../../_faq_on_digested/07_borrowing-dsh-harness-idea/03-executable-gates-and-tests.md) | 可执行快门禁与分层测试、"检查必须先被证明会失败"、学走形（degradation）的检查 |
-| [`…/07/answer.md` §四](../../_faq_on_digested/07_borrowing-dsh-harness-idea/answer.md) · [`…/07/04` §二](../../_faq_on_digested/07_borrowing-dsh-harness-idea/04-step-by-step-adoption.md) | "四个不能混淆的边界"、迁移优先级、外置知识的维护成本（maintenance cost） |
-| [`…/07/answer.md`](../../_faq_on_digested/07_borrowing-dsh-harness-idea/answer.md) | 三条立场、三条支柱、症状 → 机制总览表 |
-| [`_faq_on_digested/11_native-development-loop/answer.md`](../../_faq_on_digested/11_native-development-loop/answer.md) | **窄证据切片（slice）闭环六步**（01 §3 的第二层）、"轻松"的三个机制来源、代价与边界 |
-| [`…/11/question.md`](../../_faq_on_digested/11_native-development-loop/question.md) | 上述闭环的问题框架与范围声明 |
-| [`_dsh_plugin_agent_ready_development/00-index.md`](../../_dsh_plugin_agent_ready_development/00-index.md) | 三个视角的分工与语料自身的结构纪律 |
-| [`…/01-general-repo-harness/00-index.md`](../../_dsh_plugin_agent_ready_development/01-general-repo-harness/00-index.md) | 五问五答映射表、核心术语表（development harness / legibility / paved road / …） |
+| [`_faq_on_digested/07_borrowing-dsh-harness-idea/answer.md` §一](../../../_faq_on_digested/07_borrowing-dsh-harness-idea/answer.md) | **信息缺口（information gap）**总表（六个缺口 → 症状 → 缺的工程信号）、"不赌聪明赌成本结构"的反转 |
+| [`…/07/04-step-by-step-adoption.md`](../../../_faq_on_digested/07_borrowing-dsh-harness-idea/04-step-by-step-adoption.md) | 三阶段渐进落地路线图、开工前用真实 PR 做垂直切片（vertical slice）体检、改造前后对照 |
+| [`…/07/03-executable-gates-and-tests.md`](../../../_faq_on_digested/07_borrowing-dsh-harness-idea/03-executable-gates-and-tests.md) | 可执行快门禁与分层测试、"检查必须先被证明会失败"、学走形（degradation）的检查 |
+| [`…/07/answer.md` §四](../../../_faq_on_digested/07_borrowing-dsh-harness-idea/answer.md) · [`…/07/04` §二](../../../_faq_on_digested/07_borrowing-dsh-harness-idea/04-step-by-step-adoption.md) | "四个不能混淆的边界"、迁移优先级、外置知识的维护成本（maintenance cost） |
+| [`…/07/answer.md`](../../../_faq_on_digested/07_borrowing-dsh-harness-idea/answer.md) | 三条立场、三条支柱、症状 → 机制总览表 |
+| [`_faq_on_digested/11_native-development-loop/answer.md`](../../../_faq_on_digested/11_native-development-loop/answer.md) | **窄证据切片（slice）闭环六步**（01 §3 的第二层）、"轻松"的三个机制来源、代价与边界 |
+| [`…/11/question.md`](../../../_faq_on_digested/11_native-development-loop/question.md) | 上述闭环的问题框架与范围声明 |
+| [`_dsh_plugin_agent_ready_development/00-index.md`](../../../_dsh_plugin_agent_ready_development/00-index.md) | 三个视角的分工与语料自身的结构纪律 |
+| [`…/01-general-repo-harness/00-index.md`](../../../_dsh_plugin_agent_ready_development/01-general-repo-harness/00-index.md) | 五问五答映射表、核心术语表（development harness / legibility / paved road / …） |
 
 ### 二、委托全量精读的（五路）
 
