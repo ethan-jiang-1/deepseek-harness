@@ -17,7 +17,8 @@
 ## 现行补丁
 
 | 日期 | 目标 | 版本 | 状态 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 2026-12-22 | `@arcships/dsh-dim-oauth` 安装版产物 | 0.2.2 | 生效中，上游未修 |
 | 2026-12-22 | `~/.dsh/sessions/` 组级归档（运行态数据） | 全局 dsh 0.3.0-rc.4 | 生效中，可逆 |
+| 2026-12-22 | 全局安装版 `session-persistence-jsonl/lib/index.js`（walk-memo 热补丁） | 0.3.0-rc.4 | 生效中，升级覆盖 |
 | 2026-12-22 | `deepseek-harness` 仓库 `session-persistence-jsonl`（正式提交，非热补丁） | 仓库 rc.4 树 | 已落地 `7303cb6406c`，待发版生效 |
