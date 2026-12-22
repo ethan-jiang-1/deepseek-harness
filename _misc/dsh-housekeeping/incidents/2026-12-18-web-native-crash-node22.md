@@ -17,6 +17,12 @@
 - 已做：崩溃日志副本留存（见上）； [`../00-index.md`](../00-index.md) 的启动口径补充了前缀一致性检查。
 - 方向：若 v24 下再现原生栈，按帧定位；样本可对照 `~/.dsh/web.log.crash-1218`。
 
+## 根治（2026-12-22）
+
+- `~/.local/share/pi-node/current` 重指 → `~/.nvm/versions/node/v24.23.0`（原为 pi 自带的 v22.23.5，是 PATH 抢占的源头）。pi 启动器只要求 `bin/node` 存在，pi ≥1.10.0 在 node 24 下运行正常；pi ≥1.10 的 engines 是 `>=22.19.0`，v24.23.0 满足。
+- 仓库根新增 `.nvmrc`（24.23.0，对应 engines `^24.22.3`），`.zshrc` 的 chpwd 钩子进目录自动 `nvm use`。
+- **失效条件**：`pi update` 若重装 pi-node 会把 `current` 拉回自带版本，届时重跑 `ln -sfn ~/.nvm/versions/node/v24.23.0 ~/.local/share/pi-node/current` 即可；启动前的 `node -v` 检查保留作兜底。
+
 ## 状态
 
 - 已解（2026-12-20 换 v24.23.0 后未再崩溃；12-21/22 的两次楔死是另一事件，见 [`2026-12-21-flood-wedge-recurrence.md`](./2026-12-21-flood-wedge-recurrence.md)）。

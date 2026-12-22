@@ -86,7 +86,7 @@ grep -o "dsh web: http://[^ ]*" <日志文件> | tail -1
 
 **通配地址会被拒绝**：`--host 0.0.0.0` 直接报错，这是设计如此（绑定全部网卡等于把 RCE 暴露到网络）。要给局域网用，就绑**某一具体网卡 IP**，例如 `--host 192.168.1.10`。
 
-**Node 版本前提**：`dsh 0.3.x`（如 `0.3.0-rc.2`）要求 `Node ^24.22.3 || >=26.13.1`（0.2.2 线为 `>=24.9.0`）。启动前确认 `node -v` 满足 `v24.22.3+` 或 `v26.13.1+`（nvm 多版本环境下，切换到 v24+ 前缀后需确认全局 `@deepseek-ai/dsh` 安装在该前缀下）。
+**Node 版本前提**：`dsh 0.3.x`（如 `0.3.0-rc.2`）要求 `Node ^24.22.3 || >=26.13.1`（0.2.2 线为 `>=24.9.0`）。启动前确认 `node -v` 满足 `v24.22.3+` 或 `v26.13.1+`（nvm 多版本环境下，切换到 v24+ 前缀后需确认全局 `@deepseek-ai/dsh` 安装在该前缀下）。2026-12-22 起 pi-node 已重指 v24.23.0、仓库新增 `.nvmrc`，陷阱已根治；若 `pi update` 后 `node -v` 回落到 v22，按 [`dsh-housekeeping/incidents/2026-12-18-web-native-crash-node22.md`](./dsh-housekeeping/incidents/2026-12-18-web-native-crash-node22.md) 的根治节重打符号链接。
 
 ---
 
