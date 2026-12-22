@@ -103,6 +103,11 @@ export const JsonlCompressionSchema: z<JsonlCompression> = z.union([
 /** Default maximum listing filesystem operations in flight per backend. */
 const DEFAULT_LIST_CONCURRENCY = 3
 
+/** Memo window for `findLog`'s absent-project answers; the root's project directory list memoizes separately. */
+const WALK_MEMO_TTL_MS = 300
+/** Cap on the absent-project memo; at the cap expired entries drop, then the memo resets. */
+const ABSENT_MEMO_MAX = 4096
+
 /** Plugin config for the JSONL backend's root, physical encoding, and listing concurrency. */
 export interface Config {
   /**
@@ -378,6 +383,20 @@ export class JsonlSessionPersistence extends SessionPersistence {
   private listedHeaders = new Map<string, ListedHeader>()
   /** One joinable decode/migration operation per selected historical Session file revision. */
   private readonly migrationPreparations = new Map<SessionId, MigrationPreparation>()
+  /**
+   * One shared `findLog` walk per session id: concurrent callers join the walk in
+   * flight instead of each issuing a root-to-projects traversal, which bounds
+   * directory I/O when many clients poll the same few sessions. A caller's signal
+   * abandons only its own wait; the shared walk always runs to completion.
+   */
+  private readonly findLogWalks = new Map<SessionId, Promise<ResolvedJsonlGeneration | undefined>>()
+  /**
+   * Projects that answered "absent" for a session id inside the memo window, so
+   * the next walk of that id skips them. This backend's own materialization
+   * clears its entry; a session another process creates inside the window stays
+   * hidden from `findLog` until the entry expires (the listing path sees it).
+   */
+  private readonly findLogAbsentMemo = new Map<string, number>()
 
   /**
    * @param ctx - context used for scoped diagnostics and filesystem reads.
@@ -1414,6 +1433,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
     } else {
       await this.materializePosix(project, dir, finalPath, meta.id, content)
     }
+    this.forgetWalkMemos(meta.cwd, meta.id)
   }
 
   /* v8 ignore start -- Windows uses the Win32 durable-publish path; POSIX coverage exercises this peer. */
@@ -1696,22 +1716,66 @@ export class JsonlSessionPersistence extends SessionPersistence {
     }
   }
 
-  /** Find the unique authoritative generation for an id across project directories. */
+  /**
+   * Find the unique authoritative generation for an id across project directories.
+   * Concurrent callers of one id share a single walk (a caller's signal abandons
+   * only its own wait), and projects that answered "absent" inside the memo window
+   * are skipped. This backend's own materialization clears its memos, so a session
+   * it creates is visible to the next call immediately.
+   */
   private async findLog(id: SessionId, signal?: AbortSignal): Promise<ResolvedJsonlGeneration | undefined> {
+    let walk = this.findLogWalks.get(id)
+    if (walk === undefined) {
+      // The map entry survives until the walk settles, so every concurrent
+      // caller of one id joins the same walk; the entry is always still this
+      // walk when the cleanup runs.
+      walk = this.findLogAcrossProjects(id).finally(() => {
+        this.findLogWalks.delete(id)
+      })
+      this.findLogWalks.set(id, walk)
+    }
+    if (signal === undefined) return walk
+    return new Promise<ResolvedJsonlGeneration | undefined>((resolve, reject) => {
+      const onAbort = (): void => {
+        reject(signal.reason instanceof Error ? signal.reason : new Error(String(signal.reason)))
+      }
+      signal.addEventListener('abort', onAbort, { once: true })
+      walk.then(resolve, reject).finally(() => {
+        signal.removeEventListener('abort', onAbort)
+      })
+    })
+  }
+
+  private async findLogAcrossProjects(id: SessionId): Promise<ResolvedJsonlGeneration | undefined> {
+    const encoded = encodeSegment(id)
     const matches: ResolvedJsonlGeneration[] = []
-    for (const project of await this.listProjectDirs(signal)) {
-      signal?.throwIfAborted()
-      await this.rejectLegacyFlatArtifact(project, id, signal)
-      signal?.throwIfAborted()
-      const dir = join(project, encodeSegment(id))
-      const selected = await this.resolveGenerationInDirectory(dir, signal)
-      if (selected !== undefined) matches.push(selected)
+    for (const project of await this.listProjectDirs()) {
+      const absentKey = `${project}\n${encoded}`
+      const memoUntil = this.findLogAbsentMemo.get(absentKey)
+      if (memoUntil !== undefined && memoUntil > Date.now()) continue
+      await this.rejectLegacyFlatArtifact(project, id)
+      const dir = join(project, encoded)
+      const selected = await this.resolveGenerationInDirectory(dir)
+      if (selected !== undefined) {
+        matches.push(selected)
+        continue
+      }
+      if (this.findLogAbsentMemo.size >= ABSENT_MEMO_MAX) {
+        const now = Date.now()
+        for (const [key, until] of this.findLogAbsentMemo) if (until <= now) this.findLogAbsentMemo.delete(key)
+        if (this.findLogAbsentMemo.size >= ABSENT_MEMO_MAX) this.findLogAbsentMemo.clear()
+      }
+      this.findLogAbsentMemo.set(absentKey, Date.now() + WALK_MEMO_TTL_MS)
     }
     if (matches.length > 1) {
       throw new Error(`duplicate JSONL session id "${id}" appears in multiple project directories`)
     }
-    signal?.throwIfAborted()
     return matches[0]
+  }
+
+  /** Drop walk memos a fresh materialization invalidates: the project list and the id's absent answer. */
+  private forgetWalkMemos(cwd: string | undefined, id: SessionId): void {
+    this.findLogAbsentMemo.delete(`${projectDir(this.root, cwd)}\n${encodeSegment(id)}`)
   }
 
   /** Require an existing configured root to be a readable directory. */
