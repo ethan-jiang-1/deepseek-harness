@@ -72,7 +72,7 @@ URL 里那串 `?token=...` 是**进程级 launch token**，每个进程随机生
 grep -o "dsh web: http://[^ ]*" <日志文件> | tail -1
 ```
 
-2026-12-22 起的重启会把新 URL 同步写入 `~/.dsh/LATEST-URL.txt`，可直接 `cat` 取用。
+2026-12-22 起的重启会把新 URL 同步写入 `~/.dsh/LATEST-URL.txt`，可直接 `cat` 取用。例外：由 agent 后台任务直接起 node 垫片时（不经启动包装器）不写 `web.log` 也不写 `LATEST-URL`，URL 只在该次启动日志里 grep `dsh web:` 行。
 
 ---
 
@@ -154,8 +154,9 @@ ps -p <PID> -wwE | tr ' ' '\n' | grep -x 'UV_THREADPOOL_SIZE=64'
 **处置清单（按顺序）**：
 
 1. 带 `UV_THREADPOOL_SIZE=64` 重启（第一节命令）。重启后 2 分钟内 CPU 应回落到个位数；若 5 分钟后仍 >100%，再查。
-2. 会话树瘦身：`~/.dsh/sessions/` 超过 ~50 个项目组或 ~2000 个会话目录时，把陈旧组/会话 `mv` 进 `~/.dsh/sessions-archive/`（不删数据；组级 MANIFEST 与会话级 MANIFEST-stale-sessions.txt 都在归档目录里，`mv` 回原位即恢复）。30 天内有过写入的一律不动。
+2. 会话树瘦身：`~/.dsh/sessions/` 超过 ~50 个项目组或 ~2000 个会话目录时，把陈旧组/会话 `mv` 进 `~/.dsh/sessions-archive/`（不删数据；组级 MANIFEST 与会话级 MANIFEST-stale-sessions.txt 都在归档目录里，`mv` 回原位即恢复）。30 天内有过写入的一律不动。2026-12-22 已执行一轮：28 → 20 组（8 个外部工具组归档，MANIFEST 在册）；且实测“30 天”判据已失效——连 zzz/tmp 组都因近期有写入而标 RECENT，判定以“活跃开发项目（`ai_dsh_*`、`ai_dev_*`）保留、外部工具组归档”为准。
 3. 临时插件处置（都带 TEMP 注释在 `~/.dsh/profiles/web/cordis.patch.yml`，可随时还原）：`auto-continue` 禁用（重启后对全部中断会话群发 Continue 会放大负载）；`skill-filesystem` 的 `watch: false`（chokidar 重扫嫌疑；代价是技能变更需重启生效）；dimagent 插件本地补丁 `requestImageBudgetCount: 20`（上游未修，插件升级会覆盖，需重打）。
+4. 合并浏览器/标签减轮询：用户实测边界（老版本）单浏览器 2 个项目正常，超过 2 个开始出问题；新版本边界未验证，根治项落地前按此保守取值。
 
 **现场取证三件**（重启前做，重启就没了）：
 
