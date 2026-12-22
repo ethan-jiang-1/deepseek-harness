@@ -8,6 +8,12 @@
 
 *.pdf binary
 
+# Hot-fix ledger patch files are verbatim unified diffs: context lines carry a
+# leading space marker ahead of the recorded file's own indentation, and every
+# space/tab inside is load-bearing for patch(1) apply/replay. Disable the
+# working-tree whitespace checks for them.
+/_misc/dsh-housekeeping/hot-fixes/**/*.patch -whitespace
+
 # Generated machine files, hash records, verbatim code/schema dumps, and
 # machine-generated Chinese catalog mirrors collapsed by default in GitHub
 # diffs. English Markdown docs, hand-translated Chinese files, hybrid files,
