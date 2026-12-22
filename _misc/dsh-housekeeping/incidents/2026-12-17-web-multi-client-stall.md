@@ -12,7 +12,7 @@
 ## 应对
 
 - 已做：启动永久带 `UV_THREADPOOL_SIZE=64`（12-18 起的重启都带）；会话树按 [`../01-session-tree-cleanup.md`](../01-session-tree-cleanup.md) 瘦身（12-18 清到 677 目录/400M）；三个临时插件处置（auto-continue 禁用、skill-filesystem `watch: false`、dimagent `requestImageBudgetCount: 20` 本地补丁）。
-- 方向（根治，上游未落地）：`findLog` 缓存/索引化；会话头读取有界化 + 并发上限；token 跨重启持久化。本地 walk-memo 原型在仓库 `stash@{0}`。
+- 方向（根治，上游未落地）：`findLog` 缓存/索引化；会话头读取有界化 + 并发上限；token 跨重启持久化。本地 walk-memo 原型曾存 `stash@{0}`，**第一项已于 12-22 落地为正式提交 `7303cb6406c`**（并发合并 + 300ms absent 记忆，8 个行为测试，新代码 100% 覆盖），发版升级全局包后生效。
 
 ## 状态
 

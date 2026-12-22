@@ -171,6 +171,6 @@ curl -s http://127.0.0.1:9230/json   # 拿 webSocketDebuggerUrl，再用任意 W
 # 3. 事件循环是否活着：web.log 的周期性行（如 model listing）停止写入的时间点 = 淤塞起点
 ```
 
-**遗留根治项**（仓库补丁，未落地）：`findLog` 结果缓存/索引化（把每次全树遍历变 O(1)）；会话头读取有界化+并发上限；web 访问 token 持久化跨重启（根治“每次重启全部浏览器 Failed to fetch”）。
+**根治项**：`findLog` 结果缓存/索引化——**已落地**（12-22 `7303cb6406c`：并发 walk 合并 + 300ms absent 记忆，发版升级全局包后生效）；会话头读取有界化+并发上限（未落地）；web 访问 token 持久化跨重启（未落地，根治“每次重启全部浏览器 Failed to fetch”）。
 
 缓解后的复发验证（2026-12-21/22 两连楔：复发周期 22.5h → 6.7h，积压峰值 78,299）见 [`dsh-housekeeping/incidents/2026-12-21-flood-wedge-recurrence.md`](./dsh-housekeeping/incidents/2026-12-21-flood-wedge-recurrence.md)——64 线程与 Node 24 只推迟复发，不改变其必然性。
