@@ -6,7 +6,7 @@
 
 ## 结构约定
 
-**一个 hotfix 一个子目录，自包含全部内容**：`YYYY-MM-DD-<目标>-<内容>/README.md`（目标与版本 / 改动内容 / 补丁原文位置 / 机械验证 / 原因 / 恢复步骤 / 丢弃条件），补丁 diff 等工件放同目录内（如 `patches/`）。看一个子目录，就能看懂一个补丁的全部并完成回滚。纯指针性质的条目（如已按正规流程提交的仓库改动）可平铺为单文件。
+**每个条目一个子目录，自包含全部内容**：`YYYY-MM-DD-<目标>-<内容>/README.md`（目标与版本 / 改动内容 / 补丁原文位置 / 机械验证 / 原因 / 恢复步骤 / 丢弃条件），补丁 diff 等工件放同目录内（如 `patches/`）。看一个子目录，就能看懂一个条目的全部并完成回滚。指针性质条目（如已按正规流程提交的仓库改动）同样用子目录，只是内部没有补丁工件。
 
 ## 现行补丁
 
@@ -15,4 +15,4 @@
 | 2026-12-22 | `@arcships/dsh-dim-oauth` 安装版产物 | 0.2.2 | 生效中，上游未修 | [`2026-12-22-dim-oauth-request-image-budget/`](./2026-12-22-dim-oauth-request-image-budget/README.md) |
 | 2026-12-22 | `~/.dsh/sessions/` 组级归档（运行态数据） | 全局 dsh 0.3.0-rc.4 | 生效中，可逆 | [`2026-12-22-sessions-archive-group-reduction/`](./2026-12-22-sessions-archive-group-reduction/README.md) |
 | 2026-12-22 | 全局安装版 `session-persistence-jsonl/lib/index.js`（walk-memo 热补丁） | 0.3.0-rc.4 | 生效中，升级覆盖 | [`2026-12-22-global-lib-walk-memo-hot-patch/`](./2026-12-22-global-lib-walk-memo-hot-patch/README.md) |
-| 2026-12-22 | `deepseek-harness` 仓库 `session-persistence-jsonl`（正式提交，非热补丁） | 仓库 rc.4 树 | 已落地 `7303cb6406c`，待发版生效 | [`2026-12-22-walk-memo-findlog-landing.md`](./2026-12-22-walk-memo-findlog-landing.md) |
+| 2026-12-22 | `deepseek-harness` 仓库 `session-persistence-jsonl`（正式提交，非热补丁） | 仓库 rc.4 树 | 已落地 `7303cb6406c`，待发版生效 | [`2026-12-22-walk-memo-findlog-landing/`](./2026-12-22-walk-memo-findlog-landing/README.md) |
