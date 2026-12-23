@@ -16,4 +16,5 @@
 | 2026-12-22 | `~/.dsh/sessions/` 组级归档（运行态数据） | 全局 dsh 0.3.0-rc.4 | 生效中，可逆 | [`2026-12-22-sessions-archive-group-reduction/`](./2026-12-22-sessions-archive-group-reduction/README.md) |
 | 2026-12-22 | 全局安装版 `session-persistence-jsonl/lib/index.js`（walk-memo 热补丁） | 0.3.0-rc.4 | 生效中，升级覆盖 | [`2026-12-22-global-lib-walk-memo-hot-patch/`](./2026-12-22-global-lib-walk-memo-hot-patch/README.md) |
 | 2026-12-22 | `deepseek-harness` 仓库 `session-persistence-jsonl`（正式提交，非热补丁） | 仓库 rc.4 树 | 已落地 `7303cb6406c`，待发版生效 | [`2026-12-22-walk-memo-findlog-landing/`](./2026-12-22-walk-memo-findlog-landing/README.md) |
-| 2026-12-23 | `deepseek-harness` 仓库 `session-persistence-jsonl`（正式提交，非热补丁） | 仓库 rc.4 树 | 已落地 `56053fdf410`（提示定点解析，叠加密信效），待发版生效；全局热补丁待确认 | [`2026-12-23-hinted-findlog-fast-path/`](./2026-12-23-hinted-findlog-fast-path/README.md) |
+| 2026-12-23 | 全局安装版 `session-persistence-jsonl/lib/index.js`（walk-memo + hinted fast-path 热补丁） | 0.3.0-rc.4 | 生效中，升级覆盖 | [`2026-12-23-global-lib-hinted-fast-path-hot-patch/`](./2026-12-23-global-lib-hinted-fast-path-hot-patch/README.md) |
+| 2026-12-23 | `deepseek-harness` 仓库 `session-persistence-jsonl`（正式提交，非热补丁） | 仓库 rc.4 树 | 已落地 `56053fdf410`（提示定点解析，叠加密信效），待发版生效；全局热补丁已执行（见上行） | [`2026-12-23-hinted-findlog-fast-path/`](./2026-12-23-hinted-findlog-fast-path/README.md) |
