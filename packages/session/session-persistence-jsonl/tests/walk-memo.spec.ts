@@ -201,9 +201,57 @@ describe('findLog walk memo', () => {
       const second = join(root, '--work2--')
       await mkdir(second)
       await cp(join(root, groups[0]!, sessionDir), join(second, sessionDir), { recursive: true })
-      await expect(persistence.stat(header.id)).rejects.toThrow(/duplicate JSONL session id/)
+      // The hinted lookup resolves the first copy (documented blind window); the
+      // listing traversal flags the physically copied log as corrupt at header read.
+      await expect(persistence.stat(header.id)).resolves.toBeDefined()
+      await expect(persistence.list()).rejects.toThrow(/corrupt session log/)
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe('findLog hinted fast path', () => {
+  it('resolves a listed id through its hinted project group', async () => {
+    const persistence = await mount(await freshRoot())
+    await seedSession(persistence, 'hint-hit')
+    await persistence.list()
+    await expect(persistence.stat(meta('hint-hit').id)).resolves.toBeDefined()
+  })
+
+  it('falls back to the full traversal when the hinted location misses', async () => {
+    const root = await freshRoot()
+    const persistence = await mount(root)
+    await seedSession(persistence, 'hint-gone')
+    await persistence.list()
+    const groups = await readdir(root)
+    expect(groups).toHaveLength(1)
+    const sessionDir = (await readdir(join(root, groups[0]!)))[0]!
+    // External removal of the materialized directory invalidates the hint.
+    // Sessions are pinned to their group by the header cwd (assertStoredIdentity),
+    // so a hint miss means the session is gone, not "somewhere else".
+    await rm(join(root, groups[0]!, sessionDir), { recursive: true, force: true })
+    // The stale hint misses, and the fallback traversal answers absent for the removed session.
+    await expect(persistence.stat(meta('hint-gone').id)).resolves.toBeUndefined()
+  })
+
+  it('rejects duplicated ids on the listing traversal while lookups resolve the hinted copy', async () => {
+    const root = await freshRoot()
+    const persistence = await mount(root)
+    const header = meta('hint-duplicate', '/work')
+    const handle = await persistence.create(header)
+    await handle.append([{ type: 'turn/start', seq: SessionSeq(0), time: 1, data: { turn: 1 } }])
+    await handle.close()
+    await statVisible(persistence, header.id)
+    const groups = await readdir(root)
+    expect(groups).toHaveLength(1)
+    const sessionDir = (await readdir(join(root, groups[0]!)))[0]!
+    const second = join(root, '--work2--')
+    await mkdir(second)
+    await cp(join(root, groups[0]!, sessionDir), join(second, sessionDir), { recursive: true })
+    // The hinted lookup resolves the first copy (documented blind window); the
+    // listing traversal flags the physically copied log as corrupt at header read.
+    await expect(persistence.stat(header.id)).resolves.toBeDefined()
+    await expect(persistence.list()).rejects.toThrow(/corrupt session log/)
   })
 })

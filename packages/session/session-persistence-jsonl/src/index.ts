@@ -381,6 +381,8 @@ export class JsonlSessionPersistence extends SessionPersistence {
    * reuses the path-identity check its first read passed.
    */
   private listedHeaders = new Map<string, ListedHeader>()
+  /** Listing-derived lookup hints: listed id → its project group's cwd. Rebuilt by every listing. */
+  private findLogHints = new Map<SessionId, string | undefined>()
   /** One joinable decode/migration operation per selected historical Session file revision. */
   private readonly migrationPreparations = new Map<SessionId, MigrationPreparation>()
   /**
@@ -1271,6 +1273,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
     const generations = await this.listCheckedGenerations(signal)
     const previous = this.listedHeaders
     const listed = new Map<string, ListedHeader>()
+    const hints = new Map<SessionId, string | undefined>()
     const headers = await settleLimited(this.listLimit, generations, async (selected) => {
       signal?.throwIfAborted()
       let identity: JsonlPhysicalIdentity
@@ -1302,9 +1305,11 @@ export class JsonlSessionPersistence extends SessionPersistence {
         throw new Error(`duplicate JSONL session id "${metadata.header.id}" appears in multiple project directories`)
       }
       ids.add(metadata.header.id)
+      hints.set(metadata.header.id, metadata.header.cwd)
       artifacts.push({ ...metadata, path: selected.sourcePath, sourceVersion: selected.sourceVersion, identity })
     }
     signal?.throwIfAborted()
+    this.findLogHints = hints
     this.listedHeaders = listed
     return { artifacts, revisions }
   }
@@ -1434,6 +1439,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
       await this.materializePosix(project, dir, finalPath, meta.id, content)
     }
     this.forgetWalkMemos(meta.cwd, meta.id)
+    this.findLogHints.set(meta.id, meta.cwd)
   }
 
   /* v8 ignore start -- Windows uses the Win32 durable-publish path; POSIX coverage exercises this peer. */
@@ -1721,7 +1727,9 @@ export class JsonlSessionPersistence extends SessionPersistence {
    * Concurrent callers of one id share a single walk (a caller's signal abandons
    * only its own wait), and projects that answered "absent" inside the memo window
    * are skipped. This backend's own materialization clears its memos, so a session
-   * it creates is visible to the next call immediately.
+   * it creates is visible to the next call immediately. A listed id resolves
+   * through `findLogWithHint` first, so the traversal only runs when the
+   * hint is missing or stale.
    */
   private async findLog(id: SessionId, signal?: AbortSignal): Promise<ResolvedJsonlGeneration | undefined> {
     let walk = this.findLogWalks.get(id)
@@ -1729,7 +1737,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
       // The map entry survives until the walk settles, so every concurrent
       // caller of one id joins the same walk; the entry is always still this
       // walk when the cleanup runs.
-      walk = this.findLogAcrossProjects(id).finally(() => {
+      walk = this.findLogWithHint(id).finally(() => {
         this.findLogWalks.delete(id)
       })
       this.findLogWalks.set(id, walk)
@@ -1744,6 +1752,23 @@ export class JsonlSessionPersistence extends SessionPersistence {
         signal.removeEventListener('abort', onAbort)
       })
     })
+  }
+
+  /**
+   * Hinted fast path: the listing traversal remembers each listed id's project
+   * group, and materializations register their own, so a hinted id resolves
+   * with a single directory probe instead of a full traversal. A missing hint
+   * (never listed, unreadable log) or a probe miss falls back to
+   * `findLogAcrossProjects`, whose behavior is unchanged. A hint hit skips the
+   * traversal's cross-group duplicate scan — the listing traversal still
+   * rejects duplicated ids, so that detection remains available there.
+   */
+  private async findLogWithHint(id: SessionId): Promise<ResolvedJsonlGeneration | undefined> {
+    const cwd = this.findLogHints.get(id)
+    if (cwd === undefined) return this.findLogAcrossProjects(id)
+    const selected = await this.resolveGenerationInDirectory(join(projectDir(this.root, cwd), encodeSegment(id)))
+    if (selected !== undefined) return selected
+    return this.findLogAcrossProjects(id)
   }
 
   private async findLogAcrossProjects(id: SessionId): Promise<ResolvedJsonlGeneration | undefined> {
