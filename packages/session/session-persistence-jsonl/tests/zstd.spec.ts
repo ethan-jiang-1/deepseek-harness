@@ -50,6 +50,7 @@ async function mount(root: string, compression?: JsonlCompression): Promise<Cont
   contexts.push(ctx)
   await ctx.plugin(JsonlSessionPersistence, {
     root,
+    listingCacheTtlMs: 0,
     ...(compression === undefined ? {} : { compression }),
   })
   return ctx

@@ -103,6 +103,9 @@ export const JsonlCompressionSchema: z<JsonlCompression> = z.union([
 /** Default maximum listing filesystem operations in flight per backend. */
 const DEFAULT_LIST_CONCURRENCY = 3
 
+/** Default reuse window for the cached listing result; the TTL is a Config field. */
+const DEFAULT_LISTING_CACHE_TTL_MS = 5000
+
 /** Memo window for `findLog`'s absent-project answers; the root's project directory list memoizes separately. */
 const WALK_MEMO_TTL_MS = 300
 /** Cap on the absent-project memo; at the cap expired entries drop, then the memo resets. */
@@ -126,6 +129,16 @@ export interface Config {
    * fingerprints). Defaults to 3.
    */
   listConcurrency?: number
+  /**
+   * How long the cached listing result is reused before a fresh traversal.
+   * Repeated listings inside the window (UI list refreshes, client retry
+   * storms) return the cached snapshot with zero filesystem operations, which
+   * defuses the listing-driven self-flood (see the 2026-12-24 stall incident).
+   * Defaults to 5000 ms; `0` disables the cache. A session created by this
+   * backend invalidates the cache immediately, so own-created sessions are
+   * visible without waiting for the window to expire.
+   */
+  listingCacheTtlMs?: number
 }
 
 /** Logical header paired with the catalog's selected physical-generation classification. */
@@ -383,6 +396,24 @@ export class JsonlSessionPersistence extends SessionPersistence {
   private listedHeaders = new Map<string, ListedHeader>()
   /** Listing-derived lookup hints: listed id → its project group's cwd. Rebuilt by every listing. */
   private findLogHints = new Map<SessionId, string | undefined>()
+  /**
+   * Result of the latest complete listing with its completion time, reused by
+   * every listing caller inside the Config TTL window so client retry storms
+   * and list refreshes stop re-traversing the tree. Dropped on materialization
+   * (a locally created session must appear without waiting for the window)
+   * and rebuilt after the window lapses, so externally created or removed
+   * sessions surface within one window. `undefined` when no listing has run
+   * yet or a local materialization just dropped the cache.
+   */
+  private listingCache:
+    | {
+      at: number
+      generations: ResolvedJsonlGeneration[]
+    }
+      | undefined
+        = undefined
+  /** Reuse window for the cached listing result, from the Config TTL field. */
+  private readonly listingCacheTtl: number
   /** One joinable decode/migration operation per selected historical Session file revision. */
   private readonly migrationPreparations = new Map<SessionId, MigrationPreparation>()
   /**
@@ -402,7 +433,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
 
   /**
    * @param ctx - context used for scoped diagnostics and filesystem reads.
-   * @param config - JSONL root, physical encoding, and listing concurrency.
+   * @param config - JSONL root, physical encoding, listing concurrency, and listing cache TTL.
    * @param tracker - handle bookkeeping; omitted creates bookkeeping for legacy reads.
    */
   constructor(ctx: Context, public config: Config,
@@ -419,6 +450,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
     this.root = resolve(config.root)
     this.compression = config.compression ?? DEFAULT_COMPRESSION
     this.listLimit = pLimit(config.listConcurrency ?? DEFAULT_LIST_CONCURRENCY)
+    this.listingCacheTtl = config.listingCacheTtlMs ?? DEFAULT_LISTING_CACHE_TTL_MS
     this.generationFormat = {
       currentVersion: sessionFormatCatalog.currentVersion,
       encodeHeader: (header, inheritedEventCount) =>
@@ -1204,11 +1236,15 @@ export class JsonlSessionPersistence extends SessionPersistence {
 
   /** Enumerate selected physical generations without interpreting their headers or bodies. */
   private async listGenerations(signal?: AbortSignal): Promise<ResolvedJsonlGeneration[]> {
+    const cached = this.listingCache
+    if (cached !== undefined && Date.now() - cached.at < this.listingCacheTtl) return cached.generations
     const selected = await this.mapSessionDirectories((dir) => {
       signal?.throwIfAborted()
       return this.resolveGenerationInDirectory(dir, signal)
     }, signal)
-    return selected.filter(source => source !== undefined)
+    const generations = selected.filter(source => source !== undefined)
+    this.listingCache = { at: Date.now(), generations }
+    return generations
   }
 
   /**
@@ -1440,6 +1476,8 @@ export class JsonlSessionPersistence extends SessionPersistence {
     }
     this.forgetWalkMemos(meta.cwd, meta.id)
     this.findLogHints.set(meta.id, meta.cwd)
+    // 本地新建的会话必须立即出现在清单里，不等 TTL 窗口。
+    this.listingCache = undefined
   }
 
   /* v8 ignore start -- Windows uses the Win32 durable-publish path; POSIX coverage exercises this peer. */

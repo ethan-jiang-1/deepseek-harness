@@ -344,7 +344,7 @@ runPersistenceContract('jsonl-none', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'dsh-jsonl-'))
   const instance = async (): Promise<{ persistence: SessionPersistence; dispose: () => Promise<void> }> => {
     const ctx = new Context()
-    const fiber = await ctx.plugin(JsonlSessionPersistence, { root: dir, compression: 'none' })
+    const fiber = await ctx.plugin(JsonlSessionPersistence, { listingCacheTtlMs: 0, root: dir, compression: 'none' })
     return {
       persistence: ctx.sessionPersistence,
       dispose: async () => { await fiber.dispose() },
@@ -374,7 +374,7 @@ runLiveWritePathContract('jsonl', LIVE_WRITE_BATCH_MAX_DELAY_MS, async () => {
     liveContexts.push(ctx)
     await ctx.plugin(SessionStore)
     await ctx.plugin(MemorySessionDataService)
-    await ctx.plugin(JsonlSessionPersistence, { root: dir, compression: 'none' })
+    await ctx.plugin(JsonlSessionPersistence, { listingCacheTtlMs: 0, root: dir, compression: 'none' })
     return ctx
   }
   return { ctx: await mount(), remount: mount }
@@ -550,7 +550,7 @@ describe('JsonlSessionPersistence: stored-format refusals', () => {
   beforeEach(async () => {
     root = await freshRoot()
     ctx = new Context()
-    await ctx.plugin(JsonlSessionPersistence, { root, compression: 'none' })
+    await ctx.plugin(JsonlSessionPersistence, { listingCacheTtlMs: 0, root, compression: 'none' })
   })
   afterEach(async () => { await ctx.fiber.dispose() })
 
@@ -731,7 +731,7 @@ describe('JsonlSessionPersistence: immutable format generations', () => {
   beforeEach(async () => {
     root = await freshRoot()
     ctx = new Context()
-    await ctx.plugin(JsonlSessionPersistence, { root, compression: 'none' })
+    await ctx.plugin(JsonlSessionPersistence, { listingCacheTtlMs: 0, root, compression: 'none' })
   })
 
   afterEach(async () => { await ctx.fiber.dispose() })
@@ -1440,7 +1440,7 @@ describe('JsonlSessionPersistence: durability and crash semantics', () => {
   beforeEach(async () => {
     root = await freshRoot()
     ctx = new Context()
-    await ctx.plugin(JsonlSessionPersistence, { root, compression: 'none' })
+    await ctx.plugin(JsonlSessionPersistence, { listingCacheTtlMs: 0, root, compression: 'none' })
   })
   afterEach(async () => { await ctx.fiber.dispose() })
 
@@ -2440,7 +2440,7 @@ describe('JsonlSessionPersistence: nested Assistant streams', () => {
     root = await freshRoot()
     ctx = new Context()
     // compression: 'none' — these tests assert the textual current row layout.
-    await ctx.plugin(JsonlSessionPersistence, { root, compression: 'none' })
+    await ctx.plugin(JsonlSessionPersistence, { listingCacheTtlMs: 0, root, compression: 'none' })
   })
   afterEach(async () => { await ctx.fiber.dispose() })
 
@@ -2591,7 +2591,7 @@ describe('JsonlSessionPersistence: edge cases', () => {
   beforeEach(async () => {
     root = await freshRoot()
     ctx = new Context()
-    await ctx.plugin(JsonlSessionPersistence, { root, compression: 'none' })
+    await ctx.plugin(JsonlSessionPersistence, { listingCacheTtlMs: 0, root, compression: 'none' })
   })
   afterEach(async () => { await ctx.fiber.dispose() })
 
@@ -2894,7 +2894,7 @@ describe('JsonlSessionPersistence: edge cases', () => {
     ])).rejects.toThrow(/on a closed handle/)
     // Reload the backend so the shared afterEach dispose stays valid.
     ctx = new Context()
-    await ctx.plugin(JsonlSessionPersistence, { root, compression: 'none' })
+    await ctx.plugin(JsonlSessionPersistence, { listingCacheTtlMs: 0, root, compression: 'none' })
   })
 
   it('accepts well-formed JSON values (null, booleans, nested arrays/objects)', async () => {
@@ -2919,7 +2919,7 @@ describe('JsonlSessionPersistence listing concurrency', () => {
   beforeEach(async () => {
     listingRoot = await mkdtemp(join(tmpdir(), 'dsh-jsonl-listing-'))
     listingCtx = new Context()
-    await listingCtx.plugin(JsonlSessionPersistence, { root: listingRoot, compression: 'none', listConcurrency: 2 })
+    await listingCtx.plugin(JsonlSessionPersistence, { root: listingRoot, compression: 'none', listConcurrency: 2, listingCacheTtlMs: 0 })
   })
 
   afterEach(async () => {
