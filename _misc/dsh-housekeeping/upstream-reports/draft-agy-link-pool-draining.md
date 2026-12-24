@@ -1,6 +1,6 @@
 # 上游报告草稿 · dsh-agy-link 池 draining 泄漏（发布目标：amlyczz/dsh-agy-link issues）
 
-> 状态：草稿，待用户审阅后以 ethan-jiang-1 账号发布到插件仓库 issues
+> 状态：**仅本地记录，不对外发布**（用户裁定 12-24；上游 issues 已禁用，Discussions 保留通道但暂不使用）。原发布目标：插件仓库 issues
 > 语言：中文（插件 README/中文文档为主）
 
 ---
