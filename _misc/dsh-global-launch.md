@@ -159,6 +159,7 @@ ps -p <PID> -wwE | tr ' ' '\n' | grep -x 'UV_THREADPOOL_SIZE=64'
 2. 会话树瘦身：`~/.dsh/sessions/` 超过 ~50 个项目组或 ~2000 个会话目录时，把陈旧组/会话 `mv` 进 `~/.dsh/sessions-archive/`（不删数据；组级 MANIFEST 与会话级 MANIFEST-stale-sessions.txt 都在归档目录里，`mv` 回原位即恢复）。30 天内有过写入的一律不动。2026-12-22 已执行一轮：28 → 20 组（8 个外部工具组归档，MANIFEST 在册）；且实测“30 天”判据已失效——连 zzz/tmp 组都因近期有写入而标 RECENT，判定以“活跃开发项目（`ai_dsh_*`、`ai_dev_*`）保留、外部工具组归档”为准。
 3. 临时插件处置（都带 TEMP 注释在 `~/.dsh/profiles/web/cordis.patch.yml`，可随时还原）：`auto-continue` 禁用（重启后对全部中断会话群发 Continue 会放大负载）；`skill-filesystem` 的 `watch: false`（chokidar 重扫嫌疑；代价是技能变更需重启生效）；dimagent 插件本地补丁 `requestImageBudgetCount: 20`（上游未修，插件升级会覆盖，需重打）。
 4. 合并浏览器/标签减轮询：用户实测边界（老版本）单浏览器 2 个项目正常，超过 2 个开始出问题；新版本边界未验证，根治项落地前按此保守取值。
+5. **大战役降权指导（12-24 新增，load 77 → 7 实证）**：今后的测试/构建/大规模脚本启动，一律套一层 `taskpolicy -c background <命令>`（macOS 原生，CPU+磁盘 I/O 双降权，web 与前台永不被拖死）。战役已在跑时的事后补救：`pgrep -f <战役特征> | xargs renice -n 19 -p`（仅降 CPU 优先级，I/O 不变；子进程会继承 nice）。案例与机制详见 [`dsh-housekeeping/incidents/2026-12-24-listing-traversal-self-flood.md`](./dsh-housekeeping/incidents/2026-12-24-listing-traversal-self-flood.md)。
 
 **现场取证三件**（重启前做，重启就没了）：
 
