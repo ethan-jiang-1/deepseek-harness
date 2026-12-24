@@ -13,6 +13,7 @@
 - [`2026-12-18-web-native-crash-node22.md`](./2026-12-18-web-native-crash-node22.md)——全局 Web 原生崩溃（跑在 Node 22 上）；含 pi-node 前缀陷阱的根治记录。
 - [`2026-12-17-web-multi-client-stall.md`](./2026-12-17-web-multi-client-stall.md)——全局 Web 多客户端假死（findLog 全树遍历 × 轮询 × 4 线程池的首次定性）。
 - [`2026-12-21-flood-wedge-recurrence.md`](./2026-12-21-flood-wedge-recurrence.md)——洪水型假死复发（缓解措施不根治的验证；复发周期曲线与风暴加速数据）。
+- [`2026-12-24-web-heap-oom.md`](./2026-12-24-web-heap-oom.md)——洪水积压的新终局形态：V8 堆 OOM 崩溃（堆天花板 8GB 缓解的首次实战救场）。
 - [`2026-12-23-agy-pool-draining.md`](./2026-12-23-agy-pool-draining.md)——agy 池 draining 卡死（"ACP pool is draining" 压缩失败与模型目录为空；与洪水楔死不同源）。
 
 ## 清扫类
