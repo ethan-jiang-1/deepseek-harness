@@ -1,7 +1,7 @@
-# 提案 · 清单 TTL 缓存（listArtifacts 结果复用）
+# 设计提案 · 清单 TTL 缓存（listArtifacts 结果复用）
 
 **类型**：**症状缓解**——降低清单路径成本 ~30 倍，"全树遍历"机制本身仍在。
-**状态**：待拍板。**关联事故**：[`../incidents/2026-12-24-listing-traversal-self-flood.md`](../incidents/2026-12-24-listing-traversal-self-flood.md)（自持洪水的主力驱动源定性）。
+**状态**：**已拍板并落地**（12-25：仓库提交 `3714a54d6b7` + 全局热补丁安装 + 重启生效；实战定案见同目录 README 的生效记录）。本文件保留为设计决策的历史记录。**关联事故**：[`../incidents/2026-12-24-listing-traversal-self-flood.md`](../incidents/2026-12-24-listing-traversal-self-flood.md)（自持洪水的主力驱动源定性）。
 
 ## 问题（精确）
 

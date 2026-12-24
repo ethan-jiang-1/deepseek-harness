@@ -37,6 +37,11 @@
 2. sweep 计时器回收"proc 已死"的滞留条目
 3. （可选）draining 集合加上限告警日志，便于诊断
 
+## 运行态现状（12-25）
+
+- 宿主重启后池重建（新进程按需拉起），draining 未复发——重启即恢复，但战役期会再触发（机制未除）
+- 完整事故记录：dsh 仓库 `_misc/dsh-housekeeping/incidents/2026-12-23-agy-pool-draining.md`（DSH 全局 web 侧的影响与缓解上下文）
+
 ## 复核信息
 
 - 池日志：`~/.dsh/agy-link/logs/acp-*.log`（6 文件，4 个无主）
