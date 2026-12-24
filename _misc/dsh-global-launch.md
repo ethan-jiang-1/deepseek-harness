@@ -9,7 +9,7 @@
 ## 一、只有一条命令（带一个环境变量）
 
 ```sh
-cd ~ && UV_THREADPOOL_SIZE=64 dsh web
+cd ~ && UV_THREADPOOL_SIZE=64 NODE_OPTIONS="--max-old-space-size=8192" dsh web
 ```
 
 或者等价地：
@@ -20,7 +20,7 @@ dsh --profile web
 
 `web` 是 `--profile web` 的简写。在**任意目录**都能跑，不必在仓库里。
 
-`UV_THREADPOOL_SIZE=64` 不是可省的装饰：libuv 线程池默认只有 **4** 个工作线程，而会话读取（zstd 解压 + fs）全部挤在这条队列里。客户端一多（今天实测最多 54 条连接），队列淤到数千个未完成请求（现场实测 `process._getActiveRequests()` = **7689**），堆被等待队列撑满，服务假死——HTTP 超时、日志静默、CPU 反而很低。调大后积压并行消化，内存回落、循环保持响应。代价是并发解压的内存峰值更高，本机 32GB 内存用 64 没问题；详见第九节。
+`UV_THREADPOOL_SIZE=64` 不是可省的装饰：libuv 线程池默认只有 **4** 个工作线程，而会话读取（zstd 解压 + fs）全部挤在这条队列里。客户端一多（今天实测最多 54 条连接），队列淤到数千个未完成请求（现场实测 `process._getActiveRequests()` = **7689**），堆被等待队列撑满，服务假死——HTTP 超时、日志静默、CPU 反而很低。调大后积压并行消化，内存回落、循环保持响应。12-24 起新增 `NODE_OPTIONS=--max-old-space-size=8192`：把 V8 堆上限从默认 ~4GB 提至 8GB——12-23 通宵战役期间实例因洪水积压持有内存、堆耗尽而 OOM 崩溃（见 [`dsh-housekeeping/incidents/2026-12-21-flood-wedge-recurrence.md`](./dsh-housekeeping/incidents/2026-12-21-flood-wedge-recurrence.md) 的双补丁长跑终局）；32GB 机器扛得住，本机实测已生效。代价是并发解压的内存峰值更高，本机 32GB 内存用 64 没问题；详见第九节。
 
 启动后日志末尾会打印一行，**这一行就是你要的 URL**：
 
