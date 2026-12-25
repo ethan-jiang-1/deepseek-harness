@@ -1,6 +1,6 @@
 # DSH 全局实例 · 打扫与整理执行包
 
-**定位**：全局安装版 DSH（`~/.dsh/`，端口 3080）的会话树清扫、归档清理、备份裁剪与验收。DSH 带病往前跑是可以接受的操作前提；本包负责把"堆积 → 卡顿"的循环定期打断。启动与假死处置见 [`../dsh-global-launch.md`](../dsh-global-launch.md)（其中第九节是 2026-12-17 假死事故的完整处置），升级见 [`../dsh-global-upgrade/00-index.md`](../dsh-global-upgrade/00-index.md)。热补丁/临时补丁台账见 [`hot-fixes/README.md`](./hot-fixes/README.md)。
+**定位**：全局安装版 DSH（`~/.dsh/`，端口 3080）的会话树清扫、归档清理、备份裁剪与验收。DSH 带病往前跑是可以接受的操作前提；本包负责把"堆积 → 卡顿"的循环定期打断。启动与假死处置见 [`../dsh-global-launch.md`](../dsh-global-launch.md)（其中第九节是 2026-12-17 假死事故的完整处置），升级见 [`../dsh-global-upgrade/00-index.md`](../dsh-global-upgrade/00-index.md)。热补丁/临时补丁台账见 [`hot-fixes/README.md`](./hot-fixes/README.md)。 积压（activeRequests）指标说明见 [`backlog-activeRequests-explainer.md`](./backlog-activeRequests-explainer.md)。
 
 ## 现行口径（2026-12-18 定稿）
 
