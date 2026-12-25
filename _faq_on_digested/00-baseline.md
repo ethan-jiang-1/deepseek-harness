@@ -41,6 +41,7 @@
 | 30 Schemastery 与质量实践 | `mechanism` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：`vendor/schemastery` `3.20.1`、修复越界 `AGENTS.md#L99` 与 `run-gates.ts` 行号锚点（历史考证日志保留原采样标注） |
 | 31 Preset 长期质量 | `playbook` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核：修复 `persona/src/index.ts#L23-L67` 等锚点、补充 `chat` 预设组合说明、清除正文会话视角措辞（外仓 `ai_dsh_company` 采样与执行日志保留原采样日期） |
 | 32 质量门禁边界与防绕过 | `analysis` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-19 全量复核并重算实测指标：2,079 抑制（1,221 v8 / 512 oxlint / 220 ts-expect-error / 126 jscpd；1,859 零审计 = 89.4%）、106 `verify-*.ts`（61+45）、24 `run-gates` 模式、11 `.oxlintrc` 覆盖、17 生成对、41 工作流、23 技能、修复本地 `../verify.mjs` 链接与 2 张 SVG |
+| 33 前沿 Swarm 立场与多形态 | `analysis` | `dsh-v0.3.0-rc.4` | reverified | 2026-12-25 新建并重构为前浅后深 4 篇 + 4 张白底 SVG：60 秒选型决策树、4 个多 Agent 分镜剧本与 5 条避坑铁律、四角色八形态（含 `dsh-sdk`/`claude-code`/`codex`/`acp`/`oar` 外部 Provider 与 `ssh`/`exec-host`/`im`/`webhook`）、五维源码硬核拆解（`maxActiveSubagents=8`、Checkpoint v7、`worktree`+`sandbox-policy-git`、`auto-review`、`hook-protocol`、`session-auto-resume`）与 7 大真缺口 |
 
 ## 版本号能写在哪
 

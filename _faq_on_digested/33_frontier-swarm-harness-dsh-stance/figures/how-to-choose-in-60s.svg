@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="640" viewBox="0 0 1220 640" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" letter-spacing="0">
+  <title id="title">60 秒多 Agent 选型决策树：先排除伪并发，再按协作关系挑最轻一档</title>
+  <desc id="desc">自上而下五个决策问题帮助开发者快速判断手头任务在 DSH 中该选哪一档：问题 1 是否只是为了批量读写过滤（选单会话 PTC）；问题 2 是否单线长跑且怕旧试错污染（选 goal 或 ralph）；问题 3 是否只需派 1 到 2 个助手查资料审代码或请外援交叉评审（选 subagent 及外部 Provider）；问题 4 是否 5 到上百个同构件流水线批处理且无需互聊（选 workflow）；问题 5 是否 3 到 8 人边改边沟通或超出单机并发写规模（选 agent-team 加 worktree 与 Hook，或退居二线走 headless 和 SDK 嵌入外置平台）。</desc>
+
+  <rect x="0" y="0" width="1220" height="640" fill="#ffffff"/>
+
+  <text x="610" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">60 秒选型决策树：手头这个活，在 DSH 里到底该用哪一档？</text>
+  <text x="610" y="56" text-anchor="middle" font-size="12" fill="#64748b">核心心法：从上往下问，只要命中就停手——永远选能把活干干净的“最轻那一档”，别为了酷炫硬开多 Agent</text>
+
+  <!-- Step 1 -->
+  <rect x="44" y="84" width="490" height="82" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <circle cx="78" cy="125" r="16" fill="#0f172a"/>
+  <text x="78" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Q1</text>
+  <text x="108" y="114" font-size="13" font-weight="700" fill="#0f172a">只是嫌读太多文件/日志把上下文塞爆，思路本身是连贯的？</text>
+  <text x="108" y="136" font-size="11" fill="#475569">例：翻 30 个文件找调用链、过滤大日志、批量重命名</text>
+  <text x="108" y="154" font-size="10.5" fill="#64748b">（这类是“伪并发”，拉多个人反而更慢更贵）</text>
+
+  <line x1="534" y1="125" x2="612" y2="125" stroke="#16a34a" stroke-width="2"/>
+  <polygon points="612,120 622,125 612,130" fill="#16a34a"/>
+  <text x="573" y="117" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">是</text>
+
+  <rect x="626" y="84" width="550" height="82" rx="10" fill="#f0fdf4" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="646" y="110" font-size="13" font-weight="700" fill="#166534">不开多 Agent！单会话 PTC（run_code）或 Standard + goal</text>
+  <text x="646" y="132" font-size="11" fill="#14532d">• 让一个 Agent 写脚本在内存里把脏活滤完，只带干货回大脑</text>
+  <text x="646" y="152" font-size="11" fill="#15803d">• 零协调税、零并发写冲突；聊太久怕旧试错污染再换 ralph 清零重启</text>
+
+  <!-- Down arrow 1->2 -->
+  <line x1="289" y1="166" x2="289" y2="192" stroke="#64748b" stroke-width="1.8"/>
+  <polygon points="284,188 289,198 294,188" fill="#64748b"/>
+  <text x="304" y="185" font-size="10.5" font-weight="600" fill="#64748b">不是，确实需要第二个独立脑子</text>
+
+  <!-- Step 2 -->
+  <rect x="44" y="198" width="490" height="82" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <circle cx="78" cy="239" r="16" fill="#1d4ed8"/>
+  <text x="78" y="244" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Q2</text>
+  <text x="108" y="228" font-size="13" font-weight="700" fill="#0f172a">主线自己写，只需顺手派 1–2 个助手调研或找外援审代码？</text>
+  <text x="108" y="250" font-size="11" fill="#475569">例：查清某模块边界、找只读 Reviewer 挑刺、请异构模型复审</text>
+  <text x="108" y="268" font-size="10.5" fill="#64748b">（“单写 + 周边只读”是日常研发性价比最高的多 Agent 形态）</text>
+
+  <line x1="534" y1="239" x2="612" y2="239" stroke="#2563eb" stroke-width="2"/>
+  <polygon points="612,234 622,239 612,244" fill="#2563eb"/>
+  <text x="573" y="231" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">是</text>
+
+  <rect x="626" y="198" width="550" height="82" rx="10" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="646" y="224" font-size="13" font-weight="700" fill="#1e40af">用 subagent / subagent_fork（可叠外部 claude-code / codex）</text>
+  <text x="646" y="246" font-size="11" fill="#1e3a8a">• 给助手指定只读 preset，彻底杜绝写冲突；主线只收最终结论不吃噪音</text>
+  <text x="646" y="266" font-size="11" fill="#1d4ed8">• 挂上外部 Provider 即可零胶水实现“多模型去相关交叉评审”</text>
+
+  <!-- Down arrow 2->3 -->
+  <line x1="289" y1="280" x2="289" y2="306" stroke="#64748b" stroke-width="1.8"/>
+  <polygon points="284,302 289,312 294,302" fill="#64748b"/>
+  <text x="304" y="299" font-size="10.5" font-weight="600" fill="#64748b">不是，规模更大或需要多人协同</text>
+
+  <!-- Step 3 -->
+  <rect x="44" y="312" width="490" height="82" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <circle cx="78" cy="353" r="16" fill="#0f766e"/>
+  <text x="78" y="358" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Q3</text>
+  <text x="108" y="342" font-size="13" font-weight="700" fill="#0f172a">是不是 5–100+ 个同类子任务批量扇出，工人之间不用互相聊天？</text>
+  <text x="108" y="364" font-size="11" fill="#475569">例：40 个包逐个做安全审计、上百个文件按阶段提取结构化信息汇总</text>
+  <text x="108" y="382" font-size="10.5" fill="#64748b">（像工厂流水线，不需要建群讨论，只要稳定扇出和汇总）</text>
+
+  <line x1="534" y1="353" x2="612" y2="353" stroke="#0d9488" stroke-width="2"/>
+  <polygon points="612,348 622,353 612,358" fill="#0d9488"/>
+  <text x="573" y="345" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">是</text>
+
+  <rect x="626" y="312" width="550" height="82" rx="10" fill="#f0fdfa" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="646" y="338" font-size="13" font-weight="700" fill="#115e59">用 workflow（沙箱 JS 确定性脚本包裹概率子代理）</text>
+  <text x="646" y="360" font-size="11" fill="#134e4a">• 用 pipeline() 消除阶段木桶短板，配 outputSchema 强制返回合法 JSON</text>
+  <text x="646" y="380" font-size="11" fill="#0f766e">• 单次最多 1000 子代理；注意纯内存无断点，跨天长跑请换外置队列调 SDK</text>
+
+  <!-- Down arrow 3->4 -->
+  <line x1="289" y1="394" x2="289" y2="420" stroke="#64748b" stroke-width="1.8"/>
+  <polygon points="284,416 289,426 294,416" fill="#64748b"/>
+  <text x="304" y="413" font-size="10.5" font-weight="600" fill="#64748b">不是，成员之间必须边干边沟通对表</text>
+
+  <!-- Step 4 -->
+  <rect x="44" y="426" width="490" height="82" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <circle cx="78" cy="467" r="16" fill="#b45309"/>
+  <text x="78" y="472" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Q4</text>
+  <text x="108" y="456" font-size="13" font-weight="700" fill="#0f172a">3–8 名具名角色协同推进、有先后依赖，且希望重启不丢进度？</text>
+  <text x="108" y="478" font-size="11" fill="#475569">例：后端改 API、前端接接口、测试写联调，边改边用消息对齐</text>
+  <text x="108" y="496" font-size="10.5" fill="#64748b">（单机协作上限：共享 8 槽池，务必同时想好写隔离与验收门禁）</text>
+
+  <line x1="534" y1="467" x2="612" y2="467" stroke="#d97706" stroke-width="2"/>
+  <polygon points="612,462 622,467 612,472" fill="#d97706"/>
+  <text x="573" y="459" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">是</text>
+
+  <rect x="626" y="426" width="550" height="82" rx="10" fill="#fffbeb" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="646" y="452" font-size="13" font-weight="700" fill="#92400e">开 Agent teamwork + 补 Worktree 隔离 + 挂验收 Hook</text>
+  <text x="646" y="474" font-size="11" fill="#78350f">• 共用 CAS 任务板，靠 send_message 喊醒队友（任务解锁不会自动开工）</text>
+  <text x="646" y="494" font-size="11" fill="#b45309">• 并行改代码务必各自 enter_worktree，并挂退出码 2 Hook 或验收插件兜底</text>
+
+  <!-- Down arrow 4->5 -->
+  <line x1="289" y1="508" x2="289" y2="532" stroke="#64748b" stroke-width="1.8"/>
+  <polygon points="284,528 289,538 294,528" fill="#64748b"/>
+  <text x="304" y="527" font-size="10.5" font-weight="600" fill="#64748b">超过单机小队：几十上百并发写或企业级 7×24 平台</text>
+
+  <!-- Step 5 -->
+  <rect x="44" y="538" width="1132" height="68" rx="10" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.5"/>
+  <circle cx="78" cy="572" r="16" fill="#6d28d9"/>
+  <text x="78" y="577" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Q5</text>
+  <text x="108" y="564" font-size="13" font-weight="700" fill="#5b21b6">让 DSH 退居二线当标准发动机：dsh headless --json / TS &amp; Python SDK / ACP Server / Webhook / IM</text>
+  <text x="108" y="588" font-size="11" fill="#4c1d95">外层自建高并发 VCS、Worktree 池、持久化队列、费用熔断与合规人工审批台，把每个独立沙箱任务交给 DSH 执行——别拿单机模式硬扛千提交级 Swarm</text>
+
+  <text x="610" y="626" text-anchor="middle" font-size="10.5" fill="#64748b">完整运转分镜见 01-mental-model-and-playbooks.md · 底层源码硬货见 03-hardcore-internals-five-subproblems.md</text>
+</svg>

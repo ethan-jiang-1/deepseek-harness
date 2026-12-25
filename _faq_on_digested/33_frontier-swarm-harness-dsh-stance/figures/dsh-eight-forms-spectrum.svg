@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="620" viewBox="0 0 1240 620" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" letter-spacing="0">
+  <title id="title">DSH 八种多 Agent 形态与工业界六档编排谱系对位图</title>
+  <desc id="desc">纵轴为工业界六档多 Agent 编排谱系（从档 1 单兵新鲜上下文重启到档 6 有界引用底座与前沿跨组织协议），横轴展示 DSH 在每一档的覆盖成熟度、对应的具体形态与组合配方，以及需要交由外置平台承接的能力边界。</desc>
+
+  <rect x="0" y="0" width="1240" height="620" fill="#ffffff"/>
+
+  <text x="620" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">工业六档编排谱系 × DSH 覆盖热力与落地形态对位</text>
+  <text x="620" y="56" text-anchor="middle" font-size="12" fill="#64748b">甜点在档 1–档 3；档 4 需显式补齐 Worktree 与验收门禁两块拼图；档 5–档 6 应把 DSH 作为无头引擎嵌入外置底座</text>
+
+  <!-- Header bar -->
+  <rect x="34" y="76" width="240" height="28" rx="6" fill="#0f172a"/>
+  <text x="154" y="95" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">工业六档编排谱系</text>
+
+  <rect x="284" y="76" width="144" height="28" rx="6" fill="#334155"/>
+  <text x="356" y="95" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">DSH 覆盖度</text>
+
+  <rect x="438" y="76" width="440" height="28" rx="6" fill="#1e3a8a"/>
+  <text x="658" y="95" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">对应的 DSH 实战形态与核心组合</text>
+
+  <rect x="888" y="76" width="318" height="28" rx="6" fill="#475569"/>
+  <text x="1047" y="95" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">外置补齐项 / 能力边界</text>
+
+  <!-- Tier 1 -->
+  <rect x="34" y="114" width="240" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="48" y="138" font-size="12.5" font-weight="700" fill="#0f172a">档 1 · 单兵 + 周期新鲜重启</text>
+  <text x="48" y="158" font-size="10.5" fill="#475569">强串行规划、紧耦合代码库</text>
+  <text x="48" y="174" font-size="10.5" fill="#64748b">标杆：单兵基线 &gt;45%、长程重启</text>
+
+  <rect x="284" y="114" width="144" height="72" rx="8" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="356" y="146" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">原生黄金区</text>
+  <text x="356" y="166" text-anchor="middle" font-size="10.5" fill="#15803d">开箱完备</text>
+
+  <rect x="438" y="114" width="440" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="452" y="138" font-size="11.5" font-weight="700" fill="#0f172a">形态 1（PTC + spill + compaction + goal）+ 形态 2（ralph）</text>
+  <text x="452" y="158" font-size="10.5" fill="#475569">• 单会话先用 run_code 吞掉高频读取过滤，不增上下文负担</text>
+  <text x="452" y="174" font-size="10.5" fill="#475569">• 确需清零试错污染时由 ralph 固定脚本按轮换新子代理</text>
+
+  <rect x="888" y="114" width="318" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="902" y="140" font-size="10.5" fill="#334155">• ralph 完成由 Worker 自报，无内置独立验收器</text>
+  <text x="902" y="158" font-size="10.5" fill="#334155">• 建议在工作区配确定性验证命令或外挂 Hook</text>
+  <text x="902" y="174" font-size="10.5" fill="#64748b">• 单线程挂钟速度受限，不追求极限并发</text>
+
+  <!-- Tier 2 -->
+  <rect x="34" y="196" width="240" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="48" y="220" font-size="12.5" font-weight="700" fill="#0f172a">档 2 · 单写 + 周边只读多 Agent</text>
+  <text x="48" y="240" font-size="10.5" fill="#475569">通用企业研发、干净评审、跨模型咨询</text>
+  <text x="48" y="256" font-size="10.5" fill="#64748b">标杆：OpenAI Harness / Stripe</text>
+
+  <rect x="284" y="196" width="144" height="72" rx="8" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="356" y="228" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">原生黄金区</text>
+  <text x="356" y="248" text-anchor="middle" font-size="10.5" fill="#15803d">且具异构优势</text>
+
+  <rect x="438" y="196" width="440" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="452" y="220" font-size="11.5" font-weight="700" fill="#0f172a">形态 3（subagent + 只读 preset）+ 形态 5（异构外部 Provider）</text>
+  <text x="452" y="240" font-size="10.5" fill="#475569">• 主 Agent 单线写，周边派只读子代理调研/评审（无写冲突）</text>
+  <text x="452" y="256" font-size="10.5" fill="#475569">• 可挂 claude-code / codex / oar 做多模型去相关交叉评审</text>
+
+  <rect x="888" y="196" width="318" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="902" y="222" font-size="10.5" fill="#334155">• 叠加 auto-review 或 hooks-claude-code 防误操作</text>
+  <text x="902" y="240" font-size="10.5" fill="#334155">• 外部 CLI 子代理一次一进程，注意冷启开销</text>
+  <text x="902" y="256" font-size="10.5" fill="#64748b">• 强写模型偏弱时需提示词引导主动求助强模型</text>
+
+  <!-- Tier 3 -->
+  <rect x="34" y="278" width="240" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="48" y="302" font-size="12.5" font-weight="700" fill="#0f172a">档 3 · 集中编排器 / 主动分片</text>
+  <text x="48" y="322" font-size="10.5" fill="#475569">宽搜、多源只读汇总、批量审计迁移</text>
+  <text x="48" y="338" font-size="10.5" fill="#64748b">标杆：BAMAgent / 批量扇出</text>
+
+  <rect x="284" y="278" width="144" height="72" rx="8" fill="#dbeafe" stroke="#60a5fa"/>
+  <text x="356" y="310" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">强覆盖区</text>
+  <text x="356" y="330" text-anchor="middle" font-size="10.5" fill="#1e40af">单轮内强 / 缺持久化</text>
+
+  <rect x="438" y="278" width="440" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="452" y="302" font-size="11.5" font-weight="700" fill="#0f172a">形态 4（workflow-ptc）+ 形态 7（SDK / headless / webhook / IM）</text>
+  <text x="452" y="322" font-size="10.5" fill="#475569">• 沙箱 JS 用 pipeline()/parallel() 扇出至 1000 子代理 + outputSchema</text>
+  <text x="452" y="338" font-size="10.5" fill="#475569">• 7×24 平台用 TS/Py SDK 或 webhook/IM 托管多会话调度</text>
+
+  <rect x="888" y="278" width="318" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="902" y="304" font-size="10.5" fill="#334155">• workflow-ptc 无断点 journal，长跑断电须重跑</text>
+  <text x="902" y="322" font-size="10.5" fill="#334155">• 生产级持久编排建议由外层 Temporal/队列调 SDK</text>
+  <text x="902" y="338" font-size="10.5" fill="#64748b">• 强串行任务误拆反而掉分，需脚本显式控粒度</text>
+
+  <!-- Tier 4 -->
+  <rect x="34" y="360" width="240" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="48" y="384" font-size="12.5" font-weight="700" fill="#0f172a">档 4 · 隔离并行小团队 + Oracle</text>
+  <text x="48" y="404" font-size="10.5" fill="#475569">3–10 人模块化并发改码与客观验证</text>
+  <text x="48" y="420" font-size="10.5" fill="#64748b">标杆：Antigravity / Claude Teams / Carlini</text>
+
+  <rect x="284" y="360" width="144" height="72" rx="8" fill="#fef3c7" stroke="#fbbf24"/>
+  <text x="356" y="392" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">可组合装配</text>
+  <text x="356" y="412" text-anchor="middle" font-size="10.5" fill="#92400e">须补隔离与验收</text>
+
+  <rect x="438" y="360" width="440" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="452" y="384" font-size="11.5" font-weight="700" fill="#0f172a">形态 3（agent-team）+ 形态 6（worktree / ssh / exec-host）</text>
+  <text x="452" y="404" font-size="10.5" fill="#475569">• 根开关启共享任务板 CAS + 8 槽池 + Steer 协作</text>
+  <text x="452" y="420" font-size="10.5" fill="#475569">• 叠 worktree + sandbox-policy-git 或外部传 cwd 分目录写</text>
+
+  <rect x="888" y="360" width="318" height="72" rx="8" fill="#fffbeb" stroke="#fde68a"/>
+  <text x="902" y="386" font-size="10.5" fill="#92400e">• 缺省共享目录：必须显式补 worktree 或分工写范围</text>
+  <text x="902" y="404" font-size="10.5" fill="#92400e">• 缺内置 Oracle 硬门禁：须挂 hooks 或 turn-stopping</text>
+  <text x="902" y="420" font-size="10.5" fill="#92400e">• 缺强制公共板与通信图回放，依赖团队提示词纪律</text>
+
+  <!-- Tier 5 -->
+  <rect x="34" y="442" width="240" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="48" y="466" font-size="12.5" font-weight="700" fill="#0f172a">档 5 · 树状 Planner + 并发 VCS</text>
+  <text x="48" y="486" font-size="10.5" fill="#475569">规范完备的百级并发从零大型重构</text>
+  <text x="48" y="502" font-size="10.5" fill="#64748b">标杆：Cursor SQLite ~1000 commits/s</text>
+
+  <rect x="284" y="442" width="144" height="72" rx="8" fill="#ffedd5" stroke="#fb923c"/>
+  <text x="356" y="474" text-anchor="middle" font-size="13" font-weight="700" fill="#c2410c">仅作 Worker 嵌入</text>
+  <text x="356" y="494" text-anchor="middle" font-size="10.5" fill="#9a3412">超出单 Host 边界</text>
+
+  <rect x="438" y="442" width="440" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="452" y="466" font-size="11.5" font-weight="700" fill="#0f172a">形态 7（dsh headless / TS &amp; Python SDK / ACP Server）</text>
+  <text x="452" y="486" font-size="10.5" fill="#475569">• 外部调度平台持高并发 VCS、递归 Planner、热文件锁与合并器</text>
+  <text x="452" y="502" font-size="10.5" fill="#475569">• 每个窄任务 Worker 由 DSH 无头/SDK 进程在隔离沙箱内执行</text>
+
+  <rect x="888" y="442" width="318" height="72" rx="8" fill="#fef2f2" stroke="#fecaca"/>
+  <text x="902" y="468" font-size="10.5" fill="#7f1d1d">• DSH 不内置高并发 VCS、热文件自动拆分或冲突裁决器</text>
+  <text x="902" y="486" font-size="10.5" fill="#7f1d1d">• 单 Host 进程内任务板与 8 槽池无法支撑百级并发写</text>
+  <text x="902" y="502" font-size="10.5" fill="#7f1d1d">• 需外部注入紧凑 Field Guide 约定防裂脑</text>
+
+  <!-- Tier 6 -->
+  <rect x="34" y="524" width="240" height="66" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="48" y="547" font-size="12.5" font-weight="700" fill="#0f172a">档 6 · 潜空间 Swarm / 跨组织前沿</text>
+  <text x="48" y="566" font-size="10.5" fill="#475569">百级检索聚合、潜空间协同、跨组织 A2A</text>
+  <text x="48" y="582" font-size="10.5" fill="#64748b">标杆：ScaleMAS / 潜空间通信 / A2A 网关</text>
+
+  <rect x="284" y="524" width="144" height="66" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="356" y="553" text-anchor="middle" font-size="13" font-weight="700" fill="#475569">刻意不在核心</text>
+  <text x="356" y="573" text-anchor="middle" font-size="10.5" fill="#64748b">需外围网关/插件</text>
+
+  <rect x="438" y="524" width="440" height="66" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="452" y="547" font-size="11.5" font-weight="700" fill="#0f172a">形态 8（Creator + 自定义插件）+ 形态 7（ACP / Webhook 桥接）</text>
+  <text x="452" y="566" font-size="10.5" fill="#475569">• 现有协议面覆盖 MCP（工具）与 ACP（自动化代理控制）</text>
+  <text x="452" y="582" font-size="10.5" fill="#475569">• 若需对接企业 A2A 网关，应以外置适配器插件挂载在接缝外侧</text>
+
+  <rect x="888" y="524" width="318" height="66" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="902" y="549" font-size="10.5" fill="#475569">• 仓库内无原生 A2A 协议实现，无潜空间通信</text>
+  <text x="902" y="567" font-size="10.5" fill="#475569">• 坚持文本日志可审计原则（Model-visible ⇔ Logged）</text>
+
+  <text x="620" y="608" text-anchor="middle" font-size="10.5" fill="#64748b">注：形态 8（Creator 自省造插件）横跨所有档位——当现有接缝缺少某块协调或验收插件时，可在不改核心循环的前提下按需增补</text>
+</svg>

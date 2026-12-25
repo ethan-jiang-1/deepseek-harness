@@ -82,6 +82,7 @@ _faq_on_digested/
 | 30 | [Schemastery 是什么，DSH 又怎样把相关质量做好？](./30_schemastery-basics/question.md) | [可执行配置声明：类型与运行时解析、Standard Schema、volatile 即时更新、设置与 JSON Schema 分工；附主仓真实装配/失败恢复/文档防漂移做法，以及对质量体系归纳的逐项核验](./30_schemastery-basics/answer.md) |
 | 31 | [怎样定义、配置和验证 Agent Preset，并在长期开发中维持高质量？](./31_preset-quality/question.md) | [以 DSH 原生机制维护 preset：真实组合、模型输入快照、固定模型流与真实工具回放、独立工作区验收、source/artifact 检查及开发迭代闭环；配 SVG 和原生 skill 开发走查，company-pack 作为补充案例](./31_preset-quality/answer.md) |
 | 32 | [质量门禁和 Linter 到底能证明什么？DSH 原生有没有内置 Linter，往 Agent 仓库加检查怎么才不会被绕过？](./32_quality-gates-limits-and-bypass/question.md) | [质量门禁的证明边界、绕过经济学与硬核防线：配 5 张图，先拆清「开发仓有 Oxlint + 门禁网、运行时产品无原生 Linter」，再讲透 `postmortem 0001`/`0002`「绿灯只管一道门」、三条 Agent 消警近道与 2,079 处抑制缺口（1,859 处零审计）、DSH 三层接线与 `0 aligned` 盲区，以及 Rice 定理、`run-gates.ts` / AST 棘轮源码解剖与 Diff 抑制审计方案](./32_quality-gates-limits-and-bypass/answer.md) |
+| 33 | [多 Agent 到底怎么配合干活？面对 Frontier Swarm 五维工程与 Antigravity / Claude Code 双路线，DSH 怎么看、怎么选？](./33_frontier-swarm-harness-dsh-stance/question.md) | [先听懂人话、学会怎么选，再吃透底层硬货：配 4 张图，开篇用“带研发小组”直觉与 60 秒决策树讲清手头的活选哪一档，附 4 个从第 1 秒到验收的多 Agent 真实分镜剧本与 5 条避坑铁律；用大白话对比 Antigravity（精装体系）/ Claude Code（白板+退出码 2 门禁）/ DSH（乐高工作台），展开 DSH 四角色八形态（含把 Claude Code / Codex / ACP 纳编进来的异构元底座与无头/SDK 引擎），末尾跟上源码级 6 条反直觉不变量与 7 大真缺口](./33_frontier-swarm-harness-dsh-stance/answer.md) |
 
 ### 历史编号演进说明
 
